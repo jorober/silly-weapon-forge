@@ -1,0 +1,2548 @@
+/* ============================================================================
+   SILLY WEAPON FORGE v2 - RETRO ARCADE TARGET DUMMY ARENA
+   ============================================================================ */
+
+const DummyArena = (() => {
+  const CW = 280;
+  const CH = 156;
+  const FLOOR_Y = 122;
+  const DUMMY_X = 204;
+  const DUMMY_BASE_Y = 128;
+  const WEAP_HOME_X = 52;
+  const WEAP_HOME_Y = 86;
+  const WEAP_SIZE = 44;
+
+  // Compact 3x5 / 4x5 uppercase bitmap pixel font (plain ASCII)
+  const FONT = {
+    "0": ["111", "101", "101", "101", "111"],
+    "1": ["010", "110", "010", "010", "111"],
+    "2": ["111", "001", "111", "100", "111"],
+    "3": ["111", "001", "111", "001", "111"],
+    "4": ["101", "101", "111", "001", "001"],
+    "5": ["111", "100", "111", "001", "111"],
+    "6": ["111", "100", "111", "101", "111"],
+    "7": ["111", "001", "010", "010", "010"],
+    "8": ["111", "101", "111", "101", "111"],
+    "9": ["111", "101", "111", "001", "111"],
+    "A": ["010", "101", "111", "101", "101"],
+    "B": ["110", "101", "110", "101", "110"],
+    "C": ["111", "100", "100", "100", "111"],
+    "D": ["110", "101", "101", "101", "110"],
+    "E": ["111", "100", "110", "100", "111"],
+    "F": ["111", "100", "110", "100", "100"],
+    "G": ["111", "100", "101", "101", "111"],
+    "H": ["101", "101", "111", "101", "101"],
+    "I": ["111", "010", "010", "010", "111"],
+    "J": ["001", "001", "001", "101", "111"],
+    "K": ["101", "101", "110", "101", "101"],
+    "L": ["100", "100", "100", "100", "111"],
+    "M": ["10001", "11011", "10101", "10001", "10001"],
+    "N": ["1001", "1101", "1011", "1001", "1001"],
+    "O": ["111", "101", "101", "101", "111"],
+    "P": ["111", "101", "111", "100", "100"],
+    "Q": ["111", "101", "101", "111", "001"],
+    "R": ["110", "101", "110", "101", "101"],
+    "S": ["111", "100", "111", "001", "111"],
+    "T": ["111", "010", "010", "010", "010"],
+    "U": ["101", "101", "101", "101", "111"],
+    "V": ["101", "101", "101", "101", "010"],
+    "W": ["10001", "10001", "10101", "11011", "10001"],
+    "X": ["101", "101", "010", "101", "101"],
+    "Y": ["101", "101", "010", "010", "010"],
+    "Z": ["111", "001", "010", "100", "111"],
+    "!": ["1", "1", "1", "0", "1"],
+    "?": ["111", "001", "010", "000", "010"],
+    "/": ["001", "001", "010", "100", "100"],
+    "-": ["000", "000", "111", "000", "000"],
+    "+": ["000", "010", "111", "010", "000"],
+    ":": ["0", "1", "0", "1", "0"],
+    ".": ["0", "0", "0", "0", "1"],
+    "%": ["101", "001", "010", "100", "101"],
+    " ": ["00", "00", "00", "00", "00"]
+  };
+
+  function col(key, fallback) {
+    if (typeof PAL !== "undefined" && PAL && PAL[key]) return PAL[key];
+    return fallback || "#ffffff";
+  }
+
+  function px(ctx, x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+
+  function measurePixelText(text, scale) {
+    const s = scale || 1;
+    const up = String(text || "").toUpperCase();
+    let w = 0;
+    for (let i = 0; i < up.length; i++) {
+      const g = FONT[up[i]] || FONT[" "];
+      w += g[0].length * s + (i < up.length - 1 ? s : 0);
+    }
+    return w;
+  }
+
+  function drawPixelText(ctx, text, x, y, scale, color, shadowColor, align) {
+    const s = scale || 1;
+    const up = String(text || "").toUpperCase();
+    let startX = Math.round(x);
+    if (align === "center") {
+      startX = Math.round(x - measurePixelText(up, s) / 2);
+    } else if (align === "right") {
+      startX = Math.round(x - measurePixelText(up, s));
+    }
+    const startY = Math.round(y);
+    let cx = startX;
+    for (let i = 0; i < up.length; i++) {
+      const g = FONT[up[i]] || FONT[" "];
+      for (let r = 0; r < g.length; r++) {
+        const row = g[r];
+        for (let c = 0; c < row.length; c++) {
+          if (row[c] === "1") {
+            if (shadowColor) {
+              ctx.fillStyle = shadowColor;
+              ctx.fillRect(cx + c * s + s, startY + r * s + s, s, s);
+            }
+            ctx.fillStyle = color;
+            ctx.fillRect(cx + c * s, startY + r * s, s, s);
+          }
+        }
+      }
+      cx += g[0].length * s + s;
+    }
+  }
+
+  function drawOutlinedText(ctx, text, x, y, scale, color, outlineColor, align) {
+    const s = scale || 1;
+    const up = String(text || "").toUpperCase();
+    let startX = Math.round(x);
+    if (align === "center") {
+      startX = Math.round(x - measurePixelText(up, s) / 2);
+    } else if (align === "right") {
+      startX = Math.round(x - measurePixelText(up, s));
+    }
+    const startY = Math.round(y);
+    // Outline pass
+    ctx.fillStyle = outlineColor || col("k", "#120d1d");
+    let cx = startX;
+    for (let i = 0; i < up.length; i++) {
+      const g = FONT[up[i]] || FONT[" "];
+      for (let r = 0; r < g.length; r++) {
+        for (let c = 0; c < g[r].length; c++) {
+          if (g[r][c] === "1") {
+            ctx.fillRect(cx + c * s - 1, startY + r * s, s + 2, s);
+            ctx.fillRect(cx + c * s, startY + r * s - 1, s, s + 2);
+          }
+        }
+      }
+      cx += g[0].length * s + s;
+    }
+    // Foreground pass
+    drawPixelText(ctx, up, startX, startY, s, color, null, "left");
+  }
+
+  function drawEllipse(ctx, cx, cy, rx, ry, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(Math.round(cx), Math.round(cy), Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function rand(a, b) {
+    return a + Math.random() * (b - a);
+  }
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function getWeaponDamage(w) {
+    if (!w) return 25;
+    if (typeof w.damage === "number" && !isNaN(w.damage)) return Math.max(0, Math.round(w.damage));
+    if (typeof w.eff === "number" && !isNaN(w.eff)) return Math.max(0, Math.round(w.eff));
+    return 25;
+  }
+
+  function getMutId(w) {
+    if (!w || !w.mutation) return null;
+    if (typeof w.mutation === "string") return w.mutation;
+    if (typeof w.mutation === "object" && w.mutation.id) return w.mutation.id;
+    return null;
+  }
+
+  function getEffectKind(w) {
+    if (!w || !w.effect) return "whack";
+    return String(w.effect);
+  }
+
+  function getAttackAnim(w) {
+    const valid = { swing: 1, shoot: 1, spin: 1, beam: 1, drop: 1 };
+    const explicit = w && (w.motion || w.attackAnim || w.anim || w.attackType || w.style);
+    if (explicit && valid[explicit]) return explicit;
+    const mut = getMutId(w);
+    const eff = getEffectKind(w);
+    if (mut === "cosmic" || mut === "void") return "drop";
+    if (eff === "laser" || eff === "sonic" || eff === "water") return "beam";
+    if (eff === "void" || eff === "boom") return "drop";
+    if (eff === "ink" || eff === "twang" || eff === "sticky" || eff === "freeze" || eff === "slime") return "shoot";
+    if (eff === "slip" || eff === "glitter") return "spin";
+    return "swing";
+  }
+
+  function getBeamColors(eff, mut) {
+    if (mut === "inferno") return [col("r"), col("o"), col("Y")];
+    if (mut === "frost") return [col("u"), col("e"), col("w")];
+    if (mut === "volt") return [col("u"), col("E"), col("y")];
+    if (mut === "slime") return [col("f"), col("l"), col("L")];
+    if (mut === "void") return [col("V"), col("v"), col("p")];
+    if (mut === "disco") return [col("z"), col("y"), col("e")];
+    if (mut === "cosmic") return [col("v"), col("y"), col("w")];
+    if (mut === "fizzy") return [col("a"), col("E"), col("w")];
+    switch (eff) {
+      case "laser": return [col("z"), col("r"), col("w")];
+      case "sonic": return [col("u"), col("e"), col("w")];
+      case "water": return [col("i"), col("u"), col("E")];
+      case "ink": return [col("k"), col("i"), col("u")];
+      case "slime": return [col("f"), col("l"), col("L")];
+      case "freeze": return [col("u"), col("e"), col("w")];
+      case "zap": return [col("u"), col("y"), col("w")];
+      default: return [col("o"), col("y"), col("w")];
+    }
+  }
+
+  function getProjectileKind(w) {
+    const nm = w && w.name ? String(w.name).toLowerCase() : "";
+    const eff = getEffectKind(w);
+    const mut = getMutId(w);
+    if (nm.indexOf("banana") >= 0 || eff === "slip") return "banana";
+    if (nm.indexOf("plunger") >= 0) return "plunger";
+    if (nm.indexOf("rock") >= 0 || nm.indexOf("pebble") >= 0) return "rock";
+    if (nm.indexOf("firework") >= 0 || nm.indexOf("rocket") >= 0 || eff === "boom") return "rocket";
+    if (eff === "ink") return "ink";
+    if (eff === "laser") return "laser";
+    if (eff === "freeze" || mut === "frost") return "ice";
+    if (eff === "slime" || mut === "slime") return "slime";
+    if (eff === "sticky") return "sticky";
+    if (eff === "glitter") return "star";
+    if (eff === "honk") return "honk";
+    if (eff === "water") return "water";
+    if (eff === "sonic") return "sonic";
+    if (eff === "void" || mut === "void") return "void";
+    if (eff === "poof") return "feather";
+    if (eff === "zap" || mut === "volt") return "bolt";
+    return "rock";
+  }
+
+  function getPayloadKind(w) {
+    const mut = getMutId(w);
+    const eff = getEffectKind(w);
+    if (mut === "cosmic") return "comet";
+    if (mut === "void" || eff === "void") return "vortex";
+    if (mut === "inferno") return "meteor";
+    if (mut === "frost" || eff === "freeze") return "glacier";
+    if (mut === "disco" || eff === "glitter") return "disco";
+    if (mut === "slime" || eff === "slime") return "jelly";
+    if (eff === "boom") return "bomb";
+    if (eff === "poof") return "pillow";
+    return "anvil";
+  }
+
+  // ---- Stage helper ----
+  function computeStage(hpVal, maxHpVal) {
+    if (hpVal <= 0) return { name: "OBLITERATED!", badge: "OBLITERATED!", idx: 4 };
+    const pct = (hpVal / maxHpVal) * 100;
+    if (pct >= 76) return { name: "PRISTINE", badge: "PRISTINE", idx: 0 };
+    if (pct >= 51) return { name: "SCUFFED", badge: "SCUFFED", idx: 1 };
+    if (pct >= 26) return { name: "BATTERED", badge: "BATTERED", idx: 2 };
+    return { name: "HANGING BY A THREAD", badge: "BY A THREAD", idx: 3 };
+  }
+
+  // ---- Internal Arena State ----
+  let canvas = null;
+  let ctx = null;
+  let onStatus = null;
+  let weapon = null;
+  let running = false;
+  let rafId = null;
+  let autoHitTimer = null;
+  let tick = 0;
+
+  let maxHp = 100;
+  let hp = 100;
+  let displayHp = 100;
+  let hits = 0;
+  let combo = 0;
+  let destroyed = false;
+  let overkill = false;
+  let lastDmg = 0;
+
+  let respawnBounce = 0;
+  let hitstop = 0;
+  let shakeTimer = 0;
+  let shakeMax = 1;
+  let shakeMag = 0;
+  let lastDrawTime = 0;
+  let flashTimer = 0;
+  let xrayTimer = 0;
+  let comfyTimer = 0;
+  let discoTimer = 0;
+  let comboPop = 0;
+  let destroyFlash = 0;
+
+  // Dummy spring physics
+  let dummyAngle = 0;
+  let dummyAngVel = 0;
+  let dummyPushX = 0;
+  let dummySquashX = 1;
+  let dummySquashY = 1;
+
+  // Persistent marks & elemental states
+  let frozen = false;
+  let scorched = false;
+  let inked = false;
+  let slimed = false;
+  let stickyBlobs = [];
+  let activeFx = {
+    fizzy: 0,
+    slime: 0,
+    inferno: 0,
+    void: 0
+  };
+  let decals = [];       // floor stains/puddles
+  let stumpDebris = [];  // broken wood/bullseye pieces on ground
+  let particles = [];
+  let rings = [];
+  let floaters = [];
+  let lightning = null;
+  let comet = null;
+  let attack = null;     // active attack state machine
+
+  function notifyStatus() {
+    if (typeof onStatus !== "function") return;
+    const st = computeStage(hp, maxHp);
+    try {
+      onStatus({
+        hp: hp,
+        maxHp: maxHp,
+        stageName: st.name,
+        destroyed: destroyed,
+        overkill: overkill,
+        combo: combo,
+        hits: hits
+      });
+    } catch (_) {}
+  }
+
+  function clearTimers() {
+    if (autoHitTimer) {
+      clearTimeout(autoHitTimer);
+      autoHitTimer = null;
+    }
+    if (rafId != null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function resetDummyState(withBounce, playSound) {
+    hp = maxHp;
+    displayHp = maxHp;
+    hits = 0;
+    combo = 0;
+    destroyed = false;
+    overkill = false;
+    lastDmg = 0;
+    respawnBounce = withBounce ? 1.0 : 0;
+    hitstop = 0;
+    shakeTimer = 0;
+    shakeMag = 0;
+    flashTimer = 0;
+    xrayTimer = 0;
+    comfyTimer = 0;
+    discoTimer = 0;
+    comboPop = 0;
+    destroyFlash = 0;
+    dummyAngle = 0;
+    dummyAngVel = 0;
+    dummyPushX = 0;
+    dummySquashX = 1;
+    dummySquashY = 1;
+    frozen = false;
+    scorched = false;
+    inked = false;
+    slimed = false;
+    stickyBlobs = [];
+    activeFx = { fizzy: 0, slime: 0, inferno: 0, void: 0 };
+    decals = [];
+    stumpDebris = [];
+    particles = [];
+    rings = [];
+    floaters = [];
+    lightning = null;
+    comet = null;
+    attack = null;
+
+    if (withBounce) {
+      for (let i = 0; i < 12; i++) {
+        spawnParticle({
+          x: DUMMY_X + rand(-18, 18),
+          y: DUMMY_BASE_Y - 2,
+          vx: rand(-1.8, 1.8),
+          vy: rand(-2.2, -0.5),
+          size: rand(2, 4),
+          color: i % 2 === 0 ? col("W") : col("y"),
+          life: rand(16, 28),
+          gravity: 0.08,
+          shape: "square"
+        });
+      }
+      spawnFloater("FRESH!", DUMMY_X, 54, col("L"), 1, 34);
+    }
+    if (playSound && typeof SFX !== "undefined" && SFX.respawn) {
+      SFX.respawn();
+    }
+    notifyStatus();
+  }
+
+  function spawnParticle(p) {
+    if (particles.length > 220) particles.shift();
+    particles.push({
+      x: p.x,
+      y: p.y,
+      vx: p.vx || 0,
+      vy: p.vy || 0,
+      size: p.size || 3,
+      color: p.color || col("w"),
+      color2: p.color2 || null,
+      life: p.life || 24,
+      maxLife: p.life || 24,
+      gravity: p.gravity == null ? 0.14 : p.gravity,
+      drag: p.drag == null ? 0.98 : p.drag,
+      rot: p.rot || 0,
+      vrot: p.vrot || 0,
+      shape: p.shape || "square", // square, star, bubble, heart, z, note, feather, banana, wood, shard, ringdot, pull
+      tx: p.tx || DUMMY_X,
+      ty: p.ty || 82
+    });
+  }
+
+  function spawnRing(x, y, maxR, color, speed, thick) {
+    rings.push({
+      x: x,
+      y: y,
+      r: 3,
+      maxR: maxR || 36,
+      color: color || col("w"),
+      speed: speed || 2.8,
+      thick: thick || 2,
+      life: 1
+    });
+  }
+
+  function spawnFloater(text, x, y, color, scale, life) {
+    floaters.push({
+      text: String(text),
+      x: x,
+      y: y,
+      vy: -0.95,
+      color: color || col("y"),
+      scale: scale || 1,
+      life: life || 42,
+      maxLife: life || 42
+    });
+  }
+
+  function addDecal(x, w, h, color, hiColor) {
+    if (decals.length > 18) decals.shift();
+    decals.push({
+      x: clamp(x, 120, CW - 14),
+      y: FLOOR_Y + rand(2, 16),
+      w: w,
+      h: h,
+      color: color,
+      hi: hiColor || null
+    });
+  }
+
+  function addStickyBlob(kind) {
+    if (stickyBlobs.length > 16) stickyBlobs.shift();
+    stickyBlobs.push({
+      ox: rand(-10, 10),
+      oy: rand(-54, -18),
+      r: rand(2, 4),
+      drip: rand(1, 5),
+      color: kind === "slime" ? col("l") : kind === "ink" ? col("i") : col("p"),
+      hi: kind === "slime" ? col("L") : kind === "ink" ? col("u") : col("P")
+    });
+  }
+
+  function addShake(mag, frames) {
+    if (mag > shakeMag) shakeMag = mag;
+    if (frames > shakeTimer) {
+      shakeTimer = frames;
+      shakeMax = frames;
+    }
+  }
+
+  // ---- Shatter Frozen Ice Cube ----
+  function shatterIce() {
+    frozen = false;
+    if (typeof SFX !== "undefined" && SFX.shatter) SFX.shatter();
+    spawnRing(DUMMY_X, 82, 44, col("E"), 4.2, 2);
+    spawnFloater("SHATTER!", DUMMY_X, 44, col("E"), 1, 44);
+    addShake(4, 10);
+    hitstop = Math.max(hitstop, 4);
+    for (let i = 0; i < 20; i++) {
+      const a = rand(0, Math.PI * 2);
+      const spd = rand(1.6, 5.2);
+      spawnParticle({
+        x: DUMMY_X + rand(-14, 14),
+        y: 82 + rand(-24, 20),
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 2.0,
+        size: rand(3, 6),
+        color: i % 3 === 0 ? col("w") : i % 3 === 1 ? col("E") : col("e"),
+        life: rand(26, 46),
+        gravity: 0.22,
+        rot: rand(0, 6.28),
+        vrot: rand(-0.35, 0.35),
+        shape: "shard"
+      });
+    }
+  }
+
+  // ---- Destruction Explosion ----
+  function triggerDestruction(isOverkill) {
+    destroyed = true;
+    overkill = !!isOverkill;
+    destroyFlash = 14;
+    addShake(isOverkill ? 8 : 6, isOverkill ? 24 : 16);
+    hitstop = Math.max(hitstop, isOverkill ? 7 : 5);
+
+    if (typeof SFX !== "undefined") {
+      if (isOverkill && SFX.overkill) SFX.overkill();
+      else if (SFX.destroy) SFX.destroy();
+    }
+
+    spawnRing(DUMMY_X, 86, isOverkill ? 82 : 62, isOverkill ? col("y") : col("o"), 4.5, 3);
+    spawnRing(DUMMY_X, 86, isOverkill ? 58 : 42, col("w"), 3.2, 2);
+
+    // Big burst of wood splinters, straw clouds, burlap scraps, bullseye bits
+    for (let i = 0; i < 58; i++) {
+      const a = rand(-Math.PI * 0.95, -Math.PI * 0.05) + rand(-0.35, 0.35);
+      const spd = rand(1.5, isOverkill ? 7.2 : 5.6);
+      let color = col("b");
+      let shape = "wood";
+      let size = rand(3, 6);
+      if (i < 16) {
+        color = pick([col("b"), col("n"), col("c")]);
+        shape = "wood";
+      } else if (i < 30) {
+        color = pick([col("t"), col("T")]);
+        shape = "square";
+        size = rand(3, 5);
+      } else if (i < 42) {
+        color = pick([col("y"), col("Y"), col("G")]);
+        shape = "feather";
+        size = rand(3, 5);
+      } else if (i < 50) {
+        color = pick([col("r"), col("m"), col("w")]);
+        shape = "square";
+        size = rand(3, 5);
+      } else {
+        color = pick([col("W"), col("s"), col("g")]);
+        shape = "bubble";
+        size = rand(5, 8);
+      }
+      spawnParticle({
+        x: DUMMY_X + rand(-14, 14),
+        y: rand(60, 112),
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - rand(1.0, 3.0),
+        size: size,
+        color: color,
+        life: rand(34, 66),
+        gravity: shape === "bubble" ? -0.02 : 0.22,
+        drag: shape === "bubble" ? 0.94 : 0.985,
+        rot: rand(0, 6.28),
+        vrot: rand(-0.35, 0.35),
+        shape: shape
+      });
+    }
+
+    // Overkill confetti/star shower
+    if (isOverkill) {
+      const starCols = [col("y"), col("Y"), col("z"), col("e"), col("l"), col("w")];
+      for (let i = 0; i < 24; i++) {
+        spawnParticle({
+          x: DUMMY_X + rand(-24, 24),
+          y: rand(56, 98),
+          vx: rand(-5.5, 5.5),
+          vy: rand(-6.0, -1.8),
+          size: rand(3, 5),
+          color: pick(starCols),
+          life: rand(44, 76),
+          gravity: 0.14,
+          shape: "star"
+        });
+      }
+    }
+
+    // Persistent fallen wreckage around the smoking stump
+    stumpDebris = [
+      { kind: "arm", x: DUMMY_X - 30, y: DUMMY_BASE_Y - 1, rot: -0.25 },
+      { kind: "bullseye", x: DUMMY_X + 20, y: DUMMY_BASE_Y + 1, rot: 0.2 },
+      { kind: "head", x: DUMMY_X - 18, y: DUMMY_BASE_Y + 3, rot: -0.5 },
+      { kind: "splinter", x: DUMMY_X + 34, y: DUMMY_BASE_Y - 2, rot: 0.4 },
+      { kind: "splinter", x: DUMMY_X - 42, y: DUMMY_BASE_Y + 2, rot: -0.15 },
+      { kind: "straw", x: DUMMY_X + 10, y: DUMMY_BASE_Y + 3, rot: 0 },
+      { kind: "straw", x: DUMMY_X - 8, y: DUMMY_BASE_Y + 4, rot: 0 }
+    ];
+  }
+
+  // ---- Effect Bursts (all 16 weapon effects) ----
+  function triggerEffectBurst(eff, impactX, impactY) {
+    switch (eff) {
+      case "ink":
+        inked = true;
+        addDecal(impactX + rand(-18, 22), rand(16, 26), 4, col("i"), col("u"));
+        addStickyBlob("ink");
+        addStickyBlob("ink");
+        spawnFloater("SPLORCH!", impactX - 6, 44, col("u"), 1, 36);
+        for (let i = 0; i < 18; i++) {
+          spawnParticle({
+            x: impactX, y: impactY,
+            vx: rand(-3.6, 3.8), vy: rand(-3.8, 0.8),
+            size: rand(2, 5), color: i % 3 === 0 ? col("u") : i % 3 === 1 ? col("i") : col("k"),
+            life: rand(20, 38), gravity: 0.22, shape: "bubble"
+          });
+        }
+        break;
+      case "poof":
+        spawnFloater("POOF!", impactX, 46, col("W"), 1, 34);
+        for (let i = 0; i < 16; i++) {
+          spawnParticle({
+            x: impactX + rand(-8, 8), y: impactY + rand(-10, 10),
+            vx: rand(-2.2, 2.6), vy: rand(-2.4, 0.4),
+            size: rand(4, 7), color: i % 2 === 0 ? col("w") : col("W"),
+            life: rand(22, 42), gravity: 0.03, drag: 0.94, shape: "bubble"
+          });
+        }
+        for (let i = 0; i < 6; i++) {
+          spawnParticle({
+            x: impactX + rand(-10, 10), y: impactY - 6,
+            vx: rand(-1.6, 1.8), vy: rand(-2.2, -0.6),
+            size: 4, color: col("w"),
+            life: rand(34, 52), gravity: 0.04, shape: "feather"
+          });
+        }
+        break;
+      case "twang":
+        spawnRing(impactX, impactY, 34, col("p"), 3.2, 2);
+        spawnFloater("TWANG!", impactX, 44, col("P"), 1, 34);
+        for (let i = 0; i < 12; i++) {
+          spawnParticle({
+            x: impactX, y: impactY,
+            vx: rand(-3.8, 3.8), vy: rand(-3.4, 0.6),
+            size: rand(2, 4), color: i % 2 === 0 ? col("p") : col("y"),
+            life: rand(18, 32), gravity: 0.16, shape: "square"
+          });
+        }
+        break;
+      case "honk":
+        spawnRing(impactX, impactY, 38, col("r"), 3.0, 2);
+        spawnRing(impactX, impactY, 26, col("y"), 2.4, 2);
+        spawnFloater("HONK!", impactX, 38, col("y"), 2, 40);
+        for (let i = 0; i < 12; i++) {
+          spawnParticle({
+            x: impactX, y: impactY - 12,
+            vx: rand(-3.2, 3.2), vy: rand(-3.2, -0.4),
+            size: 4, color: i % 2 === 0 ? col("y") : col("r"),
+            life: rand(20, 36), gravity: 0.12, shape: "feather"
+          });
+        }
+        break;
+      case "boom":
+        addShake(7, 16);
+        scorched = true;
+        addDecal(impactX + rand(-10, 10), 28, 5, col("k"), col("D"));
+        spawnRing(impactX, impactY, 54, col("o"), 4.2, 3);
+        spawnRing(impactX, impactY, 36, col("Y"), 3.0, 2);
+        spawnFloater("KABOOM!", impactX, 40, col("y"), 1, 42);
+        for (let i = 0; i < 28; i++) {
+          const a = rand(0, Math.PI * 2);
+          const s = rand(1.4, 4.8);
+          spawnParticle({
+            x: impactX, y: impactY,
+            vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1.2,
+            size: rand(4, 7),
+            color: pick([col("Y"), col("y"), col("o"), col("r"), col("D")]),
+            life: rand(18, 38), gravity: 0.06, drag: 0.93, shape: "bubble"
+          });
+        }
+        break;
+      case "zap":
+        xrayTimer = Math.max(xrayTimer, 4);
+        addShake(4, 8);
+        spawnFloater("ZAP!", impactX, 42, col("E"), 1, 34);
+        lightning = { x: DUMMY_X, life: 10, seed: Math.random() * 100 };
+        for (let i = 0; i < 16; i++) {
+          spawnParticle({
+            x: impactX + rand(-10, 10), y: impactY + rand(-14, 14),
+            vx: rand(-4.2, 4.2), vy: rand(-4.0, 2.0),
+            size: rand(2, 4), color: i % 2 === 0 ? col("y") : col("E"),
+            life: rand(12, 22), gravity: 0.08, shape: "star"
+          });
+        }
+        break;
+      case "slip":
+        spawnFloater("WHOA!", impactX, 42, col("y"), 1, 36);
+        dummyAngVel += 0.24;
+        for (let i = 0; i < 6; i++) {
+          spawnParticle({
+            x: impactX + rand(-8, 8), y: impactY - 6,
+            vx: rand(-3.5, 3.8), vy: rand(-4.2, -1.6),
+            size: 5, color: col("y"), life: rand(28, 46),
+            gravity: 0.2, rot: rand(0, 6.28), vrot: rand(-0.4, 0.4), shape: "banana"
+          });
+        }
+        for (let i = 0; i < 8; i++) {
+          spawnParticle({
+            x: impactX, y: impactY - 12,
+            vx: rand(-2.8, 2.8), vy: rand(-3.0, -0.5),
+            size: 2, color: col("E"), life: rand(16, 26), gravity: 0.16, shape: "square"
+          });
+        }
+        break;
+      case "glitter":
+        spawnFloater("FAB!", impactX, 42, col("P"), 1, 38);
+        addDecal(impactX + rand(-16, 16), 20, 3, col("p"), col("Y"));
+        for (let i = 0; i < 22; i++) {
+          spawnParticle({
+            x: impactX + rand(-12, 12), y: impactY + rand(-16, 12),
+            vx: rand(-3.6, 3.6), vy: rand(-4.0, 0.8),
+            size: rand(3, 5),
+            color: pick([col("p"), col("P"), col("y"), col("Y"), col("E"), col("w")]),
+            life: rand(24, 48), gravity: 0.08, shape: "star"
+          });
+        }
+        break;
+      case "sticky":
+        addStickyBlob("sticky");
+        addStickyBlob("sticky");
+        addDecal(impactX + rand(-10, 14), 18, 4, col("p"), col("P"));
+        spawnFloater("SPLAT!", impactX, 44, col("P"), 1, 34);
+        for (let i = 0; i < 14; i++) {
+          spawnParticle({
+            x: impactX, y: impactY,
+            vx: rand(-3.0, 3.0), vy: rand(-2.8, 1.0),
+            size: rand(2, 5), color: i % 2 === 0 ? col("p") : col("P"),
+            life: rand(20, 36), gravity: 0.2, shape: "bubble"
+          });
+        }
+        break;
+      case "freeze":
+        if (!destroyed) frozen = true;
+        spawnRing(DUMMY_X, 82, 34, col("E"), 2.8, 2);
+        spawnFloater("BRRR!", impactX, 42, col("E"), 1, 38);
+        for (let i = 0; i < 18; i++) {
+          spawnParticle({
+            x: DUMMY_X + rand(-14, 14), y: 82 + rand(-22, 16),
+            vx: rand(-2.6, 2.6), vy: rand(-2.8, 0.6),
+            size: rand(2, 4), color: pick([col("w"), col("E"), col("e")]),
+            life: rand(22, 40), gravity: 0.1, shape: "shard"
+          });
+        }
+        break;
+      case "slime":
+        slimed = true;
+        activeFx.slime = 220;
+        addStickyBlob("slime");
+        addStickyBlob("slime");
+        addDecal(impactX + rand(-14, 18), 22, 4, col("f"), col("L"));
+        spawnFloater("GLORP!", impactX, 44, col("L"), 1, 36);
+        for (let i = 0; i < 16; i++) {
+          spawnParticle({
+            x: impactX, y: impactY,
+            vx: rand(-3.0, 3.0), vy: rand(-3.2, 0.6),
+            size: rand(3, 5), color: pick([col("l"), col("L"), col("f")]),
+            life: rand(22, 40), gravity: 0.2, shape: "bubble"
+          });
+        }
+        break;
+      case "laser":
+        spawnFloater("PEW!", impactX, 42, col("z"), 1, 34);
+        scorched = true;
+        for (let i = 0; i < 16; i++) {
+          spawnParticle({
+            x: impactX, y: impactY + rand(-6, 6),
+            vx: rand(-4.0, 4.0), vy: rand(-3.0, 2.2),
+            size: rand(2, 4), color: pick([col("z"), col("r"), col("w"), col("E")]),
+            life: rand(14, 26), gravity: 0.05, shape: "star"
+          });
+        }
+        break;
+      case "sonic":
+        spawnRing(impactX, impactY, 56, col("E"), 4.2, 2);
+        spawnRing(impactX, impactY, 38, col("u"), 3.2, 2);
+        spawnFloater("BWOOM!", impactX, 40, col("E"), 1, 38);
+        addShake(4, 10);
+        for (let i = 0; i < 14; i++) {
+          spawnParticle({
+            x: impactX, y: impactY,
+            vx: rand(-4.4, 4.4), vy: rand(-2.2, 2.2),
+            size: rand(2, 3), color: i % 2 === 0 ? col("E") : col("w"),
+            life: rand(16, 26), gravity: 0, shape: "square"
+          });
+        }
+        break;
+      case "void":
+        activeFx.void = 160;
+        spawnRing(DUMMY_X, 82, 48, col("v"), 2.8, 2);
+        spawnFloater("WARP!", impactX, 40, col("p"), 1, 38);
+        for (let i = 0; i < 20; i++) {
+          const a = rand(0, Math.PI * 2);
+          const dist = rand(24, 52);
+          spawnParticle({
+            x: DUMMY_X + Math.cos(a) * dist,
+            y: 82 + Math.sin(a) * dist,
+            vx: 0, vy: 0, size: rand(2, 4),
+            color: pick([col("v"), col("V"), col("p"), col("k")]),
+            life: rand(20, 36), gravity: 0, shape: "pull",
+            tx: DUMMY_X, ty: 82
+          });
+        }
+        break;
+      case "water":
+        addDecal(impactX + rand(-14, 16), 28, 4, col("u"), col("E"));
+        spawnFloater("SPLASH!", impactX, 42, col("E"), 1, 36);
+        for (let i = 0; i < 20; i++) {
+          spawnParticle({
+            x: impactX, y: impactY,
+            vx: rand(-3.6, 3.6), vy: rand(-4.2, -0.5),
+            size: rand(2, 4), color: pick([col("u"), col("e"), col("E"), col("w")]),
+            life: rand(20, 38), gravity: 0.24, shape: "bubble"
+          });
+        }
+        break;
+      case "whack":
+      default:
+        spawnRing(impactX, impactY, 28, col("y"), 3.4, 2);
+        spawnFloater("WHACK!", impactX, 44, col("Y"), 1, 32);
+        for (let i = 0; i < 14; i++) {
+          spawnParticle({
+            x: impactX, y: impactY,
+            vx: rand(-3.8, 3.8), vy: rand(-3.8, 1.0),
+            size: rand(2, 4), color: pick([col("w"), col("y"), col("Y"), col("b")]),
+            life: rand(14, 26), gravity: 0.16, shape: i % 3 === 0 ? "star" : "square"
+          });
+        }
+        break;
+    }
+  }
+
+  // ---- Elemental Mutation FX (all 8 mutations) ----
+  function triggerMutationFx(mutId) {
+    if (!mutId) return;
+    if (typeof SFX !== "undefined" && SFX.mutation) {
+      SFX.mutation(mutId);
+    }
+    switch (mutId) {
+      case "fizzy":
+        activeFx.fizzy = 220;
+        for (let i = 0; i < 18; i++) {
+          spawnParticle({
+            x: DUMMY_X + rand(-20, 20), y: rand(68, 120),
+            vx: rand(-1.4, 1.4), vy: rand(-2.8, -1.0),
+            size: rand(3, 6), color: i % 2 === 0 ? col("E") : col("w"),
+            life: rand(24, 48), gravity: -0.05, drag: 0.96, shape: "ringdot"
+          });
+        }
+        break;
+      case "slime":
+        slimed = true;
+        activeFx.slime = 260;
+        addStickyBlob("slime");
+        addStickyBlob("slime");
+        addDecal(DUMMY_X + rand(-16, 16), 24, 4, col("f"), col("L"));
+        break;
+      case "frost":
+        if (!destroyed) frozen = true;
+        for (let i = 0; i < 12; i++) {
+          spawnParticle({
+            x: DUMMY_X + rand(-16, 16), y: rand(56, 114),
+            vx: rand(-2.0, 2.0), vy: rand(-2.0, 0.5),
+            size: rand(2, 4), color: i % 2 === 0 ? col("E") : col("w"),
+            life: rand(20, 36), gravity: 0.08, shape: "shard"
+          });
+        }
+        break;
+      case "inferno":
+        scorched = true;
+        activeFx.inferno = 240;
+        addDecal(DUMMY_X + rand(-14, 14), 30, 5, col("k"), col("n"));
+        for (let i = 0; i < 16; i++) {
+          spawnParticle({
+            x: DUMMY_X + rand(-16, 16), y: rand(64, 116),
+            vx: rand(-1.6, 1.6), vy: rand(-3.0, -1.2),
+            size: rand(3, 5), color: pick([col("r"), col("o"), col("y"), col("Y")]),
+            life: rand(18, 34), gravity: -0.08, shape: "square"
+          });
+        }
+        break;
+      case "volt":
+        xrayTimer = 6; // Exact 6-frame pixel X-ray skeleton flash!
+        lightning = { x: DUMMY_X, life: 12, seed: Math.random() * 100 };
+        addShake(5, 10);
+        for (let i = 0; i < 14; i++) {
+          spawnParticle({
+            x: DUMMY_X + rand(-12, 12), y: rand(54, 106),
+            vx: rand(-4.0, 4.0), vy: rand(-3.5, 2.0),
+            size: rand(2, 4), color: pick([col("E"), col("y"), col("w")]),
+            life: rand(12, 22), gravity: 0.06, shape: "star"
+          });
+        }
+        break;
+      case "void":
+        activeFx.void = 220;
+        spawnRing(DUMMY_X, 82, 54, col("v"), 2.4, 2);
+        for (let i = 0; i < 18; i++) {
+          const a = rand(0, Math.PI * 2);
+          const dist = rand(26, 54);
+          spawnParticle({
+            x: DUMMY_X + Math.cos(a) * dist,
+            y: 82 + Math.sin(a) * dist,
+            size: rand(2, 4),
+            color: pick([col("V"), col("v"), col("p"), col("k")]),
+            life: rand(22, 40), gravity: 0, shape: "pull",
+            tx: DUMMY_X, ty: 82
+          });
+        }
+        break;
+      case "disco":
+        discoTimer = 150;
+        for (let i = 0; i < 8; i++) {
+          spawnParticle({
+            x: DUMMY_X + rand(-18, 18), y: rand(48, 86),
+            vx: rand(-1.2, 1.2), vy: rand(-2.0, -0.8),
+            size: 4, color: pick([col("z"), col("y"), col("e"), col("L"), col("p")]),
+            life: rand(34, 58), gravity: -0.02, shape: "note"
+          });
+        }
+        break;
+      case "cosmic":
+        comet = {
+          x: 68, y: -12,
+          tx: DUMMY_X, ty: 78,
+          t: 0, dur: 12,
+          hitDone: false
+        };
+        break;
+      default:
+        break;
+    }
+  }
+
+  // ---- Zero-Damage Comedy Hit ----
+  function triggerComfyHit() {
+    comfyTimer = 115;
+    dummyPushX = 4;
+    dummyAngVel = 0.06;
+    dummySquashX = 1.08;
+    dummySquashY = 0.93;
+    if (typeof SFX !== "undefined" && SFX.comfy) SFX.comfy();
+    spawnFloater("COMFY!", DUMMY_X, 38, col("P"), 1, 46);
+    spawnFloater("0 DMG", DUMMY_X, 50, col("w"), 1, 44);
+    for (let i = 0; i < 7; i++) {
+      spawnParticle({
+        x: DUMMY_X + rand(-16, 16), y: rand(56, 86),
+        vx: rand(-0.9, 0.9), vy: rand(-1.3, -0.5),
+        size: rand(3, 5), color: i % 2 === 0 ? col("p") : col("P"),
+        life: rand(38, 62), gravity: -0.015, drag: 0.98, shape: "heart"
+      });
+    }
+    for (let i = 0; i < 3; i++) {
+      spawnParticle({
+        x: DUMMY_X + rand(6, 18), y: rand(44, 62) - i * 8,
+        vx: rand(0.15, 0.4), vy: rand(-0.6, -0.35),
+        size: i === 0 ? 1 : 2, color: col("E"),
+        life: rand(46, 72), gravity: -0.005, drag: 0.99, shape: "z"
+      });
+    }
+    // Soft pillow feathers
+    for (let i = 0; i < 6; i++) {
+      spawnParticle({
+        x: DUMMY_X - 10 + rand(-4, 6), y: 78 + rand(-8, 8),
+        vx: rand(-1.4, 1.0), vy: rand(-1.6, -0.3),
+        size: 4, color: col("w"),
+        life: rand(26, 44), gravity: 0.03, shape: "feather"
+      });
+    }
+    notifyStatus();
+  }
+
+  // ---- Resolve Impact ----
+  function resolveImpact(atk) {
+    if (!atk || atk.impacted) return;
+    atk.impacted = true;
+    const w = atk.weapon || weapon;
+    const dmg = getWeaponDamage(w);
+    const eff = getEffectKind(w);
+    const mut = getMutId(w);
+    const ix = DUMMY_X - 6;
+    const iy = 80;
+
+    if (dmg === 0) {
+      hits += 1;
+      triggerComfyHit();
+      return;
+    }
+
+    // Shatter existing ice cube BEFORE applying new effect/frost!
+    const wasFrozen = frozen;
+    if (wasFrozen) {
+      shatterIce();
+    }
+
+    hits += 1;
+    combo += 1;
+    comboPop = 14;
+    lastDmg = dmg;
+    const prevHp = hp;
+    hp = Math.max(0, hp - dmg);
+
+    flashTimer = 3;
+    dummyPushX = clamp(5 + dmg * 0.14, 5, 18);
+    dummyAngVel = clamp(0.12 + dmg * 0.004, 0.12, 0.48);
+    dummySquashX = 0.84;
+    dummySquashY = 1.15;
+    addShake(clamp(2 + dmg * 0.05, 2, 7), clamp(6 + Math.floor(dmg * 0.08), 6, 14));
+    hitstop = Math.max(hitstop, dmg >= 60 ? 4 : 3);
+
+    if (typeof SFX !== "undefined" && SFX.effect) {
+      SFX.effect(eff);
+    }
+    triggerEffectBurst(eff, ix, iy);
+    if (mut) {
+      // Avoid instantly re-freezing on the exact shatter frame unless it didn't destroy
+      if (mut === "frost" && wasFrozen && hp > 0) {
+        triggerMutationFx("frost");
+      } else if (mut !== "frost") {
+        triggerMutationFx(mut);
+      } else if (hp > 0) {
+        triggerMutationFx("frost");
+      }
+    }
+
+    const dmgColor = dmg >= 80 ? col("y") : dmg >= 40 ? col("o") : col("w");
+    spawnFloater("-" + dmg + (dmg >= 100 ? "!" : ""), DUMMY_X + rand(-8, 8), 58, dmgColor, dmg >= 70 ? 2 : 1, 46);
+
+    if (prevHp > 0 && hp === 0) {
+      const isOverkill = (hits === 1 && lastDmg >= 100);
+      triggerDestruction(isOverkill);
+    } else {
+      // Stage transition callout!
+      const stPrev = computeStage(prevHp, maxHp);
+      const stNow = computeStage(hp, maxHp);
+      if (stNow.idx > stPrev.idx) {
+        spawnFloater(stNow.idx === 3 ? "CRACK!" : "OUCH!", DUMMY_X, 34, col("r"), 1, 42);
+        // Scatter a couple straw tufts
+        for (let i = 0; i < 8; i++) {
+          spawnParticle({
+            x: DUMMY_X + rand(-10, 10), y: rand(68, 96),
+            vx: rand(-3.0, 3.0), vy: rand(-3.2, -0.5),
+            size: 3, color: i % 2 === 0 ? col("y") : col("b"),
+            life: rand(22, 38), gravity: 0.16, shape: "wood"
+          });
+        }
+      }
+    }
+    notifyStatus();
+  }
+
+  // ---- Start Choreographed Attack ----
+  function startAttack(wOverride) {
+    if (wOverride) weapon = wOverride;
+    if (!weapon) return;
+
+    if (autoHitTimer) {
+      clearTimeout(autoHitTimer);
+      autoHitTimer = null;
+    }
+
+    // If previous attack hasn't landed yet, resolve it cleanly first!
+    if (attack && !attack.impacted) {
+      resolveImpact(attack);
+    }
+
+    // Auto-respawn fresh dummy if obliterated!
+    if (destroyed) {
+      resetDummyState(true, true);
+    }
+
+    const type = getAttackAnim(weapon);
+    attack = {
+      type: type,
+      weapon: weapon,
+      t: 0,
+      dur: type === "beam" ? 36 : type === "drop" ? 36 : type === "spin" ? 34 : type === "shoot" ? 26 : 26,
+      impacted: false,
+      projX: WEAP_HOME_X + 20,
+      projY: WEAP_HOME_Y - 2,
+      projKind: getProjectileKind(weapon),
+      payloadKind: getPayloadKind(weapon),
+      payloadY: -34,
+      beamTick: 0
+    };
+  }
+
+  // ---- Update Simulation ----
+  function update() {
+    tick++;
+    if (comboPop > 0) comboPop--;
+    if (destroyFlash > 0) destroyFlash--;
+    if (shakeTimer > 0) {
+      shakeTimer--;
+      if (shakeTimer === 0) shakeMag = 0;
+    }
+
+    // Smooth HP drain bar
+    if (displayHp > hp) {
+      displayHp = Math.max(hp, displayHp - Math.max(0.8, (displayHp - hp) * 0.14));
+    } else if (displayHp < hp) {
+      displayHp = hp;
+    }
+
+    // Hitstop freeze frame (keeps flash/shake readable while pausing motion!)
+    if (hitstop > 0) {
+      hitstop--;
+      if (flashTimer > 0 && hitstop % 2 === 0) flashTimer--;
+      return;
+    }
+
+    if (flashTimer > 0) flashTimer--;
+    if (xrayTimer > 0) xrayTimer--;
+    if (comfyTimer > 0) comfyTimer--;
+    if (discoTimer > 0) discoTimer--;
+    if (respawnBounce > 0) {
+      respawnBounce = Math.max(0, respawnBounce - 0.045);
+    }
+
+    // Dummy spring physics
+    dummyAngVel += (-dummyAngle * 0.22);
+    dummyAngVel *= 0.78;
+    dummyAngle += dummyAngVel;
+    dummyPushX *= 0.80;
+    dummySquashX += (1 - dummySquashX) * 0.22;
+    dummySquashY += (1 - dummySquashY) * 0.22;
+
+    // Active elemental ambient effects
+    if (activeFx.fizzy > 0) {
+      activeFx.fizzy--;
+      if (tick % 4 === 0 && !destroyed) {
+        spawnParticle({
+          x: DUMMY_X + rand(-18, 18), y: rand(70, 120),
+          vx: rand(-0.4, 0.4), vy: rand(-1.5, -0.7),
+          size: rand(2, 5), color: Math.random() < 0.5 ? col("E") : col("w"),
+          life: rand(18, 34), gravity: -0.02, drag: 0.99, shape: "ringdot"
+        });
+      }
+    }
+    if (activeFx.slime > 0) {
+      activeFx.slime--;
+      if (tick % 10 === 0 && !destroyed) {
+        spawnParticle({
+          x: DUMMY_X + rand(-12, 12), y: rand(68, 102),
+          vx: 0, vy: rand(0.3, 0.8),
+          size: rand(2, 3), color: Math.random() < 0.5 ? col("l") : col("L"),
+          life: rand(20, 32), gravity: 0.14, shape: "bubble"
+        });
+      }
+    }
+    if (activeFx.inferno > 0) {
+      activeFx.inferno--;
+      if (tick % 2 === 0 && !destroyed) {
+        spawnParticle({
+          x: DUMMY_X + rand(-14, 14), y: rand(62, 114),
+          vx: rand(-0.6, 0.6), vy: rand(-2.1, -0.9),
+          size: rand(3, 5), color: pick([col("r"), col("o"), col("y"), col("Y")]),
+          life: rand(12, 22), gravity: -0.05, shape: "square"
+        });
+      }
+    }
+    if (activeFx.void > 0) {
+      activeFx.void--;
+      if (tick % 3 === 0) {
+        const a = rand(0, Math.PI * 2);
+        const dist = rand(26, 46);
+        spawnParticle({
+          x: DUMMY_X + Math.cos(a) * dist,
+          y: 84 + Math.sin(a) * dist,
+          size: rand(2, 3), color: pick([col("v"), col("V"), col("p")]),
+          life: 18, gravity: 0, shape: "pull", tx: DUMMY_X, ty: 84
+        });
+      }
+    }
+
+    // Persistent smoking stump wisps when destroyed
+    if (destroyed && tick % 6 === 0) {
+      spawnParticle({
+        x: DUMMY_X + rand(-4, 4), y: DUMMY_BASE_Y - 14,
+        vx: rand(-0.25, 0.35), vy: rand(-0.9, -0.45),
+        size: rand(3, 6), color: Math.random() < 0.5 ? col("g") : col("s"),
+        life: rand(28, 48), gravity: -0.015, drag: 0.99, shape: "bubble"
+      });
+    }
+
+    // Disco floating notes
+    if (discoTimer > 0 && tick % 12 === 0 && !destroyed) {
+      spawnParticle({
+        x: DUMMY_X + rand(-20, 20), y: rand(44, 72),
+        vx: rand(-0.5, 0.5), vy: rand(-1.1, -0.5),
+        size: 4, color: pick([col("z"), col("y"), col("e"), col("L")]),
+        life: rand(32, 48), gravity: -0.01, shape: "note"
+      });
+    }
+
+    // Lightning decay
+    if (lightning) {
+      lightning.life--;
+      if (lightning.life <= 0) lightning = null;
+    }
+
+    // Falling Cosmic Comet
+    if (comet) {
+      comet.t++;
+      const p = clamp(comet.t / comet.dur, 0, 1);
+      const curX = 68 + (comet.tx - 68) * p;
+      const curY = -14 + (comet.ty + 14) * p;
+      comet.x = curX;
+      comet.y = curY;
+      for (let i = 0; i < 2; i++) {
+        spawnParticle({
+          x: curX + rand(-4, 4), y: curY + rand(-4, 4),
+          vx: rand(-1.4, -0.3), vy: rand(-1.4, -0.3),
+          size: rand(3, 5), color: pick([col("y"), col("Y"), col("z"), col("E")]),
+          life: rand(12, 22), gravity: 0, shape: i === 0 ? "star" : "square"
+        });
+      }
+      if (p >= 1 && !comet.hitDone) {
+        comet.hitDone = true;
+        spawnRing(comet.tx, comet.ty, 66, col("y"), 5.0, 3);
+        spawnRing(comet.tx, comet.ty, 46, col("w"), 3.6, 2);
+        addShake(6, 14);
+        for (let i = 0; i < 24; i++) {
+          const a = (i / 24) * Math.PI * 2;
+          const sp = rand(2.2, 5.2);
+          spawnParticle({
+            x: comet.tx, y: comet.ty,
+            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+            size: rand(3, 5), color: pick([col("Y"), col("y"), col("z"), col("E"), col("w")]),
+            life: rand(22, 38), gravity: 0.04, shape: "star"
+          });
+        }
+        comet = null;
+      }
+    }
+
+    // Active attack choreography
+    if (attack) {
+      attack.t++;
+      if (attack.type === "swing") {
+        if (attack.t === 13) resolveImpact(attack);
+      } else if (attack.type === "shoot") {
+        if (attack.t >= 6 && attack.t <= 15) {
+          const p = (attack.t - 6) / 9;
+          attack.projX = (WEAP_HOME_X + 18) + (DUMMY_X - 10 - (WEAP_HOME_X + 18)) * p;
+          attack.projY = (WEAP_HOME_Y - 2) + Math.sin(p * Math.PI) * (attack.projKind === "banana" || attack.projKind === "rock" ? -16 : -3);
+          if (attack.t % 2 === 0) {
+            spawnParticle({
+              x: attack.projX - 4, y: attack.projY,
+              vx: rand(-0.6, 0.2), vy: rand(-0.5, 0.5),
+              size: 2, color: attack.projKind === "laser" ? col("z") : attack.projKind === "slime" ? col("l") : col("W"),
+              life: 10, gravity: 0, shape: "square"
+            });
+          }
+        }
+        if (attack.t === 15) resolveImpact(attack);
+      } else if (attack.type === "spin") {
+        if (attack.t === 18) resolveImpact(attack);
+      } else if (attack.type === "beam") {
+        if (attack.t === 10) resolveImpact(attack);
+        if (attack.t >= 10 && attack.t <= 26) {
+          // Sustained beam keeps pushing & vibrating the dummy!
+          dummyPushX = Math.max(dummyPushX, 8 + Math.sin(attack.t * 1.9) * 3);
+          dummyAngle = Math.max(dummyAngle, 0.14 + Math.sin(attack.t * 2.4) * 0.05);
+          if (attack.t % 2 === 0) {
+            const bCols = getBeamColors(getEffectKind(attack.weapon), getMutId(attack.weapon));
+            spawnParticle({
+              x: DUMMY_X - 8, y: 80 + rand(-10, 10),
+              vx: rand(-2.5, 3.2), vy: rand(-2.6, 2.2),
+              size: rand(2, 4), color: pick(bCols),
+              life: rand(10, 18), gravity: 0.06, shape: "square"
+            });
+          }
+        }
+      } else if (attack.type === "drop") {
+        if (attack.t >= 11 && attack.t <= 20) {
+          const p = (attack.t - 11) / 9;
+          const eased = p * p;
+          attack.payloadY = -36 + (96 + 36) * eased;
+        }
+        if (attack.t === 20) {
+          resolveImpact(attack);
+          dummySquashX = 1.24;
+          dummySquashY = 0.72;
+          addShake(6, 12);
+          spawnRing(DUMMY_X, 114, 48, col("y"), 3.8, 2);
+        }
+      }
+
+      if (attack.t >= attack.dur) {
+        attack = null;
+      }
+    }
+
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life--;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      if (p.shape === "pull") {
+        p.x += (p.tx - p.x) * 0.18;
+        p.y += (p.ty - p.y) * 0.18;
+      } else {
+        p.vy += p.gravity;
+        p.vx *= p.drag;
+        p.vy *= p.drag;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y > FLOOR_Y + 14 && p.gravity > 0.1 && (p.shape === "wood" || p.shape === "square" || p.shape === "shard")) {
+          p.y = FLOOR_Y + 14;
+          p.vy = -p.vy * 0.35;
+          p.vx *= 0.65;
+        }
+      }
+    }
+
+    // Update expanding rings
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const r = rings[i];
+      r.r += r.speed;
+      r.life = 1 - r.r / r.maxR;
+      if (r.r >= r.maxR) rings.splice(i, 1);
+    }
+
+    // Update floating text
+    for (let i = floaters.length - 1; i >= 0; i--) {
+      const f = floaters[i];
+      f.life--;
+      f.y += f.vy;
+      f.vy *= 0.94;
+      if (f.life <= 0) floaters.splice(i, 1);
+    }
+  }
+
+  // ---- Drawing: Dojo Background ----
+  function drawBackground() {
+    // Upper stone/timber dojo wall
+    px(ctx, 0, 0, CW, FLOOR_Y, "#261f33");
+    // Subtle lighter center wall panel
+    px(ctx, 18, 24, CW - 36, FLOOR_Y - 24, "#302740");
+    // Brick masonry texture rows
+    for (let row = 0; row < 6; row++) {
+      const by = 28 + row * 16;
+      px(ctx, 18, by, CW - 36, 1, "#211a2d");
+      const offset = (row % 2) * 18;
+      for (let bx = 24 + offset; bx < CW - 20; bx += 36) {
+        px(ctx, bx, by, 1, 16, "#211a2d");
+      }
+    }
+    // Back timber pillars
+    px(ctx, 8, 22, 10, FLOOR_Y - 22, col("n", "#6e3d1c"));
+    px(ctx, 10, 22, 3, FLOOR_Y - 22, col("c", "#8f563b"));
+    px(ctx, CW - 18, 22, 10, FLOOR_Y - 22, col("n", "#6e3d1c"));
+    px(ctx, CW - 16, 22, 3, FLOOR_Y - 22, col("c", "#8f563b"));
+
+    // Cozy hanging dojo banner / weapon rack accent
+    px(ctx, 118, 30, 44, 24, col("k"));
+    px(ctx, 120, 32, 40, 20, col("m"));
+    px(ctx, 122, 34, 36, 16, col("r"));
+    px(ctx, 124, 36, 32, 12, "#3a1625");
+    // Tiny crossed swords icon in banner
+    px(ctx, 134, 39, 12, 2, col("s"));
+    px(ctx, 139, 37, 2, 10, col("y"));
+    px(ctx, 116, 28, 48, 3, col("b"));
+    px(ctx, 116, 28, 48, 1, col("t"));
+
+    // Subtle left & right hanging paper lanterns
+    const lGlow = Math.sin(tick * 0.08) > 0 ? col("Y") : col("y");
+    px(ctx, 32, 24, 1, 8, col("k"));
+    px(ctx, 27, 32, 11, 11, col("k"));
+    px(ctx, 28, 33, 9, 9, col("o"));
+    px(ctx, 30, 35, 5, 5, lGlow);
+    px(ctx, CW - 33, 24, 1, 8, col("k"));
+    px(ctx, CW - 38, 32, 11, 11, col("k"));
+    px(ctx, CW - 37, 33, 9, 9, col("o"));
+    px(ctx, CW - 35, 35, 5, 5, lGlow);
+
+    // Baseboard shadow trim
+    px(ctx, 0, FLOOR_Y - 3, CW, 3, col("k"));
+
+    // Wooden dojo floor planks
+    px(ctx, 0, FLOOR_Y, CW, CH - FLOOR_Y, "#4c3224");
+    px(ctx, 0, FLOOR_Y, CW, 2, col("c"));
+    px(ctx, 0, FLOOR_Y + 9, CW, 1, "#332018");
+    px(ctx, 0, FLOOR_Y + 20, CW, 1, "#332018");
+    // Perspective plank lines
+    for (let i = -2; i <= 7; i++) {
+      const topX = i * 40 + 10;
+      ctx.strokeStyle = "#332018";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(topX, FLOOR_Y);
+      ctx.lineTo(topX + (topX - CW / 2) * 0.35, CH);
+      ctx.stroke();
+    }
+
+    // Disco sweeping laser beams!
+    if (discoTimer > 0) {
+      const dCols = [col("z"), col("y"), col("e"), col("L"), col("p"), col("o")];
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      for (let i = 0; i < 4; i++) {
+        const bx = 40 + i * 68;
+        const sweep = Math.sin(tick * 0.14 + i * 1.4) * 75;
+        ctx.fillStyle = dCols[(i + Math.floor(tick / 6)) % dCols.length];
+        ctx.beginPath();
+        ctx.moveTo(bx - 5, 22);
+        ctx.lineTo(bx + 5, 22);
+        ctx.lineTo(bx + sweep + 26, CH);
+        ctx.lineTo(bx + sweep - 26, CH);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+      // Disco ball drop from ceiling
+      const dbx = 140;
+      px(ctx, dbx, 22, 1, 10, col("s"));
+      px(ctx, dbx - 7, 32, 15, 13, col("k"));
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 4; c++) {
+          px(ctx, dbx - 6 + c * 3, 33 + r * 4, 3, 3, (r + c + Math.floor(tick / 4)) % 2 === 0 ? col("w") : col("E"));
+        }
+      }
+    }
+
+    // Void gravity background swirl
+    if (activeFx.void > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.45, activeFx.void / 200);
+      drawEllipse(ctx, DUMMY_X, 84, 52 + Math.sin(tick * 0.16) * 5, 42 + Math.cos(tick * 0.16) * 4, col("V"));
+      drawEllipse(ctx, DUMMY_X, 84, 32 + Math.cos(tick * 0.2) * 4, 26, col("k"));
+      ctx.restore();
+      // Rotating void arcs
+      ctx.strokeStyle = col("v");
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const a0 = tick * 0.1 + i * 2.09;
+        ctx.beginPath();
+        ctx.arc(DUMMY_X, 84, 28 + i * 9, a0, a0 + 1.4);
+        ctx.stroke();
+      }
+    }
+
+    // Persistent ground decals (scorch, ink, slime, water, glitter)
+    for (let i = 0; i < decals.length; i++) {
+      const d = decals[i];
+      drawEllipse(ctx, d.x, d.y, d.w / 2, d.h / 2, d.color);
+      if (d.hi) {
+        drawEllipse(ctx, d.x - 2, d.y - 1, Math.max(2, d.w / 5), Math.max(1, d.h / 4), d.hi);
+      }
+    }
+  }
+
+  // ---- Drawing: Smoking Broken Stump + Wreckage ----
+  function drawObliteratedStump() {
+    // Ground contact shadow
+    drawEllipse(ctx, DUMMY_X, DUMMY_BASE_Y + 3, 24, 5, "rgba(18,13,29,0.55)");
+
+    // Fallen debris around stump
+    for (let i = 0; i < stumpDebris.length; i++) {
+      const d = stumpDebris[i];
+      ctx.save();
+      ctx.translate(Math.round(d.x), Math.round(d.y));
+      ctx.rotate(d.rot);
+      if (d.kind === "arm") {
+        px(ctx, -12, -3, 24, 6, col("k"));
+        px(ctx, -11, -2, 22, 4, col("b"));
+        px(ctx, -11, -2, 22, 1, col("t"));
+      } else if (d.kind === "bullseye") {
+        px(ctx, -6, -5, 12, 10, col("k"));
+        px(ctx, -5, -4, 10, 8, col("w"));
+        px(ctx, -3, -2, 6, 4, col("r"));
+        px(ctx, -1, -1, 2, 2, col("w"));
+      } else if (d.kind === "head") {
+        px(ctx, -7, -6, 14, 12, col("k"));
+        px(ctx, -6, -5, 12, 10, col("t"));
+        px(ctx, -5, -1, 4, 4, col("T"));
+        // Tiny knocked-out X_X eyes on fallen head
+        px(ctx, -4, -3, 1, 1, col("k"));
+        px(ctx, -2, -1, 1, 1, col("k"));
+        px(ctx, -4, -1, 1, 1, col("k"));
+        px(ctx, -2, -3, 1, 1, col("k"));
+        px(ctx, 2, -2, 2, 2, col("k"));
+      } else if (d.kind === "splinter") {
+        px(ctx, -5, -1, 10, 3, col("n"));
+        px(ctx, -4, 0, 8, 1, col("b"));
+      } else if (d.kind === "straw") {
+        px(ctx, -4, 0, 8, 2, col("y"));
+        px(ctx, -2, -1, 4, 2, col("Y"));
+      }
+      ctx.restore();
+    }
+
+    // Wooden cross stand base
+    px(ctx, DUMMY_X - 20, DUMMY_BASE_Y - 2, 40, 7, col("k"));
+    px(ctx, DUMMY_X - 19, DUMMY_BASE_Y - 1, 38, 5, col("n"));
+    px(ctx, DUMMY_X - 18, DUMMY_BASE_Y - 1, 36, 2, col("b"));
+
+    // Jagged broken smoking wooden stump
+    px(ctx, DUMMY_X - 6, DUMMY_BASE_Y - 15, 12, 16, col("k"));
+    px(ctx, DUMMY_X - 5, DUMMY_BASE_Y - 14, 10, 14, col("n"));
+    px(ctx, DUMMY_X - 4, DUMMY_BASE_Y - 14, 4, 13, col("b"));
+    // Jagged teeth on top of stump
+    px(ctx, DUMMY_X - 5, DUMMY_BASE_Y - 17, 3, 4, col("k"));
+    px(ctx, DUMMY_X - 4, DUMMY_BASE_Y - 16, 2, 3, col("t"));
+    px(ctx, DUMMY_X + 2, DUMMY_BASE_Y - 18, 3, 5, col("k"));
+    px(ctx, DUMMY_X + 2, DUMMY_BASE_Y - 17, 2, 4, col("b"));
+    // Charred scorch tip
+    px(ctx, DUMMY_X - 4, DUMMY_BASE_Y - 14, 8, 3, col("D"));
+    // Tiny ember flicker
+    if (tick % 10 < 5) {
+      px(ctx, DUMMY_X - 1, DUMMY_BASE_Y - 14, 2, 2, col("o"));
+    }
+  }
+
+  // ---- Drawing: Target Dummy (4 living stages + X-ray + comfy + frost) ----
+  function drawDummy() {
+    if (destroyed) {
+      drawObliteratedStump();
+      return;
+    }
+
+    const st = computeStage(hp, maxHp).idx;
+    const isXray = xrayTimer > 0;
+    const isFlash = flashTimer > 0 && !isXray;
+    const isComfy = comfyTimer > 0;
+    const isDisco = discoTimer > 0;
+
+    // Ground contact shadow
+    drawEllipse(ctx, DUMMY_X + dummyPushX * 0.4, DUMMY_BASE_Y + 3, 22, 5, "rgba(18,13,29,0.55)");
+
+    // Respawn elastic pop-up bounce
+    let bScaleX = 1;
+    let bScaleY = 1;
+    let bOffsetY = 0;
+    if (respawnBounce > 0) {
+      const p = 1 - respawnBounce;
+      const spring = Math.sin(p * Math.PI * 3.5) * respawnBounce;
+      bScaleY = 1 + spring * 0.42;
+      bScaleX = 1 - spring * 0.25;
+      bOffsetY = -Math.max(0, Math.sin(p * Math.PI) * 18 * respawnBounce);
+    }
+
+    // Idle sway / Disco groove / Stage 3 frantic wobble!
+    let sway = Math.sin(tick * 0.06) * 0.03;
+    let grooveX = 0;
+    if (isDisco) {
+      grooveX = Math.sin(tick * 0.25) * 6;
+      sway = Math.sin(tick * 0.25) * 0.14;
+    } else if (st === 3) {
+      // Leaning heavily & trembling anxiously!
+      sway = 0.24 + Math.sin(tick * 0.36) * 0.045;
+    } else if (st === 2) {
+      sway = 0.07 + Math.sin(tick * 0.10) * 0.04;
+    }
+
+    const baseX = Math.round(DUMMY_X + dummyPushX + grooveX);
+    const baseY = Math.round(DUMMY_BASE_Y + bOffsetY);
+
+    // Draw wooden stand base un-tilted
+    px(ctx, baseX - 20, DUMMY_BASE_Y - 2, 40, 7, col("k"));
+    px(ctx, baseX - 19, DUMMY_BASE_Y - 1, 38, 5, isXray ? col("D") : col("n"));
+    px(ctx, baseX - 18, DUMMY_BASE_Y - 1, 36, 2, isXray ? col("d") : col("b"));
+
+    // Fallen snapped arm on floor for BATTERED & THREAD stages!
+    if (st >= 2) {
+      ctx.save();
+      ctx.translate(baseX + 26, DUMMY_BASE_Y + 2);
+      ctx.rotate(0.18);
+      px(ctx, -9, -3, 18, 6, col("k"));
+      px(ctx, -8, -2, 16, 4, col("b"));
+      px(ctx, -8, -2, 16, 1, col("t"));
+      ctx.restore();
+    }
+
+    // Drop target warning shadow & reticle for "drop" attack before plunge
+    if (attack && attack.type === "drop" && attack.t < 20) {
+      const warnScale = clamp(attack.t / 18, 0.2, 1.0);
+      ctx.save();
+      ctx.globalAlpha = 0.45 + warnScale * 0.35;
+      drawEllipse(ctx, DUMMY_X, DUMMY_BASE_Y + 2, 24 * warnScale, 6 * warnScale, col("k"));
+      ctx.restore();
+      if (attack.t % 4 < 2) {
+        drawOutlinedText(ctx, "!", DUMMY_X, 28, 2, col("r"), col("k"), "center");
+      }
+    }
+
+    ctx.save();
+    ctx.translate(baseX, baseY);
+    ctx.scale(dummySquashX * bScaleX, dummySquashY * bScaleY);
+    ctx.rotate(sway + dummyAngle);
+
+    // Colors (normal vs white flash vs volt X-ray!)
+    const woodDark = isFlash ? col("w") : isXray ? col("k") : col("n");
+    const woodMid = isFlash ? col("w") : isXray ? col("i") : col("b");
+    const burlap = isFlash ? col("w") : isXray ? col("k") : scorched ? col("c") : col("t");
+    const burlapShade = isFlash ? col("w") : isXray ? col("k") : scorched ? col("n") : col("T");
+    const outline = isXray ? col("E") : col("k");
+
+    // 1. Vertical wooden post (cracked at st=1, half-snapped at st=3)
+    px(ctx, -4, -36, 8, 36, outline);
+    px(ctx, -3, -35, 6, 35, woodDark);
+    px(ctx, -2, -35, 3, 34, woodMid);
+    if (st >= 1 && !isFlash && !isXray) {
+      // Hairline crack on post
+      px(ctx, -2, -16, 2, 1, col("k"));
+      px(ctx, 0, -15, 2, 1, col("k"));
+      px(ctx, -1, -14, 2, 1, col("k"));
+      px(ctx, 1, -13, 1, 2, col("k"));
+    }
+    if (st === 3 && !isFlash && !isXray) {
+      // Huge jagged notch where post is almost snapped in half!
+      px(ctx, 0, -18, 4, 5, "#302740");
+      px(ctx, -2, -16, 3, 3, col("t")); // splinter fiber holding on
+    }
+
+    // 2. Crossbar arms
+    // Left arm always attached
+    px(ctx, -24, -49, 20, 7, outline);
+    px(ctx, -23, -48, 19, 5, woodDark);
+    px(ctx, -23, -48, 19, 2, woodMid);
+    // Left burlap hand cuff
+    px(ctx, -27, -51, 5, 11, outline);
+    px(ctx, -26, -50, 3, 9, burlap);
+
+    // Right arm attached only on PRISTINE & SCUFFED; snapped stub on BATTERED & THREAD!
+    if (st < 2) {
+      px(ctx, 4, -49, 20, 7, outline);
+      px(ctx, 4, -48, 19, 5, woodDark);
+      px(ctx, 4, -48, 19, 2, woodMid);
+      px(ctx, 22, -51, 5, 11, outline);
+      px(ctx, 23, -50, 3, 9, burlap);
+    } else {
+      // Splintered stub!
+      px(ctx, 10, -49, 9, 7, outline);
+      px(ctx, 10, -48, 7, 5, woodDark);
+      px(ctx, 16, -48, 3, 2, isXray ? col("E") : col("t"));
+      px(ctx, 15, -45, 2, 2, isXray ? col("E") : col("b"));
+    }
+
+    // 3. Burlap torso sack
+    px(ctx, -14, -56, 28, 34, outline);
+    px(ctx, -13, -55, 26, 32, burlap);
+    px(ctx, 6, -55, 7, 32, burlapShade);
+    // Waist rope tie
+    px(ctx, -14, -29, 28, 3, isFlash ? col("w") : isXray ? col("E") : col("n"));
+    px(ctx, -13, -28, 26, 1, isFlash ? col("w") : isXray ? col("w") : col("y"));
+
+    // X-Ray skeleton inside torso!
+    if (isXray) {
+      // Glowing spine & ribs
+      px(ctx, -1, -55, 2, 31, col("w"));
+      for (let r = 0; r < 4; r++) {
+        const ry = -50 + r * 5;
+        px(ctx, -8, ry, 16, 2, col("w"));
+        px(ctx, -9, ry + 1, 2, 2, col("E"));
+        px(ctx, 7, ry + 1, 2, 2, col("E"));
+      }
+      // Wooden post core inside lower half
+      px(ctx, -2, -22, 4, 20, col("E"));
+    } else if (!isFlash) {
+      // Iconic Red & White concentric Bullseye on chest!
+      const bullOffY = st === 3 ? 3 : 0;
+      ctx.save();
+      if (st === 3) ctx.rotate(0.14);
+      drawEllipse(ctx, -1, -41 + bullOffY, 9, 9, col("k"));
+      drawEllipse(ctx, -1, -41 + bullOffY, 8, 8, col("r"));
+      drawEllipse(ctx, -1, -41 + bullOffY, 5, 5, col("w"));
+      drawEllipse(ctx, -1, -41 + bullOffY, 2, 2, col("r"));
+      ctx.restore();
+
+      // Frayed stitches on SCUFFED+
+      if (st >= 1) {
+        px(ctx, -13, -44, 3, 1, col("k"));
+        px(ctx, -12, -41, 3, 1, col("k"));
+        px(ctx, -13, -38, 3, 1, col("k"));
+        // Straw tufts poking from shoulders!
+        px(ctx, -16, -54, 4, 2, col("y"));
+        px(ctx, -17, -56, 3, 2, col("Y"));
+        px(ctx, 13, -53, 4, 2, col("y"));
+        px(ctx, 15, -55, 3, 2, col("Y"));
+      }
+      // Torn chest hole spilling stuffing & straw on BATTERED+!
+      if (st >= 2) {
+        drawEllipse(ctx, 1, -40, 5, 4, col("k"));
+        drawEllipse(ctx, 1, -40, 3, 2, col("D"));
+        // Spilling white fluff & yellow straw
+        px(ctx, 1, -39, 3, 3, col("W"));
+        px(ctx, 4, -37, 2, 3, col("y"));
+        px(ctx, -2, -37, 2, 2, col("Y"));
+        px(ctx, 3, -42, 2, 2, col("y"));
+      }
+      // Shredded extra tears on THREAD stage
+      if (st === 3) {
+        px(ctx, -9, -34, 4, 3, col("k"));
+        px(ctx, -8, -33, 2, 2, col("y"));
+        px(ctx, 7, -50, 3, 4, col("k"));
+        px(ctx, 8, -48, 2, 2, col("W"));
+      }
+
+      // Ink / Slime stains on torso
+      if (inked) {
+        drawEllipse(ctx, -5, -36, 4, 3, col("i"));
+        px(ctx, -7, -33, 2, 5, col("i"));
+        px(ctx, -4, -33, 1, 3, col("u"));
+      }
+      if (slimed) {
+        drawEllipse(ctx, 4, -50, 5, 3, col("l"));
+        px(ctx, 2, -47, 2, 6, col("l"));
+        px(ctx, 6, -47, 2, 4, col("L"));
+        px(ctx, 2, -41, 2, 2, col("L"));
+      }
+      if (scorched) {
+        drawEllipse(ctx, -7, -48, 4, 3, "rgba(18,13,29,0.55)");
+        drawEllipse(ctx, 6, -34, 4, 4, "rgba(18,13,29,0.5)");
+      }
+      // Attached sticky blobs
+      for (let i = 0; i < stickyBlobs.length; i++) {
+        const b = stickyBlobs[i];
+        drawEllipse(ctx, b.ox, b.oy, b.r, b.r, b.color);
+        px(ctx, b.ox - 1, b.oy - 1, 2, 2, b.hi);
+        px(ctx, b.ox, b.oy + b.r, 2, b.drip, b.color);
+      }
+    }
+
+    // 4. Head (tilted crooked on BATTERED, dangling sideways on THREAD!)
+    ctx.save();
+    let headOffX = 0;
+    let headOffY = -66;
+    let headRot = 0;
+    if (st === 2) {
+      headOffX = 2;
+      headRot = 0.22;
+    } else if (st === 3) {
+      headOffX = 11;
+      headOffY = -58;
+      headRot = 0.72 + Math.sin(tick * 0.28) * 0.1;
+    } else if (isComfy) {
+      headRot = Math.sin(tick * 0.08) * 0.08;
+    }
+    ctx.translate(headOffX, headOffY);
+    ctx.rotate(headRot);
+
+    // Burlap head sack + top knot
+    px(ctx, -10, -11, 20, 21, outline);
+    px(ctx, -9, -10, 18, 19, burlap);
+    px(ctx, 4, -10, 5, 19, burlapShade);
+    // Top knot tuft
+    px(ctx, -4, -16, 8, 6, outline);
+    px(ctx, -3, -15, 6, 4, burlap);
+    px(ctx, -2, -13, 4, 2, isFlash ? col("w") : isXray ? col("E") : col("y"));
+    // Neck tie rope
+    px(ctx, -8, 8, 16, 3, isFlash ? col("w") : isXray ? col("E") : col("n"));
+
+    if (isXray) {
+      // Glowing pixel SKULL!
+      px(ctx, -6, -8, 12, 12, col("w"));
+      px(ctx, -4, 4, 8, 3, col("w"));
+      // Dark eye sockets
+      px(ctx, -4, -5, 3, 4, col("k"));
+      px(ctx, 1, -5, 3, 4, col("k"));
+      // Nose
+      px(ctx, -1, 0, 2, 2, col("k"));
+      // Teeth slits
+      px(ctx, -2, 4, 1, 3, col("k"));
+      px(ctx, 0, 4, 1, 3, col("k"));
+      px(ctx, 2, 4, 1, 3, col("k"));
+    } else if (!isFlash) {
+      // Expressive face by state!
+      if (isComfy) {
+        // Cozy happy ^ ^ eyes + rosy cheeks + gentle smile
+        px(ctx, -5, -3, 1, 2, col("k"));
+        px(ctx, -4, -4, 2, 1, col("k"));
+        px(ctx, -2, -3, 1, 2, col("k"));
+        px(ctx, 2, -3, 1, 2, col("k"));
+        px(ctx, 3, -4, 2, 1, col("k"));
+        px(ctx, 5, -3, 1, 2, col("k"));
+        // Rosy blush
+        px(ctx, -7, 0, 3, 2, col("p"));
+        px(ctx, 5, 0, 3, 2, col("p"));
+        // Smile
+        px(ctx, -3, 2, 6, 1, col("k"));
+        px(ctx, -2, 3, 4, 1, col("k"));
+      } else if (st === 0) {
+        // Calm dot eyes + neutral stitch mouth
+        px(ctx, -4, -3, 2, 2, col("k"));
+        px(ctx, 2, -3, 2, 2, col("k"));
+        px(ctx, -3, 2, 6, 1, col("k"));
+      } else if (st === 1) {
+        // SCUFFED: wide nervous eyes + band-aid on cheek + blue sweat drop!
+        px(ctx, -5, -4, 3, 3, col("w"));
+        px(ctx, -4, -3, 1, 2, col("k"));
+        px(ctx, 2, -4, 3, 3, col("w"));
+        px(ctx, 3, -3, 1, 2, col("k"));
+        // Wavy nervous mouth
+        px(ctx, -4, 2, 2, 1, col("k"));
+        px(ctx, -2, 3, 2, 1, col("k"));
+        px(ctx, 0, 2, 2, 1, col("k"));
+        px(ctx, 2, 3, 2, 1, col("k"));
+        // Tan band-aid patch on cheek
+        px(ctx, 3, -1, 5, 3, col("k"));
+        px(ctx, 4, 0, 3, 1, col("Y"));
+        // Sliding nervous blue sweat drop
+        const sdY = -7 + ((tick >> 2) % 6);
+        px(ctx, -7, sdY, 2, 3, col("e"));
+        px(ctx, -7, sdY + 2, 2, 1, col("u"));
+      } else if (st === 2) {
+        // BATTERED: dizzy swirling/unsteady mismatched eyes!
+        const sw = (tick >> 2) % 4;
+        px(ctx, -6, -5, 4, 4, col("w"));
+        px(ctx, -5 + (sw < 2 ? 0 : 1), -4 + (sw % 2), 2, 2, col("k"));
+        px(ctx, 1, -4, 4, 4, col("w"));
+        px(ctx, 2 + (sw % 2), -3 + (sw < 2 ? 0 : 1), 2, 2, col("k"));
+        // Bruise + band-aid
+        px(ctx, 3, 2, 4, 3, col("V"));
+        px(ctx, -7, 1, 4, 3, col("Y"));
+        // Open O mouth
+        px(ctx, -2, 2, 4, 3, col("k"));
+        px(ctx, -1, 3, 2, 1, col("m"));
+      } else {
+        // HANGING BY A THREAD: frantic X_X eyes + grimace tongue!
+        px(ctx, -6, -5, 1, 1, col("k"));
+        px(ctx, -4, -3, 1, 1, col("k"));
+        px(ctx, -5, -4, 1, 1, col("k"));
+        px(ctx, -4, -5, 1, 1, col("k"));
+        px(ctx, -6, -3, 1, 1, col("k"));
+        px(ctx, 2, -5, 1, 1, col("k"));
+        px(ctx, 4, -3, 1, 1, col("k"));
+        px(ctx, 3, -4, 1, 1, col("k"));
+        px(ctx, 4, -5, 1, 1, col("k"));
+        px(ctx, 2, -3, 1, 1, col("k"));
+        // Grimace + sticking tongue
+        px(ctx, -4, 2, 8, 2, col("k"));
+        px(ctx, 1, 4, 3, 2, col("r"));
+        // Sweat drops flying!
+        if (tick % 8 < 4) {
+          px(ctx, -11, -8, 2, 3, col("E"));
+        }
+      }
+    }
+    ctx.restore(); // end head
+
+    // 5. Frost Ice Cube encasement!
+    if (frozen) {
+      ctx.save();
+      ctx.globalAlpha = 0.48;
+      px(ctx, -20, -82, 40, 82, col("e"));
+      ctx.globalAlpha = 0.34;
+      px(ctx, -18, -80, 36, 78, col("E"));
+      ctx.restore();
+      // Crisp pixel rim & diagonal sheen stripes
+      ctx.strokeStyle = col("w");
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-19.5, -81.5, 39, 81);
+      px(ctx, -16, -78, 3, 16, col("w"));
+      px(ctx, -12, -76, 2, 10, col("E"));
+      px(ctx, 10, -24, 3, 16, col("w"));
+      // Cute hanging icicles along top rim
+      px(ctx, -14, -84, 3, 6, col("E"));
+      px(ctx, -2, -85, 4, 8, col("w"));
+      px(ctx, 11, -83, 3, 5, col("E"));
+      // Frost base snow ring
+      drawEllipse(ctx, 0, 1, 22, 4, col("E"));
+    }
+
+    ctx.restore(); // end dummy
+  }
+
+  // ---- Drawing: Weapon + Active Attack FX ----
+  function drawWeaponSprite(w, cx, cy, size, rot, sx, sy) {
+    ctx.save();
+    ctx.translate(Math.round(cx), Math.round(cy));
+    if (rot) ctx.rotate(rot);
+    if (sx != null && sy != null) ctx.scale(sx, sy);
+    if (typeof FusionRenderer !== "undefined" && FusionRenderer.drawAnimatedWeapon) {
+      const drawSz = (FusionRenderer.hasHDVisual && w && FusionRenderer.hasHDVisual(w.key))
+        ? Math.round(size * 1.25)
+        : (FusionRenderer.hasHDArt && w && FusionRenderer.hasHDArt(w.key))
+          ? Math.round(size * 1.25) : size;
+      FusionRenderer.drawAnimatedWeapon(ctx, w, -drawSz / 2, -drawSz / 2, drawSz, tick);
+    } else {
+      // Simple retro fallback bat/sword icon
+      px(ctx, -4, -14, 8, 22, col("k"));
+      px(ctx, -3, -13, 6, 20, col("s"));
+      px(ctx, -2, 8, 4, 8, col("b"));
+    }
+    ctx.restore();
+  }
+
+  function drawProjectile(kind, x, y, t) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (kind === "banana") {
+      ctx.rotate(t * 0.55);
+      px(ctx, -6, -3, 12, 5, col("k"));
+      px(ctx, -5, -2, 10, 3, col("y"));
+      px(ctx, -5, -2, 4, 2, col("Y"));
+      px(ctx, 4, -2, 2, 2, col("n"));
+    } else if (kind === "plunger") {
+      ctx.rotate(0.2);
+      px(ctx, -8, -1, 12, 3, col("b"));
+      px(ctx, 3, -5, 5, 10, col("k"));
+      px(ctx, 4, -4, 4, 8, col("r"));
+      px(ctx, 4, -4, 2, 3, col("R"));
+    } else if (kind === "rocket") {
+      px(ctx, -9, -3, 16, 6, col("k"));
+      px(ctx, -7, -2, 12, 4, col("w"));
+      px(ctx, 2, -2, 4, 4, col("r"));
+      px(ctx, -5, -2, 2, 4, col("r"));
+      // Exhaust flame
+      px(ctx, -14, -2 + (t % 2), 6, 4, col("o"));
+      px(ctx, -12, -1, 4, 2, col("Y"));
+    } else if (kind === "ink") {
+      drawEllipse(ctx, 0, 0, 6, 5, col("k"));
+      drawEllipse(ctx, 0, 0, 4, 3, col("i"));
+      px(ctx, -2, -2, 2, 2, col("u"));
+    } else if (kind === "laser") {
+      px(ctx, -10, -2, 20, 4, col("z"));
+      px(ctx, -8, -1, 16, 2, col("w"));
+    } else if (kind === "ice") {
+      ctx.rotate(t * 0.4);
+      px(ctx, -5, -3, 10, 6, col("e"));
+      px(ctx, -2, -5, 4, 10, col("E"));
+      px(ctx, -1, -2, 2, 4, col("w"));
+    } else if (kind === "slime") {
+      drawEllipse(ctx, 0, 0, 6, 4 + Math.sin(t) * 1.5, col("f"));
+      drawEllipse(ctx, 0, 0, 5, 3, col("l"));
+      px(ctx, -2, -2, 2, 1, col("L"));
+    } else if (kind === "sticky") {
+      drawEllipse(ctx, 0, 0, 5, 5, col("p"));
+      px(ctx, -2, -2, 2, 2, col("P"));
+    } else if (kind === "star") {
+      ctx.rotate(t * 0.45);
+      px(ctx, -6, -1, 12, 2, col("y"));
+      px(ctx, -1, -6, 2, 12, col("y"));
+      px(ctx, -2, -2, 4, 4, col("w"));
+    } else if (kind === "honk") {
+      ctx.strokeStyle = col("y");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 5 + (t % 4), -0.9, 0.9);
+      ctx.stroke();
+      drawOutlinedText(ctx, "!", 0, -4, 1, col("r"), col("k"), "center");
+    } else if (kind === "water") {
+      drawEllipse(ctx, 0, 0, 6, 4, col("u"));
+      drawEllipse(ctx, 0, -1, 4, 2, col("E"));
+    } else if (kind === "sonic") {
+      ctx.strokeStyle = col("E");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-4, 0, 8, -1.1, 1.1);
+      ctx.stroke();
+      ctx.strokeStyle = col("w");
+      ctx.beginPath();
+      ctx.arc(-1, 0, 6, -1.0, 1.0);
+      ctx.stroke();
+    } else if (kind === "void") {
+      drawEllipse(ctx, 0, 0, 6, 6, col("v"));
+      drawEllipse(ctx, 0, 0, 3, 3, col("k"));
+    } else if (kind === "feather") {
+      ctx.rotate(Math.sin(t * 0.6) * 0.5);
+      px(ctx, -5, -2, 10, 4, col("w"));
+      px(ctx, -3, -3, 6, 2, col("W"));
+    } else if (kind === "bolt") {
+      px(ctx, -6, -2, 5, 3, col("y"));
+      px(ctx, -2, -1, 5, 3, col("E"));
+      px(ctx, 2, -2, 5, 3, col("w"));
+    } else {
+      // Rock pebble
+      ctx.rotate(t * 0.45);
+      px(ctx, -5, -4, 10, 8, col("k"));
+      px(ctx, -4, -3, 8, 6, col("g"));
+      px(ctx, -3, -2, 3, 2, col("s"));
+    }
+    ctx.restore();
+  }
+
+  function drawPayload(kind, x, y, t) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (kind === "comet") {
+      // Fiery upward tail
+      for (let i = 0; i < 4; i++) {
+        px(ctx, -10 + i * 2, -32 + i * 6, 20 - i * 4, 8, i % 2 === 0 ? col("z") : col("o"));
+      }
+      drawEllipse(ctx, 0, 0, 14, 14, col("y"));
+      drawEllipse(ctx, 0, 0, 9, 9, col("w"));
+    } else if (kind === "vortex") {
+      drawEllipse(ctx, 0, 0, 18, 18, col("V"));
+      drawEllipse(ctx, 0, 0, 12, 12, col("v"));
+      drawEllipse(ctx, 0, 0, 7, 7, col("k"));
+      ctx.strokeStyle = col("p");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, t * 0.3, t * 0.3 + 2.2);
+      ctx.stroke();
+    } else if (kind === "meteor") {
+      px(ctx, -12, -24, 24, 16, col("o"));
+      drawEllipse(ctx, 0, 0, 15, 13, col("r"));
+      drawEllipse(ctx, 0, 0, 11, 10, col("n"));
+      px(ctx, -5, -4, 6, 5, col("o"));
+      px(ctx, 3, 2, 4, 4, col("y"));
+    } else if (kind === "glacier") {
+      px(ctx, -17, -15, 34, 30, col("k"));
+      px(ctx, -16, -14, 32, 28, col("e"));
+      px(ctx, -14, -12, 14, 18, col("E"));
+      px(ctx, -12, -10, 6, 12, col("w"));
+    } else if (kind === "disco") {
+      drawEllipse(ctx, 0, 0, 15, 15, col("k"));
+      for (let r = -2; r <= 2; r++) {
+        for (let c = -2; c <= 2; c++) {
+          if (r * r + c * c <= 5) {
+            px(ctx, c * 5 - 2, r * 5 - 2, 4, 4, (r + c + t) % 2 === 0 ? col("w") : pick([col("z"), col("e"), col("y")]));
+          }
+        }
+      }
+    } else if (kind === "jelly") {
+      px(ctx, -16, -12, 32, 26, col("k"));
+      px(ctx, -15, -11, 30, 24, col("f"));
+      px(ctx, -13, -9, 26, 20, col("l"));
+      px(ctx, -10, -7, 8, 6, col("L"));
+    } else if (kind === "bomb") {
+      drawEllipse(ctx, 0, 2, 14, 14, col("k"));
+      drawEllipse(ctx, 0, 2, 12, 12, col("D"));
+      px(ctx, -6, -4, 5, 4, col("s"));
+      px(ctx, -3, -15, 6, 5, col("d"));
+      px(ctx, 0, -21, 3, 6, col("t"));
+      px(ctx, -1, -24 + (t % 2), 5, 5, col("Y"));
+    } else if (kind === "pillow") {
+      px(ctx, -20, -10, 40, 22, col("k"));
+      px(ctx, -19, -9, 38, 20, col("W"));
+      px(ctx, -17, -7, 34, 10, col("w"));
+      px(ctx, -14, 0, 28, 1, col("s"));
+    } else {
+      // Classic heavy iron pixel ANVIL!
+      px(ctx, -20, -10, 40, 9, col("k"));
+      px(ctx, -19, -9, 38, 7, col("d"));
+      px(ctx, -18, -9, 36, 2, col("s"));
+      px(ctx, -11, -1, 22, 10, col("k"));
+      px(ctx, -10, -1, 20, 9, col("D"));
+      px(ctx, -17, 8, 34, 7, col("k"));
+      px(ctx, -16, 9, 32, 5, col("d"));
+      drawPixelText(ctx, "16T", 0, -7, 1, col("y"), col("k"), "center");
+    }
+    ctx.restore();
+  }
+
+  function drawWeaponAndAttack() {
+    if (!weapon) return;
+    const idleBob = Math.sin(tick * 0.08) * 3;
+    let wx = WEAP_HOME_X;
+    let wy = WEAP_HOME_Y + idleBob;
+    let rot = 0;
+    let sx = 1;
+    let sy = 1;
+
+    if (!attack) {
+      drawEllipse(ctx, wx, DUMMY_BASE_Y + 2, 14, 3, "rgba(18,13,29,0.4)");
+      drawWeaponSprite(weapon, wx, wy, WEAP_SIZE, rot, sx, sy);
+      return;
+    }
+
+    const t = attack.t;
+    if (attack.type === "swing") {
+      if (t <= 7) {
+        // Cock back anticipation
+        const p = t / 7;
+        wx = WEAP_HOME_X - 18 * p;
+        wy = WEAP_HOME_Y - 12 * p;
+        rot = -1.15 * p;
+        sx = 1 + p * 0.08;
+        sy = 1 - p * 0.06;
+      } else if (t <= 13) {
+        // Explosive swing forward into dummy!
+        const p = (t - 7) / 6;
+        wx = (WEAP_HOME_X - 18) + (DUMMY_X - 30 - (WEAP_HOME_X - 18)) * p;
+        wy = (WEAP_HOME_Y - 12) + 12 * p - Math.sin(p * Math.PI) * 14;
+        rot = -1.15 + 2.1 * p;
+        // Curved white/cyan smear arc lines!
+        ctx.save();
+        ctx.strokeStyle = t % 2 === 0 ? col("w") : col("E");
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(wx - 22, wy + 12, 34, -1.2, 0.35);
+        ctx.stroke();
+        ctx.strokeStyle = col("y");
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(wx - 18, wy + 14, 28, -1.0, 0.2);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // Snappy rebound back home
+        const p = (t - 13) / (attack.dur - 13);
+        const eased = 1 - Math.pow(1 - p, 2);
+        wx = (DUMMY_X - 30) + (WEAP_HOME_X - (DUMMY_X - 30)) * eased;
+        wy = WEAP_HOME_Y - Math.sin(p * Math.PI) * 20;
+        rot = 0.95 * (1 - eased);
+      }
+      drawEllipse(ctx, wx, DUMMY_BASE_Y + 2, 14, 3, "rgba(18,13,29,0.4)");
+      drawWeaponSprite(weapon, wx, wy, WEAP_SIZE, rot, sx, sy);
+    } else if (attack.type === "shoot") {
+      if (t <= 5) {
+        rot = -0.08 * (t / 5);
+      } else if (t <= 14) {
+        const rec = 1 - (t - 6) / 9;
+        wx = WEAP_HOME_X - 12 * Math.max(0, rec);
+        rot = -0.25 * Math.max(0, rec);
+        if (t <= 8) {
+          // Muzzle flash burst!
+          drawEllipse(ctx, wx + 22, wy - 2, 10, 7, col("Y"));
+          drawEllipse(ctx, wx + 24, wy - 2, 6, 4, col("w"));
+        }
+      }
+      drawEllipse(ctx, wx, DUMMY_BASE_Y + 2, 14, 3, "rgba(18,13,29,0.4)");
+      drawWeaponSprite(weapon, wx, wy, WEAP_SIZE, rot, sx, sy);
+      if (t >= 6 && t <= 15) {
+        drawProjectile(attack.projKind, attack.projX, attack.projY, t);
+      }
+    } else if (attack.type === "spin") {
+      if (t <= 5) {
+        const p = t / 5;
+        wx = WEAP_HOME_X - 10 * p;
+        wy = WEAP_HOME_Y + 6 * p;
+        rot = -0.5 * p;
+      } else if (t <= 18) {
+        // Outbound spinning launch!
+        const p = (t - 5) / 13;
+        wx = (WEAP_HOME_X - 10) + (DUMMY_X - 14 - (WEAP_HOME_X - 10)) * p;
+        wy = WEAP_HOME_Y - Math.sin(p * Math.PI) * 18;
+        rot = p * Math.PI * 6;
+        // Speed ring around spinner
+        ctx.strokeStyle = t % 2 === 0 ? col("w") : col("E");
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(wx, wy, 20, 0, Math.PI * 1.4);
+        ctx.stroke();
+      } else {
+        // Boomerang return arc!
+        const p = (t - 18) / (attack.dur - 18);
+        wx = (DUMMY_X - 14) + (WEAP_HOME_X - (DUMMY_X - 14)) * p;
+        wy = WEAP_HOME_Y - Math.sin(p * Math.PI) * 36;
+        rot = (1 - p) * Math.PI * 5;
+      }
+      drawEllipse(ctx, wx, DUMMY_BASE_Y + 2, 14, 3, "rgba(18,13,29,0.38)");
+      drawWeaponSprite(weapon, wx, wy, WEAP_SIZE, rot, sx, sy);
+    } else if (attack.type === "beam") {
+      const bCols = getBeamColors(getEffectKind(weapon), getMutId(weapon));
+      if (t <= 7) {
+        // Charge trembling!
+        const p = t / 7;
+        wx = WEAP_HOME_X - 6 * p + (Math.random() - 0.5) * 2;
+        wy = WEAP_HOME_Y + (Math.random() - 0.5) * 2;
+        drawEllipse(ctx, wx + 22, wy - 2, 3 + p * 8, 3 + p * 8, bCols[1]);
+        drawEllipse(ctx, wx + 22, wy - 2, 1 + p * 4, 1 + p * 4, col("w"));
+      } else if (t <= 26) {
+        // Sustained continuous ray stream (~19 frames)!
+        wx = WEAP_HOME_X - 5 + (Math.random() - 0.5) * 2;
+        wy = WEAP_HOME_Y + (Math.random() - 0.5) * 2;
+        const bx0 = wx + 20;
+        const bx1 = DUMMY_X + dummyPushX - 4;
+        const by = wy - 2;
+        const bw = Math.max(8, bx1 - bx0);
+        const pulse = Math.sin(t * 2.1) * 2.5;
+        px(ctx, bx0, by - 9 - pulse * 0.5, bw, 18 + pulse, bCols[0]);
+        px(ctx, bx0, by - 5 - pulse * 0.3, bw, 10 + pulse * 0.6, bCols[1]);
+        px(ctx, bx0, by - 2, bw, 4, bCols[2]);
+        // Scrolling bright dash bolts along beam
+        for (let d = 0; d < bw; d += 22) {
+          const dx = bx0 + ((d + t * 9) % bw);
+          px(ctx, dx, by - 3, 10, 6, col("w"));
+        }
+        // Muzzle flare & impact burst
+        drawEllipse(ctx, bx0, by, 8 + pulse * 0.5, 11 + pulse * 0.5, col("w"));
+        drawEllipse(ctx, bx1, by, 10 + pulse, 14 + pulse, bCols[1]);
+        drawEllipse(ctx, bx1, by, 6, 8, col("w"));
+      } else {
+        // Beam fade out
+        const p = 1 - (t - 26) / (attack.dur - 26);
+        const bx0 = WEAP_HOME_X + 20;
+        const bw = Math.max(8, DUMMY_X - bx0);
+        px(ctx, bx0, WEAP_HOME_Y - 2 - p * 4, bw, Math.max(1, p * 8), bCols[1]);
+      }
+      drawEllipse(ctx, wx, DUMMY_BASE_Y + 2, 14, 3, "rgba(18,13,29,0.4)");
+      drawWeaponSprite(weapon, wx, wy, WEAP_SIZE, rot, sx, sy);
+    } else if (attack.type === "drop") {
+      // Weapon flashes brightly on left pointing skyward!
+      if (t <= 12) {
+        const pulse = (t % 3 === 0) ? 1.12 : 1.0;
+        wx = WEAP_HOME_X;
+        wy = WEAP_HOME_Y - 6 * Math.sin((t / 12) * Math.PI);
+        rot = -0.35;
+        sx = pulse;
+        sy = pulse;
+        drawEllipse(ctx, wx, wy, 26, 26, t % 2 === 0 ? "rgba(255,212,71,0.4)" : "rgba(255,255,255,0.45)");
+      }
+      drawEllipse(ctx, wx, DUMMY_BASE_Y + 2, 14, 3, "rgba(18,13,29,0.4)");
+      drawWeaponSprite(weapon, wx, wy, WEAP_SIZE, rot, sx, sy);
+
+      // Massive falling payload plunging straight onto the dummy!
+      if (t >= 11 && t <= 20) {
+        // Vertical speed lines
+        for (let i = 0; i < 4; i++) {
+          const lx = DUMMY_X - 18 + i * 12;
+          px(ctx, lx, Math.max(24, attack.payloadY - 48), 2, 40, col("W"));
+        }
+        drawPayload(attack.payloadKind, DUMMY_X, attack.payloadY, t);
+      } else if (t > 20 && t <= 30) {
+        // Brief bounce/fade after impact
+        const bp = (t - 20) / 10;
+        ctx.save();
+        ctx.globalAlpha = 1 - bp;
+        drawPayload(attack.payloadKind, DUMMY_X, 96 - Math.sin(bp * Math.PI) * 14, t);
+        ctx.restore();
+      }
+    }
+  }
+
+  // ---- Drawing: Lightning Bolt ----
+  function drawLightning() {
+    if (!lightning) return;
+    ctx.save();
+    const x0 = lightning.x;
+    let cx = x0;
+    ctx.strokeStyle = col("E");
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx, 0);
+    for (let y = 12; y <= 92; y += 12) {
+      cx = x0 + Math.sin(y * 0.4 + lightning.seed + tick) * 11;
+      ctx.lineTo(cx, y);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = col("w");
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---- Drawing: Particles, Rings, Comet, Floaters ----
+  function drawEffects() {
+    // Expanding shockwave rings
+    for (let i = 0; i < rings.length; i++) {
+      const r = rings[i];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, r.life);
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = r.thick;
+      ctx.beginPath();
+      ctx.arc(Math.round(r.x), Math.round(r.y), Math.round(r.r), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Cosmic falling comet
+    if (comet) {
+      drawPayload("comet", comet.x, comet.y, tick);
+    }
+
+    // Particles
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const alpha = clamp(p.life / Math.min(12, p.maxLife), 0, 1);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(Math.round(p.x), Math.round(p.y));
+      if (p.rot) ctx.rotate(p.rot);
+      const sz = Math.max(1, Math.round(p.size));
+      if (p.shape === "star") {
+        px(ctx, -sz, -1, sz * 2 + 1, 2, p.color);
+        px(ctx, -1, -sz, 2, sz * 2 + 1, p.color);
+        px(ctx, -1, -1, 2, 2, col("w"));
+      } else if (p.shape === "heart") {
+        px(ctx, -3, -2, 2, 2, p.color);
+        px(ctx, 1, -2, 2, 2, p.color);
+        px(ctx, -4, -1, 8, 2, p.color);
+        px(ctx, -3, 1, 6, 2, p.color);
+        px(ctx, -1, 3, 2, 1, p.color);
+      } else if (p.shape === "z") {
+        drawOutlinedText(ctx, "Z", 0, 0, 1, p.color, col("k"), "center");
+      } else if (p.shape === "note") {
+        px(ctx, -2, 0, 3, 3, p.color);
+        px(ctx, 0, -5, 1, 6, p.color);
+        px(ctx, 0, -5, 4, 2, p.color);
+      } else if (p.shape === "ringdot") {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(-sz / 2, -sz / 2, sz, sz);
+        px(ctx, -sz / 2 + 1, -sz / 2 + 1, 1, 1, col("w"));
+      } else if (p.shape === "wood") {
+        px(ctx, -sz, -1, sz * 2, 3, col("k"));
+        px(ctx, -sz + 1, 0, sz * 2 - 2, 1, p.color);
+      } else if (p.shape === "shard") {
+        px(ctx, -sz / 2, -sz / 2, sz, sz, p.color);
+        px(ctx, -1, -sz / 2, 2, sz, col("w"));
+      } else if (p.shape === "banana") {
+        px(ctx, -4, -1, 8, 3, col("k"));
+        px(ctx, -3, 0, 6, 2, col("y"));
+      } else if (p.shape === "feather") {
+        px(ctx, -3, -1, 6, 2, p.color);
+        px(ctx, -2, -2, 4, 1, col("W"));
+      } else if (p.shape === "bubble") {
+        drawEllipse(ctx, 0, 0, sz / 2, sz / 2, p.color);
+      } else {
+        px(ctx, -sz / 2, -sz / 2, sz, sz, p.color);
+      }
+      ctx.restore();
+    }
+
+    // Floating combat text popups
+    for (let i = 0; i < floaters.length; i++) {
+      const f = floaters[i];
+      ctx.save();
+      ctx.globalAlpha = clamp(f.life / 12, 0, 1);
+      drawOutlinedText(ctx, f.text, f.x, f.y, f.scale, f.color, col("k"), "center");
+      ctx.restore();
+    }
+  }
+
+  // ---- Drawing: Retro Arcade Top HUD & Destruction Banner ----
+  function drawHUD() {
+    // Top bar translucent dark frame
+    px(ctx, 0, 0, CW, 22, col("k"));
+    px(ctx, 0, 0, CW, 20, col("D"));
+    px(ctx, 0, 20, CW, 1, "#3b4259");
+
+    // HP Bar container
+    const bx = 6;
+    const by = 4;
+    const bw = 136;
+    const bh = 12;
+    px(ctx, bx - 1, by - 1, bw + 2, bh + 2, col("k"));
+    px(ctx, bx, by, bw, bh, "#161224");
+
+    // Trailing drain ghost bar
+    const ghostW = Math.round((displayHp / maxHp) * bw);
+    if (ghostW > 0) {
+      px(ctx, bx, by, ghostW, bh, col("R"));
+    }
+
+    // Actual HP bar fill colored strictly by HP%
+    const pct = (hp / maxHp) * 100;
+    const fillW = Math.round((hp / maxHp) * bw);
+    if (fillW > 0) {
+      let cMain = col("l");
+      let cHi = col("L");
+      let cLo = col("f");
+      if (pct <= 15) {
+        const blink = (tick >> 2) % 2 === 0;
+        cMain = blink ? col("r") : col("R");
+        cHi = col("w");
+        cLo = col("m");
+      } else if (pct <= 30) {
+        cMain = col("o");
+        cHi = col("y");
+        cLo = col("O");
+      } else if (pct <= 60) {
+        cMain = col("y");
+        cHi = col("Y");
+        cLo = col("G");
+      }
+      px(ctx, bx, by, fillW, bh, cMain);
+      px(ctx, bx, by, fillW, 3, cHi);
+      px(ctx, bx, by + bh - 2, fillW, 2, cLo);
+    }
+
+    // HP text centered cleanly inside bar
+    drawOutlinedText(ctx, "HP " + hp + "/" + maxHp, bx + bw / 2, by + 3, 1, col("w"), col("k"), "center");
+
+    // Stage badge pill on right!
+    const st = computeStage(hp, maxHp);
+    const pillX = 148;
+    const pillW = 126;
+    let pBg = col("f");
+    let pFg = col("L");
+    if (st.idx === 1) { pBg = col("G"); pFg = col("Y"); }
+    else if (st.idx === 2) { pBg = col("O"); pFg = col("w"); }
+    else if (st.idx === 3) {
+      pBg = (tick >> 2) % 2 === 0 ? col("m") : col("r");
+      pFg = col("Y");
+    } else if (st.idx === 4) {
+      pBg = (tick >> 3) % 2 === 0 ? col("k") : col("m");
+      pFg = col("y");
+    }
+    px(ctx, pillX, 4, pillW, 12, col("k"));
+    px(ctx, pillX + 1, 5, pillW - 2, 10, pBg);
+    drawOutlinedText(ctx, st.name, pillX + pillW / 2, 7, 1, pFg, col("k"), "center");
+
+    // Flashing COMBO pill when combo >= 2!
+    if (combo >= 2 && !destroyed) {
+      const bounce = comboPop > 0 ? Math.sin(comboPop * 0.5) * 2 : 0;
+      const cx = 200;
+      const cy = 24 + bounce;
+      const cw = 72;
+      const cBg = (tick >> 2) % 2 === 0 ? col("z") : col("v");
+      px(ctx, cx, cy, cw, 12, col("k"));
+      px(ctx, cx + 1, cy + 1, cw - 2, 10, cBg);
+      drawOutlinedText(ctx, combo + "X COMBO!", cx + cw / 2, cy + 3, 1, col("Y"), col("k"), "center");
+    }
+
+    // Flashing Destruction / One-Shot Overkill Banner!
+    if (destroyed) {
+      const blink = (tick >> 3) % 2 === 0;
+      const txt = overkill ? "ONE-SHOT OVERKILL!!" : "DUMMY DESTROYED!";
+      const bY = 38 + Math.sin(tick * 0.14) * 2;
+      const bCol = overkill ? (blink ? col("y") : col("L")) : (blink ? col("r") : col("y"));
+      const bannerW = overkill ? 204 : 178;
+      const bannerX = Math.round(CW / 2 - bannerW / 2);
+      px(ctx, bannerX, bY - 4, bannerW, 20, col("k"));
+      px(ctx, bannerX + 2, bY - 2, bannerW - 4, 16, overkill ? col("V") : col("m"));
+      px(ctx, bannerX + 2, bY - 2, bannerW - 4, 2, blink ? col("Y") : col("w"));
+      drawOutlinedText(ctx, txt, CW / 2, bY + 1, 2, bCol, col("k"), "center");
+      // Sub-prompt hint
+      drawOutlinedText(ctx, "HIT AGAIN FOR NEW DUMMY", CW / 2, bY + 21, 1, col("W"), col("k"), "center");
+    }
+  }
+
+  // ---- Main Render ----
+  function render() {
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, CW, CH);
+
+    const tNorm = shakeTimer > 0 && shakeMax > 0 ? (shakeTimer / shakeMax) : 0;
+    const traumaSq = tNorm * tNorm * shakeMag;
+    const sx = shakeTimer > 0 ? Math.round((0.6 * Math.sin(tick * 1.9) + 0.4 * Math.sin(tick * 3.1)) * traumaSq) : 0;
+    const sy = shakeTimer > 0 ? Math.round((0.6 * Math.sin(tick * 2.3) + 0.4 * Math.sin(tick * 3.7)) * traumaSq) : 0;
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    drawBackground();
+    drawDummy();
+    drawWeaponAndAttack();
+    drawLightning();
+    drawEffects();
+    ctx.restore();
+
+    // Subtle dramatic flash on big destruction moment
+    if (destroyFlash > 0) {
+      ctx.save();
+      ctx.globalAlpha = (destroyFlash / 14) * (overkill ? 0.55 : 0.35);
+      px(ctx, 0, 0, CW, CH, overkill ? col("Y") : col("w"));
+      ctx.restore();
+    }
+
+    drawHUD();
+  }
+
+  function isIdle() {
+    return !attack && !particles.length && !rings.length && !floaters.length &&
+      !lightning && !comet && hitstop <= 0 && shakeTimer <= 0 && respawnBounce <= 0 &&
+      destroyFlash <= 0 && Math.abs(dummyAngle) < 0.005 && Math.abs(dummyAngVel) < 0.005 &&
+      Math.abs(dummyPushX) < 0.2 && activeFx.fizzy <= 0 && activeFx.slime <= 0 &&
+      activeFx.inferno <= 0 && activeFx.void <= 0 && Math.abs(displayHp - hp) < 0.5;
+  }
+
+  function loop(now) {
+    if (!running) return;
+    if (typeof document !== "undefined" && document.hidden) {
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+    const ts = now || performance.now();
+    if (isIdle() && ts - lastDrawTime < 45) {
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+    lastDrawTime = ts;
+    update();
+    render();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  // ---- Public API ----
+  function init(canvasId, onStatusChange) {
+    const id = canvasId || "dummyCanvas";
+    canvas = typeof id === "string" ? document.getElementById(id) : id;
+    if (canvas && canvas.getContext) {
+      ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+    }
+    onStatus = typeof onStatusChange === "function" ? onStatusChange : null;
+  }
+
+  function open(nextWeapon) {
+    if (!canvas) init("dummyCanvas", onStatus);
+    weapon = nextWeapon || weapon;
+    clearTimers();
+    resetDummyState(false, false);
+    respawnBounce = 0.55;
+    tick = 0;
+    running = true;
+    render();
+    rafId = requestAnimationFrame(loop);
+    // Auto-fire one choreographed hit after ~220ms!
+    autoHitTimer = setTimeout(() => {
+      autoHitTimer = null;
+      if (running && weapon) {
+        startAttack(weapon);
+      }
+    }, 220);
+  }
+
+  function hit(weaponOverride) {
+    if (!running && canvas) {
+      running = true;
+      rafId = requestAnimationFrame(loop);
+    }
+    startAttack(weaponOverride || weapon);
+  }
+
+  function respawn() {
+    resetDummyState(true, true);
+  }
+
+  function close() {
+    running = false;
+    clearTimers();
+  }
+
+  return {
+    init,
+    open,
+    hit,
+    respawn,
+    respawnDummy: respawn,
+    close
+  };
+})();

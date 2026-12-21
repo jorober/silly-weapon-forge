@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#1a1625" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Weapon Forge" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+<title>Silly Weapon Forge v2</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- TOP HUD -->
+  <header class="hud">
+    <div class="brand">
+      <div class="brand-title">SILLY WEAPON FORGE</div>
+      <div class="brand-sub" id="rankLabel">RANK 1: JUNK TINKERER</div>
+    </div>
+    <div class="hud-stats">
+      <div class="pill coins" id="coinPill" title="Coins">
+        <span class="coin-star">&#9733;</span><span id="coinCount">25</span>
+      </div>
+      <button class="icon-btn" id="soundBtn" aria-label="Toggle Sound" title="Toggle Sound">SFX</button>
+      <button class="icon-btn" id="infoBtn" aria-label="How to Play" title="How to Play &amp; Settings">?</button>
+    </div>
+  </header>
+
+  <!-- SCREEN 1: FORGE -->
+  <main class="screen active" id="screen-forge">
+    <section class="forge-items-section">
+      <div class="section-title">
+        <span>ITEMS</span>
+        <span class="section-sub" id="invCount">8 / 100</span>
+      </div>
+
+      <div class="filter-bar">
+        <div class="tier-pills" id="invTierPills"></div>
+      </div>
+
+      <div class="item-grid" id="itemGrid"></div>
+    </section>
+
+    <section class="px-box bench bench-dock">
+      <div class="bench-header">
+        <span>FORGE ANVIL</span>
+        <span class="combo-hint" id="comboHint">Pick 2 items</span>
+      </div>
+
+      <div class="slots-row">
+        <div class="slot active-target" id="slot0" role="button" tabindex="0">
+          <div class="slot-empty">SLOT 1</div>
+        </div>
+        <div class="plus-sign">+</div>
+        <div class="slot" id="slot1" role="button" tabindex="0">
+          <div class="slot-empty">SLOT 2</div>
+        </div>
+        <div class="plus-sign">+</div>
+        <div class="slot mut-slot" id="slotMut" role="button" tabindex="0">
+          <div class="slot-empty">MUTATE</div>
+        </div>
+      </div>
+
+      <div class="cost-bar ok" id="costBar">
+        <span id="costBreakdown">Tier 1 combos are free</span>
+        <span class="cost-total" id="costTotal">FREE</span>
+      </div>
+
+      <div class="bench-actions">
+        <button class="btn btn-gold btn-cta" id="forgeBtn" disabled>
+          <span>FORGE WEAPON!</span>
+        </button>
+        <button class="btn btn-ghost btn-random" id="randomBtn" title="Pick a random combo">
+          RANDOM
+        </button>
+      </div>
+
+      <div class="rack-full-notice" id="rackFullNotice" style="display:none;">
+        <span>Rack full! Sell or battle a weapon to make room.</span>
+        <div class="rack-full-btns">
+          <button class="btn btn-cyan btn-sm" id="noticeGoRackBtn">OPEN RACK</button>
+          <button class="btn btn-red btn-sm" id="noticeGoBattleBtn">BATTLE</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SCREEN 2: WEAPON RACK -->
+  <main class="screen" id="screen-rack">
+    <div class="section-title">
+      <span>WEAPON RACK</span>
+      <span class="section-sub" id="rackCapLabel">0 / 5 slots</span>
+    </div>
+
+    <div class="px-box rack-gear-strip" id="rackGearStrip"></div>
+    <div class="rack-list" id="rackList"></div>
+  </main>
+
+  <!-- SCREEN 3: BATTLE ARENA -->
+  <main class="screen" id="screen-battle">
+    <div class="section-title">
+      <span>BATTLE ARENA</span>
+      <span class="section-sub">Risk weapon for big coins</span>
+    </div>
+
+    <div class="px-box matchup-helper" id="matchupHelper">
+      <div class="matchup-helper-main" id="matchupHelperMain">Select a fighter to see type advantages</div>
+      <div class="matchup-chain">Water &rsaquo; Fire &rsaquo; Silly &rsaquo; Heavy &rsaquo; Electric &rsaquo; Water (1.5x)</div>
+    </div>
+
+    <div class="px-box fighter-picker-box">
+      <div class="section-title fighter-picker-head">
+        <span>YOUR FIGHTER</span>
+        <span class="section-sub" id="battleSelectedInfo">None selected</span>
+      </div>
+      <div class="fighter-strip" id="battleFighterStrip"></div>
+    </div>
+
+    <div class="section-title">
+      <span>OPPONENTS</span>
+      <button class="btn btn-ghost btn-sm btn-inline" id="rerollRivalsBtn">NEW RIVALS (&#9733;20)</button>
+    </div>
+
+    <div class="rival-board" id="rivalBoard"></div>
+
+    <div class="section-title">
+      <span>HALL OF FAME</span>
+      <span class="section-sub">Top 5 Legends</span>
+    </div>
+
+    <div class="records-row" id="hofStatsRow"></div>
+    <div class="hof-list" id="hofList"></div>
+  </main>
+
+  <!-- SCREEN 4: SUPPLY SHOP -->
+  <main class="screen" id="screen-shop">
+    <div class="section-title">
+      <span>SUPPLY SHOP</span>
+      <span class="section-sub" id="shopTierSummary">Tier 1 / 5</span>
+    </div>
+
+    <div class="px-box shop-upgrades-box" id="shopUpgradesBox"></div>
+
+    <div class="tier-pills" id="shopTierTabs"></div>
+    <div class="px-box tier-banner" id="shopTierBanner"></div>
+    <div class="shop-grid" id="supplyGrid"></div>
+  </main>
+
+  <!-- SCREEN 5: WEAPON DEX -->
+  <main class="screen" id="screen-dex">
+    <div class="records-row">
+      <div class="record-box">
+        <div class="record-val" id="recCrafted">0</div>
+        <div class="record-lbl">Crafted</div>
+      </div>
+      <div class="record-box">
+        <div class="record-val" id="recBestPrice">0</div>
+        <div class="record-lbl">Best Sale</div>
+      </div>
+      <div class="record-box">
+        <div class="record-val" id="recSold">0</div>
+        <div class="record-lbl">Sold</div>
+      </div>
+      <div class="record-box">
+        <div class="record-val" id="recEarned">0</div>
+        <div class="record-lbl">Earned</div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>STAR RECIPES</span>
+      <span class="section-sub" id="dexSub">0 / 90 found</span>
+    </div>
+
+    <div class="filter-bar">
+      <div class="tier-pills" id="dexTierPills"></div>
+      <input type="text" class="search-input" id="dexSearch" placeholder="Search recipes..." />
+    </div>
+
+    <div class="dex-list" id="dexList"></div>
+  </main>
+
+  <!-- SCREEN 6: INFO / SETTINGS -->
+  <main class="screen" id="screen-info">
+    <div class="px-box info-card">
+      <h3>HOW TO PLAY</h3>
+      <p><strong>1. FORGE:</strong> Combine any 2 items into a custom weapon. Find all 90 <strong>Star Recipes</strong> for bonus stats and unique artwork.</p>
+      <p><strong>2. MUTATE:</strong> Tap <strong>MUTATE</strong> to infuse elemental effects and boost sell value. New elements unlock automatically when you buy Tier Licenses in <strong>SHOP</strong>.</p>
+      <p><strong>3. TIERS:</strong> Discover Star Recipes or earn coins to unlock higher tiers in <strong>SHOP</strong>. Tier 1 items always craft for free.</p>
+      <p><strong>4. TEST &amp; BATTLE:</strong> Whack the target dummy, sell to quirky customers matching their cravings, or risk your weapon in the Arena. Arena Boss fights require a coin wager &mdash; win the pot or lose your stake!</p>
+    </div>
+
+    <button class="btn btn-red" id="resetBtn">RESET SAVE DATA</button>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="nav">
+    <button class="nav-btn active" data-tab="forge">
+      <span class="nav-ico">&#9874;</span>
+      <span>FORGE</span>
+    </button>
+    <button class="nav-btn" data-tab="rack">
+      <span class="nav-ico">&#9635;<span class="nav-badge" id="navRackBadge">0/5</span></span>
+      <span>RACK</span>
+    </button>
+    <button class="nav-btn" data-tab="battle">
+      <span class="nav-ico">&#9876;</span>
+      <span>BATTLE</span>
+    </button>
+    <button class="nav-btn" data-tab="shop">
+      <span class="nav-ico">&#9733;</span>
+      <span>SHOP</span>
+    </button>
+    <button class="nav-btn" data-tab="dex">
+      <span class="nav-ico">&#9776;</span>
+      <span>DEX</span>
+    </button>
+  </nav>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL: MUTATION PICKER -->
+<div class="modal-backdrop" id="mutModal">
+  <div class="modal">
+    <div class="modal-head-row">
+      <span class="badge badge-mut">ELEMENTAL MUTATIONS</span>
+      <button class="btn btn-ghost btn-sm btn-inline" id="closeMutBtn">CLOSE</button>
+    </div>
+    <div class="mut-list" id="mutList"></div>
+  </div>
+</div>
+
+<!-- MODAL: DUMMY TEST & SHOP COUNTER -->
+<div class="modal-backdrop" id="weaponModal">
+  <div class="modal" id="weaponModalBox">
+    <!-- Phase A: Dummy Test -->
+    <div id="phaseTest">
+      <div class="badge-row">
+        <div class="badge-group">
+          <span class="badge rarity-common" id="mRarityBadge">COMMON</span>
+          <span class="btype-pill btype-HEAVY" id="mTypeClassBadge">HEAVY</span>
+          <span class="badge badge-mut" id="mMutBadge" style="display:none;">MUTATED</span>
+        </div>
+      </div>
+
+      <div class="weapon-hero-showcase">
+        <div class="weapon-preview-wrap" id="weaponPreviewWrap" role="button" tabindex="0" aria-label="View larger weapon art" title="Tap to inspect full artwork">
+          <canvas id="mWeaponCanvas" width="168" height="168"></canvas>
+          <span class="inspect-cue" aria-hidden="true">&#128269;</span>
+        </div>
+        <div class="weapon-hero-meta">
+          <div class="weapon-title" id="mWeaponName">Ink-Slugger Bat</div>
+          <div class="weapon-recipe-label" id="mWeaponCombo">Baseball Bat + Pen</div>
+          <div class="weapon-desc" id="mWeaponDesc">Swings hard and blasts permanent blue ink!</div>
+        </div>
+      </div>
+
+      <div class="stat-bars">
+        <div class="stat-block">
+          <div class="stat-head"><span>EFF</span><span id="mEffNum">74/100</span></div>
+          <div class="bar-track"><div class="bar-fill bar-eff" id="mEffBar" style="width:74%"></div></div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-head"><span>SILLY</span><span id="mSillyNum">78/100</span></div>
+          <div class="bar-track"><div class="bar-fill bar-silly" id="mSillyBar" style="width:78%"></div></div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-head"><span>DMG</span><span id="mMotionTag">SWING</span></div>
+          <div class="dmg-big" id="mDmgNum">42</div>
+        </div>
+      </div>
+
+      <div class="arena-wrap">
+        <canvas id="dummyCanvas" width="280" height="156"></canvas>
+      </div>
+
+      <div class="arena-primary-row">
+        <button class="btn btn-cyan btn-cta" id="testDummyBtn">WHACK DUMMY!</button>
+        <button class="btn btn-ghost btn-reset-dummy" id="respawnDummyBtn" title="Reset Dummy">NEW DUMMY</button>
+      </div>
+
+      <div class="arena-decision-row">
+        <button class="btn btn-gold" id="goShopBtn">SELL</button>
+        <button class="btn btn-red" id="goBattleBtn">BATTLE</button>
+        <button class="btn btn-ghost" id="keepRackBtn">KEEP</button>
+      </div>
+    </div>
+
+    <!-- Phase B: Quirky Customer Counter -->
+    <div id="phaseSell" style="display:none;">
+      <div class="badge-row">
+        <span class="badge badge-star">SHOP COUNTER</span>
+        <span class="badge badge-mix" id="custCountBadge">BUYER 1 OF 3</span>
+      </div>
+
+      <div class="sell-weapon-card" id="sellWeaponCard">
+        <img class="sell-weapon-img" id="sellWeaponImg" alt="Selling Weapon" title="Tap to inspect weapon art" />
+        <div class="sell-weapon-info">
+          <div class="sell-weapon-head">
+            <span class="sell-weapon-name" id="sellWeaponName">Ink-Slugger Bat</span>
+            <span class="badge rarity-common" id="sellWeaponRarity">COMMON</span>
+            <span class="badge badge-mut" id="sellWeaponMut" style="display:none;">MUTATED</span>
+          </div>
+          <div class="sell-weapon-items" id="sellWeaponItems">Baseball Bat + Clicky Pen</div>
+          <div class="sell-weapon-attrs" id="sellWeaponAttrs"></div>
+        </div>
+      </div>
+
+      <div class="streak-sell-banner" id="sellStreakBanner" style="display:none;"></div>
+
+      <div class="craving-banner" id="cravingBanner" style="display:none;">
+        <span id="cravingText">CRAVING: FROSTBITE (+35%)</span>
+        <span id="cravingStatus">NO MATCH</span>
+      </div>
+
+      <div class="customer-card">
+        <div class="customer-top">
+          <img id="cImg" alt="Customer" />
+          <div>
+            <div class="customer-name" id="cName">Sir Clank</div>
+            <div class="customer-trait" id="cTrait">Loves high effectiveness</div>
+          </div>
+        </div>
+        <div class="speech" id="cQuote">"By my shiny boots, what IS this contraption?!"</div>
+        <div class="offer-banner">
+          <div class="offer-left">
+            <div class="offer-for">BUYER OFFER</div>
+            <div class="offer-note" id="cNote">Fair offer</div>
+            <div class="profit-line" id="cProfitLine">Craft fee: 0 | Net: +40</div>
+          </div>
+          <div class="offer-price" id="cOffer">&#9733; 45</div>
+        </div>
+      </div>
+
+      <div class="sell-actions">
+        <button class="btn btn-green btn-cta" id="acceptOfferBtn">SELL FOR 45 COINS!</button>
+        <div class="sell-secondary-row">
+          <button class="btn btn-ghost" id="nextBuyerBtn">NEXT BUYER (FORFEITS &#9733;45)</button>
+          <button class="btn btn-ghost btn-inline" id="backToTestBtn">BACK</button>
+        </div>
+        <div class="sell-risk-note" id="sellRiskNote">Passing a buyer forfeits their offer.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: INTERACTIVE BATTLE CLASH ARENA -->
+<div class="modal-backdrop" id="battleModal">
+  <div class="modal battle-modal-box">
+    <div class="badge-row">
+      <span class="badge badge-star" id="bModalTitle">VS RIVAL</span>
+      <span class="badge match-badge-neutral" id="bMatchupBadge">1.0x NEUTRAL</span>
+    </div>
+
+    <div class="battle-hp-row">
+      <div class="b-side">
+        <div class="b-name-line">
+          <span class="b-name" id="bPlayerName">Weapon</span>
+          <span class="btype-pill btype-HEAVY" id="bPlayerType">HEAVY</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill bar-eff" id="bPlayerHpBar" style="width:100%"></div></div>
+        <div class="b-hp-txt" id="bPlayerHpTxt">100/100</div>
+      </div>
+      <div class="b-side right">
+        <div class="b-name-line">
+          <span class="btype-pill btype-HEAVY" id="bRivalType">HEAVY</span>
+          <span class="b-name" id="bRivalName">Rival</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill bar-rival" id="bRivalHpBar" style="width:100%"></div></div>
+        <div class="b-hp-txt" id="bRivalHpTxt">100/100</div>
+      </div>
+    </div>
+
+    <div class="arena-wrap battle-canvas-wrap">
+      <canvas id="battleCanvas" width="320" height="170"></canvas>
+    </div>
+
+    <div class="battle-log-line" id="battleLogLine">Tap STRIKE!</div>
+
+    <div class="crit-bar-section" id="critBarSection">
+      <div class="crit-window-hint" id="critWindowHint">GOLD = 1.5x CRIT &bull; GREEN = 1.15x GOOD</div>
+      <div class="crit-bar-track" id="critBarTrack">
+        <div class="crit-zone-green" id="critGreenZone"></div>
+        <div class="crit-zone-gold" id="critGoldZone"></div>
+        <div class="crit-marker" id="critBarMarker"></div>
+      </div>
+      <button class="btn btn-gold btn-cta" id="strikeBtn">STRIKE!</button>
+    </div>
+
+    <div class="battle-result-box" id="battleResultBox" style="display:none;">
+      <div class="b-res-title" id="bResultTitle">VICTORY!</div>
+      <div class="b-res-sub" id="bResultSub">Details</div>
+      <div class="b-res-reward" id="bResultReward">+100 COINS</div>
+      <div class="b-res-btns">
+        <button class="btn btn-cyan" id="bDoneBtn">ARENA</button>
+        <button class="btn btn-gold" id="bSellAfterWinBtn" style="display:none;">SELL WEAPON</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: WEAPON ART SHOWCASE LIGHTBOX -->
+<div class="modal-backdrop" id="artZoomModal">
+  <div class="modal art-zoom-box">
+    <div class="modal-head-row">
+      <div class="badge-group">
+        <span class="badge rarity-common" id="artZoomRarity">COMMON</span>
+        <div class="weapon-title" id="artZoomTitle">Pillow-Chucks</div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-inline" id="closeArtZoomBtn">CLOSE</button>
+    </div>
+    <div class="art-zoom-stage" id="artZoomStage">
+      <img id="artZoomImg" alt="Weapon Art" />
+    </div>
+    <div class="weapon-recipe-label" id="artZoomCombo" style="text-align:center;">Couch Cushion + Nunchucks</div>
+    <div class="weapon-desc" id="artZoomDesc" style="text-align:center;"></div>
+  </div>
+</div>
+
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>
