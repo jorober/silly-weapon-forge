@@ -150,8 +150,8 @@ $html = @'
     <p id="subStats">Loading...</p>
   </div>
   <div class="controls">
-    <button class="tab-btn active" data-tab="weapons">Star Weapons (90)</button>
-    <button class="tab-btn" data-tab="items">Base Items (27)</button>
+    <button class="tab-btn active" data-tab="weapons">Star Weapons</button>
+    <button class="tab-btn" data-tab="items">Base Items</button>
     <button class="tab-btn" data-tab="contraptions">HD Contraption Samples</button>
     <input type="search" id="searchBox" placeholder="Search name, key, tier..." />
     <button class="action-btn" id="bgCycleBtn" title="Cycle dark / checker / off-white backdrop">BG: Dark UI</button>
@@ -281,10 +281,14 @@ __DATA_JS__
       );
     }
 
+    const wCount = Object.keys(HD_WEAPON_ART).length;
+    const iCount = Object.keys(HD_ITEM_ART).length;
+    document.querySelector('[data-tab="weapons"]').textContent = "Star Weapons (" + wCount + ")";
+    document.querySelector('[data-tab="items"]').textContent = "Base Items (" + iCount + ")";
     document.getElementById("countPill").textContent = "Showing " + list.length + " asset(s)";
     document.getElementById("subStats").textContent =
-      Object.keys(HD_WEAPON_ART).length + " Star Weapons + " +
-      Object.keys(HD_ITEM_ART).length + " Base Items live (click any sprite to zoom)";
+      wCount + " Star Weapons + " +
+      iCount + " Base Items live (click any sprite to zoom)";
 
     const grid = document.getElementById("galleryGrid");
     grid.innerHTML = "";

@@ -1076,7 +1076,8 @@ body {
   image-rendering: pixelated;
   cursor: pointer;
 }
-.sell-weapon-img.hd-art {
+.sell-weapon-img.hd-art,
+.sell-weapon-img.hd-smooth {
   image-rendering: auto;
 }
 .sell-weapon-info {

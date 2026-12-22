@@ -1382,9 +1382,10 @@ function showBuyer() {
   if (currentWeapon) {
     const rarity = getWeaponRarity(currentWeapon);
     const isHD = FusionRenderer.hasHDArt && FusionRenderer.hasHDArt(currentWeapon.key);
+    const isHDSmooth = !isHD && FusionRenderer.hasHDVisual && FusionRenderer.hasHDVisual(currentWeapon.key);
     if (swImg) {
       swImg.src = FusionRenderer.getWeaponSnapshotURL(currentWeapon);
-      swImg.className = "sell-weapon-img " + rarity.frameCls + (isHD ? " hd-art" : "");
+      swImg.className = "sell-weapon-img " + rarity.frameCls + (isHD ? " hd-art" : (isHDSmooth ? " hd-smooth" : ""));
       swImg.onclick = () => openArtZoomModal(currentWeapon);
     }
     if (swName) {
