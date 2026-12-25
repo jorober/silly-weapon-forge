@@ -32,10 +32,12 @@ const CUSTOMERS = [
     calcMult: function (w) {
       let m = 0.78 + (w.silly / 100) * 0.62;
       if (w.effect === "honk" || w.effect === "poof" || w.effect === "slip" || w.effect === "glitter") m += 0.25;
+      if (w.isAntiSynergy) m += 0.40;
       if (w.key === "cushion+nunchucks" || w.key === "kazoo+whoopee" || w.key === "chicken+cloningjar") m += 0.20;
       return Math.max(0.65, Math.min(1.85, +m.toFixed(2)));
     },
     quote: function (w) {
+      if (w.isAntiSynergy) return "A total disaster?! That's my FAVORITE genre of invention! HONK!";
       if (w.key === "cushion+nunchucks") return "HONK HONK! Zero bruises, infinite snoozes! Put it on my circus tab!";
       if (w.key === "kazoo+whoopee") return "A symphony of pure dignity! The ringmaster is going to weep!";
       if (w.key === "chicken+cloningjar") return "INFINITE POULTRY?! My tiny car just got way too loud! Sold!";
@@ -78,7 +80,7 @@ const CUSTOMERS = [
         "whisk", "cheesegrater", "waffleiron", "duster", "mop",
         "sponge", "cushion", "spooncrown", "dragonchili"
       ];
-      const isKitchen = kitchenIds.indexOf(w.items[0]) >= 0 || kitchenIds.indexOf(w.items[1]) >= 0;
+      const isKitchen = Array.isArray(w.items) && w.items.some(id => kitchenIds.indexOf(id) >= 0);
       const isCozyFx = w.effect === "poof" || w.effect === "water" || w.effect === "sticky";
       if (isKitchen) m += 0.28;
       if (isCozyFx) m += 0.16;
@@ -125,11 +127,15 @@ const CUSTOMERS = [
     calcMult: function (w) {
       let m = 0.82;
       if (w.isStar) m += 0.45;
+      if (w.isEasterEgg) m += 0.50;
+      if (w.isAntiSynergy) m += 0.35;
       if (w.mutation) m += 0.24;
       if (w.maxTier >= 4) m += 0.14;
-      return Math.max(0.72, Math.min(1.85, +m.toFixed(2)));
+      return Math.max(0.72, Math.min(1.90, +m.toFixed(2)));
     },
     quote: function (w) {
+      if (w.isEasterEgg) return "WAIT A SECOND! A genuine secret pop-culture icon! Take my vault key!";
+      if (w.isAntiSynergy) return "A documented scientific blunder?! Incredibly rare! Mint failure!";
       if (w.isStar && w.mutation) return "MINT CONDITION! Mutated Star Recipe?! Don't breathe on it, box it up!";
       if (w.isStar) return "Aha! A genuine catalogued Star Recipe! Straight into the velvet display!";
       if (w.key === "discoball+rainbowcrystal") return "Museum-grade sparkle! I'll put this right beside my signed potato chip!";
@@ -187,7 +193,7 @@ const CUSTOMERS = [
       let m = 0.88 + (w.eff / 100) * 0.25;
       if (w.effect === "boom" || w.effect === "water" || w.effect === "whack") m += 0.22;
       if (w.key === "krakententacle+plunger" || w.key === "blackholejar+goldenduck" || w.key === "firework+pan") m += 0.25;
-      if (w.items.indexOf("goldenduck") >= 0 || w.items.indexOf("spooncrown") >= 0) m += 0.20;
+      if (Array.isArray(w.items) && (w.items.indexOf("goldenduck") >= 0 || w.items.indexOf("spooncrown") >= 0)) m += 0.20;
       return Math.max(0.70, Math.min(1.82, +m.toFixed(2)));
     },
     quote: function (w) {
@@ -211,15 +217,20 @@ const CUSTOMERS = [
         "megaphone", "kazoo", "slushie", "laserpointer"
       ];
       let prankHits = 0;
-      if (prankIds.indexOf(w.items[0]) >= 0) prankHits++;
-      if (prankIds.indexOf(w.items[1]) >= 0) prankHits++;
+      if (Array.isArray(w.items)) {
+        w.items.forEach(id => {
+          if (prankIds.indexOf(id) >= 0) prankHits++;
+        });
+      }
       if (prankHits === 1) m += 0.24;
-      if (prankHits === 2) m += 0.42;
+      if (prankHits >= 2) m += 0.42;
+      if (w.isAntiSynergy) m += 0.30;
       if (w.key === "hairbobble+pen" || w.key === "megaphone+whoopee" || w.key === "hotsauce+pen") m += 0.22;
       if (w.key === "bat+pen" || w.key === "confetticannon+whoopee") m += 0.18;
       return Math.max(0.68, Math.min(1.85, +m.toFixed(2)));
     },
     quote: function (w) {
+      if (w.isAntiSynergy) return "Who approved this science fair catastrophe?! Confiscating for study!";
       if (w.key === "megaphone+whoopee") return "CONFISCATED! That echoed through the whole third-grade assembly!";
       if (w.key === "hairbobble+pen") return "Hand it over! Wait... nice spiral tail fins. Still! Detention!";
       if (w.key === "hotsauce+pen") return "Are you grading math quizzes with LAVA?! Straight to my desk drawer!";
@@ -232,19 +243,34 @@ const CUSTOMERS = [
   }
 ];
 
-function rollCustomerCraving(unlockedTiers) {
+function rollCustomerCraving(unlockedMutationsOrTiers) {
   // ~55% chance a customer craves a specific unlocked mutation (+35% bonus!)
   if (Math.random() > 0.55) return null;
 
-  let maxTier = 1;
-  if (typeof unlockedTiers === "number") {
-    maxTier = unlockedTiers;
-  } else if (Array.isArray(unlockedTiers) && unlockedTiers.length > 0) {
-    for (let i = 0; i < unlockedTiers.length; i++) {
-      if (unlockedTiers[i] > maxTier) maxTier = unlockedTiers[i];
+  // Prefer explicit array of unlocked mutation IDs (REQ-BATTLE-05)
+  if (Array.isArray(unlockedMutationsOrTiers)) {
+    if (unlockedMutationsOrTiers.length === 0) return null;
+    if (typeof unlockedMutationsOrTiers[0] === "string") {
+      const eligibleIds = [];
+      for (let i = 0; i < MUTATIONS.length; i++) {
+        if (unlockedMutationsOrTiers.indexOf(MUTATIONS[i].id) !== -1) {
+          eligibleIds.push(MUTATIONS[i]);
+        }
+      }
+      if (eligibleIds.length === 0) return null;
+      return eligibleIds[Math.floor(Math.random() * eligibleIds.length)];
     }
-  } else if (unlockedTiers && typeof unlockedTiers.forEach === "function") {
-    unlockedTiers.forEach(function (t) {
+  }
+
+  let maxTier = 1;
+  if (typeof unlockedMutationsOrTiers === "number") {
+    maxTier = unlockedMutationsOrTiers;
+  } else if (Array.isArray(unlockedMutationsOrTiers) && unlockedMutationsOrTiers.length > 0) {
+    for (let i = 0; i < unlockedMutationsOrTiers.length; i++) {
+      if (unlockedMutationsOrTiers[i] > maxTier) maxTier = unlockedMutationsOrTiers[i];
+    }
+  } else if (unlockedMutationsOrTiers && typeof unlockedMutationsOrTiers.forEach === "function") {
+    unlockedMutationsOrTiers.forEach(function (t) {
       if (t > maxTier) maxTier = t;
     });
   }

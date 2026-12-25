@@ -575,6 +575,32 @@ const SFX = (() => {
     vibrate([35, 30, 45]);
   }
 
+  function qteWarn() {
+    tone("square", 880, 1175, 0.055, 0.10, 0);
+    tone("square", 1175, 1320, 0.065, 0.11, 0.06);
+  }
+
+  function dodge() {
+    noise(0.14, 1600, 1.4, "bandpass", 0.15, 0, 420);
+    tone("sine", 520, 960, 0.08, 0.08, 0.01);
+    vibrate(10);
+  }
+
+  function parry() {
+    duckMusic(-4, 180, 260);
+    tone("triangle", 1568, 1319, 0.14, 0.15, 0);
+    tone("square", 2093, 1760, 0.10, 0.09, 0.01);
+    noise(0.08, 3800, 3.0, "highpass", 0.14, 0, 1600);
+    arp([1047, 1568, 2093], "triangle", 0.03, 0.10, 0.08, 0.03);
+    vibrate([18, 16]);
+  }
+
+  function guardBreak() {
+    tone("sawtooth", 160, 85, 0.18, 0.16, 0);
+    noise(0.14, 700, 1.0, "lowpass", 0.16, 0, 180);
+    vibrate([28, 14, 28]);
+  }
+
   return {
     get muted() {
       return muted;
@@ -670,6 +696,10 @@ const SFX = (() => {
     mutation,
     crit,
     shieldSave,
-    defeat
+    defeat,
+    qteWarn,
+    dodge,
+    parry,
+    guardBreak
   };
 })();

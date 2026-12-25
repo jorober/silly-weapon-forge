@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-<title>Silly Weapon Forge v3</title>
+<title>Silly Weapon Forge v4</title>
 <style>
 /*__CSS__*/
 </style>
@@ -39,8 +39,17 @@
   <main class="screen active" id="screen-forge">
     <section class="forge-items-section">
       <div class="section-title">
-        <span>ITEMS</span>
-        <span class="section-sub" id="invCount">8 / 100</span>
+        <span>FORGE BENCH</span>
+        <span class="section-sub" id="invCount">8 / 111</span>
+      </div>
+
+      <div class="forge-mode-toggle" id="forgeModeToggle" role="tablist" aria-label="Forge mode">
+        <button class="mode-tab active" id="modeItemsBtn" role="tab" aria-selected="true">ITEMS</button>
+        <button class="mode-tab" id="modeFuseBtn" role="tab" aria-selected="false">FUSE WEAPONS</button>
+      </div>
+
+      <div class="fuse-mode-hint" id="fuseModeHint" style="display:none;">
+        Combine 2 Rack weapons into a Gen I/II Hybrid (dual-type offense, frees 1 slot!).
       </div>
 
       <div class="filter-bar">
@@ -115,8 +124,10 @@
     </div>
 
     <div class="px-box matchup-helper" id="matchupHelper">
-      <div class="matchup-helper-main" id="matchupHelperMain">Select a fighter to see type advantages</div>
-      <div class="matchup-chain">Water &rsaquo; Fire &rsaquo; Silly &rsaquo; Heavy &rsaquo; Electric &rsaquo; Water (1.5x)</div>
+      <div class="matchup-helper-row">
+        <div class="matchup-helper-main" id="matchupHelperMain">Select a fighter to check witnessed matchups</div>
+        <button class="btn btn-cyan btn-sm btn-inline" id="openFieldNotesBtn">FIELD NOTES</button>
+      </div>
     </div>
 
     <div class="px-box fighter-picker-box">
@@ -151,6 +162,7 @@
     </div>
 
     <div class="px-box shop-upgrades-box" id="shopUpgradesBox"></div>
+    <div class="px-box shop-dummies-box" id="shopDummiesBox"></div>
 
     <div class="tier-pills" id="shopTierTabs"></div>
     <div class="px-box tier-banner" id="shopTierBanner"></div>
@@ -185,8 +197,14 @@
     <div class="mastery-grid" id="masteryGrid"></div>
 
     <div class="section-title">
-      <span>STAR RECIPES</span>
+      <span id="dexTitleLabel">STAR RECIPES</span>
       <span class="section-sub" id="dexSub">0 / 90 found</span>
+    </div>
+
+    <div class="dex-cat-tabs" id="dexCategoryTabs" role="tablist" aria-label="Dex category">
+      <button class="dex-cat-tab active" data-dex-cat="stars" role="tab" aria-selected="true">STARS (90)</button>
+      <button class="dex-cat-tab" data-dex-cat="eggs" role="tab" aria-selected="false">EGGS (10)</button>
+      <button class="dex-cat-tab" data-dex-cat="blunders" role="tab" aria-selected="false">BLUNDERS (12)</button>
     </div>
 
     <div class="filter-bar">
@@ -245,14 +263,27 @@
         </div>
         <button class="btn btn-ghost btn-sm setting-toggle-btn" id="settingMotionBtn" aria-pressed="false">OFF</button>
       </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Main Menu &amp; Save Slots</div>
+          <div class="setting-sub">Switch, create, or manage your 3 save slots</div>
+        </div>
+        <button class="btn btn-cyan btn-sm btn-inline" id="goMainMenuBtn">MENU</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">App Version &amp; Updates</div>
+          <div class="setting-sub" id="settingsBuildVersion">v4</div>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-inline" id="checkUpdatesBtn">CHECK</button>
+      </div>
     </div>
 
     <div class="px-box info-card">
       <h3>HOW TO PLAY</h3>
-      <p><strong>1. FORGE:</strong> Combine any 2 items into a custom weapon. Find all 90 <strong>Star Recipes</strong> for bonus stats and unique artwork.</p>
-      <p><strong>2. MUTATE:</strong> Tap <strong>MUTATE</strong> to infuse elemental effects and boost sell value. New elements unlock automatically when you buy Tier Licenses in <strong>SHOP</strong>.</p>
-      <p><strong>3. TIERS:</strong> Discover Star Recipes or earn coins to unlock higher tiers in <strong>SHOP</strong>. Tier 1 items always craft for free.</p>
-      <p><strong>4. TEST &amp; BATTLE:</strong> Whack the target dummy, sell to quirky customers matching their cravings, or risk your weapon in the Arena. Arena Boss fights require a coin wager &mdash; win the pot or lose your stake!</p>
+      <p><strong>1. FORGE:</strong> Combine any 2 items to discover <strong>Star Recipes</strong>, inherited physical traits, and precision weapons.</p>
+      <p><strong>2. MUTATE:</strong> Tap <strong>MUTATE</strong> to infuse effects and boost sell value.</p>
+      <p><strong>3. TEST &amp; BATTLE:</strong> Whack the target dummy, sell to quirky buyers, or test real-world physics matchups in the Arena. Discovered matchups are logged automatically in <strong>FIELD NOTES</strong>.</p>
     </div>
 
     <div class="px-box danger-zone">
@@ -310,6 +341,8 @@
         <div class="badge-group">
           <span class="badge rarity-common" id="mRarityBadge">COMMON</span>
           <span class="btype-pill btype-HEAVY" id="mTypeClassBadge">HEAVY</span>
+          <span class="btype-pill" id="mTypeClassBadge2" style="display:none;"></span>
+          <span class="badge" id="mSpecialBadge" style="display:none;"></span>
           <span class="badge badge-mut" id="mMutBadge" style="display:none;">MUTATED</span>
         </div>
       </div>
@@ -322,6 +355,7 @@
         <div class="weapon-hero-meta">
           <div class="weapon-title" id="mWeaponName">Ink-Slugger Bat</div>
           <div class="weapon-recipe-label" id="mWeaponCombo">Baseball Bat + Pen</div>
+          <div class="traits-row" id="mTraitsRow"></div>
           <div class="weapon-desc" id="mWeaponDesc">Swings hard and blasts permanent blue ink!</div>
         </div>
       </div>
@@ -336,6 +370,10 @@
           <div class="bar-track"><div class="bar-fill bar-silly" id="mSillyBar" style="width:78%"></div></div>
         </div>
         <div class="stat-block">
+          <div class="stat-head"><span>PREC</span><span id="mPrecNum">58 (STD)</span></div>
+          <div class="bar-track"><div class="bar-fill bar-prec" id="mPrecBar" style="width:58%"></div></div>
+        </div>
+        <div class="stat-block">
           <div class="stat-head"><span>DMG</span><span id="mMotionTag">SWING</span></div>
           <div class="dmg-big" id="mDmgNum">42</div>
         </div>
@@ -343,6 +381,11 @@
 
       <div class="arena-wrap">
         <canvas id="dummyCanvas" width="280" height="156"></canvas>
+      </div>
+
+      <div class="dummy-bar">
+        <span class="dummy-bar-label" id="activeDummyLabel">Straw Scarecrow · WOOD (100 HP)</span>
+        <button class="btn btn-ghost btn-sm btn-inline" id="swapDummyBtn">SWAP DUMMY</button>
       </div>
 
       <div class="arena-primary-row">
@@ -430,6 +473,7 @@
           <span class="btype-pill btype-HEAVY" id="bPlayerType">HEAVY</span>
         </div>
         <div class="bar-track"><div class="bar-fill bar-eff" id="bPlayerHpBar" style="width:100%"></div></div>
+        <div class="atb-track"><div class="atb-fill" id="bPlayerAtbBar" style="width:0%"></div></div>
         <div class="b-hp-txt" id="bPlayerHpTxt">100/100</div>
       </div>
       <div class="b-side right">
@@ -438,6 +482,7 @@
           <span class="b-name" id="bRivalName">Rival</span>
         </div>
         <div class="bar-track"><div class="bar-fill bar-rival" id="bRivalHpBar" style="width:100%"></div></div>
+        <div class="atb-track"><div class="atb-fill atb-fill-rival" id="bRivalAtbBar" style="width:0%"></div></div>
         <div class="b-hp-txt" id="bRivalHpTxt">100/100</div>
       </div>
     </div>
@@ -449,14 +494,29 @@
     <div class="battle-log-line" id="battleLogLine">Tap STRIKE!</div>
 
     <div class="crit-bar-section" id="critBarSection">
-      <div class="crit-window-hint" id="critWindowHint">GOLD = 1.5x CRIT &bull; GREEN = 1.15x GOOD</div>
+      <div class="crit-window-hint" id="critWindowHint">GOLD = 1.6x CRIT &bull; GREEN = 1.1x GOOD</div>
       <div class="crit-bar-track" id="critBarTrack">
         <div class="crit-zone-green" id="critGreenZone"></div>
         <div class="crit-zone-gold" id="critGoldZone"></div>
         <div class="crit-marker" id="critBarMarker"></div>
       </div>
-      <button class="btn btn-gold btn-cta" id="strikeBtn">STRIKE!</button>
+      <div class="battle-action-row">
+        <button class="btn btn-gold btn-cta" id="strikeBtn">STRIKE!</button>
+        <button class="btn mut-blast-btn" id="mutBlastBtn" style="display:none;">MUTATION</button>
+      </div>
       <button class="btn btn-ghost btn-sm b-forfeit-btn" id="forfeitBattleBtn">EXIT BATTLE</button>
+    </div>
+
+    <div class="qte-deck" id="qteDeck" style="display:none;">
+      <div class="qte-prompt-text" id="qtePromptText">RIVAL WINDS UP!</div>
+      <div class="qte-track">
+        <div class="qte-sweet-zone"></div>
+        <div class="qte-fill" id="qteBarFill" style="width:0%"></div>
+      </div>
+      <div class="qte-btn-row">
+        <button class="btn qte-dodge-btn" id="qteDodgeBtn">&laquo; DODGE</button>
+        <button class="btn qte-parry-btn" id="qteParryBtn">&#10022; PARRY!</button>
+      </div>
     </div>
 
     <div class="battle-result-box" id="battleResultBox" style="display:none;">
@@ -467,6 +527,8 @@
           <div class="b-res-sub" id="bResultSub">Details</div>
         </div>
       </div>
+      <div class="b-res-quote" id="bResultQuote">"No fair, my duct tape slipped!"</div>
+      <div class="b-unlock-banner" id="bUnlockBanner" style="display:none;"></div>
       <div class="b-res-reward" id="bResultReward">+100 COINS</div>
       <div class="b-res-btns">
         <button class="btn btn-cyan" id="bDoneBtn">ARENA</button>
@@ -494,6 +556,78 @@
   </div>
 </div>
 
+<!-- MODAL: WEAPON TEST & SHOP COUNTER WRAPPED ABOVE; LANDSCAPE HELPERS -->
+<!-- MAIN MENU & MULTI-SLOT SAVES -->
+<div class="main-menu-overlay open" id="mainMenuScreen" role="dialog" aria-label="Main Menu">
+  <div class="menu-card px-box">
+    <div class="menu-header">
+      <div class="menu-title">SILLY WEAPON FORGE</div>
+      <div class="menu-sub" id="menuBuildTag">v4</div>
+    </div>
+
+    <button class="btn btn-gold btn-cta menu-continue-btn" id="menuContinueBtn" style="display:none;">
+      CONTINUE
+    </button>
+
+    <div class="section-title menu-slots-head">
+      <span>SAVE SLOTS</span>
+      <span class="section-sub">3 local slots</span>
+    </div>
+
+    <div class="menu-slots-grid" id="menuSlotsGrid"></div>
+
+    <div class="menu-util-row">
+      <button class="btn btn-ghost btn-sm" id="menuMusicBtn">BGM: ON</button>
+      <button class="btn btn-ghost btn-sm" id="menuSfxBtn">SFX: ON</button>
+      <button class="btn btn-ghost btn-sm" id="menuMotionBtn">SHAKE: ON</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SAVE SLOT CONFIRMATION (DELETE / OVERWRITE / INCOMPATIBLE) -->
+<div class="modal-backdrop" id="slotConfirmModal">
+  <div class="modal reset-modal-box">
+    <div class="modal-head-row">
+      <span class="badge rarity-mythic" id="slotConfirmBadge" style="background:var(--red);color:#fff;">SAVE SLOT</span>
+      <button class="btn btn-ghost btn-sm btn-inline" id="closeSlotConfirmBtn">CLOSE</button>
+    </div>
+    <div class="weapon-title" id="slotConfirmTitle" style="color:var(--gold);">DELETE SLOT?</div>
+    <div class="weapon-desc" id="slotConfirmDesc">This action cannot be undone.</div>
+    <button class="btn btn-cyan btn-sm" id="slotCopyBackupBtn" style="display:none;width:100%;">COPY BACKUP JSON</button>
+    <div class="b-res-btns">
+      <button class="btn btn-ghost" id="slotConfirmCancelBtn">CANCEL</button>
+      <button class="btn btn-red" id="slotConfirmOkBtn">CONFIRM</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ORGANIC FIELD NOTES (DISCOVERED PHYSICS MATCHUPS) -->
+<div class="modal-backdrop" id="fieldNotesModal">
+  <div class="modal field-notes-box">
+    <div class="modal-head-row">
+      <span class="badge badge-star">FIELD NOTES</span>
+      <button class="btn btn-ghost btn-sm btn-inline" id="closeFieldNotesBtn">CLOSE</button>
+    </div>
+    <div class="weapon-desc" style="margin-top:0;">Real-world physics matchups you have witnessed in combat appear below. Unseen pairings stay <strong>???</strong> until discovered!</div>
+    <div class="field-notes-grid" id="fieldNotesGrid"></div>
+  </div>
+</div>
+
+<!-- MODAL: RESUME INTERRUPTED BATTLE (PENDING BATTLE ESCROW) -->
+<div class="modal-backdrop" id="resumeBattleModal">
+  <div class="modal reset-modal-box">
+    <div class="modal-head-row">
+      <span class="badge badge-star">BATTLE IN PROGRESS</span>
+    </div>
+    <div class="weapon-title" style="color:var(--gold);">RESUME BATTLE?</div>
+    <div class="weapon-desc" id="resumeBattleDesc">An active clash was interrupted before finishing. Resume where you left off or forfeit.</div>
+    <div class="b-res-btns">
+      <button class="btn btn-ghost" id="forfeitPendingBattleBtn">FORFEIT</button>
+      <button class="btn btn-gold" id="resumeBattleBtn">RESUME</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL: RESET SAVE CONFIRMATION -->
 <div class="modal-backdrop" id="resetModal">
   <div class="modal reset-modal-box">
@@ -511,6 +645,7 @@
 </div>
 
 <script>
+/*__BUILD_META__*/
 /*__JS__*/
 </script>
 </body>

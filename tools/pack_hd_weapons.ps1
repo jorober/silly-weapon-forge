@@ -161,13 +161,14 @@ public static class HdWeaponPacker
                 }
             }
 
-            // 2b. Remove closed interior pockets matching warm #F6F3EC backdrop (chain links, handle loops, etc.)
+            // 2b. Remove closed interior pockets matching warm #F6F3EC backdrop (only when enclosed by dark ink outlines)
+            bool[] pocketVis = new bool[w * h];
             for (int y = 1; y < h - 1; y++)
             {
                 for (int x = 1; x < w - 1; x++)
                 {
                     int p = y * w + x;
-                    if (isBg[p]) continue;
+                    if (isBg[p] || pocketVis[p]) continue;
                     int idx = y * stride + x * 4;
                     int b = buf[idx], g = buf[idx + 1], r = buf[idx + 2];
                     double dist = ColorDist(r, g, b, bgR, bgG, bgB);
@@ -187,30 +188,58 @@ public static class HdWeaponPacker
                         if (nearBg >= 7)
                         {
                             Queue<int> pq = new Queue<int>();
-                            isBg[p] = true;
+                            List<int> pts = new List<int>();
+                            HashSet<int> bdrSeen = new HashSet<int>();
+                            int bdrTotal = 0;
+                            int bdrDark = 0;
+                            pocketVis[p] = true;
                             pq.Enqueue(p);
-                            removedPocketPixels++;
                             while (pq.Count > 0)
                             {
                                 int cur = pq.Dequeue();
+                                pts.Add(cur);
                                 int cx = cur % w, cy = cur / w;
                                 for (int d = 0; d < 4; d++)
                                 {
                                     int nx = cx + Dx4[d], ny = cy + Dy4[d];
                                     if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
                                     int np = ny * w + nx;
-                                    if (isBg[np]) continue;
+                                    if (isBg[np] || pocketVis[np]) continue;
                                     int nidx = ny * stride + nx * 4;
                                     int nb = buf[nidx], ng = buf[nidx + 1], nr = buf[nidx + 2];
                                     double ndist = ColorDist(nr, ng, nb, bgR, bgG, bgB);
                                     int nwarm = nr - nb;
                                     if (ndist <= 11.0 && nwarm >= 4 && nwarm <= 22 && Luma(nr, ng, nb) >= 228.0)
                                     {
-                                        isBg[np] = true;
+                                        pocketVis[np] = true;
                                         pq.Enqueue(np);
-                                        removedPocketPixels++;
+                                    }
+                                    else if (bdrSeen.Add(np))
+                                    {
+                                        bdrTotal++;
+                                        bool nearDark = Luma(nr, ng, nb) < 135.0;
+                                        for (int oy = -2; oy <= 2 && !nearDark; oy++)
+                                        {
+                                            for (int ox = -2; ox <= 2; ox++)
+                                            {
+                                                int tx = nx + ox, ty = ny + oy;
+                                                if (tx < 0 || tx >= w || ty < 0 || ty >= h) continue;
+                                                int tidx = ty * stride + tx * 4;
+                                                if (Luma(buf[tidx + 2], buf[tidx + 1], buf[tidx]) < 120.0)
+                                                {
+                                                    nearDark = true;
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                        if (nearDark) bdrDark++;
                                     }
                                 }
+                            }
+                            if (bdrTotal > 0 && ((double)bdrDark / bdrTotal) >= 0.82)
+                            {
+                                foreach (int pt in pts) isBg[pt] = true;
+                                removedPocketPixels += pts.Count;
                             }
                         }
                     }

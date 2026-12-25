@@ -466,6 +466,127 @@ const STAR_RECIPES = {
   }
 };
 
+// ---- ANTI-SYNERGY BLUNDER RECIPES (12) ----
+const ANTI_RECIPES = {
+  "glue+pan": {
+    name: "Non-Stick Glue", eff: 6, silly: 97, effect: "sticky", motion: "swing", value: 24,
+    popup: "SLIP-PLOP!",
+    desc: "You glued a non-stick skillet to glue. Literally nothing sticks to anything anymore."
+  },
+  "sponge+toaster": {
+    name: "Soggy Burnt Toast", eff: 7, silly: 96, effect: "water", motion: "shoot", value: 20,
+    popup: "SQUELCH-FIZZ!",
+    desc: "Smells like a rainy camping trip and immediately trips the kitchen breaker."
+  },
+  "firework+waterballoon": {
+    name: "Damp Dud Rocket", eff: 5, silly: 98, effect: "water", motion: "shoot", value: 30,
+    popup: "PFFFFT-DRIP!",
+    desc: "A tiny sad sizzle followed by lukewarm confetti drifting onto your socks."
+  },
+  "bowlingball+paperplane": {
+    name: "Grounded Paper Brick", eff: 8, silly: 95, effect: "whack", motion: "drop", value: 26,
+    popup: "THUD!",
+    desc: "Perfect aerodynamics ruined by sixteen pounds of immediate gravity."
+  },
+  "freezegun+hotsauce": {
+    name: "Lukewarm Soup Blaster", eff: 9, silly: 96, effect: "water", motion: "beam", value: 42,
+    popup: "BLORP-MEH!",
+    desc: "Cancels fire and ice straight into mildly spicy room-temperature tomato juice."
+  },
+  "cushion+megaphone": {
+    name: "Muffled Whisper Tube", eff: 6, silly: 94, effect: "poof", motion: "beam", value: 22,
+    popup: "mmpf...",
+    desc: "Turns heroic battle cries into a polite pillowy cough nobody hears."
+  },
+  "banana+ducttape": {
+    name: "Unpeelable Banana", eff: 8, silly: 93, effect: "sticky", motion: "swing", value: 16,
+    popup: "STUCK!",
+    desc: "Zero slip potential, maximum snack frustration for monkeys and ninjas alike."
+  },
+  "sponge+vacuum": {
+    name: "Clogged Suds Machine", eff: 7, silly: 95, effect: "water", motion: "beam", value: 28,
+    popup: "GLURK-COUGH!",
+    desc: "Sucks in soapy foam and coughs out a polite bubble cloud before taking a nap."
+  },
+  "magnet+woodenspoon": {
+    name: "Zero-Pull Stirrer", eff: 6, silly: 92, effect: "whack", motion: "swing", value: 24,
+    popup: "CLACK...?",
+    desc: "Scientifically verified to attract zero spoons, zero swords, and zero respect."
+  },
+  "acidflask+sponge": {
+    name: "Disintegrated Nothing", eff: 5, silly: 99, effect: "poof", motion: "drop", value: 38,
+    popup: "HISSSS-GONE!",
+    desc: "The sponge dissolved the bottle while the fizz dissolved the sponge. Pure comedy."
+  },
+  "paperplane+vacuum": {
+    name: "Instantly Shredded Jet", eff: 6, silly: 94, effect: "poof", motion: "shoot", value: 22,
+    popup: "ZRRIP!",
+    desc: "Achieves supersonic speed strictly toward the inside of the dust bag."
+  },
+  "boomerang+glue": {
+    name: "Never-Leaves-Hand Rang", eff: 11, silly: 97, effect: "sticky", motion: "swing", value: 28,
+    popup: "THWACK-SELF!",
+    desc: "Technically a 100% return rate because it never actually lets go of your palm."
+  }
+};
+
+// ---- SECRET POP-CULTURE EASTER EGG RECIPES (10) ----
+const EASTER_EGG_RECIPES = {
+  "sabretooth+torch": {
+    name: "Light Sabre", battleType: "FIRE", eff: 91, silly: 92, effect: "laser", motion: "swing", value: 280,
+    popup: "VWOOM-ZAP!",
+    desc: "An ancient fang glowing with flashlight power. Makes authentic mouth-noise hums!"
+  },
+  "hedgehog+screwdriver": {
+    name: "Sonic Screwdriver", battleType: "ELECTRIC", eff: 78, silly: 96, effect: "sonic", motion: "beam", value: 165,
+    popup: "BZEEEE-FIX!",
+    desc: "Unlocks doors, confuses robots, and leaves tiny blue speed trails behind."
+  },
+  "battery+hammer": {
+    name: "Auto Hammer", battleType: "ELECTRIC", eff: 76, silly: 84, effect: "zap", motion: "swing", value: 135,
+    popup: "BZZT-BONK!",
+    desc: "Why swing with tired elbows when 9 volts of pure stubbornness can do it?"
+  },
+  "banana+hammock": {
+    name: "The Swimmer's Speedo", battleType: "WATER", eff: 52, silly: 100, effect: "water", motion: "spin", value: 140,
+    popup: "SPLASH-FLEX!",
+    desc: "Peak poolside aerodynamics. Every lifeguard in the county just saluted."
+  },
+  "calipers+ruler": {
+    name: "Precision Architect's Square", battleType: "METAL", eff: 82, silly: 74, precision: 100, effect: "laser", motion: "swing", value: 230,
+    popup: "90-DEGREE CRIT!",
+    desc: "Mathematically incapable of missing the bullseye. Even shadows line up straight."
+  },
+  "hammer+lightninghammer": {
+    name: "Double-Worthy Mjolnir", battleType: "ELECTRIC", eff: 99, silly: 88, effect: "zap", motion: "drop", value: 1380,
+    popup: "BOOM-CLANG!",
+    desc: "Only a legendary goofsmith can lift two hammers bolted together with pride."
+  },
+  "battery+torch": {
+    name: "Mega Searchlight", battleType: "ELECTRIC", eff: 68, silly: 72, effect: "laser", motion: "beam", value: 78,
+    popup: "BLIND-FLASH!",
+    desc: "Briefly reveals lost socks under beds and startles orbiting satellites."
+  },
+  "hedgehog+skateboard": {
+    name: "Blue Blur Cruiser", battleType: "ELECTRIC", eff: 86, silly: 94, effect: "sonic", motion: "spin", value: 390,
+    popup: "NYOOM-RING!",
+    desc: "Spin-dashes down driveways fast enough to knock loose gold stars everywhere."
+  },
+  "hammock+nunchucks": {
+    name: "Lazy Ninja Sling", battleType: "WOOD", eff: 64, silly: 95, effect: "twang", motion: "spin", value: 118,
+    popup: "NAP-WHIRL!",
+    desc: "Defends the backyard patio without ever getting up from an afternoon snooze."
+  },
+  "screwdriver+toaster": {
+    name: "Voided-Warranty Zapper", battleType: "ELECTRIC", eff: 74, silly: 90, effect: "zap", motion: "shoot", value: 122,
+    popup: "POP-ZAP!",
+    desc: "Every manual begged you not to do this. Launches super-charged sourdough bolts!"
+  }
+};
+
+const MAX_FUSION_GEN = 2;
+const FUSION_FEES = [0, 15, 35, 75, 160, 320];
+
 function getTierInfo(tierNum) {
   for (let i = 0; i < TIERS.length; i++) {
     if (TIERS[i].tier === tierNum) return TIERS[i];
@@ -522,7 +643,10 @@ const AUTO_POPUPS = {
   whack: "BONK!"
 };
 
-function computeDamage(eff, maxTier, isStar, mut, rawEff) {
+function computeDamage(eff, maxTier, isStar, mut, rawEff, isAntiSynergy) {
+  if (isAntiSynergy) {
+    return Math.max(4, Math.min(14, Math.round(eff * 0.9) + (mut ? 4 : 0)));
+  }
   if (rawEff <= 12 && !mut) return 0;
   const baseByTier = [0, 8, 24, 40, 58, 80][maxTier] || 8;
   const effScale = [0, 0.24, 0.38, 0.46, 0.58, 0.74][maxTier] || 0.24;
@@ -536,7 +660,7 @@ function computeDamage(eff, maxTier, isStar, mut, rawEff) {
   return dmg;
 }
 
-function craftWeapon(idA, idB, mutationId) {
+function craftWeapon(idA, idB, mutationId, opts) {
   const itemA = getItem(idA);
   const itemB = getItem(idB);
   if (!itemA || !itemB) return null;
@@ -548,6 +672,10 @@ function craftWeapon(idA, idB, mutationId) {
   const maxTier = Math.max(itemA.tier, itemB.tier);
   const baseCraftCost = costInfo.feeA + costInfo.feeB;
   const star = STAR_RECIPES[key] || null;
+  const egg = !star ? (EASTER_EGG_RECIPES[key] || null) : null;
+  const anti = (!star && !egg) ? (ANTI_RECIPES[key] || null) : null;
+  const doubleBooster = !star && !egg && !anti && !!(itemA.isBooster && itemB.isBooster);
+  const singleBooster = !star && !egg && !anti && !doubleBooster && (!!itemA.isBooster !== !!itemB.isBooster);
 
   let name;
   let eff;
@@ -558,6 +686,16 @@ function craftWeapon(idA, idB, mutationId) {
   let desc;
   let popup;
   let isStar = false;
+  let isEasterEgg = false;
+  let isAntiSynergy = false;
+  let isBoosted = false;
+  let boostTier = 0;
+  let boostSuperBonus = 0;
+  let boosterId = null;
+  let hostId = null;
+  let overrideType = null;
+  let precisionOverride = null;
+  let speedOverride = null;
 
   if (star) {
     isStar = true;
@@ -569,6 +707,62 @@ function craftWeapon(idA, idB, mutationId) {
     baseValue = Math.max(14, Math.round(star.value * 0.60));
     desc = star.desc;
     popup = star.popup;
+    overrideType = star.battleType || null;
+  } else if (egg) {
+    isEasterEgg = true;
+    name = egg.name;
+    eff = egg.eff;
+    silly = egg.silly;
+    effect = egg.effect;
+    motion = egg.motion;
+    baseValue = Math.max(18, Math.round(egg.value * 0.65));
+    desc = egg.desc;
+    popup = egg.popup;
+    overrideType = egg.battleType || null;
+    if (typeof egg.precision === "number") precisionOverride = egg.precision;
+  } else if (anti || doubleBooster) {
+    isAntiSynergy = true;
+    if (doubleBooster) {
+      name = "Overheated Feedback Loop";
+      eff = 7;
+      silly = 99;
+      effect = "boom";
+      motion = "drop";
+      baseValue = Math.max(16, Math.round(baseCraftCost * 0.65) + 12);
+      popup = "BZZT-OVERHEAT!";
+      desc = "Two boosters plugged into each other until the fuses exploded in stereo.";
+    } else {
+      name = anti.name;
+      eff = anti.eff;
+      silly = anti.silly;
+      effect = anti.effect;
+      motion = anti.motion;
+      baseValue = Math.max(16, Math.round(anti.value * 0.70));
+      popup = anti.popup;
+      desc = anti.desc;
+    }
+  } else if (singleBooster) {
+    const booster = itemA.isBooster ? itemA : itemB;
+    const host = itemA.isBooster ? itemB : itemA;
+    const spec = booster.boostSpec || { effPct: 0.25, speedDelta: 8, precDelta: 0, superMultBonus: 0.10 };
+    isBoosted = true;
+    boostTier = booster.boostTier || 1;
+    boostSuperBonus = spec.superMultBonus || 0.15;
+    boosterId = booster.id;
+    hostId = host.id;
+    name = (booster.boostPrefix || booster.adj) + " " + host.name;
+    eff = Math.max(12, Math.min(99, Math.round(host.power * (1 + spec.effPct) + boostTier * 8)));
+    silly = Math.max(18, Math.min(98, Math.round((host.silly + booster.silly) * 0.55 + 6)));
+    effect = host.effect;
+    motion = host.motion;
+    overrideType = host.physicsType || "NEUTRAL";
+    precisionOverride = Math.max(15, Math.min(100, (host.precision || 50) + (spec.precDelta || 0)));
+    speedOverride = Math.max(15, Math.min(100, (host.speed || 50) + (spec.speedDelta || 0)));
+    popup = (booster.boostPrefix || "TURBO").toUpperCase() + "! " + (AUTO_POPUPS[effect] || "BONK!");
+    baseValue = baseCraftCost === 0
+      ? Math.round(10 + eff * 0.14 + silly * 0.08)
+      : Math.max(14, Math.round(baseCraftCost * 1.25 + boostTier * 14));
+    desc = "Overclocked " + host.name + " supercharged by a " + booster.name + "! (+" + Math.round(spec.effPct * 100) + "% power)";
   } else {
     // Deterministic hilarious Auto-Mixer for non-Star pairs
     const pickAdj = (seed % 2 === 0) ? itemA : itemB;
@@ -594,7 +788,13 @@ function craftWeapon(idA, idB, mutationId) {
     const sillyBoost = (itemA.id === itemB.id) ? 10 : ((seed % 13) - 3);
     silly = Math.max(12, Math.min(98, Math.round(avgSilly + sillyBoost)));
 
-    const effSource = (itemA.power >= itemB.power) ? itemA : itemB;
+    const expressiveFx = { slip: 1, stink: 1, sticky: 1, honk: 1, sonic: 1, glitter: 1, ink: 1, freeze: 1, slime: 1, laser: 1, void: 1, water: 1, zap: 1, boom: 1 };
+    const aExpr = !!expressiveFx[itemA.effect];
+    const bExpr = !!expressiveFx[itemB.effect];
+    let effSource;
+    if (aExpr && !bExpr) effSource = itemA;
+    else if (bExpr && !aExpr) effSource = itemB;
+    else effSource = (itemA.power >= itemB.power) ? itemA : itemB;
     effect = effSource.effect;
     motion = ((seed % 3 === 0) ? itemB : itemA).motion;
     popup = AUTO_POPUPS[effect] || "BONK!";
@@ -618,40 +818,281 @@ function craftWeapon(idA, idB, mutationId) {
 
   const rawEff = eff;
   const baseEffect = effect;
+  const unmutatedBaseValue = baseValue;
+  const maxCharges = mut ? (mut.maxCharges || 1) : 0;
+  const charges = (mut && opts && typeof opts.mutationCharges === "number")
+    ? Math.max(0, Math.min(maxCharges, opts.mutationCharges))
+    : maxCharges;
+  const mutationDepleted = !!(mut && charges <= 0);
   if (mut) {
     name = mut.prefix + " " + name;
-    eff = Math.max(1, Math.min(100, eff + mut.effBonus));
-    silly = Math.max(1, Math.min(100, silly + mut.sillyBonus));
-    baseValue = Math.round(baseValue * mut.valMult);
-    if (mut.effect) {
-      effect = mut.effect;
+    if (mutationDepleted) {
+      eff = Math.max(1, Math.min(100, eff));
+      silly = Math.max(1, Math.min(100, silly));
+      baseValue = unmutatedBaseValue;
+      desc = desc + " (" + mut.name + " charges burned out!)";
+    } else {
+      eff = Math.max(1, Math.min(100, eff + mut.effBonus));
+      silly = Math.max(1, Math.min(100, silly + mut.sillyBonus));
+      baseValue = Math.round(baseValue * mut.valMult);
+      if (mut.effect) {
+        effect = mut.effect;
+      }
+      popup = mut.popup + " " + popup;
+      desc = desc + " Infused with " + mut.name + "!";
     }
-    popup = mut.popup + " " + popup;
-    desc = desc + " Infused with " + mut.name + "!";
   } else {
     eff = Math.max(1, Math.min(100, eff));
     silly = Math.max(1, Math.min(100, silly));
   }
 
-  const damage = computeDamage(eff, maxTier, isStar, mut, rawEff);
+  const damage = computeDamage(eff, maxTier, isStar || isEasterEgg, (mut && !mutationDepleted) ? mut : null, rawEff, isAntiSynergy);
+  const battleType = (typeof TypeSystem !== "undefined")
+    ? TypeSystem.deriveWeaponType(itemA, itemB, overrideType)
+    : "NEUTRAL";
+  const traits = (typeof TypeSystem !== "undefined")
+    ? TypeSystem.deriveWeaponTraits(itemA, itemB)
+    : [];
+  const pA = typeof itemA.precision === "number" ? itemA.precision : 50;
+  const pB = typeof itemB.precision === "number" ? itemB.precision : 50;
+  const precision = precisionOverride != null
+    ? precisionOverride
+    : Math.max(15, Math.min(100, Math.round(Math.max(pA, pB) * 0.65 + Math.min(pA, pB) * 0.35 + ((isStar || isEasterEgg) ? 5 : 0))));
+  const sA = typeof itemA.speed === "number" ? itemA.speed : 50;
+  const sB = typeof itemB.speed === "number" ? itemB.speed : 50;
+  const speed = speedOverride != null
+    ? speedOverride
+    : Math.max(15, Math.min(100, Math.round((sA + sB) / 2 + ((isStar || isEasterEgg) ? 3 : 0))));
 
   return {
+    kind: "base",
+    fusionDepth: 0,
+    parents: null,
+    secondaryType: null,
+    veteranRank: 0,
     key: key,
     items: [idA, idB],
     itemNames: [itemA.name, itemB.name],
     maxTier: maxTier,
     isStar: isStar,
+    isEasterEgg: isEasterEgg,
+    isAntiSynergy: isAntiSynergy,
+    isBoosted: isBoosted,
+    boostTier: boostTier,
+    boostSuperBonus: boostSuperBonus,
+    boosterId: boosterId,
+    hostId: hostId,
     name: name,
     eff: eff,
     silly: silly,
     effect: effect,
     baseEffect: baseEffect,
+    battleType: battleType,
+    traits: traits,
+    precision: precision,
+    speed: speed,
     motion: motion,
     baseValue: baseValue,
+    unmutatedBaseValue: unmutatedBaseValue,
     desc: desc,
     popup: popup,
     seed: seed,
     mutation: mut,
+    mutationCharges: charges,
+    mutationMaxCharges: maxCharges,
+    mutationDepleted: mutationDepleted,
+    craftCost: costInfo.total,
+    damage: damage
+  };
+}
+
+function getWeaponFusionCost(wA, wB, mutationId) {
+  const mtA = (wA && wA.maxTier) || 1;
+  const mtB = (wB && wB.maxTier) || 1;
+  const maxTier = Math.max(1, Math.min(5, Math.max(mtA, mtB)));
+  const mut = getMutation(mutationId);
+  const baseFee = FUSION_FEES[maxTier] || 15;
+  const mutFee = mut ? mut.craftCost : 0;
+  return { baseFee: baseFee, mutFee: mutFee, total: baseFee + mutFee };
+}
+
+function stripMutPrefix(name, mut) {
+  let s = String(name || "Weapon").trim();
+  if (mut && mut.prefix && s.indexOf(mut.prefix + " ") === 0) {
+    s = s.slice(mut.prefix.length + 1).trim();
+  }
+  return s;
+}
+
+function serializeWeaponSpec(w) {
+  if (!w) return null;
+  if (w.kind === "fused" && Array.isArray(w.parents) && w.parents.length === 2) {
+    return {
+      kind: "fused",
+      fusionDepth: w.fusionDepth || 1,
+      parents: w.parents.slice(0, 2),
+      mutationId: w.mutation ? w.mutation.id : null,
+      mutationCharges: w.mutation ? (w.mutationCharges != null ? w.mutationCharges : 0) : 0,
+      veteranRank: w.veteranRank || 0
+    };
+  }
+  return {
+    kind: "base",
+    items: Array.isArray(w.items) ? w.items.slice(0, 2) : [],
+    mutationId: w.mutation ? w.mutation.id : null,
+    mutationCharges: w.mutation ? (w.mutationCharges != null ? w.mutationCharges : 0) : 0
+  };
+}
+
+function hydrateWeaponSpec(spec) {
+  if (!spec || typeof spec !== "object") return null;
+  if (spec.kind === "fused" && Array.isArray(spec.parents) && spec.parents.length === 2) {
+    const pA = hydrateWeaponSpec(spec.parents[0]);
+    const pB = hydrateWeaponSpec(spec.parents[1]);
+    if (!pA || !pB) return null;
+    return fuseWeapons(pA, pB, spec.mutationId || null, {
+      mutationCharges: spec.mutationCharges,
+      veteranRankOverride: spec.veteranRank
+    });
+  }
+  if (Array.isArray(spec.items) && spec.items.length >= 2) {
+    return craftWeapon(spec.items[0], spec.items[1], spec.mutationId || null, {
+      mutationCharges: spec.mutationCharges
+    });
+  }
+  return null;
+}
+
+function fuseWeapons(wA, wB, mutationId, opts) {
+  if (!wA || !wB) return null;
+  const gen = Math.max(wA.fusionDepth || 0, wB.fusionDepth || 0) + 1;
+  if (gen > MAX_FUSION_GEN) return null;
+
+  const mut = getMutation(mutationId);
+  const costInfo = getWeaponFusionCost(wA, wB, mutationId);
+  const maxTier = Math.max(1, Math.min(5, Math.max(wA.maxTier || 1, wB.maxTier || 1)));
+
+  const cleanA = stripMutPrefix(wA.name, wA.mutation);
+  const cleanB = stripMutPrefix(wB.name, wB.mutation);
+  const tokA = cleanA.split(/\s+/).filter(Boolean);
+  const tokB = cleanB.split(/\s+/).filter(Boolean);
+  const lead = tokA[0] || "Hybrid";
+  const tailRaw = tokB.slice(Math.max(0, tokB.length - 1));
+  const mergedWords = [lead];
+  tailRaw.forEach(t => {
+    if (mergedWords.indexOf(t) === -1) mergedWords.push(t);
+  });
+  if (mergedWords.length === 1 && tokA.length > 1) mergedWords.push(tokA[tokA.length - 1]);
+  let baseName = gen >= 2
+    ? ("Apex " + mergedWords.join(" ") + " Chimera")
+    : (mergedWords.join(" ") + " Hybrid");
+
+  let eff = Math.min(100, Math.round(Math.max(wA.eff || 20, wB.eff || 20) * 0.65 + Math.min(wA.eff || 20, wB.eff || 20) * 0.35 + (gen >= 2 ? 10 : 6)));
+  let silly = Math.min(100, Math.round(Math.max(wA.silly || 20, wB.silly || 20) * 0.65 + Math.min(wA.silly || 20, wB.silly || 20) * 0.35 + 4));
+  const pA = typeof wA.precision === "number" ? wA.precision : 50;
+  const pB = typeof wB.precision === "number" ? wB.precision : 50;
+  const precision = Math.max(15, Math.min(100, Math.round(Math.max(pA, pB) * 0.65 + Math.min(pA, pB) * 0.35 + 3)));
+  const sA = typeof wA.speed === "number" ? wA.speed : 50;
+  const sB = typeof wB.speed === "number" ? wB.speed : 50;
+  const speed = Math.max(15, Math.min(100, Math.round((sA + sB) / 2 + 2)));
+
+  const veteranRank = (opts && typeof opts.veteranRankOverride === "number")
+    ? opts.veteranRankOverride
+    : Math.min(4, Math.floor(((wA.wins || 0) + (wB.wins || 0)) / 2) + Math.max(wA.veteranRank || 0, wB.veteranRank || 0));
+
+  const primaryType = (wA.battleType && wA.battleType !== "NEUTRAL") ? wA.battleType : (wB.battleType || "NEUTRAL");
+  let secondaryType = null;
+  if (wB.battleType && wB.battleType !== "NEUTRAL" && wB.battleType !== primaryType) secondaryType = wB.battleType;
+  else if (wA.secondaryType && wA.secondaryType !== primaryType) secondaryType = wA.secondaryType;
+  else if (wB.secondaryType && wB.secondaryType !== primaryType) secondaryType = wB.secondaryType;
+
+  const traitSeen = {};
+  const traits = [];
+  [(wA.traits || []), (wB.traits || [])].forEach(arr => {
+    arr.forEach(tr => {
+      if (tr && !traitSeen[tr] && traits.length < 3) {
+        traitSeen[tr] = true;
+        traits.push(tr);
+      }
+    });
+  });
+
+  const flatItems = [];
+  [(wA.items || []), (wB.items || [])].forEach(arr => {
+    arr.forEach(id => {
+      if (id && flatItems.indexOf(id) === -1 && flatItems.length < 4) flatItems.push(id);
+    });
+  });
+
+  const baseEffect = (wA.eff || 0) >= (wB.eff || 0) ? (wA.baseEffect || wA.effect || "whack") : (wB.baseEffect || wB.effect || "whack");
+  let effect = baseEffect;
+  const motion = wA.motion || wB.motion || "swing";
+  const valA = wA.unmutatedBaseValue || wA.baseValue || 20;
+  const valB = wB.unmutatedBaseValue || wB.baseValue || 20;
+  const unmutatedBaseValue = Math.max(16, Math.round(0.72 * (valA + valB)));
+  let baseValue = unmutatedBaseValue;
+  let popup = (gen >= 2 ? "CHIMERA! " : "HYBRID! ") + (AUTO_POPUPS[effect] || "BONK!");
+  let desc = (gen >= 2 ? "Gen II Apex Chimera" : "Gen I Hybrid") + " fusing " + cleanA + " + " + cleanB +
+    (secondaryType ? (" with dual " + primaryType + "/" + secondaryType + " offense!") : "!") +
+    (veteranRank > 0 ? (" Veteran Rank " + veteranRank + " (+" + (veteranRank * 4) + "% power).") : "");
+
+  const maxCharges = mut ? (mut.maxCharges || 1) : 0;
+  const charges = (mut && opts && typeof opts.mutationCharges === "number")
+    ? Math.max(0, Math.min(maxCharges, opts.mutationCharges))
+    : maxCharges;
+  const mutationDepleted = !!(mut && charges <= 0);
+  if (mut) {
+    baseName = mut.prefix + " " + baseName;
+    if (mutationDepleted) {
+      desc += " (" + mut.name + " charges burned out!)";
+    } else {
+      eff = Math.max(1, Math.min(100, eff + mut.effBonus));
+      silly = Math.max(1, Math.min(100, silly + mut.sillyBonus));
+      baseValue = Math.round(baseValue * mut.valMult);
+      if (mut.effect) effect = mut.effect;
+      popup = mut.popup + " " + popup;
+    }
+  }
+
+  const key = "f" + gen + ":" + [wA.key || "a", wB.key || "b"].sort().join("|");
+  const isStarAny = !!(wA.isStar || wB.isStar);
+  const damage = Math.round(computeDamage(eff, maxTier, isStarAny, (mut && !mutationDepleted) ? mut : null, eff, false) * (gen >= 2 ? 1.18 : 1.08));
+
+  return {
+    kind: "fused",
+    fusionDepth: gen,
+    parents: [serializeWeaponSpec(wA), serializeWeaponSpec(wB)],
+    key: key,
+    items: flatItems,
+    itemNames: [cleanA, cleanB],
+    maxTier: maxTier,
+    isStar: isStarAny,
+    isEasterEgg: !!(wA.isEasterEgg || wB.isEasterEgg),
+    isAntiSynergy: false,
+    isBoosted: !!(wA.isBoosted || wB.isBoosted),
+    boostTier: Math.max(wA.boostTier || 0, wB.boostTier || 0),
+    boostSuperBonus: Math.max(wA.boostSuperBonus || 0, wB.boostSuperBonus || 0),
+    name: baseName,
+    eff: eff,
+    silly: silly,
+    effect: effect,
+    baseEffect: baseEffect,
+    battleType: primaryType,
+    secondaryType: secondaryType,
+    traits: traits,
+    precision: precision,
+    speed: speed,
+    veteranRank: veteranRank,
+    motion: motion,
+    baseValue: baseValue,
+    unmutatedBaseValue: unmutatedBaseValue,
+    desc: desc,
+    popup: popup,
+    seed: hashString(key),
+    mutation: mut,
+    mutationCharges: charges,
+    mutationMaxCharges: maxCharges,
+    mutationDepleted: mutationDepleted,
     craftCost: costInfo.total,
     damage: damage
   };

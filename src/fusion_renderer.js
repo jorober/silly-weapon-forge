@@ -181,7 +181,32 @@ const FusionRenderer = (function () {
   const snapshotURLCache = {};
   const hdImgCache = {};
   const contraptionCanvasCache = {};
+  const contraptionCanvasOrder = [];
   const contraptionURLCache = {};
+  const contraptionURLOrder = [];
+  const hybridCanvasCache = {};
+  const hybridCanvasOrder = [];
+  const snapshotURLOrder = [];
+
+  function lruGet(map, order, key) {
+    if (!Object.prototype.hasOwnProperty.call(map, key)) return undefined;
+    const idx = order.indexOf(key);
+    if (idx !== -1) { order.splice(idx, 1); order.push(key); }
+    return map[key];
+  }
+
+  function lruPut(map, order, maxSize, key, val) {
+    if (Object.prototype.hasOwnProperty.call(map, key)) {
+      const idx = order.indexOf(key);
+      if (idx !== -1) order.splice(idx, 1);
+    } else if (order.length >= maxSize) {
+      const oldest = order.shift();
+      if (oldest != null) delete map[oldest];
+    }
+    map[key] = val;
+    order.push(key);
+    return val;
+  }
 
   function hasHDArt(key) {
     return !!(key && typeof HD_WEAPON_ART !== "undefined" && HD_WEAPON_ART && HD_WEAPON_ART[key]);
@@ -189,6 +214,7 @@ const FusionRenderer = (function () {
 
   function parsePairIds(key) {
     if (!key || typeof key !== "string") return null;
+    if (key.indexOf("f1:") === 0 || key.indexOf("f2:") === 0) return null;
     const plus = key.indexOf("+");
     if (plus <= 0) return null;
     return [key.slice(0, plus), key.slice(plus + 1)];
@@ -201,8 +227,12 @@ const FusionRenderer = (function () {
     return SpriteEngine.hasHDItem(pair[0]) && SpriteEngine.hasHDItem(pair[1]);
   }
 
-  function hasHDVisual(key) {
-    return hasHDArt(key) || hasHDContraption(key);
+  function hasHDVisual(keyOrWeapon) {
+    if (keyOrWeapon && typeof keyOrWeapon === "object") {
+      if (keyOrWeapon.fusionDepth >= 1 && keyOrWeapon.parents) return true;
+      return hasHDArt(keyOrWeapon.key) || hasHDContraption(keyOrWeapon.key);
+    }
+    return hasHDArt(keyOrWeapon) || hasHDContraption(keyOrWeapon);
   }
 
   function getHDArtURL(key) {
@@ -335,7 +365,8 @@ const FusionRenderer = (function () {
 
   function getHDContraptionCanvas(key) {
     if (!hasHDContraption(key)) return null;
-    if (contraptionCanvasCache[key]) return contraptionCanvasCache[key];
+    const cached = lruGet(contraptionCanvasCache, contraptionCanvasOrder, key);
+    if (cached) return cached;
     const spec = pickContraptionSpec(key);
     if (!spec) return null;
 
@@ -385,17 +416,156 @@ const FusionRenderer = (function () {
       drawDuctTapeX(ctx, 102 * u, 90 * u, 50 * u, 11 * u, 0.05);
     }
 
-    contraptionCanvasCache[key] = c;
-    return c;
+    return lruPut(contraptionCanvasCache, contraptionCanvasOrder, 32, key, c);
   }
 
   function getContraptionURL(key) {
-    if (contraptionURLCache[key]) return contraptionURLCache[key];
+    const cached = lruGet(contraptionURLCache, contraptionURLOrder, key);
+    if (cached) return cached;
     const c = getHDContraptionCanvas(key);
     if (!c) return "";
     const url = c.toDataURL("image/png");
-    contraptionURLCache[key] = url;
-    return url;
+    return lruPut(contraptionURLCache, contraptionURLOrder, 32, key, url);
+  }
+
+  function renderParentCanvas(wSpec, targetDim) {
+    const out = document.createElement("canvas");
+    out.width = targetDim;
+    out.height = targetDim;
+    const octx = out.getContext("2d");
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = "high";
+    if (!wSpec) return out;
+    if (wSpec.fusionDepth >= 1 && wSpec.parents) {
+      const sub = getHybridWeaponCanvas(wSpec);
+      if (sub) octx.drawImage(sub, 0, 0, targetDim, targetDim);
+      return out;
+    }
+    const hdImg = getHDImage(wSpec.key) || getHDContraptionCanvas(wSpec.key);
+    if (hdImg) {
+      octx.drawImage(hdImg, 0, 0, targetDim, targetDim);
+    } else {
+      const base = getBaseWeaponCanvas(wSpec);
+      octx.imageSmoothingEnabled = false;
+      octx.drawImage(base, 0, 0, targetDim, targetDim);
+    }
+    return out;
+  }
+
+  function getHybridWeaponCanvas(weapon) {
+    if (!weapon || !Array.isArray(weapon.parents) || weapon.parents.length < 2) return null;
+    const gen = weapon.fusionDepth || 1;
+    const cKey = weapon.key + "@g" + gen;
+    const cached = lruGet(hybridCanvasCache, hybridCanvasOrder, cKey);
+    if (cached) return cached;
+
+    let pA = null;
+    let pB = null;
+    if (typeof hydrateWeaponSpec === "function") {
+      pA = hydrateWeaponSpec(weapon.parents[0]);
+      pB = hydrateWeaponSpec(weapon.parents[1]);
+    }
+    if (!pA || !pB) return null;
+
+    const dim = 160;
+    const raw = document.createElement("canvas");
+    raw.width = dim;
+    raw.height = dim;
+    const rctx = raw.getContext("2d");
+    const cA = renderParentCanvas(pA, 120);
+    const cB = renderParentCanvas(pB, 110);
+    const layout = hashPairStr(weapon.key || "hyb") % 5;
+
+    function drawPart(src, cx, cy, sz, ang, flipX) {
+      rctx.save();
+      rctx.translate(cx, cy);
+      if (ang) rctx.rotate(ang);
+      if (flipX) rctx.scale(-1, 1);
+      rctx.imageSmoothingEnabled = true;
+      rctx.imageSmoothingQuality = "high";
+      rctx.drawImage(src, -sz / 2, -sz / 2, sz, sz);
+      rctx.restore();
+    }
+
+    if (layout === 0) {
+      // Twin-Grip Stack
+      drawPart(cA, 68, 92, 108, -0.30, false);
+      drawPart(cB, 98, 66, 92, 0.25, false);
+      rctx.save();
+      rctx.translate(82, 80);
+      rctx.rotate(0.45);
+      rctx.fillStyle = "#9aa6b5";
+      rctx.fillRect(-18, -7, 36, 14);
+      rctx.fillStyle = "#d9e2ec";
+      rctx.fillRect(-16, -5, 32, 4);
+      rctx.restore();
+    } else if (layout === 1) {
+      // Barrel-Mount
+      drawPart(cA, 66, 90, 106, -0.08, false);
+      drawPart(cB, 112, 54, 78, 0.32, false);
+      rctx.fillStyle = "#ffd447";
+      rctx.beginPath(); rctx.arc(96, 68, 7, 0, Math.PI * 2); rctx.fill();
+      rctx.fillStyle = "#ffffff";
+      rctx.beginPath(); rctx.arc(96, 68, 3.5, 0, Math.PI * 2); rctx.fill();
+    } else if (layout === 2) {
+      // Back-to-Back Twin
+      drawPart(cB, 102, 80, 94, 0.42, true);
+      drawPart(cA, 58, 80, 98, -0.42, false);
+      rctx.fillStyle = "#5ce1e6";
+      rctx.beginPath(); rctx.arc(80, 82, 10, 0, Math.PI * 2); rctx.fill();
+      rctx.fillStyle = "#120d1d";
+      rctx.beginPath(); rctx.arc(80, 82, 4, 0, Math.PI * 2); rctx.fill();
+    } else if (layout === 3) {
+      // Over-Under Cannon
+      drawPart(cA, 78, 100, 108, -0.05, false);
+      drawPart(cB, 86, 54, 88, 0.08, false);
+      rctx.fillStyle = "#ff9f43";
+      rctx.fillRect(62, 70, 36, 9);
+      rctx.fillStyle = "#fff3a1";
+      rctx.fillRect(64, 72, 32, 3);
+    } else {
+      // Apex Chimera Core
+      rctx.strokeStyle = gen >= 2 ? "#ff79c6" : "#5ce1e6";
+      rctx.lineWidth = 6;
+      rctx.beginPath(); rctx.arc(80, 80, 50, 0, Math.PI * 2); rctx.stroke();
+      drawPart(cB, 46, 58, 66, -0.35, false);
+      drawPart(cB, 114, 58, 66, 0.35, true);
+      drawPart(cA, 80, 90, 106, 0, false);
+    }
+
+    // Unified #120d1d ink silhouette pass
+    const sil = document.createElement("canvas");
+    sil.width = dim;
+    sil.height = dim;
+    const sctx = sil.getContext("2d");
+    sctx.drawImage(raw, 0, 0);
+    sctx.globalCompositeOperation = "source-in";
+    sctx.fillStyle = OUTLINE_COLOR;
+    sctx.fillRect(0, 0, dim, dim);
+
+    const out = document.createElement("canvas");
+    out.width = dim;
+    out.height = dim;
+    const octx = out.getContext("2d");
+    const offsets = [[-3,0],[3,0],[0,-3],[0,3],[-2,-2],[2,-2],[-2,2],[2,2]];
+    for (let i = 0; i < offsets.length; i++) {
+      octx.drawImage(sil, offsets[i][0], offsets[i][1]);
+    }
+    octx.drawImage(raw, 0, 0);
+
+    // Compact F1 / F2 crest in top-left corner (avoids bottom-right inspect-cue overlap)
+    const badgeColor = gen >= 2 ? "#ff79c6" : "#5ce1e6";
+    octx.fillStyle = OUTLINE_COLOR;
+    octx.fillRect(6, 6, 40, 26);
+    octx.fillStyle = badgeColor;
+    octx.fillRect(9, 9, 34, 20);
+    octx.fillStyle = OUTLINE_COLOR;
+    octx.font = "900 16px sans-serif";
+    octx.textAlign = "center";
+    octx.textBaseline = "middle";
+    octx.fillText("F" + gen, 26, 20);
+
+    return lruPut(hybridCanvasCache, hybridCanvasOrder, 24, cKey, out);
   }
 
   // Eagerly preload embedded HD weapon data URIs; for external WebP builds (dist/), only preload starter pairs so 200-2,000+ weapons lazy-load on demand
@@ -1428,7 +1598,8 @@ const FusionRenderer = (function () {
 
   function drawAnimatedWeapon(ctx, weapon, x, y, size, tick) {
     if (!ctx || !weapon) return;
-    const hdImg = getHDImage(weapon.key) || getHDContraptionCanvas(weapon.key);
+    const hybridCanvas = (weapon.fusionDepth >= 1 && weapon.parents) ? getHybridWeaponCanvas(weapon) : null;
+    const hdImg = hybridCanvas || getHDImage(weapon.key) || getHDContraptionCanvas(weapon.key);
     const base = hdImg ? null : getBaseWeaponCanvas(weapon);
     const t = tick || 0;
     const dx = Math.round(x);
@@ -1439,8 +1610,8 @@ const FusionRenderer = (function () {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
 
-    // Optional soft behind-weapon halo for mutations
-    if (weapon.mutation && weapon.mutation.id) {
+    // Optional soft behind-weapon halo for active (non-depleted) mutations
+    if (weapon.mutation && weapon.mutation.id && !weapon.mutationDepleted) {
       const mId = weapon.mutation.id;
       const haloColor = mId === "void" ? "#5c2d91"
         : mId === "frost" ? "#5ce1e6"
@@ -1483,8 +1654,41 @@ const FusionRenderer = (function () {
       }
     }
 
-    // Live animated elemental mutation FX
-    if (weapon.mutation && weapon.mutation.id) {
+    // Easter-Egg twin cyan/gold sparkles
+    if (weapon.isEasterEgg) {
+      const pulseA = Math.sin(t * 0.11);
+      if (pulseA > 0.05) drawSparkCross(ctx, dx, dy, u, 3, 5, "#5ce1e6", "#ffffff");
+      if (pulseA < 0.25) drawSparkCross(ctx, dx, dy, u, 20, 18, "#ffd447", "#ffffff");
+    }
+
+    // Booster overdrive rising sparks
+    if (weapon.isBoosted) {
+      const bt = weapon.boostTier || 1;
+      const bCol = bt >= 3 ? "#4da6ff" : (bt === 2 ? "#ff9f43" : "#5ce1e6");
+      const bHi = bt >= 3 ? "#ffd447" : "#ffffff";
+      for (let i = 0; i < 4; i++) {
+        const px = 4 + ((i * 5 + Math.floor(t * 0.3)) % 16);
+        const py = 21 - ((Math.floor(t * 0.9) + i * 6) % 18);
+        drawPixel(ctx, dx, dy, u, px, py, 1, 3, bCol);
+        drawPixel(ctx, dx, dy, u, px, py, 1, 1, bHi);
+      }
+    }
+
+    // Anti-Synergy backfire smoke puffs
+    if (weapon.isAntiSynergy) {
+      for (let i = 0; i < 3; i++) {
+        const phase = (t * 0.4 + i * 7) % 18;
+        const sx = Math.round(9 + i * 3 + Math.sin(t * 0.1 + i) * 2);
+        const sy = Math.round(14 - phase * 0.65);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.15, 0.7 - phase / 24);
+        drawPixel(ctx, dx, dy, u, sx, sy, 3, 2, "#b0a4d4");
+        ctx.restore();
+      }
+    }
+
+    // Live animated elemental mutation FX (dimmed/skipped once permanent charges are burned out)
+    if (weapon.mutation && weapon.mutation.id && !weapon.mutationDepleted) {
       drawMutationFX(ctx, weapon.mutation.id, weapon.mutation.color, dx, dy, s, t);
     }
 
@@ -1493,21 +1697,24 @@ const FusionRenderer = (function () {
 
   function getWeaponSnapshotURL(weapon) {
     if (!weapon) return "";
-    const isBespokeHD = hasHDArt(weapon.key);
+    const isHybrid = !!(weapon.fusionDepth >= 1 && weapon.parents);
+    const isBespokeHD = !isHybrid && hasHDArt(weapon.key);
     if (isBespokeHD && !getHDImage(weapon.key)) {
       // Avoid caching a blank offscreen canvas before the base64 PNG decodes
       return getHDArtURL(weapon.key);
     }
-    const isHDContraption = !isBespokeHD && hasHDContraption(weapon.key);
+    const isHDContraption = !isHybrid && !isBespokeHD && hasHDContraption(weapon.key);
     let contraptionReady = false;
     if (isHDContraption) {
       const pair = parsePairIds(weapon.key);
       contraptionReady = !!(pair && SpriteEngine.getHDItemImage(pair[0]) && SpriteEngine.getHDItemImage(pair[1]));
     }
-    const isHD = isBespokeHD || contraptionReady;
+    const isHD = isHybrid || isBespokeHD || contraptionReady;
     const mutId = (weapon.mutation && weapon.mutation.id) ? weapon.mutation.id : "none";
-    const cacheKey = weapon.key + "_" + mutId;
-    if (snapshotURLCache[cacheKey]) return snapshotURLCache[cacheKey];
+    const flags = (weapon.mutationDepleted ? "D" : "") + (weapon.isBoosted ? ("B" + (weapon.boostTier || 1)) : "") + (weapon.isAntiSynergy ? "X" : "") + (weapon.isEasterEgg ? "E" : "");
+    const cacheKey = weapon.key + "_g" + (weapon.fusionDepth || 0) + "_" + mutId + "_" + flags;
+    const cachedSnap = lruGet(snapshotURLCache, snapshotURLOrder, cacheKey);
+    if (cachedSnap) return cachedSnap;
 
     const dim = isHD ? 144 : 96;
     const c = document.createElement("canvas");
@@ -1516,12 +1723,21 @@ const FusionRenderer = (function () {
     const ctx = c.getContext("2d");
     ctx.imageSmoothingEnabled = false;
 
-    // Determine backdrop glow color from mutation -> Star -> fused item power
+    // Determine backdrop glow color from mutation -> hybrid -> special -> Star -> fused item power
     let glowA = "#464d63";
     let glowB = "#7f8fa6";
-    if (weapon.mutation && weapon.mutation.color) {
+    if (weapon.mutation && weapon.mutation.color && !weapon.mutationDepleted) {
       glowA = shadeHex(weapon.mutation.color, -0.35);
       glowB = resolveColor(weapon.mutation.color, "#ffd447");
+    } else if (isHybrid) {
+      glowA = weapon.fusionDepth >= 2 ? "#7a236b" : "#155770";
+      glowB = weapon.fusionDepth >= 2 ? "#ff79c6" : "#5ce1e6";
+    } else if (weapon.isAntiSynergy) {
+      glowA = "#5a221d";
+      glowB = "#ff9f43";
+    } else if (weapon.isEasterEgg) {
+      glowA = "#125c54";
+      glowB = "#5ce1e6";
     } else if (weapon.isStar) {
       glowA = "#c99212";
       glowB = "#ffd447";
@@ -1569,7 +1785,7 @@ const FusionRenderer = (function () {
 
     const url = c.toDataURL("image/png");
     if (!isHDContraption || contraptionReady) {
-      snapshotURLCache[cacheKey] = url;
+      lruPut(snapshotURLCache, snapshotURLOrder, 48, cacheKey, url);
     }
     return url;
   }
@@ -1581,12 +1797,19 @@ const FusionRenderer = (function () {
     for (const k in snapshotURLCache) {
       if (Object.prototype.hasOwnProperty.call(snapshotURLCache, k)) delete snapshotURLCache[k];
     }
+    snapshotURLOrder.length = 0;
     for (const k in contraptionCanvasCache) {
       if (Object.prototype.hasOwnProperty.call(contraptionCanvasCache, k)) delete contraptionCanvasCache[k];
     }
+    contraptionCanvasOrder.length = 0;
     for (const k in contraptionURLCache) {
       if (Object.prototype.hasOwnProperty.call(contraptionURLCache, k)) delete contraptionURLCache[k];
     }
+    contraptionURLOrder.length = 0;
+    for (const k in hybridCanvasCache) {
+      if (Object.prototype.hasOwnProperty.call(hybridCanvasCache, k)) delete hybridCanvasCache[k];
+    }
+    hybridCanvasOrder.length = 0;
   }
 
   return {
@@ -1597,6 +1820,7 @@ const FusionRenderer = (function () {
     hasHDContraption: hasHDContraption,
     hasHDVisual: hasHDVisual,
     getHDArtURL: getHDArtURL,
+    getHybridWeaponCanvas: getHybridWeaponCanvas,
     getBaseWeaponCanvas: getBaseWeaponCanvas,
     drawAnimatedWeapon: drawAnimatedWeapon,
     getWeaponSnapshotURL: getWeaponSnapshotURL,

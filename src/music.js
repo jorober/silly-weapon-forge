@@ -9,12 +9,14 @@ const Music = (() => {
   const VOL_KEY = "silly_weapon_forge_music_vol";
   const AUDIO_BASE = "assets/audio/";
   const MANIFEST = {
-    forge: ["forge_01"], // Add "forge_02", "forge_03" once generated
+    forge: ["forge_01", "forge_02", "forge_03"],
+    shop: ["shop_01"],
     arena: ["arena_01"],
+    victory: ["victory_01"],
     stingers: {
-      battle: "stinger_battle"
-      // shop: "stinger_shop",
-      // fusion: "stinger_fusion"
+      battle: "stinger_battle",
+      shop: "stinger_shop",
+      fusion: "stinger_fusion"
     }
   };
 
@@ -246,7 +248,9 @@ const Music = (() => {
     clearPlaylistTimers();
     if (!track || track.state !== "forge" || MANIFEST.forge.length <= 1) return;
     const fadeSec = 2.0;
-    const remaining = Math.max(0, track.duration - track.startOffset);
+    const elapsed = (ctx && track.startedAt != null) ? Math.max(0, ctx.currentTime - track.startedAt) : 0;
+    const pos = track.duration > 0 ? ((track.startOffset + elapsed) % track.duration) : 0;
+    const remaining = Math.max(0, track.duration - pos);
     const nextIdx = pickNextForgeIndex();
     const nextId = MANIFEST.forge[nextIdx];
 
@@ -257,7 +261,7 @@ const Music = (() => {
       }
     }, prefetchMs);
 
-    const crossfadeMs = Math.max(200, (remaining - fadeSec) * 1000);
+    const crossfadeMs = Math.max(120, (remaining - fadeSec) * 1000);
     playlistTimer = setTimeout(() => {
       if (activeTrack === track && desiredState === "forge" && !muted && volume > 0) {
         forgeTrackIndex = nextIdx;
@@ -273,7 +277,9 @@ const Music = (() => {
     prefetchedSecondary = true;
     setTimeout(() => {
       if (!unlocked || muted || volume <= 0) return;
+      if (MANIFEST.shop && MANIFEST.shop[0]) loadBuffer(MANIFEST.shop[0]);
       if (MANIFEST.arena[0]) loadBuffer(MANIFEST.arena[0]);
+      if (MANIFEST.victory && MANIFEST.victory[0]) loadBuffer(MANIFEST.victory[0]);
       Object.keys(MANIFEST.stingers).forEach((k) => {
         if (MANIFEST.stingers[k]) loadBuffer(MANIFEST.stingers[k]);
       });
@@ -303,7 +309,7 @@ const Music = (() => {
       const offset = (startOffset && buf.duration > 0)
         ? (Math.max(0, startOffset) % buf.duration)
         : 0;
-      const shouldLoop = (targetState === "arena") || (MANIFEST.forge.length <= 1);
+      const shouldLoop = (targetState === "arena") || (targetState === "shop") || (targetState === "forge" && MANIFEST.forge.length <= 1);
       const now = c.currentTime;
 
       const src = c.createBufferSource();
@@ -376,6 +382,16 @@ const Music = (() => {
       if (!id) return;
       if (activeTrack && activeTrack.id === id && activeTrack.state === "arena") return;
       crossfadeToTrack(id, "arena", fadeSec == null ? 0.6 : fadeSec, 0, false);
+    } else if (desiredState === "shop") {
+      const id = MANIFEST.shop && MANIFEST.shop[0];
+      if (!id) return;
+      if (activeTrack && activeTrack.id === id && activeTrack.state === "shop") return;
+      crossfadeToTrack(id, "shop", fadeSec == null ? 0.8 : fadeSec, 0, false);
+    } else if (desiredState === "victory") {
+      const id = MANIFEST.victory && MANIFEST.victory[0];
+      if (!id) return;
+      if (activeTrack && activeTrack.id === id && activeTrack.state === "victory") return;
+      crossfadeToTrack(id, "victory", fadeSec == null ? 0.45 : fadeSec, 0, false);
     } else {
       const id = forgeResumeTrackId || MANIFEST.forge[forgeTrackIndex] || MANIFEST.forge[0];
       if (!id) return;
@@ -385,8 +401,9 @@ const Music = (() => {
   }
 
   function setState(nextState) {
-    const target = nextState === "arena" ? "arena" : "forge";
+    const target = (nextState === "arena" || nextState === "victory" || nextState === "shop") ? nextState : "forge";
     if (target === desiredState) return;
+    const prev = desiredState;
     desiredState = target;
 
     if (!unlocked || muted || volume <= 0) return;
@@ -397,9 +414,16 @@ const Music = (() => {
       }
       const id = MANIFEST.arena[0];
       if (id) crossfadeToTrack(id, "arena", 1.0, 0, false);
+    } else if (target === "shop") {
+      const id = MANIFEST.shop && MANIFEST.shop[0];
+      if (id) crossfadeToTrack(id, "shop", 0.8, 0, false);
+    } else if (target === "victory") {
+      const id = MANIFEST.victory && MANIFEST.victory[0];
+      if (id) crossfadeToTrack(id, "victory", 0.45, 0, false);
     } else {
       const id = forgeResumeTrackId || MANIFEST.forge[forgeTrackIndex] || MANIFEST.forge[0];
-      if (id) crossfadeToTrack(id, "forge", 1.5, forgeResumeOffset, false);
+      const fadeBack = (prev === "shop") ? 1.2 : 1.5;
+      if (id) crossfadeToTrack(id, "forge", fadeBack, forgeResumeOffset, false);
     }
   }
 
@@ -501,6 +525,8 @@ const Music = (() => {
     }
     if (!activeTrack) {
       startDesiredState(0.35);
+    } else if (activeTrack.state === "forge" && MANIFEST.forge.length > 1) {
+      scheduleForgePlaylistTimers(activeTrack);
     }
   }
 

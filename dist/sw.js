@@ -1,4 +1,5 @@
-const CACHE_NAME = "silly-weapon-forge-v3-2";
+const SHELL_CACHE = "swf-shell-v4.20261225101805-140cac7";
+const ASSET_CACHE = "swf-assets-v1";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -10,7 +11,7 @@ const PRECACHE_URLS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
+    caches.open(SHELL_CACHE).then((cache) => cache.addAll(PRECACHE_URLS))
   );
   self.skipWaiting();
 });
@@ -18,10 +19,20 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k !== SHELL_CACHE && k !== ASSET_CACHE)
+          .map((k) => caches.delete(k))
+      )
     )
   );
   self.clients.claim();
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("fetch", (event) => {
@@ -29,13 +40,38 @@ self.addEventListener("fetch", (event) => {
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
 
-  // Network-first so playtesters immediately get balance/UI updates on refresh
+  // Never cache version.json so forced update checks always hit origin
+  if (reqUrl.pathname.endsWith("/version.json")) {
+    event.respondWith(fetch(event.request, { cache: "no-store" }));
+    return;
+  }
+
+  // Static media assets: cache-first in ASSET_CACHE to save mobile bandwidth on JS updates
+  if (
+    reqUrl.pathname.indexOf("/assets/webp/") !== -1 ||
+    reqUrl.pathname.indexOf("/assets/audio/") !== -1
+  ) {
+    event.respondWith(
+      caches.open(ASSET_CACHE).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request).then((res) => {
+            if (res && res.ok) cache.put(event.request, res.clone());
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // App shell (HTML/manifest/icons): network-first with no-cache to bypass CDN TTL
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-cache" })
       .then((res) => {
         if (res && res.ok) {
           const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          caches.open(SHELL_CACHE).then((cache) => cache.put(event.request, clone));
         }
         return res;
       })

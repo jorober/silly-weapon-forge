@@ -2,7 +2,7 @@
 
 - **Tier mode:** `auto`
 - **Grid:** `3×3` (9 cells/sheet)
-- **Manifest status:** Dry run (NOT registered yet). Paste the JSON snippets below into `assets/hd_weapons_sheets/sheets_manifest.json` or re-run with `--register`.
+- **Manifest status:** Already registered in `assets/hd_weapons_sheets/sheets_manifest.json` — just save each generated JPG to `assets/hd_weapons_sheets/<file>` and run `tools/pack_hd_weapons.ps1`.
 
 ---
 
@@ -110,14 +110,4 @@ CELL ASSIGNMENTS (EXACTLY 9 standalone weapons):
 - Row 3 Left [plasticfork+whoopee]: "Plastic Fork" (POKE: Three tines bent instantly by a potato wedge.) + "Whoopee Cushion" (TOOT: Zero bruises, 100 percent comedic reputation damage.) — fuse their physical absurdity into one hilarious DIY weapon with micro-storytelling props.
 - Row 3 Center [kazoo+stinkysock]: "Brass Kazoo" (BUZZ: Turns a terrifying battle cry into a bee impression.) + "Stinky Gym Sock" (STINK: Marinated in a locker since October 2019.) — fuse their physical absurdity into one hilarious DIY weapon with micro-storytelling props.
 - Row 3 Right [bubblewrap+hairbobble]: "Bubble Wrap Sheet" (POP: Impossible to hold for five seconds without popping.) + "Hair Bobble" (SNAP: Pulled at max tension, it basically bends spacetime.) — fuse their physical absurdity into one hilarious DIY weapon with micro-storytelling props.
-```
-
----
-
-## Ready-to-Paste `sheets_manifest.json` Entries
-
-```json
-{"file":"batch_004.jpg","grid":3,"keys":["stinkysock+yoyo","bubblewrap+marbles","paperplane+yoyo","ruler+woodenspoon","plasticfork+stinkysock","marbles+paperplane","bubblewrap+yoyo","stinkysock+woodenspoon","bubblewrap+plasticfork"]},
-{"file":"batch_005.jpg","grid":3,"keys":["paperplane+ruler","ducttape+marbles","bubblewrap+woodenspoon","paperplane+plasticfork","ducttape+yoyo","marbles+ruler","bubblewrap+stinkysock","paperplane+woodenspoon","rubberband+yoyo"]},
-{"file":"batch_006.jpg","grid":3,"keys":["ducttape+plasticfork","marbles+stinkysock","kazoo+ruler","sponge+yoyo","ducttape+woodenspoon","rubberband+ruler","plasticfork+whoopee","kazoo+stinkysock","bubblewrap+hairbobble"]}
 ```

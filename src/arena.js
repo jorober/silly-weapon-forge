@@ -261,19 +261,38 @@ const DummyArena = (() => {
     return { name: "HANGING BY A THREAD", badge: "BY A THREAD", idx: 3 };
   }
 
+  // ---- 6 Purchasable & Swappable Typed Target Dummies (REQ-DUMMY-01) ----
+  const TARGET_DUMMIES = [
+    { id: "straw", name: "Straw Scarecrow", cost: 0, maxHp: 100, physicsType: "WOOD", desc: "Classic burlap target. Weak to FIRE & METAL." },
+    { id: "tincan", name: "Tin Can Knight", cost: 120, maxHp: 140, physicsType: "METAL", desc: "Clangs loudly! Weak to ELECTRIC shocks." },
+    { id: "splash", name: "Splash Barrel", cost: 240, maxHp: 120, physicsType: "WATER", desc: "Sloshes on impact! Weak to ELECTRIC, resists FIRE." },
+    { id: "bbq", name: "Backyard BBQ", cost: 420, maxHp: 160, physicsType: "FIRE", desc: "Sizzles hot coals! Weak to WATER splashes." },
+    { id: "toasterbot", name: "Toaster-Bot 5000", cost: 750, maxHp: 200, physicsType: "ELECTRIC", desc: "Sparks wildly! Weak to WOOD insulation." },
+    { id: "goldtrophy", name: "Solid Gold Trophy", cost: 1500, maxHp: 300, physicsType: "NEUTRAL", desc: "Luxury flex! Destroy for GOLD CRUSHER (+10% sale tip)." }
+  ];
+
+  function getDummy(id) {
+    for (let i = 0; i < TARGET_DUMMIES.length; i++) {
+      if (TARGET_DUMMIES[i].id === id) return TARGET_DUMMIES[i];
+    }
+    return TARGET_DUMMIES[0];
+  }
+
   // ---- Internal Arena State ----
   let canvas = null;
   let ctx = null;
   let onStatus = null;
+  let matchupObserver = null;
+  let activeDummy = TARGET_DUMMIES[0];
   let weapon = null;
   let running = false;
   let rafId = null;
   let autoHitTimer = null;
   let tick = 0;
 
-  let maxHp = 100;
-  let hp = 100;
-  let displayHp = 100;
+  let maxHp = activeDummy.maxHp;
+  let hp = activeDummy.maxHp;
+  let displayHp = activeDummy.maxHp;
   let hits = 0;
   let combo = 0;
   let destroyed = false;
@@ -328,6 +347,7 @@ const DummyArena = (() => {
     const st = computeStage(hp, maxHp);
     try {
       onStatus({
+        dummyId: activeDummy.id,
         hp: hp,
         maxHp: maxHp,
         stageName: st.name,
@@ -988,16 +1008,50 @@ const DummyArena = (() => {
     notifyStatus();
   }
 
+  function spawnDummyHitParticles(ix, iy) {
+    const did = activeDummy.id;
+    if (did === "tincan") {
+      for (let i = 0; i < 10; i++) {
+        spawnParticle({ x: ix, y: iy, vx: rand(-4.2, 4.2), vy: rand(-3.5, 0.5), size: rand(2, 4), color: i % 2 === 0 ? col("w") : col("s"), life: rand(14, 24), gravity: 0.22, shape: "star" });
+      }
+    } else if (did === "splash") {
+      for (let i = 0; i < 12; i++) {
+        spawnParticle({ x: ix, y: iy - 4, vx: rand(-3.5, 3.5), vy: rand(-4.0, -0.4), size: rand(2, 5), color: i % 2 === 0 ? col("E") : col("u"), life: rand(20, 34), gravity: 0.24, shape: "bubble" });
+      }
+    } else if (did === "bbq") {
+      for (let i = 0; i < 12; i++) {
+        spawnParticle({ x: ix, y: iy, vx: rand(-3.2, 3.2), vy: rand(-4.2, -0.6), size: rand(2, 4), color: pick([col("r"), col("o"), col("Y"), col("D")]), life: rand(18, 34), gravity: -0.05, shape: "square" });
+      }
+    } else if (did === "toasterbot") {
+      for (let i = 0; i < 8; i++) {
+        spawnParticle({ x: ix, y: iy - 6, vx: rand(-3.8, 3.8), vy: rand(-4.6, -1.0), size: rand(2, 4), color: i % 2 === 0 ? col("y") : col("E"), life: rand(16, 28), gravity: 0.14, shape: "star" });
+      }
+      spawnParticle({ x: DUMMY_X + rand(-6, 6), y: 42, vx: rand(-1.5, 1.5), vy: -4.2, size: 5, color: col("t"), life: 36, gravity: 0.22, shape: "wood" });
+    } else if (did === "goldtrophy") {
+      for (let i = 0; i < 14; i++) {
+        spawnParticle({ x: ix, y: iy - 4, vx: rand(-4.0, 4.0), vy: rand(-4.2, 0.2), size: rand(2, 4), color: pick([col("Y"), col("y"), col("w")]), life: rand(20, 36), gravity: 0.16, shape: "star" });
+      }
+    }
+  }
+
   // ---- Resolve Impact ----
   function resolveImpact(atk) {
     if (!atk || atk.impacted) return;
     atk.impacted = true;
     const w = atk.weapon || weapon;
-    const dmg = getWeaponDamage(w);
+    const rawDmg = getWeaponDamage(w);
+    const matchup = (typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
+      ? TypeSystem.getWeaponAttackMatchup(w, activeDummy.physicsType)
+      : { mult: 1.0, cls: "neutral", tag: "NEUTRAL", usedType: (w && w.battleType) || "NEUTRAL" };
+    const dmg = rawDmg === 0 ? 0 : Math.max(1, Math.round(rawDmg * matchup.mult));
     const eff = getEffectKind(w);
     const mut = getMutId(w);
     const ix = DUMMY_X - 6;
     const iy = 80;
+
+    if (matchupObserver && matchup.cls !== "neutral") {
+      try { matchupObserver(matchup.usedType || (w && w.battleType) || "NEUTRAL", activeDummy.physicsType, matchup); } catch (_) {}
+    }
 
     if (dmg === 0) {
       hits += 1;
@@ -1030,7 +1084,8 @@ const DummyArena = (() => {
       SFX.effect(eff);
     }
     triggerEffectBurst(eff, ix, iy);
-    if (mut) {
+    spawnDummyHitParticles(ix, iy);
+    if (mut && !(w && w.mutationDepleted)) {
       // Avoid instantly re-freezing on the exact shatter frame unless it didn't destroy
       if (mut === "frost" && wasFrozen && hp > 0) {
         triggerMutationFx("frost");
@@ -1041,18 +1096,24 @@ const DummyArena = (() => {
       }
     }
 
+    if (matchup.cls === "super") {
+      spawnFloater(matchup.tag || "SUPER EFFECTIVE!", DUMMY_X, 26, col("L"), 1, 44);
+    } else if (matchup.cls === "weak") {
+      spawnFloater("RESISTED!", DUMMY_X, 26, col("s"), 1, 40);
+    }
+
     const dmgColor = dmg >= 80 ? col("y") : dmg >= 40 ? col("o") : col("w");
     spawnFloater("-" + dmg + (dmg >= 100 ? "!" : ""), DUMMY_X + rand(-8, 8), 58, dmgColor, dmg >= 70 ? 2 : 1, 46);
 
     if (prevHp > 0 && hp === 0) {
-      const isOverkill = (hits === 1 && lastDmg >= 100);
+      const isOverkill = (hits === 1 && lastDmg >= maxHp);
       triggerDestruction(isOverkill);
     } else {
       // Stage transition callout!
       const stPrev = computeStage(prevHp, maxHp);
       const stNow = computeStage(hp, maxHp);
       if (stNow.idx > stPrev.idx) {
-        spawnFloater(stNow.idx === 3 ? "CRACK!" : "OUCH!", DUMMY_X, 34, col("r"), 1, 42);
+        spawnFloater(stNow.idx === 3 ? "CRACK!" : "OUCH!", DUMMY_X, 42, col("r"), 1, 42);
         // Scatter a couple straw tufts
         for (let i = 0; i < 8; i++) {
           spawnParticle({
@@ -1612,12 +1673,153 @@ const DummyArena = (() => {
     ctx.scale(dummySquashX * bScaleX, dummySquashY * bScaleY);
     ctx.rotate(sway + dummyAngle);
 
+    const skin = activeDummy.id;
+    const outline = isXray ? col("E") : col("k");
+
+    if (skin !== "straw") {
+      if (skin === "tincan") {
+        // Tin Can Knight (METAL)
+        const steel = isFlash ? col("w") : isXray ? col("k") : scorched ? col("D") : col("g");
+        const hi = isFlash ? col("w") : isXray ? col("i") : col("s");
+        px(ctx, -4, -30, 8, 30, outline); px(ctx, -3, -29, 6, 28, col("D"));
+        // Steel shield arms
+        px(ctx, -23, -49, 10, 14, outline); px(ctx, -22, -48, 8, 12, steel); px(ctx, -21, -47, 3, 10, hi);
+        if (st < 2) { px(ctx, 13, -49, 10, 14, outline); px(ctx, 14, -48, 8, 12, steel); px(ctx, 15, -47, 3, 10, hi); }
+        // Riveted barrel torso
+        px(ctx, -15, -56, 30, 34, outline); px(ctx, -14, -55, 28, 32, steel); px(ctx, -12, -55, 8, 32, hi);
+        px(ctx, -14, -47, 28, 2, col("d")); px(ctx, -14, -32, 28, 2, col("d"));
+        if (!isXray && !isFlash) {
+          px(ctx, -12, -52, 2, 2, col("w")); px(ctx, 10, -52, 2, 2, col("w"));
+          px(ctx, -12, -26, 2, 2, col("w")); px(ctx, 10, -26, 2, 2, col("w"));
+          drawEllipse(ctx, 0, -40, 7, 7, col("k")); drawEllipse(ctx, 0, -40, 5, 5, col("r")); drawEllipse(ctx, 0, -40, 2, 2, col("w"));
+          if (st >= 1) { px(ctx, -6, -44, 4, 2, col("k")); px(ctx, 4, -33, 5, 2, col("k")); }
+        }
+        // Bucket helmet head + visor + plume
+        px(ctx, -11, -78, 22, 22, outline); px(ctx, -10, -77, 20, 20, steel); px(ctx, -8, -77, 6, 20, hi);
+        px(ctx, -3, -84, 6, 6, outline); px(ctx, -2, -83, 4, 5, col("r"));
+        if (!isFlash) {
+          px(ctx, -8, -69, 16, 4, col("k"));
+          px(ctx, -5, -68, 3, 2, st >= 3 ? col("r") : col("E"));
+          px(ctx, 2, -68, 3, 2, st >= 3 ? col("r") : col("E"));
+        }
+      } else if (skin === "splash") {
+        // Splash Barrel (WATER)
+        const blue = isFlash ? col("w") : isXray ? col("k") : col("i");
+        const hi = isFlash ? col("w") : isXray ? col("e") : col("u");
+        px(ctx, -16, -54, 32, 50, outline); px(ctx, -15, -53, 30, 48, blue); px(ctx, -13, -53, 10, 48, hi);
+        px(ctx, -16, -44, 32, 3, outline); px(ctx, -15, -43, 30, 1, col("s"));
+        px(ctx, -16, -20, 32, 3, outline); px(ctx, -15, -19, 30, 1, col("s"));
+        // Sloshing water top + bubbly duck face
+        const wave = Math.sin(tick * 0.16) * 2;
+        drawEllipse(ctx, 0, -56, 15, 5, outline);
+        drawEllipse(ctx, 0, -56, 13, 3, col("E"));
+        px(ctx, -6, -64 + wave, 4, 8, col("E")); px(ctx, 2, -62 - wave, 5, 6, col("u"));
+        px(ctx, -5, -65 + wave, 2, 2, col("w"));
+        if (!isFlash && !isXray) {
+          px(ctx, -6, -36, 3, 3, col("k")); px(ctx, 3, -36, 3, 3, col("k"));
+          px(ctx, -3, -30, 6, 2, col("k"));
+          if (st >= 1) { px(ctx, -10, -28, 3, 8, col("E")); px(ctx, 9, -39, 4, 6, col("E")); }
+          if (st >= 2) { px(ctx, -14, -40, 5, 3, col("k")); px(ctx, 10, -25, 5, 3, col("k")); }
+        }
+      } else if (skin === "bbq") {
+        // Backyard BBQ (FIRE)
+        const red = isFlash ? col("w") : isXray ? col("k") : col("r");
+        const hi = isFlash ? col("w") : isXray ? col("i") : col("R");
+        // Tripod legs + wheels
+        px(ctx, -13, -30, 4, 30, outline); px(ctx, 9, -30, 4, 30, outline);
+        px(ctx, -15, -8, 8, 8, col("D")); px(ctx, 7, -8, 8, 8, col("D"));
+        // Kettle body
+        drawEllipse(ctx, 0, -44, 18, 16, outline);
+        drawEllipse(ctx, 0, -44, 16, 14, red);
+        drawEllipse(ctx, -5, -47, 7, 6, hi);
+        // Sizzling grill band & coals
+        px(ctx, -18, -48, 36, 5, outline);
+        px(ctx, -16, -47, 32, 3, col("D"));
+        px(ctx, -12, -48, 6, 2, tick % 8 < 4 ? col("o") : col("y"));
+        px(ctx, 2, -48, 8, 2, tick % 8 < 4 ? col("y") : col("o"));
+        // Lid bouncing slightly
+        const lidLift = st >= 2 ? -10 : Math.abs(Math.sin(tick * 0.12)) * -3;
+        drawEllipse(ctx, 0, -56 + lidLift, 16, 8, outline);
+        drawEllipse(ctx, 0, -56 + lidLift, 14, 6, red);
+        px(ctx, -4, -67 + lidLift, 8, 4, outline); px(ctx, -3, -66 + lidLift, 6, 2, col("w"));
+        if (!isFlash && !isXray) {
+          px(ctx, -5, -39, 3, 3, col("k")); px(ctx, 3, -39, 3, 3, col("k"));
+          px(ctx, -2, -34, 5, 2, col("k"));
+        }
+      } else if (skin === "toasterbot") {
+        // Toaster-Bot 5000 (ELECTRIC)
+        const chrome = isFlash ? col("w") : isXray ? col("k") : col("s");
+        const shade = isFlash ? col("w") : isXray ? col("i") : col("g");
+        // Legs & antenna
+        px(ctx, -10, -24, 6, 24, outline); px(ctx, -9, -23, 4, 22, shade);
+        px(ctx, 4, -24, 6, 24, outline); px(ctx, 5, -23, 4, 22, shade);
+        px(ctx, -1, -76, 2, 14, outline);
+        drawEllipse(ctx, 0, -78, 4, 4, tick % 10 < 5 ? col("E") : col("y"));
+        // Dual toast popping from top!
+        const popY = st >= 2 ? -68 : (-64 + Math.sin(tick * 0.12) * 3);
+        px(ctx, -12, popY, 9, 10, outline); px(ctx, -11, popY + 1, 7, 8, col("t"));
+        px(ctx, 3, popY, 9, 10, outline); px(ctx, 4, popY + 1, 7, 8, col("t"));
+        // Boxy chrome toaster head/torso
+        px(ctx, -18, -58, 36, 36, outline); px(ctx, -17, -57, 34, 34, chrome); px(ctx, -15, -57, 10, 34, col("w"));
+        px(ctx, 18, -44, 5, 10, outline); px(ctx, 19, -43, 3, 8, col("r"));
+        if (!isFlash && !isXray) {
+          px(ctx, -12, -48, 24, 16, col("k"));
+          const led = st >= 3 ? col("r") : col("E");
+          px(ctx, -8, -43, 5, 4, led); px(ctx, 3, -43, 5, 4, led);
+          px(ctx, -5, -36, 10, 2, tick % 6 < 3 ? led : col("y"));
+        }
+      } else if (skin === "goldtrophy") {
+        // Solid Gold Trophy (NEUTRAL - 300 HP luxury flex!)
+        const gold = isFlash ? col("w") : isXray ? col("k") : col("y");
+        const hi = isFlash ? col("w") : isXray ? col("i") : col("Y");
+        const dark = isFlash ? col("w") : isXray ? col("k") : col("G");
+        // Marble pedestal base
+        px(ctx, -16, -16, 32, 16, outline); px(ctx, -15, -15, 30, 14, col("D"));
+        px(ctx, -10, -10, 20, 5, gold);
+        // Stem
+        px(ctx, -6, -34, 12, 18, outline); px(ctx, -5, -33, 10, 16, dark); px(ctx, -3, -33, 5, 16, gold);
+        // Handles
+        px(ctx, -24, -64, 9, 18, outline); px(ctx, -22, -62, 5, 14, gold);
+        px(ctx, 15, -64, 9, 18, outline); px(ctx, 17, -62, 5, 14, gold);
+        // Cup
+        px(ctx, -16, -70, 32, 38, outline); px(ctx, -15, -69, 30, 36, gold);
+        px(ctx, -13, -69, 9, 36, hi); px(ctx, 8, -69, 7, 36, dark);
+        px(ctx, -18, -72, 36, 5, outline); px(ctx, -17, -71, 34, 3, hi);
+        if (!isFlash && !isXray) {
+          drawOutlinedText(ctx, "1", 0, -56, 2, col("w"), col("k"), "center");
+          if (tick % 16 < 8) { px(ctx, -14, -76, 3, 3, col("w")); px(ctx, 14, -46, 3, 3, col("Y")); }
+          if (st >= 1) { px(ctx, -9, -40, 4, 2, col("k")); px(ctx, 5, -60, 4, 2, col("k")); }
+          if (st >= 2) { px(ctx, -12, -50, 5, 4, col("n")); }
+        }
+      }
+      if (!isFlash && !isXray) {
+        if (inked) { drawEllipse(ctx, -5, -38, 4, 3, col("i")); px(ctx, -6, -35, 2, 5, col("i")); }
+        if (slimed) { drawEllipse(ctx, 5, -48, 5, 3, col("l")); px(ctx, 4, -45, 2, 5, col("L")); }
+        if (scorched) { drawEllipse(ctx, -6, -46, 4, 3, "rgba(18,13,29,0.5)"); }
+        for (let i = 0; i < stickyBlobs.length; i++) {
+          const b = stickyBlobs[i];
+          drawEllipse(ctx, b.ox, b.oy, b.r, b.r, b.color);
+        }
+      }
+      if (frozen) {
+        ctx.save();
+        ctx.globalAlpha = 0.45;
+        px(ctx, -22, -82, 44, 82, col("e"));
+        ctx.restore();
+        ctx.strokeStyle = col("w");
+        ctx.lineWidth = 1;
+        ctx.strokeRect(-21.5, -81.5, 43, 81);
+        drawEllipse(ctx, 0, 1, 22, 4, col("E"));
+      }
+      ctx.restore();
+      return;
+    }
+
     // Colors (normal vs white flash vs volt X-ray!)
     const woodDark = isFlash ? col("w") : isXray ? col("k") : col("n");
     const woodMid = isFlash ? col("w") : isXray ? col("i") : col("b");
     const burlap = isFlash ? col("w") : isXray ? col("k") : scorched ? col("c") : col("t");
     const burlapShade = isFlash ? col("w") : isXray ? col("k") : scorched ? col("n") : col("T");
-    const outline = isXray ? col("E") : col("k");
 
     // 1. Vertical wooden post (cracked at st=1, half-snapped at st=3)
     px(ctx, -4, -36, 8, 36, outline);
@@ -1895,7 +2097,7 @@ const DummyArena = (() => {
     if (rot) ctx.rotate(rot);
     if (sx != null && sy != null) ctx.scale(sx, sy);
     if (typeof FusionRenderer !== "undefined" && FusionRenderer.drawAnimatedWeapon) {
-      const drawSz = (FusionRenderer.hasHDVisual && w && FusionRenderer.hasHDVisual(w.key))
+      const drawSz = (FusionRenderer.hasHDVisual && w && FusionRenderer.hasHDVisual(w))
         ? Math.round(size * 1.25)
         : (FusionRenderer.hasHDArt && w && FusionRenderer.hasHDArt(w.key))
           ? Math.round(size * 1.25) : size;
@@ -2408,6 +2610,16 @@ const DummyArena = (() => {
     px(ctx, pillX + 1, 5, pillW - 2, 10, pBg);
     drawOutlinedText(ctx, st.name, pillX + pillW / 2, 7, 1, pFg, col("k"), "center");
 
+    // Compact active dummy & physics type tag below top HUD
+    const dTypeInfo = (typeof TypeSystem !== "undefined" && TypeSystem.getTypeInfo)
+      ? TypeSystem.getTypeInfo(activeDummy.physicsType)
+      : { color: col("W") };
+    const dTagTxt = activeDummy.name.toUpperCase() + ": " + activeDummy.physicsType;
+    const dTagW = Math.min(186, measurePixelText(dTagTxt, 1) + 8);
+    px(ctx, 6, 24, dTagW, 11, col("k"));
+    px(ctx, 7, 25, dTagW - 2, 9, "#1c1e2b");
+    drawPixelText(ctx, dTagTxt, 10, 27, 1, dTypeInfo.color || col("W"), null, "left");
+
     // Flashing COMBO pill when combo >= 2!
     if (combo >= 2 && !destroyed) {
       const bounce = comboPop > 0 ? Math.sin(comboPop * 0.5) * 2 : 0;
@@ -2562,12 +2774,32 @@ const DummyArena = (() => {
     resetDummyState(true, true);
   }
 
+  function setDummy(id, withBounce) {
+    activeDummy = getDummy(id);
+    maxHp = activeDummy.maxHp;
+    resetDummyState(!!withBounce, !!withBounce);
+    return activeDummy;
+  }
+
+  function getActiveDummy() {
+    return activeDummy;
+  }
+
+  function setMatchupObserver(fn) {
+    matchupObserver = typeof fn === "function" ? fn : null;
+  }
+
   function close() {
     running = false;
     clearTimers();
   }
 
   return {
+    TARGET_DUMMIES,
+    getDummy,
+    getActiveDummy,
+    setDummy,
+    setMatchupObserver,
     init,
     open,
     hit,

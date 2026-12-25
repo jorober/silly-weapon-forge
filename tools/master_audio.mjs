@@ -75,36 +75,48 @@ function runFfmpeg(ffmpeg, args, label) {
   return res.stderr || "";
 }
 
-function buildPreChain(opts) {
-  const s = opts.start.toFixed(6);
-  const d = opts.duration.toFixed(6);
-  const end = (opts.start + opts.duration).toFixed(6);
+function renderPreMasterWav(opts, tmpPreWav) {
   const eq = opts.eqGain !== 0
     ? `,equalizer=f=${opts.eqFreq}:t=q:w=1.2:g=${opts.eqGain}`
     : "";
+  const fi = Math.max(0.002, opts.fadeIn).toFixed(6);
+  const fo = Math.max(0.002, opts.fadeOut).toFixed(6);
+  const foStart = Math.max(0, opts.duration - opts.fadeOut).toFixed(6);
 
   if (opts.tail > 0) {
-    const tailEnd = (opts.start + opts.duration + opts.tail).toFixed(6);
-    const fi = Math.max(0.002, opts.fadeIn).toFixed(6);
-    const fo = Math.max(0.002, opts.fadeOut).toFixed(6);
-    const foStart = Math.max(0, opts.duration - opts.fadeOut).toFixed(6);
-    const tDur = opts.tail.toFixed(6);
-    return (
-      `[0:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[a_main][a_tail];` +
-      `[a_main]atrim=start=${s}:end=${end},asetpts=PTS-STARTPTS,` +
+    const tailStart = (opts.start + opts.duration).toFixed(6);
+    const filter =
+      `[0:a]aformat=sample_rates=48000:channel_layouts=stereo,` +
       `afade=t=in:st=0:d=${fi},afade=t=out:st=${foStart}:d=${fo}[main];` +
-      `[a_tail]atrim=start=${end}:end=${tailEnd},asetpts=PTS-STARTPTS,` +
-      `afade=t=out:st=0:d=${tDur}:curve=tri[tail];` +
-      `[main][tail]amix=inputs=2:duration=first:normalize=0,highpass=f=35${eq}`
+      `[1:a]aformat=sample_rates=48000:channel_layouts=stereo,` +
+      `afade=t=out:st=0:d=${opts.tail.toFixed(6)}:curve=tri[tail];` +
+      `[main][tail]amix=inputs=2:duration=first:normalize=0,highpass=f=35${eq}[out]`;
+    runFfmpeg(
+      opts.ffmpeg,
+      [
+        "-hide_banner", "-y",
+        "-ss", opts.start.toFixed(6), "-t", opts.duration.toFixed(6), "-i", opts.inFile,
+        "-ss", tailStart, "-t", opts.tail.toFixed(6), "-i", opts.inFile,
+        "-vn", "-filter_complex", filter, "-map", "[out]",
+        "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le", tmpPreWav
+      ],
+      "pre-master trim & tail wrap"
     );
   } else {
-    const fi = Math.max(0.002, opts.fadeIn).toFixed(6);
-    const fo = Math.max(0.005, opts.fadeOut).toFixed(6);
-    const foStart = Math.max(0, opts.duration - opts.fadeOut).toFixed(6);
-    return (
-      `[0:a]aformat=sample_rates=48000:channel_layouts=stereo,` +
-      `atrim=start=${s}:duration=${d},asetpts=PTS-STARTPTS,` +
-      `afade=t=in:st=0:d=${fi},afade=t=out:st=${foStart}:d=${fo},highpass=f=35${eq}`
+    const foS = Math.max(0.005, opts.fadeOut).toFixed(6);
+    const foStartS = Math.max(0, opts.duration - opts.fadeOut).toFixed(6);
+    const filter =
+      `aformat=sample_rates=48000:channel_layouts=stereo,` +
+      `afade=t=in:st=0:d=${fi},afade=t=out:st=${foStartS}:d=${foS},highpass=f=35${eq}`;
+    runFfmpeg(
+      opts.ffmpeg,
+      [
+        "-hide_banner", "-y",
+        "-ss", opts.start.toFixed(6), "-t", opts.duration.toFixed(6), "-i", opts.inFile,
+        "-vn", "-af", filter,
+        "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le", tmpPreWav
+      ],
+      "pre-master trim"
     );
   }
 }
@@ -122,34 +134,32 @@ function main() {
   const outDir = path.dirname(path.resolve(opts.outBase));
   fs.mkdirSync(outDir, { recursive: true });
 
-  const preChain = buildPreChain(opts);
+  const tmpPreWav = `${opts.outBase}.tmp_pre.wav`;
+  const tmpWav = `${opts.outBase}.tmp_master.wav`;
   const lnBase = `loudnorm=I=${opts.lufs}:TP=${opts.tp}:LRA=${opts.lra}`;
 
-  // Pass 1: measure integrated loudness, true peak, LRA, threshold
-  const pass1Filter = `${preChain},${lnBase}:print_format=json[out]`;
-  const pass1Stderr = runFfmpeg(
-    opts.ffmpeg,
-    ["-hide_banner", "-y", "-i", opts.inFile, "-vn", "-filter_complex", pass1Filter, "-map", "[out]", "-f", "null", "-"],
-    "loudnorm pass 1"
-  );
-  const stats = parseLoudnormJson(pass1Stderr);
-  console.log(`Pass 1 [${path.basename(opts.outBase)}]: input_i=${stats.input_i} LUFS, input_tp=${stats.input_tp} dBTP, input_lra=${stats.input_lra}, target_offset=${stats.target_offset}`);
-
-  // Pass 2: render exact linear-normalized 48kHz stereo WAV intermediary
-  const tmpWav = `${opts.outBase}.tmp_master.wav`;
-  const pass2Filter =
-    `${preChain},${lnBase}` +
-    `:measured_I=${stats.input_i}` +
-    `:measured_TP=${stats.input_tp}` +
-    `:measured_LRA=${stats.input_lra}` +
-    `:measured_thresh=${stats.input_thresh}` +
-    `:offset=${stats.target_offset}` +
-    `:linear=true:print_format=summary[out]`;
-
   try {
+    renderPreMasterWav(opts, tmpPreWav);
+
+    // Pass 1: measure integrated loudness, true peak, LRA, threshold on clean pre-master WAV
+    const pass1Stderr = runFfmpeg(
+      opts.ffmpeg,
+      ["-hide_banner", "-y", "-i", tmpPreWav, "-vn", "-af", `${lnBase}:print_format=json`, "-f", "null", "-"],
+      "loudnorm pass 1"
+    );
+    const stats = parseLoudnormJson(pass1Stderr);
+    console.log(`Pass 1 [${path.basename(opts.outBase)}]: input_i=${stats.input_i} LUFS, input_tp=${stats.input_tp} dBTP, input_lra=${stats.input_lra}, target_offset=${stats.target_offset}`);
+
+    // Pass 2: render exact linear-normalized 48kHz stereo WAV intermediary
+    const measuredI = Number(stats.input_i);
+    const useLinear = Number.isFinite(measuredI) && measuredI > -70 && Number.isFinite(Number(stats.target_offset));
+    const pass2Filter = useLinear
+      ? `${lnBase}:measured_I=${stats.input_i}:measured_TP=${stats.input_tp}:measured_LRA=${stats.input_lra}:measured_thresh=${stats.input_thresh}:offset=${stats.target_offset}:linear=true:print_format=summary`
+      : `${lnBase}:print_format=summary`;
+
     runFfmpeg(
       opts.ffmpeg,
-      ["-hide_banner", "-y", "-i", opts.inFile, "-vn", "-filter_complex", pass2Filter, "-map", "[out]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le", tmpWav],
+      ["-hide_banner", "-y", "-i", tmpPreWav, "-vn", "-af", pass2Filter, "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le", tmpWav],
       "loudnorm pass 2"
     );
 
@@ -171,6 +181,7 @@ function main() {
     const m4aSize = (fs.statSync(m4aPath).size / 1024).toFixed(1);
     console.log(`Exported: ${path.basename(webmPath)} (${webmSize} KB), ${path.basename(m4aPath)} (${m4aSize} KB)`);
   } finally {
+    if (fs.existsSync(tmpPreWav)) fs.unlinkSync(tmpPreWav);
     if (fs.existsSync(tmpWav)) fs.unlinkSync(tmpWav);
   }
 }

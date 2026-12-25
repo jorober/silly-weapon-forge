@@ -279,6 +279,118 @@
         "marbles+woodenspoon",
         "plasticfork+ruler"
       ]
+    },
+    {
+      "file": "batch_004.jpg",
+      "grid": 3,
+      "keys": [
+        "stinkysock+yoyo",
+        "bubblewrap+marbles",
+        "paperplane+yoyo",
+        "ruler+woodenspoon",
+        "plasticfork+stinkysock",
+        "marbles+paperplane",
+        "bubblewrap+yoyo",
+        "stinkysock+woodenspoon",
+        "bubblewrap+plasticfork"
+      ]
+    },
+    {
+      "file": "batch_005.jpg",
+      "grid": 3,
+      "keys": [
+        "paperplane+ruler",
+        "ducttape+marbles",
+        "bubblewrap+woodenspoon",
+        "paperplane+plasticfork",
+        "ducttape+yoyo",
+        "marbles+ruler",
+        "bubblewrap+stinkysock",
+        "paperplane+woodenspoon",
+        "rubberband+yoyo"
+      ]
+    },
+    {
+      "file": "batch_006.jpg",
+      "grid": 3,
+      "keys": [
+        "ducttape+plasticfork",
+        "marbles+stinkysock",
+        "kazoo+ruler",
+        "sponge+yoyo",
+        "ducttape+woodenspoon",
+        "rubberband+ruler",
+        "plasticfork+whoopee",
+        "kazoo+stinkysock",
+        "bubblewrap+hairbobble"
+      ]
+    },
+    {
+      "file": "batch_007.jpg",
+      "grid": 3,
+      "keys": [
+        "hammock+hedgehog",
+        "carturbo+guitaramp",
+        "battery+screwdriver",
+        "hammer+torch",
+        "nitrokit+sabretooth",
+        "calipers+stinkbomb",
+        "guitaramp+screwdriver",
+        "battery+torch",
+        "battery+guitaramp"
+      ]
+    },
+    {
+      "file": "batch_008.jpg",
+      "grid": 3,
+      "keys": [
+        "screwdriver+torch",
+        "guitaramp+torch",
+        "paperplane+screwdriver",
+        "battery+marbles",
+        "guitaramp+yoyo",
+        "plasticfork+screwdriver",
+        "battery+woodenspoon",
+        "ruler+torch",
+        "guitaramp+stinkysock"
+      ]
+    },
+    {
+      "file": "batch_009.jpg",
+      "grid": 3,
+      "keys": [
+        "bubblewrap+screwdriver",
+        "battery+paperplane",
+        "marbles+torch",
+        "guitaramp+sponge",
+        "ducttape+screwdriver",
+        "battery+rubberband",
+        "torch+yoyo",
+        "guitaramp+plasticfork",
+        "screwdriver+woodenspoon"
+      ]
+    },
+    {
+      "file": "batch_010.jpg",
+      "grid": 4,
+      "keys": [
+        "battery+ruler",
+        "torch+whoopee",
+        "guitaramp+kazoo",
+        "screwdriver+stinkysock",
+        "battery+bubblewrap",
+        "cushion+torch",
+        "guitaramp+paperplane",
+        "marbles+screwdriver",
+        "battery+sponge",
+        "hairbobble+torch",
+        "ducttape+guitaramp",
+        "rubberband+screwdriver",
+        "battery+nunchucks",
+        "plasticfork+torch",
+        "guitaramp+woodenspoon",
+        "screwdriver+yoyo"
+      ]
     }
   ]
 }

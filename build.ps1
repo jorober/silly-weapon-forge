@@ -1,4 +1,4 @@
-# Silly Weapon Forge v3 - Single-File Bundler (Windows PowerShell 5.1)
+# Silly Weapon Forge v4 - Dual Bundler (Single-File Offline + dist/ WebP PWA) (Windows PowerShell 5.1)
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -6,6 +6,7 @@ $src  = Join-Path $root "src"
 
 $jsOrder = @(
   "palette.js",
+  "types.js",
   "items.js",
   "mutations.js",
   "recipes.js",
@@ -19,28 +20,88 @@ $jsOrder = @(
   "fusion_renderer.js",
   "sfx.js",
   "music.js",
+  "storage.js",
+  "updater.js",
   "arena.js",
+  "personas.js",
   "battle.js",
   "game.js"
 )
 
+# Stamp deterministic build metadata
+$gitSha = "local"
+try {
+  $shaOut = (& git -C $root rev-parse --short HEAD 2>$null)
+  if ($LASTEXITCODE -eq 0 -and $shaOut) {
+    $gitSha = ($shaOut | Select-Object -First 1).Trim()
+  }
+} catch {}
+$utcNow = (Get-Date).ToUniversalTime()
+$builtAt = $utcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+$buildVersion = "v4." + $utcNow.ToString("yyyyMMddHHmmss") + "-" + $gitSha
+$schemaVersion = 4
+$minCompatSchema = 1
+$buildMetaJs = 'window.__SWF_BUILD__ = { version: "' + $buildVersion + '", schemaVersion: ' + $schemaVersion + ', minCompatSchema: ' + $minCompatSchema + ', builtAt: "' + $builtAt + '" };'
+
 $template = [System.IO.File]::ReadAllText((Join-Path $src "template.html"), [System.Text.Encoding]::UTF8)
 $css      = [System.IO.File]::ReadAllText((Join-Path $src "styles.css"), [System.Text.Encoding]::UTF8)
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+
+$webpSrc = Join-Path $root "assets\webp"
+$webpItemsDir = Join-Path $webpSrc "items"
+$webpWeaponsDir = Join-Path $webpSrc "weapons"
+$webpCustDir = Join-Path $webpSrc "customers"
+$hasWebp = (Test-Path $webpItemsDir) -and (Test-Path $webpWeaponsDir) -and (Test-Path $webpCustDir)
+
+function New-WebpMapJs([string]$ConstName, [string]$DirPath, [string]$RelPrefix) {
+  $wFiles = Get-ChildItem -Path $DirPath -Filter "*.webp" | Sort-Object Name
+  $lines = New-Object System.Collections.Generic.List[string]
+  foreach ($wf in $wFiles) {
+    $key = [System.IO.Path]::GetFileNameWithoutExtension($wf.Name)
+    $lines.Add('  "' + $key + '": "' + $RelPrefix + $wf.Name + '"')
+  }
+  return "const " + $ConstName + " = {`n" + ($lines -join ",`n") + "`n};`n"
+}
+
+function New-EmbeddedWebpMapJs([string]$ConstName, [string]$DirPath) {
+  $wFiles = Get-ChildItem -Path $DirPath -Filter "*.webp" | Sort-Object Name
+  $lines = New-Object System.Collections.Generic.List[string]
+  foreach ($wf in $wFiles) {
+    $key = [System.IO.Path]::GetFileNameWithoutExtension($wf.Name)
+    $bytes = [System.IO.File]::ReadAllBytes($wf.FullName)
+    $b64 = [System.Convert]::ToBase64String($bytes)
+    $lines.Add('  "' + $key + '": "data:image/webp;base64,' + $b64 + '"')
+  }
+  return "const " + $ConstName + " = {`n" + ($lines -join ",`n") + "`n};`n"
+}
+
+# Build root single-file offline index.html (WebP base64 diet when assets/webp/ exists!)
+$embeddedWebpMaps = $null
+if ($hasWebp) {
+  $embeddedWebpMaps = @{
+    "hd_items.js"     = (New-EmbeddedWebpMapJs "HD_ITEM_ART"     $webpItemsDir)
+    "hd_weapons.js"   = (New-EmbeddedWebpMapJs "HD_WEAPON_ART"   $webpWeaponsDir)
+    "hd_customers.js" = (New-EmbeddedWebpMapJs "HD_CUSTOMER_ART" $webpCustDir)
+  }
+}
 
 $jsParts = New-Object System.Collections.Generic.List[string]
 foreach ($file in $jsOrder) {
-  $path = Join-Path $src $file
-  if (-not (Test-Path $path)) {
-    throw "Missing source file: $path"
+  if ($embeddedWebpMaps -and $embeddedWebpMaps.ContainsKey($file)) {
+    $jsParts.Add("/* ===== $file (embedded WebP diet) ===== */`n" + $embeddedWebpMaps[$file])
+  } else {
+    $path = Join-Path $src $file
+    if (-not (Test-Path $path)) {
+      throw "Missing source file: $path"
+    }
+    $content = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
+    $jsParts.Add("/* ===== $file ===== */`n$content")
   }
-  $content = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
-  $jsParts.Add("/* ===== $file ===== */`n$content")
 }
 $bundleJs = $jsParts -join "`n`n"
 
-$outHtml = $template.Replace("/*__CSS__*/", $css).Replace("/*__JS__*/", $bundleJs)
+$outHtml = $template.Replace("/*__CSS__*/", $css).Replace("/*__BUILD_META__*/", $buildMetaJs).Replace("/*__JS__*/", $bundleJs)
 $outPath = Join-Path $root "index.html"
-$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText($outPath, $outHtml, $utf8NoBom)
 
 # Also sync clean static deploy bundle into dist/ for GitHub Pages / drag-and-drop hosting
@@ -48,24 +109,9 @@ $distDir = Join-Path $root "dist"
 if (-not (Test-Path $distDir)) {
   New-Item -ItemType Directory -Path $distDir | Out-Null
 }
-$webpSrc = Join-Path $root "assets\webp"
-$webpItemsDir = Join-Path $webpSrc "items"
-$webpWeaponsDir = Join-Path $webpSrc "weapons"
-$webpCustDir = Join-Path $webpSrc "customers"
-$hasWebp = (Test-Path $webpItemsDir) -and (Test-Path $webpWeaponsDir) -and (Test-Path $webpCustDir)
 
 $distInfo = ""
 if ($hasWebp) {
-  function New-WebpMapJs([string]$ConstName, [string]$DirPath, [string]$RelPrefix) {
-    $wFiles = Get-ChildItem -Path $DirPath -Filter "*.webp" | Sort-Object Name
-    $lines = New-Object System.Collections.Generic.List[string]
-    foreach ($wf in $wFiles) {
-      $key = [System.IO.Path]::GetFileNameWithoutExtension($wf.Name)
-      $lines.Add('  "' + $key + '": "' + $RelPrefix + $wf.Name + '"')
-    }
-    return "const " + $ConstName + " = {`n" + ($lines -join ",`n") + "`n};`n"
-  }
-
   $webpMaps = @{
     "hd_items.js"     = (New-WebpMapJs "HD_ITEM_ART"     $webpItemsDir   "./assets/webp/items/")
     "hd_weapons.js"   = (New-WebpMapJs "HD_WEAPON_ART"   $webpWeaponsDir "./assets/webp/weapons/")
@@ -83,7 +129,7 @@ if ($hasWebp) {
     }
   }
   $distBundleJs = $distJsParts -join "`n`n"
-  $distHtml = $template.Replace("/*__CSS__*/", $css).Replace("/*__JS__*/", $distBundleJs)
+  $distHtml = $template.Replace("/*__CSS__*/", $css).Replace("/*__BUILD_META__*/", $buildMetaJs).Replace("/*__JS__*/", $distBundleJs)
   $distOutPath = Join-Path $distDir "index.html"
   [System.IO.File]::WriteAllText($distOutPath, $distHtml, $utf8NoBom)
 
@@ -104,12 +150,21 @@ if ($hasWebp) {
 }
 [System.IO.File]::WriteAllText((Join-Path $distDir ".nojekyll"), "", $utf8NoBom)
 
-foreach ($pwaFile in @("manifest.webmanifest", "sw.js")) {
-  $srcPwa = Join-Path $root $pwaFile
-  if (Test-Path $srcPwa) {
-    Copy-Item -Path $srcPwa -Destination (Join-Path $distDir $pwaFile) -Force
-  }
+# Stamp manifest.webmanifest & sw.js (replacing __BUILD_VERSION__)
+$manifestSrc = Join-Path $root "manifest.webmanifest"
+if (Test-Path $manifestSrc) {
+  Copy-Item -Path $manifestSrc -Destination (Join-Path $distDir "manifest.webmanifest") -Force
 }
+$swSrc = Join-Path $root "sw.js"
+if (Test-Path $swSrc) {
+  $swContent = [System.IO.File]::ReadAllText($swSrc, [System.Text.Encoding]::UTF8)
+  $swStamped = $swContent.Replace("__BUILD_VERSION__", $buildVersion)
+  [System.IO.File]::WriteAllText((Join-Path $distDir "sw.js"), $swStamped, $utf8NoBom)
+}
+
+# Emit dist/version.json for forced PWA update polling
+$versionJson = '{"version":"' + $buildVersion + '","schemaVersion":' + $schemaVersion + ',"minCompatSchema":' + $minCompatSchema + ',"breaking":false,"builtAt":"' + $builtAt + '"}'
+[System.IO.File]::WriteAllText((Join-Path $distDir "version.json"), $versionJson, $utf8NoBom)
 
 $iconsSrc = Join-Path $root "icons"
 if (Test-Path $iconsSrc) {
@@ -132,4 +187,4 @@ if (Test-Path $audioSrc) {
 }
 
 $sizeKb = [Math]::Round((Get-Item $outPath).Length / 1024, 1)
-Write-Output ("Built index.html cleanly! Size: " + $sizeKb + " KB (" + $jsOrder.Count + " JS modules bundled)" + $distInfo)
+Write-Output ("Built index.html cleanly! Version: " + $buildVersion + " | Size: " + $sizeKb + " KB (" + $jsOrder.Count + " JS modules bundled)" + $distInfo)

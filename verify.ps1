@@ -66,9 +66,9 @@ foreach ($m in $itemMatches) {
   if ($cost -eq 0) { $starterCount++ }
 }
 $uniqueIds = $itemIds | Sort-Object -Unique
-if ($uniqueIds.Count -eq 100 -and $itemIds.Count -eq 100) { Pass "ITEMS: 100 unique items" } else { Fail "ITEMS: expected 100 unique, got $($uniqueIds.Count) (total $($itemIds.Count))" }
+if ($uniqueIds.Count -ge 110 -and $itemIds.Count -eq $uniqueIds.Count) { Pass "ITEMS: $($uniqueIds.Count) unique items" } else { Fail "ITEMS: expected >= 110 unique with no dupes, got $($uniqueIds.Count) (total $($itemIds.Count))" }
 foreach ($t in 1..5) {
-  if ($tierCounts[$t] -eq 20) { Pass "Tier $t count: 20" } else { Fail "Tier $t count: expected 20, got $($tierCounts[$t])" }
+  if ($tierCounts[$t] -ge 20) { Pass "Tier $t count: $($tierCounts[$t])" } else { Fail "Tier $t count: expected >= 20, got $($tierCounts[$t])" }
 }
 if ($starterCount -eq 8) { Pass "Starters with cost 0: 8" } else { Fail "Starters with cost 0: expected 8, got $starterCount" }
 if ($itemsText -match 'tier:\s*1,\s*name:\s*"Junk Drawer",\s*craftFee:\s*0') { Pass "Anti-softlock: Tier 1 craftFee is 0" } else { Fail "Tier 1 craftFee is NOT 0 or format unexpected" }
@@ -95,7 +95,7 @@ $resI2 = Check-SpriteBlock (Join-Path $src "sprites_items_2.js") "ITEM_SPRITES_2
 $allSpriteIds = ($resI1.Keys + $resI2.Keys) | Sort-Object -Unique
 $missingItemSprites = $uniqueIds | Where-Object { $allSpriteIds -notcontains $_ }
 if ($missingItemSprites.Count -eq 0 -and $resI1.DimErrs -eq 0 -and $resI2.DimErrs -eq 0 -and $resI1.CharErrs -eq 0 -and $resI2.CharErrs -eq 0) {
-  Pass "ITEM_SPRITES: all 100 valid 16x16 sprites ($($allSpriteIds.Count) unique)"
+  Pass "ITEM_SPRITES: all $($uniqueIds.Count) valid 16x16 sprites ($($allSpriteIds.Count) unique)"
 } else {
   Fail "ITEM_SPRITES issues - missing: $($missingItemSprites -join ',')"
 }
@@ -127,15 +127,17 @@ if ($resW.Keys.Count -ge 60 -and $badWKeys.Count -eq 0 -and $missingCoreW.Count 
   Fail "STAR_WEAPON_SPRITES issues - count: $($resW.Keys.Count), badKeys: $($badWKeys -join ','), missingCore: $($missingCoreW -join ',')"
 }
 
-# 5. STAR RECIPES
+# 5. STAR RECIPES (scoped strictly to STAR_RECIPES block so 5C tables do not break 90/90 HD art gate)
 $recText = [System.IO.File]::ReadAllText((Join-Path $src "recipes.js"), [System.Text.Encoding]::UTF8)
+$starBlockMatch = [regex]::Match($recText, '(?s)const\s+STAR_RECIPES\s*=\s*\{(.*?)\n\};')
+$starBlock = if ($starBlockMatch.Success) { $starBlockMatch.Groups[1].Value } else { "" }
 $recKeys = @()
-$pairFnMatches = [regex]::Matches($recText, 'pairKey\("([^"]+)",\s*"([^"]+)"\)')
+$pairFnMatches = [regex]::Matches($starBlock, 'pairKey\("([^"]+)",\s*"([^"]+)"\)')
 foreach ($m in $pairFnMatches) {
   $arr = @($m.Groups[1].Value, $m.Groups[2].Value) | Sort-Object
   $recKeys += ($arr -join "+")
 }
-$quotedKeyMatches = [regex]::Matches($recText, '"([a-z0-9_]+\+[a-z0-9_]+)"\s*:\s*\{')
+$quotedKeyMatches = [regex]::Matches($starBlock, '"([a-z0-9_]+\+[a-z0-9_]+)"\s*:\s*\{')
 foreach ($m in $quotedKeyMatches) {
   $recKeys += $m.Groups[1].Value
 }
@@ -152,6 +154,41 @@ if ($uniqueRecKeys.Count -ge 80 -and $badRecKeys.Count -eq 0 -and $missingCoreR.
   Pass "STAR_RECIPES: $($uniqueRecKeys.Count) valid unique Star Recipes (includes core 3!)"
 } else {
   Fail "STAR_RECIPES issues - count: $($uniqueRecKeys.Count), bad: $($badRecKeys -join ','), missingCore: $($missingCoreR -join ',')"
+}
+
+# 5b. PHASE 5C: ANTI_RECIPES, EASTER_EGG_RECIPES, fuseWeapons & MAX_FUSION_GEN
+$antiBlockMatch = [regex]::Match($recText, '(?s)const\s+ANTI_RECIPES\s*=\s*\{(.*?)\n\};')
+$antiKeys = if ($antiBlockMatch.Success) { [regex]::Matches($antiBlockMatch.Groups[1].Value, '"([a-z0-9_]+\+[a-z0-9_]+)"\s*:\s*\{') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique } else { @() }
+$badAnti = @($antiKeys | Where-Object { $p = $_.Split("+"); $p.Count -ne 2 -or $uniqueIds -notcontains $p[0] -or $uniqueIds -notcontains $p[1] -or $uniqueRecKeys -contains $_ })
+if ($antiKeys.Count -ge 12 -and $badAnti.Count -eq 0) {
+  Pass "ANTI_RECIPES: $($antiKeys.Count) valid blunder combos (zero overlap with STAR_RECIPES)"
+} else {
+  Fail "ANTI_RECIPES issues - count: $($antiKeys.Count), bad/overlap: $($badAnti -join ',')"
+}
+
+$eggBlockMatch = [regex]::Match($recText, '(?s)const\s+EASTER_EGG_RECIPES\s*=\s*\{(.*?)\n\};')
+$eggKeys = if ($eggBlockMatch.Success) { [regex]::Matches($eggBlockMatch.Groups[1].Value, '"([a-z0-9_]+\+[a-z0-9_]+)"\s*:\s*\{') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique } else { @() }
+$badEgg = @($eggKeys | Where-Object { $p = $_.Split("+"); $p.Count -ne 2 -or $uniqueIds -notcontains $p[0] -or $uniqueIds -notcontains $p[1] -or $uniqueRecKeys -contains $_ -or $antiKeys -contains $_ })
+if ($eggKeys.Count -ge 10 -and $badEgg.Count -eq 0) {
+  Pass "EASTER_EGG_RECIPES: $($eggKeys.Count) valid secret combos (zero overlap)"
+} else {
+  Fail "EASTER_EGG_RECIPES issues - count: $($eggKeys.Count), bad/overlap: $($badEgg -join ',')"
+}
+
+if (($recText -match 'MAX_FUSION_GEN\s*=\s*2') -and ($recText -match 'function\s+fuseWeapons')) {
+  Pass "WEAPON FUSION: MAX_FUSION_GEN=2 & fuseWeapons() present"
+} else {
+  Fail "WEAPON FUSION missing MAX_FUSION_GEN or fuseWeapons()"
+}
+
+# 5c. TARGET DUMMIES (REQ-DUMMY-01)
+$arenaText = [System.IO.File]::ReadAllText((Join-Path $src "arena.js"), [System.Text.Encoding]::UTF8)
+$dummyBlockMatch = [regex]::Match($arenaText, '(?s)const\s+TARGET_DUMMIES\s*=\s*\[(.*?)\];')
+$dummyIds = if ($dummyBlockMatch.Success) { [regex]::Matches($dummyBlockMatch.Groups[1].Value, 'id:\s*"([a-z0-9_]+)"') | ForEach-Object { $_.Groups[1].Value } } else { @() }
+if ($dummyIds.Count -eq 6) {
+  Pass "TARGET_DUMMIES: 6 typed purchasable dummies ($($dummyIds -join ', '))"
+} else {
+  Fail "TARGET_DUMMIES expected 6, got $($dummyIds.Count)"
 }
 
 # Check how many bespoke weapon sprites match Star Recipes
@@ -201,8 +238,8 @@ if (Test-Path -LiteralPath $hdItemPath) {
     if ($uniqueIds -notcontains $ik) { $badItemKeys += $ik }
   }
   $uniqueHdItemKeys = $hdItemKeys | Sort-Object -Unique
-  if ($uniqueHdItemKeys.Count -ge 1 -and $badItemKeys.Count -eq 0 -and $uniqueHdItemKeys.Count -eq $hdItemKeys.Count) {
-    Pass "HD_ITEM_ART: $($uniqueHdItemKeys.Count) / 100 valid HD Cartoon base item PNGs mapped to ITEMS"
+  if ($uniqueHdItemKeys.Count -ge 100 -and $badItemKeys.Count -eq 0 -and $uniqueHdItemKeys.Count -eq $hdItemKeys.Count) {
+    Pass "HD_ITEM_ART: $($uniqueHdItemKeys.Count) / $($uniqueIds.Count) valid HD Cartoon base item PNGs mapped to ITEMS"
   } else {
     Fail "HD_ITEM_ART issues - count: $($uniqueHdItemKeys.Count), badKeys: $($badItemKeys -join ',')"
   }
@@ -241,50 +278,107 @@ if (Test-Path -LiteralPath $hdCustPath) {
 # 6. MUTATIONS
 $mutText = [System.IO.File]::ReadAllText((Join-Path $src "mutations.js"), [System.Text.Encoding]::UTF8)
 $mutCosts = [regex]::Matches($mutText, 'craftCost:\s*(\d+)') | ForEach-Object { [int]$_.Groups[1].Value }
+$mutCharges = [regex]::Matches($mutText, 'maxCharges:\s*(\d+)').Count
+$mutAbilities = [regex]::Matches($mutText, 'abilityName:\s*"[^"]+"').Count
 $ascending = $true
 for ($i = 1; $i -lt $mutCosts.Count; $i++) { if ($mutCosts[$i] -le $mutCosts[$i-1]) { $ascending = $false } }
-if ($mutCosts.Count -eq 8 -and $ascending) { Pass "MUTATIONS: 8 mutations with ascending craftCost ($($mutCosts -join ' < '))" } else { Fail "MUTATIONS issues - count: $($mutCosts.Count), costs: $($mutCosts -join ',')" }
+if ($mutCosts.Count -eq 8 -and $ascending -and $mutCharges -eq 8 -and $mutAbilities -eq 8) { Pass "MUTATIONS: 8 mutations with ascending craftCost, maxCharges & abilityName ($($mutCosts -join ' < '))" } else { Fail "MUTATIONS issues - count: $($mutCosts.Count), charges: $mutCharges, abilities: $mutAbilities, costs: $($mutCosts -join ',')" }
 
-# 6b. BATTLE SYSTEM (5 Plain-English Types & Progressive Rack Slot Costs)
+# 6b. PHYSICS TYPE SYSTEM & BATTLE SYSTEM (6 Real-World Physics Types + Progressive Rack Slot Costs)
+$typesPath = Join-Path $src "types.js"
+if (Test-Path -LiteralPath $typesPath) {
+  $typesText = [System.IO.File]::ReadAllText($typesPath, [System.Text.Encoding]::UTF8)
+  $reqTypes = @("WATER", "FIRE", "ELECTRIC", "METAL", "WOOD", "NEUTRAL")
+  $missingTypes = $reqTypes | Where-Object { $typesText -notmatch ('\b' + $_ + ':\s*\{') }
+  if ($missingTypes.Count -eq 0) {
+    Pass "TYPES: all 6 real-world physics types present in src/types.js"
+  } else {
+    Fail "TYPES missing in src/types.js: $($missingTypes -join ',')"
+  }
+} else {
+  Fail "src/types.js does not exist!"
+}
+
+$physMetaCount = [regex]::Matches($itemsText, 'physicsType:\s*"(WATER|FIRE|ELECTRIC|METAL|WOOD|NEUTRAL)"[^\r\n]*precision:\s*(\d+)[^\r\n]*speed:\s*(\d+)').Count
+if ($physMetaCount -eq $uniqueIds.Count) {
+  Pass "ITEMS metadata: all $($uniqueIds.Count) items have physicsType, precision & speed"
+} else {
+  Fail "ITEMS metadata: expected $($uniqueIds.Count) items with physicsType/precision/speed, got $physMetaCount"
+}
+
 $battlePath = Join-Path $src "battle.js"
 if (Test-Path -LiteralPath $battlePath) {
   $battleText = [System.IO.File]::ReadAllText($battlePath, [System.Text.Encoding]::UTF8)
-  $reqTypes = @("WATER", "FIRE", "SILLY", "HEAVY", "ELECTRIC")
-  $missingTypes = $reqTypes | Where-Object { $battleText -notmatch ('\b' + $_ + ':\s*\{') }
   $slotMatch = [regex]::Match($battleText, 'RACK_SLOT_COSTS\s*=\s*\[([^\]]+)\]')
   $slotCosts = if ($slotMatch.Success) { $slotMatch.Groups[1].Value.Split(",") | ForEach-Object { [int]$_.Trim() } } else { @() }
   $slotAsc = ($slotCosts.Count -eq 5)
   for ($i = 1; $i -lt $slotCosts.Count; $i++) { if ($slotCosts[$i] -le $slotCosts[$i-1]) { $slotAsc = $false } }
-  if ($missingTypes.Count -eq 0 -and $slotAsc) {
-    Pass "BATTLE: 5 plain-English types & ascending slot costs ($($slotCosts -join ' < '))"
+  if ($slotAsc -and ($battleText -match 'computeCritWindow') -and ($battleText -match 'isActive:') -and ($battleText -match 'TIER_GATE_BOSSES') -and ($battleText -match 'triggerMutation') -and ($battleText -match 'triggerQte')) {
+    Pass "BATTLE: ATB/QTE, finite mutations, gate bosses, precision crit window & ascending slot costs ($($slotCosts -join ' < '))"
   } else {
-    Fail "BATTLE issues - missingTypes: $($missingTypes -join ','), slotCosts: $($slotCosts -join ',')"
+    Fail "BATTLE issues - slotAsc: $slotAsc, slotCosts: $($slotCosts -join ',')"
   }
 } else {
   Fail "src/battle.js does not exist!"
 }
 
-# 7. DOM REFERENCE CHECK (static template.html + dynamically rendered IDs in game.js & battle.js)
-$tplText = [System.IO.File]::ReadAllText((Join-Path $src "template.html"), [System.Text.Encoding]::UTF8)
-$gameText = [System.IO.File]::ReadAllText((Join-Path $src "game.js"), [System.Text.Encoding]::UTF8)
-$arenaText = [System.IO.File]::ReadAllText((Join-Path $src "arena.js"), [System.Text.Encoding]::UTF8)
-$battleDomText = if (Test-Path -LiteralPath $battlePath) { [System.IO.File]::ReadAllText($battlePath, [System.Text.Encoding]::UTF8) } else { "" }
-$domIds = [regex]::Matches($tplText + "`n" + $gameText + "`n" + $battleDomText, 'id="([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
-$refs = [regex]::Matches($gameText + "`n" + $arenaText + "`n" + $battleDomText, 'getElementById\("([^"]+)"\)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
-$missingDom = $refs | Where-Object { $domIds -notcontains $_ }
-if ($missingDom.Count -eq 0) { Pass "DOM CHECK: all $($refs.Count) getElementById refs exist (template.html + dynamic game.js + battle.js)" } else { Fail "DOM CHECK missing IDs: $($missingDom -join ',')" }
+# 6c. PERSONAS & HYBRID AVATAR RENDERER (Milestone 5D)
+$personasPath = Join-Path $src "personas.js"
+$buildTextForP = [System.IO.File]::ReadAllText((Join-Path $root "build.ps1"), [System.Text.Encoding]::UTF8)
+if ((Test-Path -LiteralPath $personasPath) -and ($buildTextForP -match '"personas\.js"')) {
+  $pText = [System.IO.File]::ReadAllText($personasPath, [System.Text.Encoding]::UTF8)
+  $reqPersonas = @("knight","clown","ninja","grandma","alien","collector","scientist","dj","pirate","principal","swimmer")
+  $missingP = @($reqPersonas | Where-Object { $pText -notmatch ('\b' + $_ + ':\s*\{') })
+  $hasBanter = ($pText -match 'preTaunts') -and ($pText -match 'hurtLines') -and ($pText -match 'winLines') -and ($pText -match 'loseLines') -and ($pText -match 'signatureCombos')
+  $hasSwimmerSpeedo = ($pText -match '\["banana",\s*"hammock"\]')
+  $hasAvatarApi = ($pText -match 'const\s+AvatarRenderer') -and ($pText -match 'drawBattleAvatar') -and ($pText -match 'renderReactionPortraitURL')
+  if ($missingP.Count -eq 0 -and $hasBanter -and $hasSwimmerSpeedo -and $hasAvatarApi) {
+    Pass "PERSONAS & AVATARS: 11 rival personas (incl. Swimmer Speedo), banter buckets & AvatarRenderer ready"
+  } else {
+    Fail "PERSONAS issues - missing: $($missingP -join ','), banter: $hasBanter, swimmerSpeedo: $hasSwimmerSpeedo, avatarApi: $hasAvatarApi"
+  }
+} else {
+  Fail "src/personas.js missing or not listed in build.ps1!"
+}
 
-# 8. SINGLE-FILE BUNDLE CHECK
+# 7. DOM REFERENCE CHECK (template.html + ALL src/*.js)
+$tplText = [System.IO.File]::ReadAllText((Join-Path $src "template.html"), [System.Text.Encoding]::UTF8)
+$allJsFiles = Get-ChildItem (Join-Path $src "*.js")
+$allJsText = ($allJsFiles | ForEach-Object { [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8) }) -join "`n"
+$domIds = [regex]::Matches($tplText + "`n" + $allJsText, 'id="([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+$refs = [regex]::Matches($allJsText, 'getElementById\("([^"]+)"\)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+$missingDom = $refs | Where-Object { $domIds -notcontains $_ }
+if ($missingDom.Count -eq 0) { Pass "DOM CHECK: all $($refs.Count) getElementById refs exist across template.html + $($allJsFiles.Count) JS modules" } else { Fail "DOM CHECK missing IDs: $($missingDom -join ',')" }
+
+# 8. SINGLE-FILE BUNDLE CHECK (WebP Diet!)
 $outPath = Join-Path $root "index.html"
 if (-not (Test-Path $outPath)) {
   Fail "index.html does not exist!"
 } else {
   $html = [System.IO.File]::ReadAllText($outPath, [System.Text.Encoding]::UTF8)
   $kb = [Math]::Round((Get-Item $outPath).Length / 1024, 1)
-  if ($kb -gt 150) { Pass "Bundle size OK: $kb KB" } else { Fail "Bundle surprisingly small: $kb KB" }
-  if ($html -notmatch '/\*__CSS__\*/' -and $html -notmatch '/\*__JS__\*/') { Pass "No leftover build placeholders" } else { Fail "Leftover build placeholders in index.html!" }
+  if ($kb -gt 150 -and $kb -lt 4500) { Pass "Bundle size OK (WebP diet): $kb KB" } else { Fail "Bundle size out of expected range (150-4500 KB): $kb KB" }
+  if ($html -notmatch '/\*__CSS__\*/' -and $html -notmatch '/\*__JS__\*/' -and $html -notmatch '/\*__BUILD_META__\*/') { Pass "No leftover build placeholders" } else { Fail "Leftover build placeholders in index.html!" }
   if ($html -notmatch '<script[^>]+src=' -and $html -notmatch '<link[^>]+href="http' -and $html -notmatch '<img[^>]+src="http') { Pass "Zero external HTTP/CDN dependencies (100% offline!)" } else { Fail "External reference detected in index.html!" }
   if ($html -notmatch 'data:audio/') { Pass "Zero inlined data:audio/ blobs in index.html" } else { Fail "Inlined data:audio/ blob detected in index.html!" }
+}
+
+# 8c. DIST VERSION.JSON & SW STAMP CHECK
+$verJsonPath = Join-Path $root "dist\version.json"
+$distSwPath = Join-Path $root "dist\sw.js"
+$distIndexPath = Join-Path $root "dist\index.html"
+if ((Test-Path -LiteralPath $verJsonPath) -and (Test-Path -LiteralPath $distSwPath) -and (Test-Path -LiteralPath $distIndexPath)) {
+  $verObj = [System.IO.File]::ReadAllText($verJsonPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+  $distSwText = [System.IO.File]::ReadAllText($distSwPath, [System.Text.Encoding]::UTF8)
+  $distIndexText = [System.IO.File]::ReadAllText($distIndexPath, [System.Text.Encoding]::UTF8)
+  $vStr = $verObj.version
+  if ($vStr -and ($distSwText -match [regex]::Escape("swf-shell-" + $vStr)) -and ($distIndexText -match [regex]::Escape($vStr)) -and ($distSwText -notmatch "__BUILD_VERSION__")) {
+    Pass "PWA UPDATE STAMP: version.json, dist/sw.js & dist/index.html match ($vStr)"
+  } else {
+    Fail "PWA UPDATE STAMP mismatch! version.json=$vStr"
+  }
+} else {
+  Fail "Missing dist/version.json, dist/sw.js, or dist/index.html"
 }
 
 # 8b. MUSIC ENGINE & EXTERNAL AUDIO ASSETS CHECK
