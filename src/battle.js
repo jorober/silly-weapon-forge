@@ -8,6 +8,12 @@ const BattleSystem = (() => {
   const MAX_RACK_SLOTS = 10;
   const RACK_SLOT_COSTS = [350, 1100, 3200, 9000, 24000];
   const SHIELD_COST = 180;
+  function getShieldCost(maxUnlockedTier) {
+    const t = Math.max(1, maxUnlockedTier || 1);
+    if (t <= 1) return 45;
+    if (t === 2) return 95;
+    return SHIELD_COST;
+  }
   const MAX_SHIELDS = 3;
   const REROLL_COST = 20;
 
@@ -195,7 +201,17 @@ const BattleSystem = (() => {
     const streak = getStreakChallenge(playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0);
 
     const pRaw = getWeaponCombatPower(playerWeapon);
-    const rRaw = Math.round(rival.power * streak.rivalBoost);
+    let rBasePower = rival.power;
+    const baseTierArr = [0, 54, 110, 195, 305, 450];
+    if (rival.tierCap && playerWeapon && playerWeapon.maxTier && playerWeapon.maxTier < rival.tierCap) {
+      const effTier = (rival.tierCap + playerWeapon.maxTier) / 2;
+      const lo = Math.max(1, Math.min(5, Math.floor(effTier)));
+      const hi = Math.max(1, Math.min(5, Math.ceil(effTier)));
+      const blendedTierPow = (baseTierArr[lo] + baseTierArr[hi]) / 2;
+      const wPow = typeof rival.rawWeaponPower === "number" ? rival.rawWeaponPower : rival.power;
+      rBasePower = Math.max(28, Math.round((blendedTierPow * 0.72 + wPow * 0.28) * (rival.rtPowerMult || 1)));
+    }
+    const rRaw = Math.round(rBasePower * streak.rivalBoost);
     const pEff = pRaw * pMatch.mult;
     const rEff = rRaw * rMatch.mult;
     const ratio = pEff / Math.max(1, rEff);
@@ -305,6 +321,9 @@ const BattleSystem = (() => {
         weapon: w,
         battleType: bt,
         power: power,
+        tierCap: tierCap,
+        rtPowerMult: rt.powerMult,
+        rawWeaponPower: wPow,
         maxHp: maxHp,
         basePrize: basePrize,
         wager: wager
@@ -428,9 +447,18 @@ const BattleSystem = (() => {
     const subEl = document.getElementById("bResultSub");
     const rewEl = document.getElementById("bResultReward");
     const sellBtn = document.getElementById("bSellAfterWinBtn");
+    const portEl = document.getElementById("bResultPortrait");
 
     if (critSec) critSec.style.display = "none";
     if (resBox) resBox.style.display = "flex";
+    if (portEl && typeof SpriteEngine !== "undefined" && session.rival && session.rival.customerId) {
+      const cid = session.rival.customerId;
+      portEl.src = outcome === "WIN"
+        ? (SpriteEngine.getCustomerDefeatURL ? SpriteEngine.getCustomerDefeatURL(cid) : SpriteEngine.getCustomerURL(cid))
+        : SpriteEngine.getCustomerURL(cid);
+      portEl.className = "b-res-portrait" + (SpriteEngine.hasHDCustomer && SpriteEngine.hasHDCustomer(cid) ? " hd-portrait" : "");
+      portEl.alt = session.rival.name + (outcome === "WIN" ? " defeated" : " victorious");
+    }
 
     const m = session.matchup;
     const wager = session.wager || 0;
@@ -523,7 +551,30 @@ const BattleSystem = (() => {
 
     const btn = document.getElementById("strikeBtn");
     if (btn) btn.disabled = true;
+    const fBtn = document.getElementById("forfeitBattleBtn");
+    if (fBtn) fBtn.disabled = true;
     setBattleLog(res.label + " " + session.playerWeapon.name + " lunges!");
+  }
+
+  function forfeitBattle() {
+    if (!active || !session || session.phase !== "READY_STRIKE") return null;
+    const s = session;
+    const payload = {
+      outcome: "FORFEIT",
+      playerWeapon: s.playerWeapon,
+      rival: s.rival,
+      matchup: s.matchup,
+      isUnderdog: s.matchup.isUnderdog,
+      wager: s.wager || 0,
+      payout: 0,
+      totalReward: 0,
+      underdogBonus: 0
+    };
+    const cb = s.onComplete;
+    s.onComplete = null;
+    stopBattle();
+    if (typeof cb === "function") cb(payload);
+    return payload;
   }
 
   function drawArenaFrame() {
@@ -531,8 +582,9 @@ const BattleSystem = (() => {
     if (!canvas || !session) return;
     const ctx = canvas.getContext("2d");
 
+    const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
     ctx.save();
-    if (session.trauma > 0.01) {
+    if (!reduced && session.trauma > 0.01) {
       const shakeAmt = session.trauma * session.trauma * 11;
       const ox = (0.6 * Math.sin(session.tick * 1.9) + 0.4 * Math.sin(session.tick * 3.3)) * shakeAmt;
       const oy = (0.6 * Math.sin(session.tick * 2.3) + 0.4 * Math.sin(session.tick * 3.9)) * shakeAmt;
@@ -626,7 +678,7 @@ const BattleSystem = (() => {
       FusionRenderer.drawAnimatedWeapon(ctx, session.playerWeapon, -42, -42, 84, session.tick);
     }
     if (session.playerFlash > 0) {
-      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+      ctx.fillStyle = reduced ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0.72)";
       ctx.beginPath();
       ctx.arc(0, 0, 38, 0, Math.PI * 2);
       ctx.fill();
@@ -650,7 +702,7 @@ const BattleSystem = (() => {
       FusionRenderer.drawAnimatedWeapon(ctx, session.rival.weapon, -42, -42, 84, session.tick + 17);
     }
     if (session.rivalFlash > 0) {
-      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+      ctx.fillStyle = reduced ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0.72)";
       ctx.beginPath();
       ctx.arc(0, 0, 38, 0, Math.PI * 2);
       ctx.fill();
@@ -666,6 +718,7 @@ const BattleSystem = (() => {
     }
 
     // Shield Save bubble flash
+    const fScale = typeof session.lastFrameScale === "number" ? session.lastFrameScale : 1;
     if (session.shieldFlash > 0) {
       ctx.save();
       ctx.globalAlpha = session.shieldFlash;
@@ -675,16 +728,16 @@ const BattleSystem = (() => {
       ctx.lineWidth = 4;
       ctx.stroke();
       ctx.restore();
-      session.shieldFlash = Math.max(0, session.shieldFlash - 0.025);
+      session.shieldFlash = Math.max(0, session.shieldFlash - 0.025 * fScale);
     }
 
     // Particles
     for (let i = session.particles.length - 1; i >= 0; i--) {
       const pt = session.particles[i];
-      pt.x += pt.vx;
-      pt.y += pt.vy;
-      pt.vy += 0.14;
-      pt.life--;
+      pt.x += pt.vx * fScale;
+      pt.y += pt.vy * fScale;
+      pt.vy += 0.14 * fScale;
+      pt.life -= fScale;
       if (pt.life <= 0) {
         session.particles.splice(i, 1);
         continue;
@@ -698,8 +751,8 @@ const BattleSystem = (() => {
     // Floating popups
     for (let i = session.popups.length - 1; i >= 0; i--) {
       const pop = session.popups[i];
-      pop.y += pop.vy;
-      pop.life--;
+      pop.y += pop.vy * fScale;
+      pop.life -= fScale;
       if (pop.life <= 0) {
         session.popups.splice(i, 1);
         continue;
@@ -718,26 +771,35 @@ const BattleSystem = (() => {
     ctx.restore();
   }
 
-  function loop() {
+  function loop(now) {
     if (!session) return;
     if (typeof document !== "undefined" && document.hidden) {
+      session.lastTs = 0;
       rafId = requestAnimationFrame(loop);
       return;
     }
-    session.tick++;
-    if (session.trauma > 0) session.trauma = Math.max(0, session.trauma - 0.045);
-    if (session.playerFlash > 0) session.playerFlash--;
-    if (session.rivalFlash > 0) session.rivalFlash--;
+    const ts = typeof now === "number" ? now : performance.now();
+    if (!session.lastTs) session.lastTs = ts;
+    const rawDt = (ts - session.lastTs) / 1000;
+    session.lastTs = ts;
+    const dt = Math.min(0.05, Math.max(0, rawDt));
+    const fScale = dt * 60;
+    session.lastFrameScale = fScale;
+
+    session.tick += fScale;
+    if (session.trauma > 0) session.trauma = Math.max(0, session.trauma - 2.7 * dt);
+    if (session.playerFlash > 0) session.playerFlash = Math.max(0, session.playerFlash - fScale);
+    if (session.rivalFlash > 0) session.rivalFlash = Math.max(0, session.rivalFlash - fScale);
 
     if (session.hitStopFrames > 0) {
-      session.hitStopFrames--;
+      session.hitStopFrames = Math.max(0, session.hitStopFrames - fScale);
       drawArenaFrame();
       if (session) rafId = requestAnimationFrame(loop);
       return;
     }
 
     if (active && session.phase === "READY_STRIKE") {
-      const spd = 0.0145 * session.matchup.streak.barSpeed;
+      const spd = 0.87 * session.matchup.streak.barSpeed * dt;
       session.markerPos += session.markerDir * spd;
       if (session.markerPos >= 1) {
         session.markerPos = 1;
@@ -749,7 +811,7 @@ const BattleSystem = (() => {
       const mEl = document.getElementById("critBarMarker");
       if (mEl) mEl.style.left = (session.markerPos * 100).toFixed(2) + "%";
     } else if (active && session.phase === "PLAYER_ANIM") {
-      session.phaseTime++;
+      session.phaseTime += fScale;
       if (!session.playerHitApplied && session.phaseTime >= 13) {
         session.playerHitApplied = true;
         session.rivalHp = Math.max(0, session.rivalHp - session.pendingPlayerDmg);
@@ -798,7 +860,7 @@ const BattleSystem = (() => {
         }
       }
     } else if (active && session.phase === "RIVAL_ANIM") {
-      session.phaseTime++;
+      session.phaseTime += fScale;
       if (!session.rivalHitApplied && session.phaseTime >= 13) {
         session.rivalHitApplied = true;
         session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
@@ -838,6 +900,8 @@ const BattleSystem = (() => {
           randomizeCritZone();
           const btn = document.getElementById("strikeBtn");
           if (btn) btn.disabled = false;
+          const fBtn = document.getElementById("forfeitBattleBtn");
+          if (fBtn) fBtn.disabled = false;
           setBattleLog("Tap STRIKE! in the gold zone for a 1.5x PERFECT CRIT!");
         }
       }
@@ -851,6 +915,7 @@ const BattleSystem = (() => {
 
   function startBattle(playerWeapon, rival, onComplete) {
     stopBattle();
+    if (typeof Music !== "undefined" && Music.setState) Music.setState("arena");
     const matchup = estimateMatchup(playerWeapon, rival);
 
     const pMaxHp = getWeaponMaxHp(playerWeapon);
@@ -864,6 +929,8 @@ const BattleSystem = (() => {
       phase: "READY_STRIKE",
       phaseTime: 0,
       tick: 0,
+      lastTs: 0,
+      lastFrameScale: 1,
       playerHp: pMaxHp,
       playerMaxHp: pMaxHp,
       rivalHp: rMaxHp,
@@ -922,16 +989,26 @@ const BattleSystem = (() => {
     const critSec = document.getElementById("critBarSection");
     const resBox = document.getElementById("battleResultBox");
     const strikeBtn = document.getElementById("strikeBtn");
+    const forfeitBtn = document.getElementById("forfeitBattleBtn");
     if (critSec) critSec.style.display = "flex";
     if (resBox) resBox.style.display = "none";
     if (strikeBtn) strikeBtn.disabled = false;
+    if (forfeitBtn) {
+      forfeitBtn.disabled = false;
+      forfeitBtn.classList.remove("confirming");
+      forfeitBtn.dataset.confirming = "0";
+      forfeitBtn.textContent = wager > 0 ? ("FORFEIT (LOSE ★" + wager + ")") : "EXIT BATTLE";
+    }
 
     updateHpUI();
     randomizeCritZone();
     setBattleLog((wager > 0 ? ("Wager ★" + wager + " in pot! ") : ('"' + rival.taunt + '" ')) + "Tap STRIKE!");
 
+    const toastEl = document.getElementById("toast");
+    if (toastEl) toastEl.classList.remove("show");
     const modal = document.getElementById("battleModal");
     if (modal) modal.classList.add("open");
+    if (typeof document !== "undefined" && document.body) document.body.classList.add("modal-open");
 
     keyHandler = function (e) {
       if (e.code === "Space" && active && session && session.phase === "READY_STRIKE") {
@@ -962,6 +1039,7 @@ const BattleSystem = (() => {
     MAX_RACK_SLOTS: MAX_RACK_SLOTS,
     RACK_SLOT_COSTS: RACK_SLOT_COSTS,
     SHIELD_COST: SHIELD_COST,
+    getShieldCost: getShieldCost,
     MAX_SHIELDS: MAX_SHIELDS,
     REROLL_COST: REROLL_COST,
     TYPE_RING_ORDER: TYPE_RING_ORDER,
@@ -975,6 +1053,7 @@ const BattleSystem = (() => {
     generateRivals: generateRivals,
     startBattle: startBattle,
     stopBattle: stopBattle,
+    forfeitBattle: forfeitBattle,
     triggerStrike: triggerStrike
   };
 })();

@@ -1,40 +1,41 @@
-# Silly Weapon Forge v2 — Mega-Expansion
+# Silly Weapon Forge v3
 
-A mobile-first, pixel-art retro arcade game where you combine **100 silly items across 5 unlockable tiers** into **unified fused weapons**, infuse them with **8 Elemental Mutations**, test them on a **destructible 100 HP pixel target dummy**, and sell them to **10 quirky shop customers**!
+A mobile-first arcade crafting & battle game where you combine **100 silly items across 5 unlockable tiers** into **HD cartoon fused weapons**, infuse them with **8 Elemental Mutations**, test them on a **destructible 100 HP pixel target dummy**, fight rivals in the **5-type Battle Arena**, and sell them to **10 quirky shop customers**!
 
-Everything bundles into a **single zero-dependency `index.html`** — no internet required, ready to send to your phone or drag-and-drop onto free static hosting.
+Everything bundles into a **single zero-dependency `index.html`** (plus synced `dist/` for GitHub Pages / static hosting) — no internet required.
 
 ---
 
-## What's New in v2
-- **Unified Fused Weapon Pixel Art**: 64 bespoke hand-drawn **24×24 fused Star weapon sprites** + a **Modular 24×24 Weapon Fusion Engine** (10 chassis × 16 fused motifs × 10 surface textures + unified 1px outline) so *all 4,950 combos* look like one genuine weapon!
-- **3rd Slot — Elemental Mutations**: Infuse *Fizzy Soda, Slime Goop, Frostbite, Inferno, Volt-Zap, Shadow Void, Rainbow Disco,* or *Cosmic Nova* at a high per-forge coin cost for live animated weapon auras, crazy dummy FX, and big price multipliers.
-- **5 Progression Tiers & Per-Craft Fees**: *Junk Drawer → Backyard & Kitchen → Garage & Arcade → Mad Scientist Lab → Legendary Chaos Vault*. Tier 1 items are always **0 ★** to forge so you can never get stuck!
-- **100 Pixel-Art Items (5×!) & 90 Star Recipes**: Includes the original trio (*Ink-Slugger Bat*, *Pillow-Chucks*, *Pebble Popper Slingshot*) plus dozens of hilarious new combos.
-- **Destructible Target Dummy**: Live pixel HP bar (`100/100`) and **5 visual stages of destruction**: *Pristine → Scuffed → Battered → Hanging by a Thread → OBLITERATED!* (plus `ONE-SHOT OVERKILL!!`, cozy `0 DMG` hearts, and instant `NEW DUMMY` respawn!).
-- **10 Quirky Customers + Elemental Cravings**: Bonus `+35%` payouts when you match a buyer's craving!
+## What's New in v3
+- **100 HD Cartoon Base Items & 90 HD Star Weapons**: Complete HD artwork across all 5 tiers, presented on unified dark-slate radial pedestals with pixel-art fallbacks for procedural blends.
+- **5-Type Battle Arena & Weapon Rack**: Risk weapons in timed crit-bar clashes (`Water > Fire > Silly > Heavy > Electric > Water`), protect champions with tier-scaled Duct-Tape Insurance Shields, and climb the Hall of Fame.
+- **Rebalanced Mutations & Actionable Shop Cravings**: Preview the active `+35%` Shop Craving directly on the Forge Anvil, with softened saturation curves and mutation-scoped market saturation.
+- **Settings, Accessibility & Mobile Polish**: Landscape 2-column Forge layout, `>=44px` touch targets, readable `11px+` typography, `Escape` modal dismissal, `:focus-visible` outlines, styled Reset Confirmation modal, and SFX / Haptics / Reduce Shake & Flash toggles.
+- **Weapon Dex & Mastery Badges**: Track crafted stats, Star Recipe clues, and 6 Mastery Badges.
 
 ---
 
 ## How to Play on Your Phone
 - **Option A — Offline File**: Send `index.html` to your phone (Google Drive, email, AirDrop, WhatsApp, USB) and open it in your browser.
-- **Option B — Remote Link**: Drag and drop the `silly-weapon-forge` folder onto [Netlify Drop](https://app.netlify.com/drop) to get a live link you can **Add to Home Screen** on iPhone or Android.
+- **Option B — Remote Link**: Deploy the synced `dist/` folder (GitHub Pages or [Netlify Drop](https://app.netlify.com/drop)) to get a live PWA link you can **Add to Home Screen** on iPhone or Android.
 
 ---
 
-## Editing & Rebuilding With Your Nephew
+## Editing & Rebuilding
 All source modules live cleanly in `src/`:
 - `src/items.js` — 100 items across 5 tiers
 - `src/mutations.js` — 8 elemental mutations
 - `src/recipes.js` — 90 Star Recipes + auto-mixer
 - `src/customers.js` — 10 quirky customers & cravings
-- `src/sprites_items_1.js`, `src/sprites_items_2.js` — 100 item sprites + 10 customer portraits
-- `src/sprites_weapons.js`, `src/fusion_renderer.js` — 64 fused Star sprites + modular fusion engine
-- `src/arena.js`, `src/sfx.js` — dummy destruction, attack choreographies, and 8-bit synth
+- `src/sprites_items_1.js`, `src/sprites_items_2.js`, `src/sprites_weapons.js` — pixel sprites & portraits
+- `src/hd_items.js`, `src/hd_weapons.js` — 100 HD base items & 90 HD Star weapon artworks
+- `src/fusion_renderer.js` — sprite engine, procedural fusion & dark-slate thumbnail pedestals
+- `src/arena.js`, `src/battle.js`, `src/sfx.js` — dummy arena, 5-type clash battle system, and 8-bit synth + preferences
+- `src/game.js`, `src/template.html`, `src/styles.css` — main loop, screens, modals & responsive styles
 
 After editing any file in `src/`, run:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 powershell -ExecutionPolicy Bypass -File .\verify.ps1
 ```
-to regenerate and validate the single self-contained `index.html`!
+to regenerate and validate the single self-contained `index.html` and sync `dist/`!

@@ -1,5 +1,5 @@
 /* ============================================================================
-   SILLY WEAPON FORGE v2 - BESPOKE 24x24 STAR WEAPON SPRITES (64 FUSIONS)
+   SILLY WEAPON FORGE v3 - BESPOKE 24x24 STAR WEAPON SPRITES (64 FUSIONS)
    Every sprite is EXACT 24 rows x 24 cols using PAL keys only ("." = empty).
    ============================================================================ */
 

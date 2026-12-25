@@ -1,21 +1,25 @@
-# Silly Weapon Forge v2 - HD Pixel Weapon Cutout, 2x2 Sheet Slicer & Packer
+# Silly Weapon Forge v3 - HD Cartoon Weapon Cutout, 2x2/3x3/4x4 Sheet Slicer & Incremental Packer
 # Windows PowerShell 5.1 + .NET System.Drawing (zero external dependencies)
 param(
   [string]$SheetDir = "",
   [string]$RawDir = "",
   [string]$CutoutDir = "",
   [string]$OutJs = "",
-  [string]$QaSheetPath = "C:\Users\Josh\.gemini\antigravity\brain\a4192457-0c45-43ac-a9bd-93ebe1e3267e\phase2_hd_cartoon_dark_qa_sheet.png",
-  [int]$TargetSize = 160
+  [string]$QaSheetPath = "",
+  [int]$TargetSize = 160,
+  [switch]$Force,
+  [switch]$FullQa,
+  [switch]$NoQa
 )
 
 $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root = Split-Path -Parent $scriptDir
-if (-not $SheetDir)  { $SheetDir  = Join-Path $root "assets\hd_weapons_sheets" }
-if (-not $RawDir)    { $RawDir    = Join-Path $root "assets\hd_weapons_raw" }
-if (-not $CutoutDir) { $CutoutDir = Join-Path $root "assets\hd_weapons_cutout" }
-if (-not $OutJs)     { $OutJs     = Join-Path $root "src\hd_weapons.js" }
+if (-not $SheetDir)    { $SheetDir    = Join-Path $root "assets\hd_weapons_sheets" }
+if (-not $RawDir)      { $RawDir      = Join-Path $root "assets\hd_weapons_raw" }
+if (-not $CutoutDir)   { $CutoutDir   = Join-Path $root "assets\hd_weapons_cutout" }
+if (-not $OutJs)       { $OutJs       = Join-Path $root "src\hd_weapons.js" }
+if (-not $QaSheetPath) { $QaSheetPath = Join-Path $root "assets\hd_weapons_qa" }
 
 New-Item -ItemType Directory -Path $SheetDir -Force | Out-Null
 New-Item -ItemType Directory -Path $RawDir -Force | Out-Null
@@ -468,8 +472,49 @@ public static class HdWeaponPacker
         return RenderTrimmedSquare(buf, w, h, stride, keep, targetSize, inputPath);
     }
 
-    public static Dictionary<string, Bitmap> ProcessSheet2x2(string inputPath, string[] keys, int targetSize, out int removedDividerPixels, out int removedPocketPixels, out bool usedHardSplit)
+    private static int FindBestGutter(bool[] isBg, int w, int h, bool horizontal, int minPos, int maxPos, int nominal)
     {
+        int bestPos = nominal;
+        int bestOcc = int.MaxValue;
+        int lo = Math.Max(1, minPos);
+        int hi = horizontal ? Math.Min(h - 2, maxPos) : Math.Min(w - 2, maxPos);
+        if (lo > hi) return nominal;
+        for (int pos = lo; pos <= hi; pos++)
+        {
+            int occ = 0;
+            if (horizontal)
+            {
+                int rowOff = pos * w;
+                for (int x = 0; x < w; x++) if (!isBg[rowOff + x]) occ++;
+            }
+            else
+            {
+                for (int y = 0; y < h; y++) if (!isBg[y * w + pos]) occ++;
+            }
+            if (occ < bestOcc || (occ == bestOcc && Math.Abs(pos - nominal) < Math.Abs(bestPos - nominal)))
+            {
+                bestOcc = occ;
+                bestPos = pos;
+            }
+        }
+        return bestPos;
+    }
+
+    private static int FindBand(double val, int[] splits)
+    {
+        for (int i = 0; i < splits.Length; i++)
+        {
+            if (val < splits[i]) return i;
+        }
+        return splits.Length;
+    }
+
+    public static Dictionary<string, Bitmap> ProcessSheetGrid(string inputPath, string[] keys, int gridSize, int targetSize, out int removedDividerPixels, out int removedPocketPixels, out bool usedHardSplit)
+    {
+        if (gridSize < 2 || gridSize > 4)
+        {
+            throw new ArgumentException("Unsupported gridSize: " + gridSize + " (expected 2, 3, or 4)");
+        }
         removedDividerPixels = 0;
         usedHardSplit = false;
 
@@ -477,101 +522,102 @@ public static class HdWeaponPacker
         bool[] isBg;
         byte[] buf = LoadAndCutBackground(inputPath, out w, out h, out stride, out isBg, out removedPocketPixels);
 
-        // 1. Accidental center divider-line guard (rows in 45..55% height or cols in 45..55% width spanning >65%)
-        int rStart = (int)(h * 0.45), rEnd = (int)(h * 0.55);
-        int cStart = (int)(w * 0.45), cEnd = (int)(w * 0.55);
-        List<int> divRows = new List<int>();
-        for (int y = rStart; y <= rEnd; y++)
+        // 1. Accidental interior divider-line guard
+        for (int i = 1; i < gridSize; i++)
         {
-            int occ = 0;
-            for (int x = 0; x < w; x++) if (!isBg[y * w + x]) occ++;
-            if (occ > w * 0.65) divRows.Add(y);
-        }
-        if (divRows.Count > 0 && divRows.Count <= 10)
-        {
-            foreach (int y in divRows)
+            int nomY = (h * i) / gridSize;
+            int rStart = Math.Max(0, nomY - (int)(h * 0.045));
+            int rEnd = Math.Min(h - 1, nomY + (int)(h * 0.045));
+            List<int> divRows = new List<int>();
+            for (int y = rStart; y <= rEnd; y++)
             {
-                for (int x = 0; x < w; x++)
+                int occ = 0;
+                int rowOff = y * w;
+                for (int x = 0; x < w; x++) if (!isBg[rowOff + x]) occ++;
+                if (occ > w * 0.65) divRows.Add(y);
+            }
+            if (divRows.Count > 0 && divRows.Count <= 10)
+            {
+                foreach (int y in divRows)
                 {
-                    int p = y * w + x;
-                    if (!isBg[p]) { isBg[p] = true; buf[y * stride + x * 4 + 3] = 0; removedDividerPixels++; }
+                    int rowOff = y * w;
+                    for (int x = 0; x < w; x++)
+                    {
+                        int p = rowOff + x;
+                        if (!isBg[p]) { isBg[p] = true; buf[y * stride + x * 4 + 3] = 0; removedDividerPixels++; }
+                    }
                 }
             }
-        }
-        List<int> divCols = new List<int>();
-        for (int x = cStart; x <= cEnd; x++)
-        {
-            int occ = 0;
-            for (int y = 0; y < h; y++) if (!isBg[y * w + x]) occ++;
-            if (occ > h * 0.65) divCols.Add(x);
-        }
-        if (divCols.Count > 0 && divCols.Count <= 10)
-        {
-            foreach (int x in divCols)
+
+            int nomX = (w * i) / gridSize;
+            int cStart = Math.Max(0, nomX - (int)(w * 0.045));
+            int cEnd = Math.Min(w - 1, nomX + (int)(w * 0.045));
+            List<int> divCols = new List<int>();
+            for (int x = cStart; x <= cEnd; x++)
             {
-                for (int y = 0; y < h; y++)
+                int occ = 0;
+                for (int y = 0; y < h; y++) if (!isBg[y * w + x]) occ++;
+                if (occ > h * 0.65) divCols.Add(x);
+            }
+            if (divCols.Count > 0 && divCols.Count <= 10)
+            {
+                foreach (int x in divCols)
                 {
-                    int p = y * w + x;
-                    if (!isBg[p]) { isBg[p] = true; buf[y * stride + x * 4 + 3] = 0; removedDividerPixels++; }
+                    for (int y = 0; y < h; y++)
+                    {
+                        int p = y * w + x;
+                        if (!isBg[p]) { isBg[p] = true; buf[y * stride + x * 4 + 3] = 0; removedDividerPixels++; }
+                    }
                 }
             }
         }
 
-        // 2. Smart gutter finder in [42%..58%] with fewest opaque pixels (tie-break closest to center)
-        int gxMin = (int)(w * 0.42), gxMax = (int)(w * 0.58);
-        int splitX = w / 2, bestXOcc = int.MaxValue;
-        for (int x = gxMin; x <= gxMax; x++)
+        // 2. Smart gutter finder around each nominal interior split
+        int[] splitX = new int[gridSize - 1];
+        int[] splitY = new int[gridSize - 1];
+        int halfSearchX = (int)(w * (0.22 / gridSize));
+        int halfSearchY = (int)(h * (0.22 / gridSize));
+        for (int i = 1; i < gridSize; i++)
         {
-            int occ = 0;
-            for (int y = 0; y < h; y++) if (!isBg[y * w + x]) occ++;
-            if (occ < bestXOcc || (occ == bestXOcc && Math.Abs(x - w / 2) < Math.Abs(splitX - w / 2)))
-            {
-                bestXOcc = occ;
-                splitX = x;
-            }
-        }
-        int gyMin = (int)(h * 0.42), gyMax = (int)(h * 0.58);
-        int splitY = h / 2, bestYOcc = int.MaxValue;
-        for (int y = gyMin; y <= gyMax; y++)
-        {
-            int occ = 0;
-            for (int x = 0; x < w; x++) if (!isBg[y * w + x]) occ++;
-            if (occ < bestYOcc || (occ == bestYOcc && Math.Abs(y - h / 2) < Math.Abs(splitY - h / 2)))
-            {
-                bestYOcc = occ;
-                splitY = y;
-            }
+            int nomX = (w * i) / gridSize;
+            int nomY = (h * i) / gridSize;
+            splitX[i - 1] = FindBestGutter(isBg, w, h, false, nomX - halfSearchX, nomX + halfSearchX, nomX);
+            splitY[i - 1] = FindBestGutter(isBg, w, h, true, nomY - halfSearchY, nomY + halfSearchY, nomY);
         }
 
-        // 3. Component-centroid quadrant assignment (with overlap fallback)
+        // 3. Component-centroid cell assignment (with overlap fallback)
         int[] labels;
         int mainArea;
         List<CompInfo> comps = LabelComponents(buf, w, h, stride, isBg, out labels, out mainArea);
+        double maxSpanFactor = 1.26 / gridSize;
         for (int lbl = 1; lbl < comps.Count; lbl++)
         {
             CompInfo c = comps[lbl];
-            if ((c.MaxX - c.MinX + 1) > w * 0.62 || (c.MaxY - c.MinY + 1) > h * 0.62)
+            if ((c.MaxX - c.MinX + 1) > w * maxSpanFactor || (c.MaxY - c.MinY + 1) > h * maxSpanFactor)
             {
                 usedHardSplit = true;
                 break;
             }
         }
 
+        int cellCount = gridSize * gridSize;
         Dictionary<string, Bitmap> results = new Dictionary<string, Bitmap>();
-        bool[][] quadMasks = new bool[4][];
-        for (int q = 0; q < 4; q++) quadMasks[q] = new bool[w * h];
+        bool[][] cellMasks = new bool[cellCount][];
+        for (int i = 0; i < cellCount; i++) cellMasks[i] = new bool[w * h];
 
         if (!usedHardSplit)
         {
-            int[] qMainArea = new int[4];
+            int[] cellMainArea = new int[cellCount];
             for (int lbl = 1; lbl < comps.Count; lbl++)
             {
                 CompInfo c = comps[lbl];
                 if (c.Area <= 10) continue;
                 double cx = c.SumX / c.Area;
                 double cy = c.SumY / c.Area;
-                int q = (cx >= splitX ? 1 : 0) + (cy >= splitY ? 2 : 0);
-                if (c.Area > qMainArea[q]) qMainArea[q] = c.Area;
+                int col = FindBand(cx, splitX);
+                int row = FindBand(cy, splitY);
+                int idx = row * gridSize + col;
+                if (c.Area > cellMainArea[idx]) cellMainArea[idx] = c.Area;
             }
             bool[] dropShadow = new bool[comps.Count];
             for (int lbl = 1; lbl < comps.Count; lbl++)
@@ -580,14 +626,17 @@ public static class HdWeaponPacker
                 if (c.Area <= 10) { dropShadow[lbl] = true; continue; }
                 double cx = c.SumX / c.Area;
                 double cy = c.SumY / c.Area;
-                int q = (cx >= splitX ? 1 : 0) + (cy >= splitY ? 2 : 0);
-                int qBaseY = (q >= 2 ? splitY : 0);
-                int qH = (q >= 2 ? (h - splitY) : splitY);
+                int col = FindBand(cx, splitX);
+                int row = FindBand(cy, splitY);
+                int idx = row * gridSize + col;
+                int cellBaseY = row == 0 ? 0 : splitY[row - 1];
+                int cellEndY = row == gridSize - 1 ? h : splitY[row];
+                int cellH = Math.Max(1, cellEndY - cellBaseY);
                 int cw = c.MaxX - c.MinX + 1;
                 int ch = c.MaxY - c.MinY + 1;
                 double aspect = (double)cw / Math.Max(1.0, (double)ch);
                 double avgLum = c.SumLum / c.Area;
-                if (c.MinY > qBaseY + qH * 0.80 && aspect >= 2.3 && avgLum < 90.0 && c.Area < qMainArea[q] * 0.25)
+                if (c.MinY > cellBaseY + cellH * 0.80 && aspect >= 2.3 && avgLum < 90.0 && c.Area < cellMainArea[idx] * 0.25)
                 {
                     dropShadow[lbl] = true;
                 }
@@ -599,36 +648,52 @@ public static class HdWeaponPacker
                 CompInfo c = comps[lbl];
                 double cx = c.SumX / c.Area;
                 double cy = c.SumY / c.Area;
-                int q = (cx >= splitX ? 1 : 0) + (cy >= splitY ? 2 : 0);
-                quadMasks[q][p] = true;
+                int col = FindBand(cx, splitX);
+                int row = FindBand(cy, splitY);
+                cellMasks[row * gridSize + col][p] = true;
             }
         }
         else
         {
             for (int y = 0; y < h; y++)
             {
+                int row = FindBand(y, splitY);
+                int rowOff = y * w;
                 for (int x = 0; x < w; x++)
                 {
-                    int p = y * w + x;
+                    int p = rowOff + x;
                     if (isBg[p]) continue;
-                    int q = (x >= splitX ? 1 : 0) + (y >= splitY ? 2 : 0);
-                    quadMasks[q][p] = true;
+                    int col = FindBand(x, splitX);
+                    cellMasks[row * gridSize + col][p] = true;
                 }
             }
         }
 
-        for (int q = 0; q < 4 && q < keys.Length; q++)
+        for (int i = 0; i < cellCount && i < keys.Length; i++)
         {
-            string k = (keys[q] ?? "").Trim();
+            string k = (keys[i] ?? "").Trim();
             if (string.IsNullOrEmpty(k) || k == "_" || k.Equals("skip", StringComparison.OrdinalIgnoreCase)) continue;
-            results[k] = RenderTrimmedSquare(buf, w, h, stride, quadMasks[q], targetSize, inputPath + "[" + q + ":" + k + "]");
+            results[k] = RenderTrimmedSquare(buf, w, h, stride, cellMasks[i], targetSize, inputPath + "[" + i + ":" + k + "]");
         }
         return results;
     }
 
+    public static Dictionary<string, Bitmap> ProcessSheet2x2(string inputPath, string[] keys, int targetSize, out int removedDividerPixels, out int removedPocketPixels, out bool usedHardSplit)
+    {
+        return ProcessSheetGrid(inputPath, keys, 2, targetSize, out removedDividerPixels, out removedPocketPixels, out usedHardSplit);
+    }
+
     public static void BuildQaSheet(List<KeyValuePair<string, Bitmap>> items, string outPath)
     {
-        int cols = items.Count > 12 ? Math.Min(6, items.Count) : Math.Min(4, Math.Max(1, items.Count));
+        string hdr = items.Count <= 2
+            ? "HD CARTOON QA (" + items.Count + " WEAPONS)"
+            : "HD CARTOON - DARK UI CUTOUT QA (" + items.Count + " WEAPONS)";
+        BuildQaSheet(items, outPath, hdr);
+    }
+
+    public static void BuildQaSheet(List<KeyValuePair<string, Bitmap>> items, string outPath, string headerTitle)
+    {
+        int cols = items.Count > 24 ? 8 : (items.Count > 12 ? Math.Min(6, items.Count) : Math.Min(4, Math.Max(1, items.Count)));
         int rows = (int)Math.Ceiling(items.Count / (double)cols);
         int cellW = 160;
         int cellH = 180;
@@ -644,17 +709,14 @@ public static class HdWeaponPacker
             g.InterpolationMode = InterpolationMode.NearestNeighbor;
 
             using (Font titleFont = new Font("Courier New", items.Count <= 2 ? 11 : 13, FontStyle.Bold))
-            using (Font labelFont = new Font("Courier New", 7.5f, FontStyle.Bold))
+            using (Font labelFont = new Font("Courier New", 7.2f, FontStyle.Bold))
             using (SolidBrush goldBrush = new SolidBrush(Color.FromArgb(255, 212, 71)))
             using (SolidBrush cardBrush = new SolidBrush(Color.FromArgb(34, 28, 53))) // #221c35
             using (SolidBrush slotBrush = new SolidBrush(Color.FromArgb(20, 15, 36))) // #140f24
             using (Pen borderPen = new Pen(Color.FromArgb(76, 63, 115), 2))
             using (Pen goldPen = new Pen(Color.FromArgb(201, 146, 18), 1))
             {
-                string hdr = items.Count <= 2
-                    ? "HD CARTOON QA (" + items.Count + " WEAPONS)"
-                    : "HD CARTOON - DARK UI CUTOUT QA (" + items.Count + " WEAPONS)";
-                g.DrawString(hdr, titleFont, goldBrush, pad, 14);
+                g.DrawString(headerTitle, titleFont, goldBrush, pad, 14);
 
                 for (int i = 0; i < items.Count; i++)
                 {
@@ -689,85 +751,329 @@ public static class HdWeaponPacker
 
 Add-Type -TypeDefinition $csharp -ReferencedAssemblies System.Drawing
 
-$extensions = @(".jpg", ".jpeg", ".png", ".webp")
-$packedBitmaps = @{}
-$packedSources = @{}
+# Load valid item IDs from src/items.js
+$itemsJsPath = Join-Path $root "src\items.js"
+if (-not (Test-Path -LiteralPath $itemsJsPath)) {
+  throw "Missing src/items.js at: $itemsJsPath"
+}
+$itemsText = [System.IO.File]::ReadAllText($itemsJsPath, [System.Text.Encoding]::UTF8)
+$validItemIds = New-Object 'System.Collections.Generic.HashSet[string]'
+foreach ($m in [regex]::Matches($itemsText, 'id:\s*"([a-z0-9_]+)"')) {
+  [void]$validItemIds.Add($m.Groups[1].Value)
+}
+Write-Output ("Loaded {0} valid item IDs from src/items.js" -f $validItemIds.Count)
 
-# 1. Process 2x2 sheets first (assets/hd_weapons_sheets/<TL>__<TR>__<BL>__<BR>.jpg)
+function Normalize-WeaponKey([string]$rawKey, [string]$contextLabel) {
+  $trimmed = ""
+  if ($null -ne $rawKey) { $trimmed = $rawKey.Trim() }
+  if ([string]::IsNullOrEmpty($trimmed) -or $trimmed -eq "_" -or $trimmed.Equals("skip", [System.StringComparison]::OrdinalIgnoreCase)) {
+    return $null
+  }
+  $parts = $trimmed.Split("+")
+  if ($parts.Count -ne 2) {
+    [Console]::WriteLine(("[WARN-INVALID] '{0}' in {1} (expected a+b) -> skipped" -f $trimmed, $contextLabel))
+    return $null
+  }
+  $a = $parts[0].Trim()
+  $b = $parts[1].Trim()
+  if (-not $validItemIds.Contains($a) -or -not $validItemIds.Contains($b) -or $a -eq $b) {
+    [Console]::WriteLine(("[WARN-INVALID] '{0}' in {1} -> skipped" -f $trimmed, $contextLabel))
+    return $null
+  }
+  if ([string]::CompareOrdinal($a, $b) -gt 0) {
+    $canon = $b + "+" + $a
+    [Console]::WriteLine(("[NORM-KEY] {0} -> {1} in {2}" -f $trimmed, $canon, $contextLabel))
+    return $canon
+  }
+  return ($a + "+" + $b)
+}
+
+function Register-Winner([hashtable]$winnerMap, [string]$canonKey, [hashtable]$entry, [string]$contextLabel) {
+  if ($winnerMap.ContainsKey($canonKey)) {
+    $prev = $winnerMap[$canonKey]
+    [Console]::WriteLine(("[OVERRIDE-PLAN] {0}: {1} -> {2}" -f $canonKey, $prev.SourceRel, $contextLabel))
+  }
+  $winnerMap[$canonKey] = $entry
+}
+
+$extensions = @(".jpg", ".jpeg", ".png", ".webp")
+$winnerMap = @{}
+$manifestFileNames = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+
+$manifestSheets = @()
+$sheetsManifestPath = Join-Path $SheetDir "sheets_manifest.json"
+if (Test-Path -LiteralPath $sheetsManifestPath) {
+  $manifestRaw = [System.IO.File]::ReadAllText($sheetsManifestPath, [System.Text.Encoding]::UTF8)
+  $manifestObj = $manifestRaw | ConvertFrom-Json
+  if ($null -ne $manifestObj -and $null -ne $manifestObj.sheets) {
+    $manifestSheets = @($manifestObj.sheets)
+    foreach ($ms in $manifestSheets) {
+      if ($ms.file) { [void]$manifestFileNames.Add([string]$ms.file) }
+    }
+  }
+}
+
+# 1. Legacy self-named sheets in assets/hd_weapons_sheets/ (not listed in sheets_manifest.json)
 $sheetFiles = [System.IO.Directory]::GetFiles($SheetDir) |
-  Where-Object { $extensions -contains ([System.IO.Path]::GetExtension($_).ToLowerInvariant()) } |
+  Where-Object {
+    $ext = [System.IO.Path]::GetExtension($_).ToLowerInvariant()
+    $name = [System.IO.Path]::GetFileName($_)
+    ($extensions -contains $ext) -and (-not $manifestFileNames.Contains($name))
+  } |
   Sort-Object { [System.IO.Path]::GetFileNameWithoutExtension($_) }
 
 foreach ($sf in $sheetFiles) {
+  $fileName = [System.IO.Path]::GetFileName($sf)
   $stem = [System.IO.Path]::GetFileNameWithoutExtension($sf)
-  $keys = $stem -split "__"
-  if ($keys.Count -ne 4) {
-    Write-Output ("[SKIP-SHEET] Expected 4 keys separated by '__': " + $stem)
+  $cleanStem = $stem -replace '^z_rev\d+_', ''
+  $rawKeys = $cleanStem -split "__"
+  $gridSize = 0
+  if ($rawKeys.Count -eq 4) { $gridSize = 2 }
+  elseif ($rawKeys.Count -eq 9) { $gridSize = 3 }
+  elseif ($rawKeys.Count -eq 16) { $gridSize = 4 }
+  else {
+    Write-Output ("[SKIP-SHEET] Expected 4, 9, or 16 keys separated by '__': " + $fileName)
     continue
   }
-  $divPx = 0
-  $pktPx = 0
-  $hardSplit = $false
-  $dict = [HdWeaponPacker]::ProcessSheet2x2($sf, $keys, $TargetSize, [ref]$divPx, [ref]$pktPx, [ref]$hardSplit)
-  foreach ($k in $dict.Keys) {
-    if ($packedBitmaps.ContainsKey($k)) { $packedBitmaps[$k].Dispose() }
-    $packedBitmaps[$k] = $dict[$k]
-    $packedSources[$k] = "sheet"
+  $mtime = [System.IO.File]::GetLastWriteTimeUtc($sf).Ticks
+  $rel = "sheets/" + $fileName
+  for ($i = 0; $i -lt $rawKeys.Count; $i++) {
+    $canon = Normalize-WeaponKey $rawKeys[$i] ($rel + "[" + $i + "]")
+    if ($null -eq $canon) { continue }
+    Register-Winner $winnerMap $canon @{
+      SourcePath = $sf
+      SourceRel  = $rel
+      Kind       = "sheet"
+      Grid       = $gridSize
+      CellIndex  = $i
+      MtimeTicks = $mtime
+    } $rel
   }
-  Write-Output ("[SHEET] {0} -> sliced {1} (divPx={2}, pocketPx={3}, hardSplit={4})" -f $stem, $dict.Count, $divPx, $pktPx, $hardSplit)
 }
 
-# 2. Process single-weapon overrides second (assets/hd_weapons_raw/<pairKey>.jpg overrides any sheet cell)
+# 2. Manifest sheets from assets/hd_weapons_sheets/sheets_manifest.json (in array order)
+foreach ($ms in $manifestSheets) {
+  $fileName = [string]$ms.file
+  $gridSize = [int]$ms.grid
+  $rawKeys = @($ms.keys)
+  $rel = "sheets/" + $fileName
+  if ($gridSize -notin @(2, 3, 4)) {
+    Write-Output ("[SKIP-MANIFEST] Invalid grid {0} for {1}" -f $gridSize, $fileName)
+    continue
+  }
+  if ($rawKeys.Count -ne ($gridSize * $gridSize)) {
+    Write-Output ("[SKIP-MANIFEST] Expected {0} keys for {1}, got {2}" -f ($gridSize * $gridSize), $fileName, $rawKeys.Count)
+    continue
+  }
+  $sf = Join-Path $SheetDir $fileName
+  if (-not (Test-Path -LiteralPath $sf)) {
+    Write-Output ("[PENDING] {0} (not downloaded yet)" -f $fileName)
+    continue
+  }
+  $mtime = [System.IO.File]::GetLastWriteTimeUtc($sf).Ticks
+  for ($i = 0; $i -lt $rawKeys.Count; $i++) {
+    $canon = Normalize-WeaponKey ([string]$rawKeys[$i]) ($rel + "[" + $i + "]")
+    if ($null -eq $canon) { continue }
+    Register-Winner $winnerMap $canon @{
+      SourcePath = $sf
+      SourceRel  = $rel
+      Kind       = "sheet"
+      Grid       = $gridSize
+      CellIndex  = $i
+      MtimeTicks = $mtime
+    } $rel
+  }
+}
+
+# 3. Single-weapon overrides in assets/hd_weapons_raw/ (always win over sheets)
 $rawFiles = [System.IO.Directory]::GetFiles($RawDir) |
   Where-Object { $extensions -contains ([System.IO.Path]::GetExtension($_).ToLowerInvariant()) } |
   Sort-Object { [System.IO.Path]::GetFileNameWithoutExtension($_) }
 
-foreach ($file in $rawFiles) {
-  $pairKey = [System.IO.Path]::GetFileNameWithoutExtension($file)
-  $shadowPx = 0
-  $pocketPx = 0
-  $bmp = [HdWeaponPacker]::ProcessImage($file, $TargetSize, [ref]$shadowPx, [ref]$pocketPx)
-  if ($packedBitmaps.ContainsKey($pairKey)) {
-    $packedBitmaps[$pairKey].Dispose()
-    Write-Output ("[OVERRIDE] {0} from hd_weapons_raw/ (shadowPx={1}, pocketPx={2})" -f $pairKey, $shadowPx, $pocketPx)
-  } else {
-    Write-Output ("[SINGLE] {0} (shadowPx={1}, pocketPx={2})" -f $pairKey, $shadowPx, $pocketPx)
+foreach ($rf in $rawFiles) {
+  $fileName = [System.IO.Path]::GetFileName($rf)
+  $stem = [System.IO.Path]::GetFileNameWithoutExtension($rf)
+  $rel = "raw/" + $fileName
+  $canon = Normalize-WeaponKey $stem $rel
+  if ($null -eq $canon) { continue }
+  $mtime = [System.IO.File]::GetLastWriteTimeUtc($rf).Ticks
+  Register-Winner $winnerMap $canon @{
+    SourcePath = $rf
+    SourceRel  = $rel
+    Kind       = "raw"
+    Grid       = 1
+    CellIndex  = 0
+    MtimeTicks = $mtime
+  } $rel
+}
+
+if ($winnerMap.Count -eq 0) {
+  throw "No valid weapon sheets or single raw images found!"
+}
+
+# 4. Incremental cache check via assets/hd_weapons_cutout/.pack_manifest.json
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$cachePath = Join-Path $CutoutDir ".pack_manifest.json"
+$prevCache = @{}
+if ((Test-Path -LiteralPath $cachePath) -and (-not $Force)) {
+  try {
+    $cacheObj = [System.IO.File]::ReadAllText($cachePath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+    if ($null -ne $cacheObj) {
+      foreach ($prop in $cacheObj.PSObject.Properties) {
+        $prevCache[$prop.Name] = $prop.Value
+      }
+    }
+  } catch {
+    Write-Output "[WARN] Failed to parse .pack_manifest.json; rebuilding all cutouts."
+    $prevCache = @{}
   }
-  $packedBitmaps[$pairKey] = $bmp
-  $packedSources[$pairKey] = "raw"
 }
 
-if ($packedBitmaps.Count -eq 0) {
-  throw "No weapon sheets or single raw images found!"
+# Remove orphaned cutout PNGs
+$existingPngs = [System.IO.Directory]::GetFiles($CutoutDir, "*.png")
+$removedOrphans = 0
+foreach ($ep in $existingPngs) {
+  $stem = [System.IO.Path]::GetFileNameWithoutExtension($ep)
+  if (-not $winnerMap.ContainsKey($stem)) {
+    Remove-Item -LiteralPath $ep -Force
+    $removedOrphans++
+    Write-Output ("[PRUNE] Removed orphan cutout: " + $stem + ".png")
+  }
 }
 
-$sortedKeys = $packedBitmaps.Keys | Sort-Object
-$jsEntries = New-Object System.Collections.Generic.List[string]
-$qaItems = New-Object 'System.Collections.Generic.List[System.Collections.Generic.KeyValuePair[string, System.Drawing.Bitmap]]'
-$totalPngBytes = 0
+# Identify dirty keys grouped by source path
+$dirtyBySource = @{}
+$dirtyKeys = New-Object System.Collections.Generic.List[string]
+$sortedKeys = @($winnerMap.Keys | Sort-Object)
 
 foreach ($k in $sortedKeys) {
-  $bmp = $packedBitmaps[$k]
+  $w = $winnerMap[$k]
   $outPng = Join-Path $CutoutDir ($k + ".png")
-  $bmp.Save($outPng, [System.Drawing.Imaging.ImageFormat]::Png)
+  $isDirty = $true
+  if ((-not $Force) -and (Test-Path -LiteralPath $outPng) -and $prevCache.ContainsKey($k)) {
+    $pc = $prevCache[$k]
+    if ([string]$pc.source -eq [string]$w.SourceRel -and
+        [int64]$pc.mtimeTicks -eq [int64]$w.MtimeTicks -and
+        [int]$pc.cell -eq [int]$w.CellIndex -and
+        [int]$pc.targetSize -eq [int]$TargetSize) {
+      $isDirty = $false
+    }
+  }
+  if ($isDirty) {
+    $dirtyKeys.Add($k)
+    if (-not $dirtyBySource.ContainsKey($w.SourcePath)) {
+      $dirtyBySource[$w.SourcePath] = New-Object System.Collections.Generic.List[string]
+    }
+    $dirtyBySource[$w.SourcePath].Add($k)
+  }
+}
 
+$slicedSources = 0
+$totalDirtyWritten = 0
+$sortedDirtySources = @($dirtyBySource.Keys | Sort-Object)
+foreach ($srcPath in $sortedDirtySources) {
+  $keysForSource = $dirtyBySource[$srcPath]
+  $firstEntry = $winnerMap[$keysForSource[0]]
+  if ($firstEntry.Kind -eq "sheet") {
+    $grid = [int]$firstEntry.Grid
+    $cellCount = $grid * $grid
+    $effectiveKeys = New-Object string[] $cellCount
+    for ($i = 0; $i -lt $cellCount; $i++) { $effectiveKeys[$i] = "skip" }
+    foreach ($dk in $keysForSource) {
+      $cellIdx = [int]$winnerMap[$dk].CellIndex
+      $effectiveKeys[$cellIdx] = $dk
+    }
+    $divPx = 0
+    $pktPx = 0
+    $hardSplit = $false
+    $dict = [HdWeaponPacker]::ProcessSheetGrid($srcPath, $effectiveKeys, $grid, $TargetSize, [ref]$divPx, [ref]$pktPx, [ref]$hardSplit)
+    foreach ($dk in $dict.Keys) {
+      $outPng = Join-Path $CutoutDir ($dk + ".png")
+      $dict[$dk].Save($outPng, [System.Drawing.Imaging.ImageFormat]::Png)
+      $dict[$dk].Dispose()
+      $totalDirtyWritten++
+    }
+    Write-Output ("[SHEET-{0}x{0}] {1} -> sliced {2} dirty (divPx={3}, pocketPx={4}, hardSplit={5})" -f $grid, $firstEntry.SourceRel, $dict.Count, $divPx, $pktPx, $hardSplit)
+  } else {
+    $dk = $keysForSource[0]
+    $shadowPx = 0
+    $pktPx = 0
+    $bmp = [HdWeaponPacker]::ProcessImage($srcPath, $TargetSize, [ref]$shadowPx, [ref]$pktPx)
+    $outPng = Join-Path $CutoutDir ($dk + ".png")
+    $bmp.Save($outPng, [System.Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+    $totalDirtyWritten++
+    Write-Output ("[RAW] {0} -> {1} (shadowPx={2}, pocketPx={3})" -f $firstEntry.SourceRel, $dk, $shadowPx, $pktPx)
+  }
+  $slicedSources++
+}
+
+# Persist updated .pack_manifest.json (sorted keys, PS 5.1 safe)
+$manifestLines = New-Object System.Collections.Generic.List[string]
+foreach ($k in $sortedKeys) {
+  $w = $winnerMap[$k]
+  $escKey = $k.Replace('\', '\\').Replace('"', '\"')
+  $escSrc = ([string]$w.SourceRel).Replace('\', '\\').Replace('"', '\"')
+  $manifestLines.Add('  "' + $escKey + '": {"source":"' + $escSrc + '","mtimeTicks":' + $w.MtimeTicks + ',"cell":' + $w.CellIndex + ',"targetSize":' + $TargetSize + '}')
+}
+$cacheJson = "{`n" + ($manifestLines -join ",`n") + "`n}`n"
+[System.IO.File]::WriteAllText($cachePath, $cacheJson, $utf8NoBom)
+
+# Assemble src/hd_weapons.js from all winner PNGs on disk
+$jsEntries = New-Object System.Collections.Generic.List[string]
+$totalPngBytes = 0
+foreach ($k in $sortedKeys) {
+  $outPng = Join-Path $CutoutDir ($k + ".png")
   $pngBytes = [System.IO.File]::ReadAllBytes($outPng)
   $totalPngBytes += $pngBytes.Length
   $b64 = [Convert]::ToBase64String($pngBytes)
   $jsEntries.Add('  "' + $k + '": "data:image/png;base64,' + $b64 + '"')
-  $qaItems.Add((New-Object 'System.Collections.Generic.KeyValuePair[string, System.Drawing.Bitmap]' ($k, $bmp)))
 }
 
-if ($QaSheetPath) {
-  [HdWeaponPacker]::BuildQaSheet($qaItems, $QaSheetPath)
-  Write-Output ("[QA] Saved Dark-UI contact sheet -> " + $QaSheetPath)
-}
+# Paginated QA contact sheets (72 items/page, 8 cols x 9 rows)
+if (-not $NoQa -and $QaSheetPath) {
+  $qaKeys = if ($FullQa) { $sortedKeys } else { @($dirtyKeys | Sort-Object) }
+  if ($qaKeys.Count -gt 0) {
+    $qaPrefix = $QaSheetPath
+    if ($qaPrefix.ToLowerInvariant().EndsWith(".png")) {
+      $qaPrefix = $qaPrefix.Substring(0, $qaPrefix.Length - 4)
+    }
+    $qaDir = Split-Path -Parent $qaPrefix
+    $qaBase = Split-Path -Leaf $qaPrefix
+    if ($qaDir -and -not (Test-Path -LiteralPath $qaDir)) {
+      New-Item -ItemType Directory -Path $qaDir -Force | Out-Null
+    }
+    $oldQa = Get-ChildItem -LiteralPath $qaDir -Filter ($qaBase + "_page*.png") -ErrorAction SilentlyContinue
+    foreach ($oq in $oldQa) { Remove-Item -LiteralPath $oq.FullName -Force }
 
-foreach ($kv in $qaItems) { $kv.Value.Dispose() }
+    $perPage = 72
+    $totalPages = [int][Math]::Ceiling($qaKeys.Count / [double]$perPage)
+    $labelMode = if ($FullQa) { "FULL" } else { "UPDATED" }
+    for ($p = 0; $p -lt $totalPages; $p++) {
+      $start = $p * $perPage
+      $end = [Math]::Min($qaKeys.Count - 1, $start + $perPage - 1)
+      $qaItems = New-Object 'System.Collections.Generic.List[System.Collections.Generic.KeyValuePair[string, System.Drawing.Bitmap]]'
+      for ($idx = $start; $idx -le $end; $idx++) {
+        $qk = $qaKeys[$idx]
+        $qp = Join-Path $CutoutDir ($qk + ".png")
+        $qbmp = New-Object System.Drawing.Bitmap($qp)
+        $qaItems.Add((New-Object 'System.Collections.Generic.KeyValuePair[string, System.Drawing.Bitmap]' ($qk, $qbmp)))
+      }
+      $pageNum = $p + 1
+      $pageOut = "{0}_page{1}.png" -f $qaPrefix, $pageNum
+      $hdr = "HD WEAPONS QA ({0}) - PAGE {1}/{2} ({3} ITEMS)" -f $labelMode, $pageNum, $totalPages, $qaItems.Count
+      [HdWeaponPacker]::BuildQaSheet($qaItems, $pageOut, $hdr)
+      foreach ($kv in $qaItems) { $kv.Value.Dispose() }
+      Write-Output ("[QA] Saved -> " + $pageOut)
+    }
+  } else {
+    Write-Output "[QA] Skipped (0 dirty cutouts; pass -FullQa to regenerate all pages)."
+  }
+}
 
 $jsHeader = @"
 /* ============================================================================
-   SILLY WEAPON FORGE v2 - LUSH 64-BIT NEO-ARCADE HD WEAPON ART (PHASE 2)
+   SILLY WEAPON FORGE v3 - SATURDAY-MORNING HD CARTOON WEAPON ART
    Auto-generated by tools/pack_hd_weapons.ps1 from assets/hd_weapons_sheets/ & raw/
    ============================================================================ */
 
@@ -775,9 +1081,8 @@ const HD_WEAPON_ART = {
 "@
 $jsBody = $jsEntries -join ",`n"
 $jsFull = $jsHeader + "`n" + $jsBody + "`n};`n"
-$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText($OutJs, $jsFull, $utf8NoBom)
 
 $jsKb = [Math]::Round((Get-Item -LiteralPath $OutJs).Length / 1024, 1)
 $rawPngKb = [Math]::Round($totalPngBytes / 1024, 1)
-Write-Output ("Done! Packed {0} HD weapons (raw PNGs: {1} KB, src/hd_weapons.js: {2} KB)" -f $sortedKeys.Count, $rawPngKb, $jsKb)
+Write-Output ("Done! Packed {0} HD weapons ({1} sources sliced, {2} cutouts updated, {3} orphans pruned | raw PNGs: {4} KB, src/hd_weapons.js: {5} KB)" -f $sortedKeys.Count, $slicedSources, $totalDirtyWritten, $removedOrphans, $rawPngKb, $jsKb)

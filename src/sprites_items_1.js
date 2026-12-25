@@ -1,5 +1,5 @@
 /* ============================================================================
-   SILLY WEAPON FORGE v2 - ITEM SPRITES (50: T1, T2, T3a) & CUSTOMERS (10)
+   SILLY WEAPON FORGE v3 - ITEM SPRITES (50: T1, T2, T3a) & CUSTOMERS (10)
    Exact 16x16 pixel matrices using ONLY PAL keys from palette.js
    ============================================================================ */
 

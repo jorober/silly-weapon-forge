@@ -1,12 +1,12 @@
 /* ============================================================================
-   SILLY WEAPON FORGE v2 - 10 QUIRKY CUSTOMERS & CRAVINGS
+   SILLY WEAPON FORGE v3 - 10 QUIRKY CUSTOMERS & CRAVINGS
    ============================================================================ */
 
 const CUSTOMERS = [
   {
     id: "knight",
     name: "Sir Clank",
-    trait: "Loves STRONG weapons (+25% for high power, +35% for whack/boom/zap!). Dislikes fluffy duds.",
+    trait: "Loves STRONG weapons (up to +35% for power, +22% for whack/boom/zap!). Dislikes fluffy duds.",
     calcMult: function (w) {
       let m = 0.85 + (w.eff / 100) * 0.50;
       if (w.effect === "whack" || w.effect === "boom" || w.effect === "zap") m += 0.22;
@@ -78,8 +78,11 @@ const CUSTOMERS = [
         "whisk", "cheesegrater", "waffleiron", "duster", "mop",
         "sponge", "cushion", "spooncrown", "dragonchili"
       ];
-      if (kitchenIds.indexOf(w.items[0]) >= 0 || kitchenIds.indexOf(w.items[1]) >= 0) m += 0.28;
-      if (w.effect === "poof" || w.effect === "water" || w.effect === "sticky") m += 0.16;
+      const isKitchen = kitchenIds.indexOf(w.items[0]) >= 0 || kitchenIds.indexOf(w.items[1]) >= 0;
+      const isCozyFx = w.effect === "poof" || w.effect === "water" || w.effect === "sticky";
+      if (isKitchen) m += 0.28;
+      if (isCozyFx) m += 0.16;
+      if (w.isStar && (isKitchen || isCozyFx)) m += 0.12;
       if (w.key === "spaghettipot+woodenspoon" || w.key === "pan+toaster" || w.key === "spooncrown+woodenspoon") m += 0.24;
       if (w.silly >= 70) m += 0.10;
       return Math.max(0.75, Math.min(1.82, +m.toFixed(2)));
@@ -102,6 +105,7 @@ const CUSTOMERS = [
       let m = 0.85 + (w.maxTier * 0.08);
       if (w.effect === "laser" || w.effect === "void" || w.effect === "slime" || w.effect === "zap") m += 0.28;
       if (w.mutation && (w.mutation.id === "cosmic" || w.mutation.id === "void" || w.mutation.id === "volt")) m += 0.22;
+      if (w.maxTier === 1) m -= 0.15;
       if (w.key === "alienraygun+slimevat" || w.key === "blackholejar+goldenduck") m += 0.25;
       return Math.max(0.70, Math.min(1.85, +m.toFixed(2)));
     },
@@ -117,7 +121,7 @@ const CUSTOMERS = [
   {
     id: "collector",
     name: "Collector Carl",
-    trait: "Pays huge bonuses (+45%) for newly discovered STAR RECIPES and any Elemental Mutation!",
+    trait: "Pays huge bonuses (+45%) for any STAR RECIPE and any Elemental Mutation!",
     calcMult: function (w) {
       let m = 0.82;
       if (w.isStar) m += 0.45;
@@ -141,7 +145,7 @@ const CUSTOMERS = [
       let m = 0.88;
       if (w.mutation) m += 0.32;
       if (w.effect === "slime" || w.effect === "freeze" || w.effect === "zap" || w.effect === "laser" || w.effect === "water") m += 0.18;
-      if (w.maxTier === 4) m += 0.18;
+      if (w.maxTier >= 4) m += 0.18;
       if (w.key === "freezegun+slushie" || w.key === "acidflask+waterballoon" || w.key === "plasmaglobe+wizardstaff") m += 0.22;
       return Math.max(0.72, Math.min(1.85, +m.toFixed(2)));
     },
@@ -198,7 +202,7 @@ const CUSTOMERS = [
   {
     id: "principal",
     name: "Principal Strict",
-    trait: "Confiscates classroom prank gear (+38% for pen/ruler/paper/glue/whoopee/sock/bubblegum)!",
+    trait: "Confiscates school & prank gear (+24% for 1 item, +42% for 2 — pens, rulers, glue, horns, socks & more)!",
     calcMult: function (w) {
       let m = 0.86;
       const prankIds = [

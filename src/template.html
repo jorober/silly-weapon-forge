@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-<title>Silly Weapon Forge v2</title>
+<title>Silly Weapon Forge v3</title>
 <style>
 /*__CSS__*/
 </style>
@@ -29,6 +29,7 @@
       <div class="pill coins" id="coinPill" title="Coins">
         <span class="coin-star">&#9733;</span><span id="coinCount">25</span>
       </div>
+      <button class="icon-btn" id="musicBtn" aria-label="Toggle Music" title="Toggle Music">BGM</button>
       <button class="icon-btn" id="soundBtn" aria-label="Toggle Sound" title="Toggle Sound">SFX</button>
       <button class="icon-btn" id="infoBtn" aria-label="How to Play" title="How to Play &amp; Settings">?</button>
     </div>
@@ -54,6 +55,8 @@
         <span>FORGE ANVIL</span>
         <span class="combo-hint" id="comboHint">Pick 2 items</span>
       </div>
+
+      <div class="forge-craving-chip" id="forgeCravingChip" style="display:none;"></div>
 
       <div class="slots-row">
         <div class="slot active-target" id="slot0" role="button" tabindex="0">
@@ -171,9 +174,15 @@
       </div>
       <div class="record-box">
         <div class="record-val" id="recEarned">0</div>
-        <div class="record-lbl">Earned</div>
+        <div class="record-lbl">Total Sales</div>
       </div>
     </div>
+
+    <div class="section-title">
+      <span>MASTERY BADGES</span>
+      <span class="section-sub" id="masteryCount">0 / 6 earned</span>
+    </div>
+    <div class="mastery-grid" id="masteryGrid"></div>
 
     <div class="section-title">
       <span>STAR RECIPES</span>
@@ -190,6 +199,54 @@
 
   <!-- SCREEN 6: INFO / SETTINGS -->
   <main class="screen" id="screen-info">
+    <div class="section-title">
+      <span>SETTINGS &amp; INFO</span>
+      <button class="btn btn-ghost btn-sm btn-inline" id="infoBackBtn">&larr; BACK</button>
+    </div>
+
+    <div class="px-box settings-card">
+      <div class="setting-row setting-row-audio">
+        <div class="setting-row-top">
+          <div>
+            <div class="setting-label">Music (BGM)</div>
+            <div class="setting-sub">Chill forge grooves &amp; arena funk</div>
+          </div>
+          <button class="btn btn-green btn-sm setting-toggle-btn" id="settingMusicBtn" aria-pressed="true">ON</button>
+        </div>
+        <div class="setting-slider-row">
+          <input type="range" class="vol-slider" id="settingMusicVol" min="0" max="100" step="5" value="72" aria-label="Music Volume" />
+          <span class="vol-pct" id="settingMusicVolVal">72%</span>
+        </div>
+      </div>
+      <div class="setting-row setting-row-audio">
+        <div class="setting-row-top">
+          <div>
+            <div class="setting-label">Sound Effects (SFX)</div>
+            <div class="setting-sub">Chiptune forge, sell, and battle sounds</div>
+          </div>
+          <button class="btn btn-green btn-sm setting-toggle-btn" id="settingSfxBtn" aria-pressed="true">ON</button>
+        </div>
+        <div class="setting-slider-row">
+          <input type="range" class="vol-slider" id="settingSfxVol" min="0" max="100" step="5" value="85" aria-label="Sound Effects Volume" />
+          <span class="vol-pct" id="settingSfxVolVal">85%</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Haptics (Vibration)</div>
+          <div class="setting-sub">Short phone buzz on hits and buttons</div>
+        </div>
+        <button class="btn btn-green btn-sm setting-toggle-btn" id="settingHapticsBtn" aria-pressed="true">ON</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Reduce Shake &amp; Flash</div>
+          <div class="setting-sub">Tones down screen shake, flashes, and motion</div>
+        </div>
+        <button class="btn btn-ghost btn-sm setting-toggle-btn" id="settingMotionBtn" aria-pressed="false">OFF</button>
+      </div>
+    </div>
+
     <div class="px-box info-card">
       <h3>HOW TO PLAY</h3>
       <p><strong>1. FORGE:</strong> Combine any 2 items into a custom weapon. Find all 90 <strong>Star Recipes</strong> for bonus stats and unique artwork.</p>
@@ -198,7 +255,11 @@
       <p><strong>4. TEST &amp; BATTLE:</strong> Whack the target dummy, sell to quirky customers matching their cravings, or risk your weapon in the Arena. Arena Boss fights require a coin wager &mdash; win the pot or lose your stake!</p>
     </div>
 
-    <button class="btn btn-red" id="resetBtn">RESET SAVE DATA</button>
+    <div class="px-box danger-zone">
+      <div class="danger-zone-title">DANGER ZONE</div>
+      <p class="danger-zone-desc">Clears coins, unlocked tiers, Weapon Rack, Hall of Fame, and Star Recipes.</p>
+      <button class="btn btn-red" id="resetBtn">RESET SAVE DATA</button>
+    </div>
   </main>
 
   <!-- BOTTOM NAV -->
@@ -336,6 +397,7 @@
           <div class="offer-left">
             <div class="offer-for">BUYER OFFER</div>
             <div class="offer-note" id="cNote">Fair offer</div>
+            <div class="offer-sat-tag" id="cSatTag" style="display:none;"></div>
             <div class="profit-line" id="cProfitLine">Craft fee: 0 | Net: +40</div>
           </div>
           <div class="offer-price" id="cOffer">&#9733; 45</div>
@@ -343,12 +405,11 @@
       </div>
 
       <div class="sell-actions">
-        <button class="btn btn-green btn-cta" id="acceptOfferBtn">SELL FOR 45 COINS!</button>
+        <button class="btn btn-green btn-cta" id="acceptOfferBtn">SELL &middot; &#9733;45</button>
         <div class="sell-secondary-row">
-          <button class="btn btn-ghost" id="nextBuyerBtn">NEXT BUYER (FORFEITS &#9733;45)</button>
+          <button class="btn btn-ghost" id="nextBuyerBtn">NEXT BUYER (2 LEFT)</button>
           <button class="btn btn-ghost btn-inline" id="backToTestBtn">BACK</button>
         </div>
-        <div class="sell-risk-note" id="sellRiskNote">Passing a buyer forfeits their offer.</div>
       </div>
     </div>
   </div>
@@ -395,11 +456,17 @@
         <div class="crit-marker" id="critBarMarker"></div>
       </div>
       <button class="btn btn-gold btn-cta" id="strikeBtn">STRIKE!</button>
+      <button class="btn btn-ghost btn-sm b-forfeit-btn" id="forfeitBattleBtn">EXIT BATTLE</button>
     </div>
 
     <div class="battle-result-box" id="battleResultBox" style="display:none;">
-      <div class="b-res-title" id="bResultTitle">VICTORY!</div>
-      <div class="b-res-sub" id="bResultSub">Details</div>
+      <div class="b-res-head">
+        <img class="b-res-portrait hd-portrait" id="bResultPortrait" alt="Rival Reaction" />
+        <div class="b-res-head-text">
+          <div class="b-res-title" id="bResultTitle">VICTORY!</div>
+          <div class="b-res-sub" id="bResultSub">Details</div>
+        </div>
+      </div>
       <div class="b-res-reward" id="bResultReward">+100 COINS</div>
       <div class="b-res-btns">
         <button class="btn btn-cyan" id="bDoneBtn">ARENA</button>
@@ -424,6 +491,22 @@
     </div>
     <div class="weapon-recipe-label" id="artZoomCombo" style="text-align:center;">Couch Cushion + Nunchucks</div>
     <div class="weapon-desc" id="artZoomDesc" style="text-align:center;"></div>
+  </div>
+</div>
+
+<!-- MODAL: RESET SAVE CONFIRMATION -->
+<div class="modal-backdrop" id="resetModal">
+  <div class="modal reset-modal-box">
+    <div class="modal-head-row">
+      <span class="badge rarity-mythic" style="background:var(--red);color:#fff;">DANGER ZONE</span>
+      <button class="btn btn-ghost btn-sm btn-inline" id="closeResetModalBtn">CANCEL</button>
+    </div>
+    <div class="weapon-title" style="color:var(--red);">RESET ALL SAVE DATA?</div>
+    <div class="weapon-desc">This permanently wipes your coins, tiers, Weapon Rack, Hall of Fame, unlocked items, and discovered Star Recipes.</div>
+    <div class="b-res-btns">
+      <button class="btn btn-ghost" id="cancelResetBtn">KEEP SAVE</button>
+      <button class="btn btn-red" id="confirmResetBtn">YES, RESET ALL</button>
+    </div>
   </div>
 </div>
 

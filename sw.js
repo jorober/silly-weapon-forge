@@ -1,4 +1,4 @@
-const CACHE_NAME = "silly-weapon-forge-v2-1";
+const CACHE_NAME = "silly-weapon-forge-v3-2";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

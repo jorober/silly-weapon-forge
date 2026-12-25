@@ -1,5 +1,5 @@
 /* ============================================================================
-   SILLY WEAPON FORGE v2 - SHARED PALETTE, UTILITIES & SPRITE REGISTRIES
+   SILLY WEAPON FORGE v3 - SHARED PALETTE, UTILITIES & SPRITE REGISTRIES
 ============================================================================ */
 
 function pairKey(a, b) {

@@ -1,5 +1,5 @@
 /* ============================================================================
-   SILLY WEAPON FORGE v2 - SPRITE ENGINE & PROCEDURAL FUSION RENDERER
+   SILLY WEAPON FORGE v3 - SPRITE ENGINE & PROCEDURAL FUSION RENDERER
    Plain ES6 browser script (no imports/exports, relies on palette.js globals).
    ============================================================================ */
 
@@ -13,8 +13,20 @@ const SpriteEngine = (function () {
   const customerCanvasCache = {};
   const customerURLCache = {};
 
+  function isDataURI(u) {
+    return typeof u === "string" && u.indexOf("data:") === 0;
+  }
+
   function hasHDItem(id) {
     return !!(id && typeof HD_ITEM_ART !== "undefined" && HD_ITEM_ART && HD_ITEM_ART[id]);
+  }
+
+  function hasHDCustomer(id) {
+    return !!(id && typeof HD_CUSTOMER_ART !== "undefined" && HD_CUSTOMER_ART && HD_CUSTOMER_ART[id]);
+  }
+
+  function getHDCustomerURL(id) {
+    return hasHDCustomer(id) ? HD_CUSTOMER_ART[id] : "";
   }
 
   function getHDItemURL(id) {
@@ -34,11 +46,15 @@ const SpriteEngine = (function () {
 
   if (typeof HD_ITEM_ART !== "undefined" && HD_ITEM_ART && typeof Image !== "undefined") {
     for (const hiKey in HD_ITEM_ART) {
-      if (Object.prototype.hasOwnProperty.call(HD_ITEM_ART, hiKey)) {
-        const pre = new Image();
-        pre.src = HD_ITEM_ART[hiKey];
-        hdItemImgCache[hiKey] = pre;
+      if (!Object.prototype.hasOwnProperty.call(HD_ITEM_ART, hiKey)) continue;
+      const hiUrl = HD_ITEM_ART[hiKey];
+      if (!isDataURI(hiUrl) && typeof ITEMS !== "undefined" && Array.isArray(ITEMS)) {
+        const meta = ITEMS.find(function (it) { return it.id === hiKey; });
+        if (meta && meta.tier > 2) continue; // Lazy-load T3-T5 WebP items on demand
       }
+      const pre = new Image();
+      pre.src = hiUrl;
+      hdItemImgCache[hiKey] = pre;
     }
   }
 
@@ -117,13 +133,19 @@ const SpriteEngine = (function () {
     return canvas;
   }
 
-  function getCustomerURL(id, scale) {
+  function getCustomerURL(id, scale, mood) {
+    if (mood === "defeat" && hasHDCustomer(id + "_defeat")) return HD_CUSTOMER_ART[id + "_defeat"];
+    if (hasHDCustomer(id)) return HD_CUSTOMER_ART[id];
     const s = Math.max(1, Math.floor(scale || 4));
     const ck = id + "@" + s;
     if (customerURLCache[ck]) return customerURLCache[ck];
     const url = getCustomerCanvas(id, s).toDataURL("image/png");
     customerURLCache[ck] = url;
     return url;
+  }
+
+  function getCustomerDefeatURL(id) {
+    return getCustomerURL(id, 4, "defeat");
   }
 
   function clearCaches() {
@@ -137,12 +159,15 @@ const SpriteEngine = (function () {
   return {
     renderGrid: renderGrid,
     hasHDItem: hasHDItem,
+    hasHDCustomer: hasHDCustomer,
+    getHDCustomerURL: getHDCustomerURL,
     getHDItemURL: getHDItemURL,
     getHDItemImage: getHDItemImage,
     getItemCanvas: getItemCanvas,
     getItemURL: getItemURL,
     getCustomerCanvas: getCustomerCanvas,
     getCustomerURL: getCustomerURL,
+    getCustomerDefeatURL: getCustomerDefeatURL,
     clearCaches: clearCaches
   };
 })();
@@ -186,11 +211,24 @@ const FusionRenderer = (function () {
     return "";
   }
 
+  function isStarterPair(key) {
+    const pair = parsePairIds(key);
+    if (!pair || typeof ITEMS === "undefined" || !Array.isArray(ITEMS)) return false;
+    const itA = ITEMS.find(function (it) { return it.id === pair[0]; });
+    const itB = ITEMS.find(function (it) { return it.id === pair[1]; });
+    return !!(itA && itA.starter && itB && itB.starter);
+  }
+
   function getHDImage(key) {
     if (!hasHDArt(key)) return null;
     let img = hdImgCache[key];
     if (!img) {
       img = new Image();
+      img.onload = function () {
+        for (const k in snapshotURLCache) {
+          if (k.indexOf(key + "_") === 0) delete snapshotURLCache[k];
+        }
+      };
       img.src = HD_WEAPON_ART[key];
       hdImgCache[key] = img;
     }
@@ -360,14 +398,15 @@ const FusionRenderer = (function () {
     return url;
   }
 
-  // Eagerly preload embedded HD weapon data URIs for instant zero-flicker Forge & Dex draws
+  // Eagerly preload embedded HD weapon data URIs; for external WebP builds (dist/), only preload starter pairs so 200-2,000+ weapons lazy-load on demand
   if (typeof HD_WEAPON_ART !== "undefined" && HD_WEAPON_ART && typeof Image !== "undefined") {
     for (const hdKey in HD_WEAPON_ART) {
-      if (Object.prototype.hasOwnProperty.call(HD_WEAPON_ART, hdKey)) {
-        const pre = new Image();
-        pre.src = HD_WEAPON_ART[hdKey];
-        hdImgCache[hdKey] = pre;
-      }
+      if (!Object.prototype.hasOwnProperty.call(HD_WEAPON_ART, hdKey)) continue;
+      const hdUrl = HD_WEAPON_ART[hdKey];
+      if (typeof hdUrl === "string" && hdUrl.indexOf("data:") !== 0 && !isStarterPair(hdKey)) continue;
+      const pre = new Image();
+      pre.src = hdUrl;
+      hdImgCache[hdKey] = pre;
     }
   }
 
@@ -1499,46 +1538,27 @@ const FusionRenderer = (function () {
       else { glowA = "#464d63"; glowB = "#a86432"; }
     }
 
-    // Crisp retro pixel-stepped radial backdrop glow (zero blurry gradient)
+    // Smooth dark-slate pedestal matching the Forge hero preview (no checkerboard)
     const cx = dim / 2;
     const cy = dim / 2;
-    const step = isHD ? 6 : 4;
-    const r1 = isHD ? 39 : 26;
-    const r2 = isHD ? 54 : 36;
-    const r3 = isHD ? 66 : 44;
-    for (let gy = 0; gy < dim; gy += step) {
-      for (let gx = 0; gx < dim; gx += step) {
-        const dist = Math.hypot(gx + step / 2 - cx, gy + step / 2 - cy);
-        const checker = ((gx / step) + (gy / step)) % 2 === 0;
-        if (dist < r1) {
-          ctx.fillStyle = glowB;
-          ctx.globalAlpha = 0.28;
-          ctx.fillRect(gx, gy, step, step);
-        } else if (dist < r2) {
-          ctx.fillStyle = checker ? glowB : glowA;
-          ctx.globalAlpha = checker ? 0.16 : 0.10;
-          ctx.fillRect(gx, gy, step, step);
-        } else if (dist < r3 && checker) {
-          ctx.fillStyle = glowA;
-          ctx.globalAlpha = 0.10;
-          ctx.fillRect(gx, gy, step, step);
-        }
-      }
-    }
-    ctx.globalAlpha = 1;
+    const baseGrad = ctx.createRadialGradient(cx, cy, dim * 0.08, cx, cy, dim * 0.72);
+    baseGrad.addColorStop(0, "#272c42");
+    baseGrad.addColorStop(0.55, "#1a1d2b");
+    baseGrad.addColorStop(1, "#131622");
+    ctx.fillStyle = baseGrad;
+    ctx.fillRect(0, 0, dim, dim);
 
-    // Subtle crisp corner frame dots for Star / Mutated Dex cards
-    if (weapon.isStar || (weapon.mutation && weapon.mutation.id)) {
-      const fc = weapon.isStar ? "#ffd447" : glowB;
-      const m = isHD ? 6 : 4;
-      const len = isHD ? 12 : 8;
-      const th = isHD ? 3 : 2;
-      ctx.fillStyle = fc;
-      ctx.fillRect(m, m, len, th); ctx.fillRect(m, m, th, len);
-      ctx.fillRect(dim - m - len, m, len, th); ctx.fillRect(dim - m - th, m, th, len);
-      ctx.fillRect(m, dim - m - th, len, th); ctx.fillRect(m, dim - m - len, th, len);
-      ctx.fillRect(dim - m - len, dim - m - th, len, th); ctx.fillRect(dim - m - th, dim - m - len, th, len);
-    }
+    // Subtle soft rarity / mutation halo glow
+    ctx.save();
+    ctx.globalAlpha = (weapon.mutation && weapon.mutation.id) ? 0.28 : (weapon.isStar ? 0.22 : 0.16);
+    const glowGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, dim * 0.48);
+    glowGrad.addColorStop(0, glowB);
+    glowGrad.addColorStop(0.55, glowA);
+    glowGrad.addColorStop(1, "rgba(19, 22, 34, 0)");
+    ctx.fillStyle = glowGrad;
+    ctx.fillRect(0, 0, dim, dim);
+    ctx.restore();
+    ctx.globalAlpha = 1;
 
     // Draw native 128x128 HD weapon (centered at 8,8) OR 24x24 sprite scaled 3x (72x72 at 12,12)
     if (isHD) {

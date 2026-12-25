@@ -1,5 +1,5 @@
 /* ============================================================================
-   SILLY WEAPON FORGE v2 - ITEM SPRITES (TIER 3b, TIER 4, TIER 5)
+   SILLY WEAPON FORGE v3 - ITEM SPRITES (TIER 3b, TIER 4, TIER 5)
    50 sprites, each exact 16x16 using the 36-char PAL palette ("." transparent)
    ============================================================================ */
 

@@ -1,15 +1,38 @@
 /* ============================================================================
-   SILLY WEAPON FORGE v2 - 8-BIT CHIPTUNE WEB AUDIO SYNTHESIZER
+   SILLY WEAPON FORGE v3 - 8-BIT CHIPTUNE WEB AUDIO SYNTHESIZER
    ============================================================================ */
 
 const SFX = (() => {
   const MUTE_KEY = "silly_weapon_forge_muted";
+  const VOL_KEY = "silly_weapon_forge_sfx_vol";
+  const HAPTICS_KEY = "silly_weapon_forge_haptics";
+  const MOTION_KEY = "silly_weapon_forge_reduce_motion";
   let ctx = null;
+  let masterGain = null;
+  let sfxGain = null;
+  let debugAnalyser = null;
   let noiseBuffer = null;
   let muted = false;
+  let volume = 0.85;
+  let hapticsEnabled = true;
+  let reduceMotion = false;
   try {
     muted = localStorage.getItem(MUTE_KEY) === "1";
+    const savedVol = parseFloat(localStorage.getItem(VOL_KEY));
+    if (!Number.isNaN(savedVol)) volume = Math.max(0, Math.min(1, savedVol));
+    hapticsEnabled = localStorage.getItem(HAPTICS_KEY) !== "0";
+    reduceMotion = localStorage.getItem(MOTION_KEY) === "1";
   } catch (_) {}
+
+  function isReducedMotion() {
+    if (reduceMotion) return true;
+    try {
+      if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+        return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+    } catch (_) {}
+    return false;
+  }
 
   function vary(freq, pct) {
     const p = pct == null ? 0.04 : pct;
@@ -17,7 +40,7 @@ const SFX = (() => {
   }
 
   function vibrate(pattern) {
-    if (muted || (typeof document !== "undefined" && document.hidden)) return;
+    if (!hapticsEnabled || muted || (typeof document !== "undefined" && document.hidden)) return;
     try {
       if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
         navigator.vibrate(pattern);
@@ -27,8 +50,12 @@ const SFX = (() => {
 
   if (typeof document !== "undefined") {
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && ctx && ctx.state === "running") {
-        ctx.suspend().catch(() => {});
+      if (document.hidden) {
+        if (ctx && ctx.state === "running") {
+          ctx.suspend().catch(() => {});
+        }
+      } else if (typeof Music !== "undefined" && Music.onForeground) {
+        Music.onForeground();
       }
     });
   }
@@ -40,21 +67,83 @@ const SFX = (() => {
     });
   }
 
-  function ensureContext() {
-    if (muted) return null;
+  function targetSfxLinear() {
+    return (muted || volume <= 0) ? 0 : (volume * volume);
+  }
+
+  function applySfxGain(immediate) {
+    if (!ctx || !sfxGain) return;
+    const g = targetSfxLinear();
+    try {
+      if (immediate) {
+        sfxGain.gain.cancelScheduledValues(ctx.currentTime);
+        sfxGain.gain.setValueAtTime(g, ctx.currentTime);
+      } else {
+        sfxGain.gain.setTargetAtTime(g, ctx.currentTime, 0.015);
+      }
+    } catch (_) {
+      sfxGain.gain.value = g;
+    }
+  }
+
+  function getAudioContext() {
     try {
       if (!ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return null;
         ctx = new AudioCtx();
-      }
-      if (ctx.state === "suspended") {
-        ctx.resume().catch(() => {});
+        masterGain = ctx.createGain();
+        masterGain.gain.value = 1.0;
+        masterGain.connect(ctx.destination);
+        sfxGain = ctx.createGain();
+        sfxGain.gain.value = targetSfxLinear();
+        sfxGain.connect(masterGain);
       }
       return ctx;
     } catch (_) {
       return null;
     }
+  }
+
+  function getMasterBus() {
+    const c = getAudioContext();
+    return c ? masterGain : null;
+  }
+
+  function getDebugAnalyser() {
+    const c = getAudioContext();
+    if (!c || !masterGain) return null;
+    if (!debugAnalyser) {
+      debugAnalyser = c.createAnalyser();
+      debugAnalyser.fftSize = 2048;
+      // Never connect debugAnalyser to destination (avoids double output).
+      masterGain.connect(debugAnalyser);
+    }
+    return debugAnalyser;
+  }
+
+  function unlock() {
+    const c = getAudioContext();
+    if (c && c.state === "suspended") {
+      c.resume().catch(() => {});
+    }
+    return c;
+  }
+
+  function duckMusic(db, holdMs, releaseMs) {
+    if (typeof Music !== "undefined" && Music.duck) {
+      Music.duck(db, holdMs, releaseMs);
+    }
+  }
+
+  function ensureContext() {
+    if (muted || volume <= 0) return null;
+    const c = getAudioContext();
+    if (!c) return null;
+    if (c.state === "suspended") {
+      c.resume().catch(() => {});
+    }
+    return c;
   }
 
   function getNoiseBuffer(c) {
@@ -93,7 +182,7 @@ const SFX = (() => {
     gain.gain.linearRampToValueAtTime(v, t0 + Math.min(0.006, d * 0.25));
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
     osc.connect(gain);
-    gain.connect(c.destination);
+    gain.connect(sfxGain || c.destination);
     osc.start(t0);
     osc.stop(t0 + d + 0.015);
   }
@@ -118,7 +207,7 @@ const SFX = (() => {
     gain.gain.linearRampToValueAtTime(vol == null ? 0.12 : vol, t0 + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
     osc.connect(gain);
-    gain.connect(c.destination);
+    gain.connect(sfxGain || c.destination);
     lfo.start(t0);
     osc.start(t0);
     lfo.stop(t0 + d + 0.02);
@@ -146,7 +235,7 @@ const SFX = (() => {
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
     src.connect(flt);
     flt.connect(gain);
-    gain.connect(c.destination);
+    gain.connect(sfxGain || c.destination);
     src.start(t0);
     src.stop(t0 + d + 0.02);
   }
@@ -229,6 +318,7 @@ const SFX = (() => {
   }
 
   function star() {
+    duckMusic(-7, 450, 500);
     arp([523, 659, 784, 1047, 1319, 1568], "square", 0.055, 0.15, 0.11, 0);
     arp([784, 1047, 1319, 1568, 2093], "triangle", 0.055, 0.22, 0.09, 0.04);
     noise(0.24, 4800, 2.0, "highpass", 0.06, 0.18, 7200);
@@ -241,11 +331,13 @@ const SFX = (() => {
   }
 
   function unlock() {
+    duckMusic(-6, 350, 450);
     arp([392, 523, 659, 784], "square", 0.06, 0.12, 0.10, 0);
     chord([523, 659, 784, 1047], "triangle", 0.28, 0.08, 0.25);
   }
 
   function tierUp() {
+    duckMusic(-7, 500, 500);
     arp([330, 440, 554, 659, 880, 1109], "square", 0.055, 0.14, 0.11, 0);
     tone("sawtooth", 220, 440, 0.18, 0.07, 0);
     chord([880, 1109, 1319, 1760], "triangle", 0.42, 0.09, 0.34);
@@ -270,6 +362,7 @@ const SFX = (() => {
 
   function destroy() {
     // Dramatic exploding dummy boom + tumbling wood splinters
+    duckMusic(-5, 300, 400);
     tone("sawtooth", 140, 28, 0.42, 0.24, 0);
     tone("triangle", 220, 42, 0.34, 0.20, 0.02);
     noise(0.38, 650, 0.8, "lowpass", 0.25, 0, 140);
@@ -287,6 +380,7 @@ const SFX = (() => {
   function overkill() {
     // Explosive impact + triumphant retro arcade fanfare!
     destroy();
+    duckMusic(-8, 650, 500);
     arp([523, 523, 523, 659, 784, 1047], "square", 0.07, 0.14, 0.12, 0.20);
     tone("square", 784, 784, 0.10, 0.11, 0.64);
     chord([523, 659, 784, 1047, 1568], "triangle", 0.55, 0.09, 0.74);
@@ -458,6 +552,7 @@ const SFX = (() => {
 
   // ---- v3 Battle Arena SFX ----
   function crit() {
+    duckMusic(-4.5, 220, 350);
     tone("sawtooth", 180, 70, 0.11, 0.18, 0);
     noise(0.08, 2200, 1.4, "bandpass", 0.16, 0, 700);
     arp([880, 1175, 1568, 2093], "square", 0.042, 0.13, 0.085, 0.02);
@@ -465,6 +560,7 @@ const SFX = (() => {
   }
 
   function shieldSave() {
+    duckMusic(-6, 350, 450);
     noise(0.18, 3600, 2.0, "bandpass", 0.14, 0, 900);
     chord([523, 659, 784, 1047], "triangle", 0.28, 0.09, 0.10);
     tone("sine", 784, 1568, 0.24, 0.10, 0.16);
@@ -472,6 +568,7 @@ const SFX = (() => {
   }
 
   function defeat() {
+    duckMusic(-6, 550, 500);
     tone("sawtooth", 330, 294, 0.18, 0.12, 0);
     tone("sawtooth", 294, 262, 0.18, 0.12, 0.19);
     vibratoTone("sawtooth", 247, 7, 14, 0.42, 0.12, 0.38);
@@ -482,15 +579,69 @@ const SFX = (() => {
     get muted() {
       return muted;
     },
+    get volume() {
+      return volume;
+    },
+    get hapticsEnabled() {
+      return hapticsEnabled;
+    },
+    get reduceMotion() {
+      return reduceMotion;
+    },
+    isReducedMotion,
+    getContext: getAudioContext,
+    getMasterBus,
+    getDebugAnalyser,
+    unlock: function unlockAudio() {
+      const c = getAudioContext();
+      if (c && c.state === "suspended") {
+        c.resume().catch(() => {});
+      }
+      return c;
+    },
+    setVolume(v01) {
+      const clamped = Math.max(0, Math.min(1, Number(v01)));
+      if (Number.isNaN(clamped)) return volume;
+      volume = clamped;
+      try {
+        localStorage.setItem(VOL_KEY, String(volume));
+      } catch (_) {}
+      if (volume > 0 && muted) {
+        muted = false;
+        try {
+          localStorage.setItem(MUTE_KEY, "0");
+        } catch (_) {}
+      }
+      applySfxGain(false);
+      return volume;
+    },
     toggle() {
       muted = !muted;
       try {
         localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
       } catch (_) {}
+      applySfxGain(false);
       if (!muted) {
         tap();
       }
       return muted;
+    },
+    toggleHaptics() {
+      hapticsEnabled = !hapticsEnabled;
+      try {
+        localStorage.setItem(HAPTICS_KEY, hapticsEnabled ? "1" : "0");
+      } catch (_) {}
+      if (hapticsEnabled) {
+        vibrate(10);
+      }
+      return hapticsEnabled;
+    },
+    toggleReduceMotion() {
+      reduceMotion = !reduceMotion;
+      try {
+        localStorage.setItem(MOTION_KEY, reduceMotion ? "1" : "0");
+      } catch (_) {}
+      return reduceMotion;
     },
     tap,
     nav,

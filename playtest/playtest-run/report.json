@@ -1,0 +1,695 @@
+{
+  "url": "file:///C:/Users/Josh/.gemini/antigravity/scratch/silly-weapon-forge/index.html",
+  "loadMs": 197,
+  "initial": {
+    "initialCoins": "25",
+    "initialRank": "RANK 1: JUNK TINKERER",
+    "initialInv": "8 / 100",
+    "initialItemCount": 8
+  },
+  "cycles": [
+    {
+      "itemA": "Baseball Bat",
+      "itemB": "Clicky Pen",
+      "mut": null,
+      "hint": "??? Mystery combo",
+      "costText": "FREE",
+      "wName": "Ink-Slugger Bat",
+      "wRarity": "RARE",
+      "wType": "WATER",
+      "wDmg": "29",
+      "wCombo": "Baseball Bat + Clicky Pen  (FREE)",
+      "cName": "Bobo the Clown",
+      "cOffer1": "★ 31",
+      "cNote1": "Great offer!",
+      "cProfit1": "Craft fee: 0 | Net: +31 coins",
+      "craving1": "CRAVING: FIZZY SODA (+35% BONUS!) | NO MATCH",
+      "finalBuyer": "Bobo the Clown",
+      "finalOfferTxt": "★ 31",
+      "finalProfit": "Craft fee: 0 | Net: +31 coins",
+      "coinsBefore": 25,
+      "coinsAfter": 56,
+      "delta": 31,
+      "rackBadge": "0/5"
+    },
+    {
+      "itemA": "Couch Cushion",
+      "itemB": "Nunchucks",
+      "mut": null,
+      "hint": "??? Mystery combo",
+      "costText": "FREE",
+      "wName": "Pillow-Chucks",
+      "wRarity": "UNCOMMON",
+      "wType": "SILLY",
+      "wDmg": "0",
+      "wCombo": "Couch Cushion + Nunchucks  (FREE)",
+      "cName": "Zorp from Mars",
+      "cOffer1": "★ 13",
+      "cNote1": "Fair offer",
+      "cProfit1": "Craft fee: 0 | Net: +13 coins",
+      "craving1": null,
+      "finalBuyer": "Zorp from Mars",
+      "finalOfferTxt": "★ 13",
+      "finalProfit": "Craft fee: 0 | Net: +13 coins",
+      "coinsBefore": 56,
+      "coinsAfter": 69,
+      "delta": 13,
+      "rackBadge": "0/5"
+    },
+    {
+      "itemA": "Baseball Bat",
+      "itemB": "Couch Cushion",
+      "mut": null,
+      "hint": "??? Mystery combo",
+      "costText": "FREE",
+      "wName": "Slugger Pillow",
+      "wRarity": "COMMON",
+      "wType": "HEAVY",
+      "wDmg": "15",
+      "wCombo": "Baseball Bat + Couch Cushion  (FREE)",
+      "cName": "Ninja Kev",
+      "cOffer1": "★ 7",
+      "cNote1": "Fair offer",
+      "cProfit1": "Craft fee: 0 | Net: +7 coins",
+      "craving1": null,
+      "finalBuyer": "Zorp from Mars",
+      "finalOfferTxt": "★ 7",
+      "finalProfit": "Craft fee: 0 | Net: +7 coins",
+      "coinsBefore": 69,
+      "coinsAfter": 76,
+      "delta": 7,
+      "rackBadge": "0/5"
+    },
+    {
+      "itemA": "Duct Tape",
+      "itemB": "Pocket Rocks",
+      "mut": null,
+      "hint": "??? Mystery combo",
+      "costText": "FREE",
+      "wName": "DIY Meteor Mace",
+      "wRarity": "RARE",
+      "wType": "HEAVY",
+      "wDmg": "27",
+      "wCombo": "Duct Tape + Pocket Rocks  (FREE)",
+      "cName": "Sir Clank",
+      "cOffer1": "★ 34",
+      "cNote1": "MEGA DEAL!!",
+      "cProfit1": "Craft fee: 0 | Net: +34 coins",
+      "craving1": "CRAVING: FIZZY SODA (+35% BONUS!) | NO MATCH",
+      "finalBuyer": "Sir Clank",
+      "finalOfferTxt": "★ 34",
+      "finalProfit": "Craft fee: 0 | Net: +34 coins",
+      "coinsBefore": 76,
+      "coinsAfter": 110,
+      "delta": 34,
+      "rackBadge": "0/5"
+    },
+    {
+      "itemA": "Slippery Banana",
+      "itemB": "Baseball Bat",
+      "mut": null,
+      "hint": "??? Mystery combo",
+      "costText": "FREE",
+      "wName": "Potassium Grand-Slam",
+      "wRarity": "UNCOMMON",
+      "wType": "SILLY",
+      "wDmg": "22",
+      "wCombo": "Slippery Banana + Baseball Bat  (FREE)",
+      "cName": "Principal Strict",
+      "cOffer1": "★ 19",
+      "cNote1": "Fair offer",
+      "cProfit1": "Craft fee: 0 | Net: +19 coins",
+      "craving1": null,
+      "finalBuyer": "Principal Strict",
+      "finalOfferTxt": "★ 19",
+      "finalProfit": "Craft fee: 0 | Net: +19 coins",
+      "coinsBefore": 110,
+      "coinsAfter": 129,
+      "delta": 19,
+      "rackBadge": "0/5"
+    },
+    {
+      "itemA": "Baseball Bat",
+      "itemB": "Duct Tape",
+      "mut": null,
+      "hint": "??? Mystery combo",
+      "costText": "FREE",
+      "wName": "Silver-Armored Slugger",
+      "wRarity": "RARE",
+      "wType": "HEAVY",
+      "wDmg": "27",
+      "wCombo": "Baseball Bat + Duct Tape  (FREE)",
+      "cName": "Bobo the Clown",
+      "cOffer1": "★ 25",
+      "cNote1": "Great offer!",
+      "cProfit1": "Craft fee: 0 | Net: +25 coins",
+      "craving1": "CRAVING: FIZZY SODA (+35% BONUS!) | NO MATCH",
+      "finalBuyer": "Bobo the Clown",
+      "finalOfferTxt": "★ 25",
+      "finalProfit": "Craft fee: 0 | Net: +25 coins",
+      "coinsBefore": 129,
+      "coinsAfter": 154,
+      "delta": 25,
+      "rackBadge": "0/5"
+    },
+    {
+      "itemA": "Couch Cushion",
+      "itemB": "Pocket Rocks",
+      "mut": null,
+      "hint": "??? Mystery combo",
+      "costText": "FREE",
+      "wName": "Suspiciously Heavy Pillow",
+      "wRarity": "RARE",
+      "wType": "HEAVY",
+      "wDmg": "26",
+      "wCombo": "Couch Cushion + Pocket Rocks  (FREE)",
+      "cName": "Dr. Fizz",
+      "cOffer1": "★ 18",
+      "cNote1": "Fair offer",
+      "cProfit1": "Craft fee: 0 | Net: +18 coins",
+      "craving1": "CRAVING: FIZZY SODA (+35% BONUS!) | NO MATCH",
+      "finalBuyer": "Dr. Fizz",
+      "finalOfferTxt": "★ 18",
+      "finalProfit": "Craft fee: 0 | Net: +18 coins",
+      "coinsBefore": 154,
+      "coinsAfter": 172,
+      "delta": 18,
+      "rackBadge": "0/5"
+    },
+    {
+      "itemA": "Hair Bobble",
+      "itemB": "Pocket Rocks",
+      "mut": null,
+      "hint": "??? Mystery combo",
+      "costText": "FREE",
+      "wName": "Pebble Popper Slingshot",
+      "wRarity": "UNCOMMON",
+      "wType": "HEAVY",
+      "wDmg": "24",
+      "wCombo": "Hair Bobble + Pocket Rocks  (FREE)",
+      "cName": "Principal Strict",
+      "cOffer1": "★ 16",
+      "cNote1": "Fair offer",
+      "cProfit1": "Craft fee: 0 | Net: +16 coins",
+      "craving1": "CRAVING: FIZZY SODA (+35% BONUS!) | NO MATCH",
+      "finalBuyer": "Principal Strict",
+      "finalOfferTxt": "★ 16",
+      "finalProfit": "Craft fee: 0 | Net: +16 coins",
+      "coinsBefore": 172,
+      "coinsAfter": 188,
+      "delta": 16,
+      "rackBadge": "0/5"
+    },
+    {
+      "itemA": "Baseball Bat",
+      "itemB": "Clicky Pen",
+      "mut": null,
+      "hint": "Creates: ★ Ink-Slugger Bat",
+      "costText": "FREE",
+      "wName": "Ink-Slugger Bat",
+      "wRarity": "RARE",
+      "wType": "WATER",
+      "wDmg": "29",
+      "wCombo": "Baseball Bat + Clicky Pen  (FREE)",
+      "cName": "Grandma Betty",
+      "cOffer1": "★ 14",
+      "cNote1": "Repeat craft (-45%)",
+      "cProfit1": "Craft fee: 0 | Net: +14 coins",
+      "craving1": null,
+      "finalBuyer": "Grandma Betty",
+      "finalOfferTxt": "★ 14",
+      "finalProfit": "Craft fee: 0 | Net: +14 coins",
+      "coinsBefore": 188,
+      "coinsAfter": 202,
+      "delta": 14,
+      "rackBadge": "0/5"
+    },
+    {
+      "itemA": "Baseball Bat",
+      "itemB": "Clicky Pen",
+      "mut": "Fizzy Soda",
+      "hint": "??? Mystery combo",
+      "costText": "★ 25",
+      "wName": "Fizzy Ink-Slugger Bat",
+      "wRarity": "RARE",
+      "wType": "WATER",
+      "wDmg": "43",
+      "wCombo": "Baseball Bat + Clicky Pen  (Fee: 25)",
+      "cName": "Bobo the Clown",
+      "cOffer1": "★ 11",
+      "cNote1": "Flooded market (-75%)",
+      "cProfit1": "Craft fee: 25 | Net: -14 coins",
+      "craving1": null,
+      "finalBuyer": "Bobo the Clown",
+      "finalOfferTxt": "★ 11",
+      "finalProfit": "Craft fee: 25 | Net: -14 coins",
+      "coinsBefore": 202,
+      "coinsAfter": 188,
+      "delta": -14,
+      "rackBadge": "0/5"
+    },
+    {
+      "itemA": "Duct Tape",
+      "itemB": "Pocket Rocks",
+      "mut": null,
+      "wName": "DIY Meteor Mace",
+      "wRarity": "RARE",
+      "wType": "HEAVY",
+      "wDmg": "27",
+      "wCombo": "Duct Tape + Pocket Rocks  (FREE)",
+      "costText": "FREE",
+      "hint": "Creates: ★ DIY Meteor Mace",
+      "action": "keep",
+      "coinsBefore": 188,
+      "coinsAfter": 188
+    },
+    {
+      "itemA": "Baseball Bat",
+      "itemB": "Clicky Pen",
+      "mut": null,
+      "wName": "Ink-Slugger Bat",
+      "wRarity": "RARE",
+      "wType": "WATER",
+      "wDmg": "29",
+      "wCombo": "Baseball Bat + Clicky Pen  (FREE)",
+      "costText": "FREE",
+      "hint": "Creates: ★ Ink-Slugger Bat",
+      "action": "keep",
+      "coinsBefore": 188,
+      "coinsAfter": 188
+    }
+  ],
+  "rerollTest": [
+    {
+      "attempt": 1,
+      "buyer": "Grandma Betty",
+      "offer": "★ 3",
+      "crav": "NONE"
+    },
+    {
+      "attempt": 2,
+      "buyer": "Bobo the Clown",
+      "offer": "★ 4",
+      "crav": "NONE"
+    },
+    {
+      "attempt": 3,
+      "buyer": "Sir Clank",
+      "offer": "★ 4",
+      "crav": "NONE"
+    }
+  ],
+  "shop": {
+    "shopCoinsBefore": 188,
+    "t2BtnDisabled": true,
+    "t2BtnLabel": "UNLOCK TIER 2 LICENSE (★200)",
+    "t2Unlocked": false,
+    "shopCoinsAfter": 188
+  },
+  "battleResult": {
+    "resTitle": "VICTORY!!",
+    "resSub": "Ink-Slugger Bat now has 1 win (+25% resale! Next fights get tougher!)",
+    "resRew": "+20 COINS!",
+    "coinsPreFight": 188,
+    "coinsPostFight": 208
+  },
+  "dexSub": "7 / 90 found",
+  "persistence": {
+    "coinsPreReload": "208",
+    "coinsPostReload": "208",
+    "rankPreReload": "RANK 3: BACKYARD WIZARD",
+    "rankPostReload": "RANK 3: BACKYARD WIZARD",
+    "persisted": true
+  },
+  "viewports": {
+    "portraitMetrics": {
+      "label": "portrait-390x844-forge",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "hOverflow": false,
+      "hudH": 62,
+      "benchH": 222,
+      "navH": 60,
+      "freePlayH": 500,
+      "smallTargetsCount": 6,
+      "smallTargets": [
+        {
+          "name": "tier-pill active",
+          "txt": "ALL",
+          "w": 58,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T1",
+          "w": 58,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T2",
+          "w": 58,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T3",
+          "w": 58,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T4",
+          "w": 58,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T5",
+          "w": 58,
+          "h": 38
+        }
+      ],
+      "tinyTextsCount": 3,
+      "tinyTexts": [
+        {
+          "cls": "item-tier-dot",
+          "fs": 9,
+          "sample": "T1"
+        },
+        {
+          "cls": "slot-empty",
+          "fs": 10,
+          "sample": "SLOT 1"
+        },
+        {
+          "cls": "nav-badge",
+          "fs": 8,
+          "sample": "0/5"
+        }
+      ],
+      "clipped": []
+    },
+    "rackMetrics": {
+      "label": "portrait-rack",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "hOverflow": false,
+      "hudH": 62,
+      "benchH": 0,
+      "navH": 60,
+      "freePlayH": 722,
+      "smallTargetsCount": 5,
+      "smallTargets": [
+        {
+          "name": "rackToShopBtn",
+          "txt": "SLOTS / SHIELDS",
+          "w": 97,
+          "h": 38
+        },
+        {
+          "name": "btn btn-cyan btn-sm",
+          "txt": "TEST DUMMY",
+          "w": 170,
+          "h": 38
+        },
+        {
+          "name": "btn btn-green btn-sm",
+          "txt": "ADD SHIELD",
+          "w": 170,
+          "h": 38
+        },
+        {
+          "name": "btn btn-cyan btn-sm",
+          "txt": "TEST DUMMY",
+          "w": 170,
+          "h": 38
+        },
+        {
+          "name": "btn btn-green btn-sm",
+          "txt": "ADD SHIELD",
+          "w": 170,
+          "h": 38
+        }
+      ],
+      "tinyTextsCount": 5,
+      "tinyTexts": [
+        {
+          "cls": "btn btn-ghost btn-sm",
+          "fs": 9,
+          "sample": "SLOTS / SHIELDS"
+        },
+        {
+          "cls": "badge rarity-rare",
+          "fs": 10,
+          "sample": "RARE"
+        },
+        {
+          "cls": "btype-pill btype-WATER",
+          "fs": 8,
+          "sample": "WATER"
+        },
+        {
+          "cls": "btype-pill btype-HEAVY",
+          "fs": 8,
+          "sample": "HEAVY"
+        },
+        {
+          "cls": "nav-badge",
+          "fs": 8,
+          "sample": "2/5"
+        }
+      ],
+      "clipped": []
+    },
+    "battleMetrics": {
+      "label": "portrait-battle",
+      "vw": 390,
+      "vh": 844,
+      "scrollWidth": 390,
+      "hOverflow": false,
+      "hudH": 62,
+      "benchH": 0,
+      "navH": 60,
+      "freePlayH": 722,
+      "smallTargetsCount": 1,
+      "smallTargets": [
+        {
+          "name": "rerollRivalsBtn",
+          "txt": "NEW RIVALS (★20)",
+          "w": 129,
+          "h": 38
+        }
+      ],
+      "tinyTextsCount": 12,
+      "tinyTexts": [
+        {
+          "cls": "btype-pill btype-WATER",
+          "fs": 8,
+          "sample": "WATER"
+        },
+        {
+          "cls": "btype-pill btype-HEAVY",
+          "fs": 8,
+          "sample": "HEAVY"
+        },
+        {
+          "cls": "rival-tier-tag tier-rookie",
+          "fs": 10,
+          "sample": "ROOKIE"
+        },
+        {
+          "cls": "badge rarity-uncommon",
+          "fs": 9,
+          "sample": "UNCOMMON"
+        },
+        {
+          "cls": "btype-pill btype-SILLY",
+          "fs": 8,
+          "sample": "SILLY"
+        },
+        {
+          "cls": "rival-tier-tag tier-contender",
+          "fs": 10,
+          "sample": "CONTENDER"
+        },
+        {
+          "cls": "badge rarity-epic",
+          "fs": 9,
+          "sample": "EPIC"
+        },
+        {
+          "cls": "btype-pill btype-FIRE",
+          "fs": 8,
+          "sample": "FIRE"
+        },
+        {
+          "cls": "rival-tier-tag tier-highroller",
+          "fs": 10,
+          "sample": "HIGH-ROLLER"
+        },
+        {
+          "cls": "rival-tier-tag tier-boss",
+          "fs": 10,
+          "sample": "ARENA BOSS"
+        },
+        {
+          "cls": "record-lbl",
+          "fs": 8,
+          "sample": "Wins"
+        },
+        {
+          "cls": "nav-badge",
+          "fs": 8,
+          "sample": "2/5"
+        }
+      ],
+      "clipped": []
+    },
+    "landscapeMetrics": {
+      "label": "landscape-844x390-forge",
+      "vw": 844,
+      "vh": 390,
+      "scrollWidth": 844,
+      "hOverflow": false,
+      "hudH": 62,
+      "benchH": 222,
+      "navH": 60,
+      "freePlayH": 46,
+      "smallTargetsCount": 6,
+      "smallTargets": [
+        {
+          "name": "tier-pill active",
+          "txt": "ALL",
+          "w": 73,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T1",
+          "w": 73,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T2",
+          "w": 73,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T3",
+          "w": 73,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T4",
+          "w": 73,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T5",
+          "w": 73,
+          "h": 38
+        }
+      ],
+      "tinyTextsCount": 3,
+      "tinyTexts": [
+        {
+          "cls": "item-tier-dot",
+          "fs": 9,
+          "sample": "T1"
+        },
+        {
+          "cls": "slot-empty",
+          "fs": 10,
+          "sample": "SLOT 1"
+        },
+        {
+          "cls": "nav-badge",
+          "fs": 8,
+          "sample": "2/5"
+        }
+      ],
+      "clipped": []
+    },
+    "desktopMetrics": {
+      "label": "desktop-1280x720-forge",
+      "vw": 1280,
+      "vh": 720,
+      "scrollWidth": 1280,
+      "hOverflow": false,
+      "hudH": 62,
+      "benchH": 222,
+      "navH": 60,
+      "freePlayH": 376,
+      "smallTargetsCount": 6,
+      "smallTargets": [
+        {
+          "name": "tier-pill active",
+          "txt": "ALL",
+          "w": 73,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T1",
+          "w": 73,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T2",
+          "w": 73,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T3",
+          "w": 73,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T4",
+          "w": 73,
+          "h": 38
+        },
+        {
+          "name": "tier-pill",
+          "txt": "T5",
+          "w": 73,
+          "h": 38
+        }
+      ],
+      "tinyTextsCount": 3,
+      "tinyTexts": [
+        {
+          "cls": "item-tier-dot",
+          "fs": 9,
+          "sample": "T1"
+        },
+        {
+          "cls": "slot-empty",
+          "fs": 10,
+          "sample": "SLOT 1"
+        },
+        {
+          "cls": "nav-badge",
+          "fs": 8,
+          "sample": "2/5"
+        }
+      ],
+      "clipped": []
+    }
+  },
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": []
+  }
+}

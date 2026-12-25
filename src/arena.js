@@ -1,5 +1,5 @@
 /* ============================================================================
-   SILLY WEAPON FORGE v2 - RETRO ARCADE TARGET DUMMY ARENA
+   SILLY WEAPON FORGE v3 - RETRO ARCADE TARGET DUMMY ARENA
    ============================================================================ */
 
 const DummyArena = (() => {
@@ -286,6 +286,8 @@ const DummyArena = (() => {
   let shakeMax = 1;
   let shakeMag = 0;
   let lastDrawTime = 0;
+  let lastFrameTs = 0;
+  let accumMs = 0;
   let flashTimer = 0;
   let xrayTimer = 0;
   let comfyTimer = 0;
@@ -481,6 +483,7 @@ const DummyArena = (() => {
   }
 
   function addShake(mag, frames) {
+    if (typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion()) return;
     if (mag > shakeMag) shakeMag = mag;
     if (frames > shakeTimer) {
       shakeTimer = frames;
@@ -2456,8 +2459,9 @@ const DummyArena = (() => {
 
     // Subtle dramatic flash on big destruction moment
     if (destroyFlash > 0) {
+      const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
       ctx.save();
-      ctx.globalAlpha = (destroyFlash / 14) * (overkill ? 0.55 : 0.35);
+      ctx.globalAlpha = (destroyFlash / 14) * (reduced ? 0.10 : (overkill ? 0.55 : 0.35));
       px(ctx, 0, 0, CW, CH, overkill ? col("Y") : col("w"));
       ctx.restore();
     }
@@ -2476,17 +2480,40 @@ const DummyArena = (() => {
   function loop(now) {
     if (!running) return;
     if (typeof document !== "undefined" && document.hidden) {
+      lastFrameTs = 0;
+      accumMs = 0;
       rafId = requestAnimationFrame(loop);
       return;
     }
     const ts = now || performance.now();
     if (isIdle() && ts - lastDrawTime < 45) {
+      lastFrameTs = ts;
+      accumMs = 0;
       rafId = requestAnimationFrame(loop);
       return;
     }
-    lastDrawTime = ts;
-    update();
-    render();
+    if (!lastFrameTs) lastFrameTs = ts;
+    let deltaMs = ts - lastFrameTs;
+    lastFrameTs = ts;
+    if (deltaMs > 100) deltaMs = 100;
+    if (isIdle()) {
+      accumMs = 0;
+      lastDrawTime = ts;
+      update();
+      render();
+    } else {
+      accumMs += deltaMs;
+      let stepped = false;
+      while (accumMs >= 16.6667) {
+        update();
+        accumMs -= 16.6667;
+        stepped = true;
+      }
+      if (stepped || lastDrawTime === 0) {
+        lastDrawTime = ts;
+        render();
+      }
+    }
     rafId = requestAnimationFrame(loop);
   }
 
@@ -2508,6 +2535,9 @@ const DummyArena = (() => {
     resetDummyState(false, false);
     respawnBounce = 0.55;
     tick = 0;
+    lastFrameTs = 0;
+    accumMs = 0;
+    lastDrawTime = 0;
     running = true;
     render();
     rafId = requestAnimationFrame(loop);

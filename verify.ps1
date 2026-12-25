@@ -158,23 +158,31 @@ if ($uniqueRecKeys.Count -ge 80 -and $badRecKeys.Count -eq 0 -and $missingCoreR.
 $unmatchedW = $resW.Keys | Where-Object { $uniqueRecKeys -notcontains $_ }
 if ($unmatchedW.Count -eq 0) { Pass "100% of bespoke 24x24 sprites map to a Star Recipe" } else { Fail "Bespoke sprites missing from STAR_RECIPES: $($unmatchedW -join ',')" }
 
-# 4b. HD 64-BIT WEAPON ART (src/hd_weapons.js)
+# 4b. HD CARTOON WEAPON ART (src/hd_weapons.js)
 $hdPath = Join-Path $src "hd_weapons.js"
 if (Test-Path -LiteralPath $hdPath) {
-  $hdText = [System.IO.File]::ReadAllText($hdPath, [System.Text.Encoding]::UTF8)
-  $hdMatches = [regex]::Matches($hdText, '"([a-z0-9_]+\+[a-z0-9_]+)"\s*:\s*"(data:image/png;base64,[A-Za-z0-9+/=]+)"')
-  $hdKeys = @()
-  $badHdKeys = @()
-  foreach ($hm in $hdMatches) {
+  $hdRx = New-Object System.Text.RegularExpressions.Regex '^\s*"([a-z0-9_]+\+[a-z0-9_]+)"\s*:\s*"data:image/png;base64,[A-Za-z0-9+/=]+"'
+  $hdKeys = New-Object System.Collections.Generic.List[string]
+  $hdKeySet = New-Object 'System.Collections.Generic.HashSet[string]'
+  $badHdKeys = New-Object System.Collections.Generic.List[string]
+  $dupeHdKeys = New-Object System.Collections.Generic.List[string]
+  foreach ($line in [System.IO.File]::ReadLines($hdPath, [System.Text.Encoding]::UTF8)) {
+    $hm = $hdRx.Match($line)
+    if (-not $hm.Success) { continue }
     $hk = $hm.Groups[1].Value
-    $hdKeys += $hk
-    if ($uniqueRecKeys -notcontains $hk) { $badHdKeys += $hk }
+    $hdKeys.Add($hk)
+    if (-not $hdKeySet.Add($hk)) { $dupeHdKeys.Add($hk) }
+    $parts = $hk.Split("+")
+    if ($parts.Count -ne 2 -or $uniqueIds -notcontains $parts[0] -or $uniqueIds -notcontains $parts[1] -or [string]::CompareOrdinal($parts[0], $parts[1]) -ge 0) {
+      $badHdKeys.Add($hk)
+    }
   }
-  $uniqueHdKeys = $hdKeys | Sort-Object -Unique
-  if ($uniqueHdKeys.Count -ge 1 -and $badHdKeys.Count -eq 0 -and $uniqueHdKeys.Count -eq $hdKeys.Count) {
-    Pass "HD_WEAPON_ART: $($uniqueHdKeys.Count) valid 64-bit HD weapon PNGs mapped to Star Recipes"
+  $missingStarHd = @($uniqueRecKeys | Where-Object { -not $hdKeySet.Contains($_) })
+  if ($hdKeySet.Count -ge 1 -and $badHdKeys.Count -eq 0 -and $dupeHdKeys.Count -eq 0 -and $missingStarHd.Count -eq 0) {
+    $bonusCount = $hdKeySet.Count - $uniqueRecKeys.Count
+    Pass "HD_WEAPON_ART: $($hdKeySet.Count) valid HD weapon PNGs ($($uniqueRecKeys.Count)/$($uniqueRecKeys.Count) Star Recipes + $bonusCount bonus combos)"
   } else {
-    Fail "HD_WEAPON_ART issues - count: $($uniqueHdKeys.Count), badKeys: $($badHdKeys -join ',')"
+    Fail "HD_WEAPON_ART issues - count: $($hdKeySet.Count), badKeys: $($badHdKeys -join ','), dupes: $($dupeHdKeys -join ','), missingStars: $($missingStarHd -join ',')"
   }
 } else {
   Fail "src/hd_weapons.js does not exist!"
@@ -200,6 +208,34 @@ if (Test-Path -LiteralPath $hdItemPath) {
   }
 } else {
   Fail "src/hd_items.js does not exist!"
+}
+
+# 4d. HD CARTOON CUSTOMER PORTRAITS (src/hd_customers.js - 10 main + 10 defeat)
+$hdCustPath = Join-Path $src "hd_customers.js"
+if (Test-Path -LiteralPath $hdCustPath) {
+  $hdCustText = [System.IO.File]::ReadAllText($hdCustPath, [System.Text.Encoding]::UTF8)
+  $hdCustMatches = [regex]::Matches($hdCustText, '"([a-z0-9_]+)"\s*:\s*"(data:image/png;base64,[A-Za-z0-9+/=]+)"')
+  $allowedCustKeys = @()
+  foreach ($cid in $custIds) {
+    $allowedCustKeys += $cid
+    $allowedCustKeys += ($cid + "_defeat")
+  }
+  $hdCustKeys = @()
+  $badCustKeys = @()
+  foreach ($hm in $hdCustMatches) {
+    $ck = $hm.Groups[1].Value
+    $hdCustKeys += $ck
+    if ($allowedCustKeys -notcontains $ck) { $badCustKeys += $ck }
+  }
+  $uniqueHdCustKeys = $hdCustKeys | Sort-Object -Unique
+  $missingHdCust = $allowedCustKeys | Where-Object { $uniqueHdCustKeys -notcontains $_ }
+  if ($uniqueHdCustKeys.Count -eq 20 -and $badCustKeys.Count -eq 0 -and $missingHdCust.Count -eq 0) {
+    Pass "HD_CUSTOMER_ART: $($uniqueHdCustKeys.Count) / 20 valid HD Chibi customer portraits (10 main + 10 defeat)"
+  } else {
+    Fail "HD_CUSTOMER_ART issues - count: $($uniqueHdCustKeys.Count), badKeys: $($badCustKeys -join ','), missing: $($missingHdCust -join ',')"
+  }
+} else {
+  Fail "src/hd_customers.js does not exist!"
 }
 
 # 6. MUTATIONS
@@ -248,6 +284,41 @@ if (-not (Test-Path $outPath)) {
   if ($kb -gt 150) { Pass "Bundle size OK: $kb KB" } else { Fail "Bundle surprisingly small: $kb KB" }
   if ($html -notmatch '/\*__CSS__\*/' -and $html -notmatch '/\*__JS__\*/') { Pass "No leftover build placeholders" } else { Fail "Leftover build placeholders in index.html!" }
   if ($html -notmatch '<script[^>]+src=' -and $html -notmatch '<link[^>]+href="http' -and $html -notmatch '<img[^>]+src="http') { Pass "Zero external HTTP/CDN dependencies (100% offline!)" } else { Fail "External reference detected in index.html!" }
+  if ($html -notmatch 'data:audio/') { Pass "Zero inlined data:audio/ blobs in index.html" } else { Fail "Inlined data:audio/ blob detected in index.html!" }
+}
+
+# 8b. MUSIC ENGINE & EXTERNAL AUDIO ASSETS CHECK
+$musicPath = Join-Path $src "music.js"
+$buildText = [System.IO.File]::ReadAllText((Join-Path $root "build.ps1"), [System.Text.Encoding]::UTF8)
+if ((Test-Path -LiteralPath $musicPath) -and ($buildText -match '"music\.js"')) {
+  $musicText = [System.IO.File]::ReadAllText($musicPath, [System.Text.Encoding]::UTF8)
+  $manifestMatch = [regex]::Match($musicText, '(?s)const\s+MANIFEST\s*=\s*\{(.*?)\n\s*\};')
+  if ($manifestMatch.Success) {
+    $manifestClean = [regex]::Replace($manifestMatch.Groups[1].Value, '//[^\r\n]*', '')
+    $trackIds = [regex]::Matches($manifestClean, '"([a-z0-9_]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+    $missingAudio = @()
+    foreach ($tid in $trackIds) {
+      foreach ($ext in @(".webm", ".m4a")) {
+        $srcFile = Join-Path $root ("assets\audio\" + $tid + $ext)
+        $dstFile = Join-Path $root ("dist\assets\audio\" + $tid + $ext)
+        if (-not (Test-Path -LiteralPath $srcFile) -or (Get-Item $srcFile).Length -le 0) {
+          $missingAudio += ("assets/audio/" + $tid + $ext)
+        }
+        if (-not (Test-Path -LiteralPath $dstFile) -or (Get-Item $dstFile).Length -le 0) {
+          $missingAudio += ("dist/assets/audio/" + $tid + $ext)
+        }
+      }
+    }
+    if ($trackIds.Count -ge 1 -and $missingAudio.Count -eq 0) {
+      Pass "MUSIC: $($trackIds.Count) manifest tracks present (.webm + .m4a) in assets/audio & dist/assets/audio"
+    } else {
+      Fail "MUSIC missing/empty audio files: $($missingAudio -join ', ')"
+    }
+  } else {
+    Fail "MUSIC: Could not parse MANIFEST block in src/music.js"
+  }
+} else {
+  Fail "MUSIC: src/music.js missing or not listed in build.ps1"
 }
 
 # 9. FAST BRACE/PAREN BALANCE CHECK ON ALL JS FILES

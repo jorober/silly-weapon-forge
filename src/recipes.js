@@ -1,5 +1,5 @@
 /* ============================================================================
-   SILLY WEAPON FORGE v2 - 90 STAR RECIPES & CRAFTING ENGINE
+   SILLY WEAPON FORGE v3 - 90 STAR RECIPES & CRAFTING ENGINE
    ============================================================================ */
 
 const STAR_RECIPES = {
@@ -603,8 +603,8 @@ function craftWeapon(idA, idB, mutationId) {
       baseValue = Math.round(3 + eff * 0.05 + silly * 0.04);
     } else {
       const quality = Math.min(1, Math.max(0, (eff * 0.65 + silly * 0.35) / 100));
-      // Low-synergy paid mashups can lose coins (0.82x); smart pairings & cravings turn real profit
-      const mult = 0.82 + quality * 0.62;
+      // Smooth floor so fresh paid combos stay modestly positive while Star Recipes & cravings excel
+      const mult = 0.90 + quality * 0.65;
       baseValue = Math.round(baseCraftCost * mult);
     }
 
