@@ -71,13 +71,13 @@ const SaveManager = (() => {
     const n = (stateObj && Array.isArray(stateObj.discoveredStars)) ? stateObj.discoveredStars.length : 0;
     const tiers = (stateObj && Array.isArray(stateObj.unlockedTiers) && stateObj.unlockedTiers.length) ? stateObj.unlockedTiers : [1];
     const maxT = Math.max.apply(null, tiers);
-    if (n >= 65 || (maxT >= 5 && n >= 50)) return "RANK 8: COSMIC GOOFSMITH";
-    if (n >= 45 || maxT >= 5) return "RANK 7: CHAOS ARCHITECT";
-    if (n >= 32 || maxT >= 4) return "RANK 6: MAD INVENTOR";
-    if (n >= 20) return "RANK 5: MASTER OF SILLY";
-    if (n >= 12 || maxT >= 3) return "RANK 4: ARCADE TINKERER";
-    if (n >= 6 || maxT >= 2) return "RANK 3: BACKYARD WIZARD";
-    if (n >= 2) return "RANK 2: DUCT-TAPE APPRENTICE";
+    if (n >= 60 && maxT >= 5) return "RANK 8: COSMIC GOOFSMITH";
+    if (n >= 42 && maxT >= 5) return "RANK 7: CHAOS ARCHITECT";
+    if (n >= 28 && maxT >= 4) return "RANK 6: MAD INVENTOR";
+    if (n >= 18 && maxT >= 3) return "RANK 5: MASTER OF SILLY";
+    if (n >= 11 && maxT >= 3) return "RANK 4: ARCADE TINKERER";
+    if (n >= 5 && maxT >= 2) return "RANK 3: BACKYARD WIZARD";
+    if (n >= 2) return "RANK 2: TAPE APPRENTICE";
     return "RANK 1: JUNK TINKERER";
   }
 
@@ -120,6 +120,12 @@ const SaveManager = (() => {
     if (!merged.soldRecipes || typeof merged.soldRecipes !== "object" || Array.isArray(merged.soldRecipes)) {
       merged.soldRecipes = {};
     }
+    if (!merged.soldBaseCounts || typeof merged.soldBaseCounts !== "object" || Array.isArray(merged.soldBaseCounts)) {
+      merged.soldBaseCounts = {};
+    }
+    if (typeof merged.parryCharges !== "number" || merged.parryCharges < 0) merged.parryCharges = 3;
+    if (typeof merged.counterCharges !== "number" || merged.counterCharges < 0) merged.counterCharges = 2;
+    if (typeof merged.wagerMode !== "string") merged.wagerMode = "low";
     if (!merged.discoveredMatchups || typeof merged.discoveredMatchups !== "object" || Array.isArray(merged.discoveredMatchups)) {
       merged.discoveredMatchups = {};
     }

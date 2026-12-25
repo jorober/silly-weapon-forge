@@ -38,6 +38,14 @@ const SpriteEngine = (function () {
     let img = hdItemImgCache[id];
     if (!img && typeof Image !== "undefined") {
       img = new Image();
+      img.onload = function () {
+        for (const ck in itemCanvasCache) {
+          if (ck.indexOf(id + "@") === 0) delete itemCanvasCache[ck];
+        }
+        if (typeof FusionRenderer !== "undefined" && FusionRenderer.invalidateItemCaches) {
+          FusionRenderer.invalidateItemCaches(id);
+        }
+      };
       img.src = HD_ITEM_ART[id];
       hdItemImgCache[id] = img;
     }
@@ -224,7 +232,7 @@ const FusionRenderer = (function () {
     if (!key || hasHDArt(key)) return false;
     const pair = parsePairIds(key);
     if (!pair) return false;
-    return SpriteEngine.hasHDItem(pair[0]) && SpriteEngine.hasHDItem(pair[1]);
+    return SpriteEngine.hasHDItem(pair[0]) || SpriteEngine.hasHDItem(pair[1]);
   }
 
   function hasHDVisual(keyOrWeapon) {
@@ -258,11 +266,45 @@ const FusionRenderer = (function () {
         for (const k in snapshotURLCache) {
           if (k.indexOf(key + "_") === 0) delete snapshotURLCache[k];
         }
+        for (const hk in hybridCanvasCache) {
+          if (hk.indexOf(key) !== -1) delete hybridCanvasCache[hk];
+        }
       };
       img.src = HD_WEAPON_ART[key];
       hdImgCache[key] = img;
     }
     return (img.complete && img.naturalWidth > 0) ? img : null;
+  }
+
+  function invalidateItemCaches(itemId) {
+    if (!itemId) return;
+    for (const k in contraptionCanvasCache) {
+      if (k.indexOf(itemId) !== -1) delete contraptionCanvasCache[k];
+    }
+    for (const u in contraptionURLCache) {
+      if (u.indexOf(itemId) !== -1) delete contraptionURLCache[u];
+    }
+    for (const s in snapshotURLCache) {
+      if (s.indexOf(itemId) !== -1) delete snapshotURLCache[s];
+    }
+    for (const h in hybridCanvasCache) {
+      if (h.indexOf(itemId) !== -1) delete hybridCanvasCache[h];
+    }
+  }
+
+  function preloadWeapon(weapon) {
+    if (!weapon) return;
+    if (weapon.key && hasHDArt(weapon.key)) getHDImage(weapon.key);
+    if (Array.isArray(weapon.items)) {
+      for (let i = 0; i < weapon.items.length; i++) {
+        if (SpriteEngine.getHDItemImage) SpriteEngine.getHDItemImage(weapon.items[i]);
+      }
+    }
+    if (Array.isArray(weapon.parents)) {
+      for (let p = 0; p < weapon.parents.length; p++) {
+        preloadWeapon(weapon.parents[p]);
+      }
+    }
   }
 
   // ---- 6-Archetype HD Contraption Composer (Non-Star Fusions of HD Base Items) ----
@@ -281,8 +323,11 @@ const FusionRenderer = (function () {
     const item0 = lookupItem(pair[0]);
     const item1 = lookupItem(pair[1]);
     if (!item0 || !item1) return null;
-    const img0 = SpriteEngine.getHDItemImage(item0.id);
-    const img1 = SpriteEngine.getHDItemImage(item1.id);
+    const has0 = SpriteEngine.hasHDItem && SpriteEngine.hasHDItem(item0.id);
+    const has1 = SpriteEngine.hasHDItem && SpriteEngine.hasHDItem(item1.id);
+    if (!has0 && !has1) return null;
+    const img0 = has0 ? SpriteEngine.getHDItemImage(item0.id) : SpriteEngine.getItemCanvas(item0.id, 7);
+    const img1 = has1 ? SpriteEngine.getHDItemImage(item1.id) : SpriteEngine.getItemCanvas(item1.id, 7);
     if (!img0 || !img1) return null;
 
     const h = hashPairStr(key);
@@ -370,7 +415,7 @@ const FusionRenderer = (function () {
     const spec = pickContraptionSpec(key);
     if (!spec) return null;
 
-    const dim = 192;
+    const dim = 256;
     const c = document.createElement("canvas");
     c.width = dim;
     c.height = dim;
@@ -467,23 +512,24 @@ const FusionRenderer = (function () {
     }
     if (!pA || !pB) return null;
 
-    const dim = 160;
+    const dim = 256;
+    const sc = dim / 160;
     const raw = document.createElement("canvas");
     raw.width = dim;
     raw.height = dim;
     const rctx = raw.getContext("2d");
-    const cA = renderParentCanvas(pA, 120);
-    const cB = renderParentCanvas(pB, 110);
+    const cA = renderParentCanvas(pA, 192);
+    const cB = renderParentCanvas(pB, 176);
     const layout = hashPairStr(weapon.key || "hyb") % 5;
 
     function drawPart(src, cx, cy, sz, ang, flipX) {
       rctx.save();
-      rctx.translate(cx, cy);
+      rctx.translate(cx * sc, cy * sc);
       if (ang) rctx.rotate(ang);
       if (flipX) rctx.scale(-1, 1);
       rctx.imageSmoothingEnabled = true;
       rctx.imageSmoothingQuality = "high";
-      rctx.drawImage(src, -sz / 2, -sz / 2, sz, sz);
+      rctx.drawImage(src, (-sz * sc) / 2, (-sz * sc) / 2, sz * sc, sz * sc);
       rctx.restore();
     }
 
@@ -492,42 +538,42 @@ const FusionRenderer = (function () {
       drawPart(cA, 68, 92, 108, -0.30, false);
       drawPart(cB, 98, 66, 92, 0.25, false);
       rctx.save();
-      rctx.translate(82, 80);
+      rctx.translate(82 * sc, 80 * sc);
       rctx.rotate(0.45);
       rctx.fillStyle = "#9aa6b5";
-      rctx.fillRect(-18, -7, 36, 14);
+      rctx.fillRect(-18 * sc, -7 * sc, 36 * sc, 14 * sc);
       rctx.fillStyle = "#d9e2ec";
-      rctx.fillRect(-16, -5, 32, 4);
+      rctx.fillRect(-16 * sc, -5 * sc, 32 * sc, 4 * sc);
       rctx.restore();
     } else if (layout === 1) {
       // Barrel-Mount
       drawPart(cA, 66, 90, 106, -0.08, false);
       drawPart(cB, 112, 54, 78, 0.32, false);
       rctx.fillStyle = "#ffd447";
-      rctx.beginPath(); rctx.arc(96, 68, 7, 0, Math.PI * 2); rctx.fill();
+      rctx.beginPath(); rctx.arc(96 * sc, 68 * sc, 7 * sc, 0, Math.PI * 2); rctx.fill();
       rctx.fillStyle = "#ffffff";
-      rctx.beginPath(); rctx.arc(96, 68, 3.5, 0, Math.PI * 2); rctx.fill();
+      rctx.beginPath(); rctx.arc(96 * sc, 68 * sc, 3.5 * sc, 0, Math.PI * 2); rctx.fill();
     } else if (layout === 2) {
       // Back-to-Back Twin
       drawPart(cB, 102, 80, 94, 0.42, true);
       drawPart(cA, 58, 80, 98, -0.42, false);
       rctx.fillStyle = "#5ce1e6";
-      rctx.beginPath(); rctx.arc(80, 82, 10, 0, Math.PI * 2); rctx.fill();
+      rctx.beginPath(); rctx.arc(80 * sc, 82 * sc, 10 * sc, 0, Math.PI * 2); rctx.fill();
       rctx.fillStyle = "#120d1d";
-      rctx.beginPath(); rctx.arc(80, 82, 4, 0, Math.PI * 2); rctx.fill();
+      rctx.beginPath(); rctx.arc(80 * sc, 82 * sc, 4 * sc, 0, Math.PI * 2); rctx.fill();
     } else if (layout === 3) {
       // Over-Under Cannon
       drawPart(cA, 78, 100, 108, -0.05, false);
       drawPart(cB, 86, 54, 88, 0.08, false);
       rctx.fillStyle = "#ff9f43";
-      rctx.fillRect(62, 70, 36, 9);
+      rctx.fillRect(62 * sc, 70 * sc, 36 * sc, 9 * sc);
       rctx.fillStyle = "#fff3a1";
-      rctx.fillRect(64, 72, 32, 3);
+      rctx.fillRect(64 * sc, 72 * sc, 32 * sc, 3 * sc);
     } else {
       // Apex Chimera Core
       rctx.strokeStyle = gen >= 2 ? "#ff79c6" : "#5ce1e6";
-      rctx.lineWidth = 6;
-      rctx.beginPath(); rctx.arc(80, 80, 50, 0, Math.PI * 2); rctx.stroke();
+      rctx.lineWidth = 6 * sc;
+      rctx.beginPath(); rctx.arc(80 * sc, 80 * sc, 50 * sc, 0, Math.PI * 2); rctx.stroke();
       drawPart(cB, 46, 58, 66, -0.35, false);
       drawPart(cB, 114, 58, 66, 0.35, true);
       drawPart(cA, 80, 90, 106, 0, false);
@@ -547,7 +593,7 @@ const FusionRenderer = (function () {
     out.width = dim;
     out.height = dim;
     const octx = out.getContext("2d");
-    const offsets = [[-3,0],[3,0],[0,-3],[0,3],[-2,-2],[2,-2],[-2,2],[2,2]];
+    const offsets = [[-4.5,0],[4.5,0],[0,-4.5],[0,4.5],[-3.2,-3.2],[3.2,-3.2],[-3.2,3.2],[3.2,3.2]];
     for (let i = 0; i < offsets.length; i++) {
       octx.drawImage(sil, offsets[i][0], offsets[i][1]);
     }
@@ -556,16 +602,22 @@ const FusionRenderer = (function () {
     // Compact F1 / F2 crest in top-left corner (avoids bottom-right inspect-cue overlap)
     const badgeColor = gen >= 2 ? "#ff79c6" : "#5ce1e6";
     octx.fillStyle = OUTLINE_COLOR;
-    octx.fillRect(6, 6, 40, 26);
+    octx.fillRect(6 * sc, 6 * sc, 40 * sc, 26 * sc);
     octx.fillStyle = badgeColor;
-    octx.fillRect(9, 9, 34, 20);
+    octx.fillRect(9 * sc, 9 * sc, 34 * sc, 20 * sc);
     octx.fillStyle = OUTLINE_COLOR;
-    octx.font = "900 16px sans-serif";
+    octx.font = "900 " + Math.round(16 * sc) + "px sans-serif";
     octx.textAlign = "center";
     octx.textBaseline = "middle";
-    octx.fillText("F" + gen, 26, 20);
+    octx.fillText("F" + gen, 26 * sc, 20 * sc);
 
-    return lruPut(hybridCanvasCache, hybridCanvasOrder, 24, cKey, out);
+    // Only cache once parent HD images are loaded so we never freeze a 24x24 pixel fallback
+    const pAReady = !pA.key || !hasHDArt(pA.key) || !!getHDImage(pA.key);
+    const pBReady = !pB.key || !hasHDArt(pB.key) || !!getHDImage(pB.key);
+    if (pAReady && pBReady) {
+      return lruPut(hybridCanvasCache, hybridCanvasOrder, 24, cKey, out);
+    }
+    return out;
   }
 
   // Eagerly preload embedded HD weapon data URIs; for external WebP builds (dist/), only preload starter pairs so 200-2,000+ weapons lazy-load on demand
@@ -1621,9 +1673,22 @@ const FusionRenderer = (function () {
         : mId === "cosmic" ? "#9b5de5"
         : mId === "disco" ? "#ff79c6"
         : (weapon.mutation.color || "#a8f9ff");
-      ctx.globalAlpha = 0.16 + Math.sin(t * 0.08) * 0.05;
-      drawPixel(ctx, dx, dy, u, 4, 4, 16, 16, haloColor);
-      ctx.globalAlpha = 1;
+      if (hdImg) {
+        ctx.save();
+        ctx.globalAlpha = 0.24 + Math.sin(t * 0.08) * 0.06;
+        const hGrad = ctx.createRadialGradient(dx + s / 2, dy + s / 2, s * 0.08, dx + s / 2, dy + s / 2, s * 0.48);
+        hGrad.addColorStop(0, haloColor);
+        hGrad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = hGrad;
+        ctx.beginPath();
+        ctx.arc(dx + s / 2, dy + s / 2, s * 0.48, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.globalAlpha = 0.16 + Math.sin(t * 0.08) * 0.05;
+        drawPixel(ctx, dx, dy, u, 4, 4, 16, 16, haloColor);
+        ctx.globalAlpha = 1;
+      }
     }
 
     // Crisp HD Cartoon weapon PNG (high-quality smooth scaling) or 24x24 retro fallback sprite
@@ -1707,7 +1772,9 @@ const FusionRenderer = (function () {
     let contraptionReady = false;
     if (isHDContraption) {
       const pair = parsePairIds(weapon.key);
-      contraptionReady = !!(pair && SpriteEngine.getHDItemImage(pair[0]) && SpriteEngine.getHDItemImage(pair[1]));
+      const r0 = !pair[0] || !SpriteEngine.hasHDItem(pair[0]) || !!SpriteEngine.getHDItemImage(pair[0]);
+      const r1 = !pair[1] || !SpriteEngine.hasHDItem(pair[1]) || !!SpriteEngine.getHDItemImage(pair[1]);
+      contraptionReady = !!(pair && r0 && r1);
     }
     const isHD = isHybrid || isBespokeHD || contraptionReady;
     const mutId = (weapon.mutation && weapon.mutation.id) ? weapon.mutation.id : "none";
@@ -1824,6 +1891,8 @@ const FusionRenderer = (function () {
     getBaseWeaponCanvas: getBaseWeaponCanvas,
     drawAnimatedWeapon: drawAnimatedWeapon,
     getWeaponSnapshotURL: getWeaponSnapshotURL,
+    preloadWeapon: preloadWeapon,
+    invalidateItemCaches: invalidateItemCaches,
     clearCaches: clearCaches
   };
 })();

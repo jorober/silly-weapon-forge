@@ -15,7 +15,19 @@ const BattleSystem = (() => {
     return SHIELD_COST;
   }
   const MAX_SHIELDS = 3;
+  const MAX_PARRY_STOCK = 6;
+  const MAX_COUNTER_STOCK = 4;
   const REROLL_COST = 20;
+
+  function getParryCost(maxUnlockedTier) {
+    const t = Math.max(1, Math.min(5, Math.floor(maxUnlockedTier || 1)));
+    return [0, 14, 30, 60, 115, 200][t] || 14;
+  }
+
+  function getCounterCost(maxUnlockedTier) {
+    const t = Math.max(1, Math.min(5, Math.floor(maxUnlockedTier || 1)));
+    return [0, 20, 44, 90, 170, 290][t] || 20;
+  }
 
   const TYPE_RING_ORDER = (typeof TypeSystem !== "undefined") ? TypeSystem.TYPE_ORDER : ["WATER", "FIRE", "ELECTRIC", "METAL", "WOOD", "NEUTRAL"];
   let matchupObserver = null;
@@ -33,34 +45,34 @@ const BattleSystem = (() => {
   const RIVAL_TIERS = [
     { id: "rookie", label: "ROOKIE", cls: "tier-rookie", powerMult: 0.78, prizeMult: 0.80, tierOffset: 0, hpMult: 0.85 },
     { id: "contender", label: "CONTENDER", cls: "tier-contender", powerMult: 0.98, prizeMult: 1.15, tierOffset: 0, hpMult: 1.00 },
-    { id: "highroller", label: "HIGH-ROLLER", cls: "tier-highroller", powerMult: 1.28, prizeMult: 1.75, tierOffset: 1, hpMult: 1.18 },
+    { id: "highroller", label: "VETERAN", cls: "tier-highroller", powerMult: 1.28, prizeMult: 1.75, tierOffset: 1, hpMult: 1.18 },
     { id: "boss", label: "ARENA BOSS", cls: "tier-boss", powerMult: 1.60, prizeMult: 2.65, tierOffset: 1, hpMult: 1.40 }
   ];
 
   // 4 Tier Gateway Bosses (★0 wager, NO weapon shatter, unlock next tier + signature mutation!)
   const TIER_GATE_BOSSES = [
     {
-      id: "gate_t2", unlocksTier: 2, unlocksMutation: "slime",
+      id: "gate_t2", unlocksTier: 2, unlocksMutation: "slime", reqStars: 3,
       customerId: "principal", name: "Principal Strict",
-      signaturePair: ["bat", "pen"], powerMult: 1.08, hpMult: 1.15, basePrize: 55,
+      signaturePair: ["bat", "pen"], powerMult: 1.08, hpMult: 1.15, basePrize: 40,
       taunt: "Detention! Defeat my Slime-soaked baton to earn Tier 2!"
     },
     {
-      id: "gate_t3", unlocksTier: 3, unlocksMutation: "inferno",
+      id: "gate_t3", unlocksTier: 3, unlocksMutation: "inferno", reqStars: 8,
       customerId: "pirate", name: "Capt. Crunchbeard",
-      signaturePair: ["pan", "toaster"], powerMult: 1.14, hpMult: 1.22, basePrize: 120,
+      signaturePair: ["pan", "toaster"], powerMult: 1.14, hpMult: 1.22, basePrize: 85,
       taunt: "Yarr! Survive me Blazing Skillet for the Tier 3 pass!"
     },
     {
-      id: "gate_t4", unlocksTier: 4, unlocksMutation: "void",
+      id: "gate_t4", unlocksTier: 4, unlocksMutation: "void", reqStars: 15,
       customerId: "alien", name: "Zorp from Mars",
-      signaturePair: ["discoball", "firework"], powerMult: 1.18, hpMult: 1.28, basePrize: 260,
+      signaturePair: ["discoball", "firework"], powerMult: 1.18, hpMult: 1.28, basePrize: 185,
       taunt: "EARTHLING! Beat my Shadow Void relic for Tier 4 Lab access!"
     },
     {
-      id: "gate_t5", unlocksTier: 5, unlocksMutation: "cosmic",
+      id: "gate_t5", unlocksTier: 5, unlocksMutation: "cosmic", reqStars: 24,
       customerId: "knight", name: "Sir Clank Supreme",
-      signaturePair: ["jetpack", "robotarm"], powerMult: 1.22, hpMult: 1.35, basePrize: 550,
+      signaturePair: ["jetpack", "robotarm"], powerMult: 1.22, hpMult: 1.35, basePrize: 380,
       taunt: "None enter the Chaos Vault without parrying my Cosmic Nova!"
     }
   ];
@@ -70,24 +82,24 @@ const BattleSystem = (() => {
     {
       id: "roam_frost", reqTier: 2, unlocksMutation: "frost",
       customerId: "scientist", name: "Dr. Fizz",
-      signaturePair: ["gardenhose", "pan"], powerMult: 1.18, hpMult: 1.18, basePrize: 95,
+      signaturePair: ["gardenhose", "pan"], powerMult: 1.18, hpMult: 1.18, basePrize: 65,
       taunt: "Hold still — testing my sub-zero Frostbite hypothesis!"
     },
     {
       id: "roam_volt", reqTier: 3, unlocksMutation: "volt",
       customerId: "dj", name: "DJ Sparkles",
-      signaturePair: ["discoball", "megaphone"], powerMult: 1.24, hpMult: 1.22, basePrize: 195,
+      signaturePair: ["discoball", "megaphone"], powerMult: 1.24, hpMult: 1.22, basePrize: 135,
       taunt: "Feel the Volt-Zap bass drop! Parry this if you can!"
     },
     {
       id: "roam_disco", reqTier: 4, unlocksMutation: "disco",
       customerId: "collector", name: "Collector Carl",
-      signaturePair: ["confetticannon", "discoball"], powerMult: 1.28, hpMult: 1.26, basePrize: 410,
+      signaturePair: ["confetticannon", "discoball"], powerMult: 1.28, hpMult: 1.26, basePrize: 280,
       taunt: "Mint-condition Rainbow Disco! Winner takes the secret!"
     }
   ];
 
-  const BASE_PRIZES_BY_TIER = [0, 24, 65, 145, 320, 720];
+  const BASE_PRIZES_BY_TIER = [0, 16, 42, 92, 195, 420];
 
   const RIVAL_TAUNTS = {
     knight: ["En garde! Hope thy duct tape holds!", "Prepare to taste backyard chivalry!"],
@@ -170,6 +182,8 @@ const BattleSystem = (() => {
     if (weapon.veteranRank > 0) rating = Math.round(rating * (1 + weapon.veteranRank * 0.04));
     // REQ-BATTLE-03: trimmed passive bonus so active expendable bursts are the star!
     if (weapon.mutation && !weapon.mutationDepleted) rating = Math.round(rating * 1.08);
+    // Physical trait combat perk: COSMIC +6% combat power
+    if (Array.isArray(weapon.traits) && weapon.traits.indexOf("COSMIC") !== -1) rating = Math.round(rating * 1.06);
     return Math.max(24, rating);
   }
 
@@ -193,11 +207,11 @@ const BattleSystem = (() => {
   function getStreakChallenge(wins) {
     const w = Math.max(0, Math.floor(wins || 0));
     if (w === 0) return { wins: 0, rivalBoost: 1.00, greenWidth: 0.30, goldWidth: 0.11, barSpeed: 1.00, resaleMult: 1.00, prizeMult: 1.00, label: "" };
-    if (w === 1) return { wins: 1, rivalBoost: 1.12, greenWidth: 0.24, goldWidth: 0.085, barSpeed: 1.16, resaleMult: 1.25, prizeMult: 1.20, label: "1 WIN" };
-    if (w === 2) return { wins: 2, rivalBoost: 1.26, greenWidth: 0.19, goldWidth: 0.068, barSpeed: 1.32, resaleMult: 1.50, prizeMult: 1.40, label: "2 WINS" };
-    if (w === 3) return { wins: 3, rivalBoost: 1.44, greenWidth: 0.14, goldWidth: 0.052, barSpeed: 1.48, resaleMult: 1.75, prizeMult: 1.65, label: "3-WIN CHAMP" };
-    if (w === 4) return { wins: 4, rivalBoost: 1.65, greenWidth: 0.10, goldWidth: 0.038, barSpeed: 1.66, resaleMult: 2.00, prizeMult: 1.95, label: "4-WIN CHAMP" };
-    if (w === 5) return { wins: 5, rivalBoost: 1.90, greenWidth: 0.07, goldWidth: 0.028, barSpeed: 1.85, resaleMult: 2.30, prizeMult: 2.30, label: "5-WIN LEGEND" };
+    if (w === 1) return { wins: 1, rivalBoost: 1.12, greenWidth: 0.24, goldWidth: 0.085, barSpeed: 1.16, resaleMult: 1.15, prizeMult: 1.10, label: "1 WIN" };
+    if (w === 2) return { wins: 2, rivalBoost: 1.26, greenWidth: 0.19, goldWidth: 0.068, barSpeed: 1.32, resaleMult: 1.30, prizeMult: 1.22, label: "2 WINS" };
+    if (w === 3) return { wins: 3, rivalBoost: 1.44, greenWidth: 0.14, goldWidth: 0.052, barSpeed: 1.48, resaleMult: 1.45, prizeMult: 1.35, label: "3-WIN CHAMP" };
+    if (w === 4) return { wins: 4, rivalBoost: 1.65, greenWidth: 0.10, goldWidth: 0.038, barSpeed: 1.66, resaleMult: 1.60, prizeMult: 1.50, label: "4-WIN CHAMP" };
+    if (w === 5) return { wins: 5, rivalBoost: 1.90, greenWidth: 0.07, goldWidth: 0.028, barSpeed: 1.85, resaleMult: 1.75, prizeMult: 1.65, label: "5-WIN LEGEND" };
     const extra = w - 5;
     return {
       wins: w,
@@ -205,8 +219,8 @@ const BattleSystem = (() => {
       greenWidth: Math.max(0.04, +(0.07 - extra * 0.01).toFixed(3)),
       goldWidth: Math.max(0.018, +(0.028 - extra * 0.004).toFixed(3)),
       barSpeed: Math.min(2.45, +(1.85 + extra * 0.18).toFixed(2)),
-      resaleMult: +(2.30 + extra * 0.35).toFixed(2),
-      prizeMult: +(2.30 + extra * 0.40).toFixed(2),
+      resaleMult: Math.min(2.25, +(1.75 + extra * 0.12).toFixed(2)),
+      prizeMult: Math.min(2.15, +(1.65 + extra * 0.12).toFixed(2)),
       label: w + "-WIN MYTH!"
     };
   }
@@ -274,6 +288,82 @@ const BattleSystem = (() => {
     };
   }
 
+  function computeWagerSpec(playerWeapon, rival, playerCoins, wagerMode) {
+    const tierCap = Math.max(1, Math.min(5, (rival && rival.tierCap) || 1));
+    const tierRef = BASE_PRIZES_BY_TIER[tierCap] || 16;
+    const coins = Math.max(0, Math.floor(playerCoins || 0));
+    const pType = playerWeapon ? getWeaponBattleType(playerWeapon) : "NEUTRAL";
+    const rType = (rival && (rival.battleType || getWeaponBattleType(rival.weapon))) || "NEUTRAL";
+    const pMatch = (playerWeapon && typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
+      ? TypeSystem.getWeaponAttackMatchup(playerWeapon, rType)
+      : getTypeMatchup(pType, rType);
+    const rMatch = getTypeMatchup(rType, pType);
+    const streak = getStreakChallenge(playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0);
+    const pRaw = playerWeapon ? getWeaponCombatPower(playerWeapon) : 30;
+    const unscaledRivalPower = Math.max(24, Math.round(((rival && rival.power) || 36) * (rival && rival.isGateBoss ? 1.0 : streak.rivalBoost)));
+    const pEff = pRaw * pMatch.mult;
+    const rEff = unscaledRivalPower * rMatch.mult;
+    const ratio = pEff / Math.max(1, rEff);
+    const isAnti = !!(playerWeapon && playerWeapon.isAntiSynergy);
+
+    let band = "even";
+    let bandLabel = "EVEN";
+    let prizeScale = 1.00;
+    let wagerMult = 1.00;
+    let maxWagerMult = 1.25;
+    if (ratio >= 1.35) {
+      band = "overkill"; bandLabel = "OVERKILL"; prizeScale = 0.35; wagerMult = 0.25; maxWagerMult = 0.50;
+    } else if (ratio >= 1.10) {
+      band = "favored"; bandLabel = "FAVORED"; prizeScale = 0.70; wagerMult = 0.55; maxWagerMult = 0.85;
+    } else if (ratio >= 0.90) {
+      band = "even"; bandLabel = "EVEN"; prizeScale = 1.00; wagerMult = 1.00; maxWagerMult = 1.25;
+    } else if (ratio >= 0.72) {
+      band = "underdog"; bandLabel = "UNDERDOG"; prizeScale = 1.35; wagerMult = 1.75; maxWagerMult = 1.80;
+    } else {
+      band = "longshot"; bandLabel = "LONGSHOT"; prizeScale = 1.65; wagerMult = isAnti ? 1.50 : 2.50; maxWagerMult = 2.20;
+    }
+
+    const isGate = !!(rival && rival.isGateBoss);
+    const isRookie = !!(rival && rival.tierId === "rookie");
+    const rawMin = Math.max(4, Math.round(tierRef * 0.25));
+    let maxWager = Math.max(10, Math.round(tierRef * maxWagerMult));
+    if (isGate) maxWager = Math.max(maxWager, Math.round(tierRef * 1.5));
+    const minWager = isGate ? 0 : (isRookie ? Math.min(coins, rawMin) : Math.min(maxWager, rawMin));
+    maxWager = Math.max(minWager, maxWager);
+
+    const modeKey = (wagerMode === "mid" || wagerMode === "high" || wagerMode === "max") ? wagerMode : "low";
+    const amounts = {
+      low: minWager,
+      mid: Math.round(minWager + (maxWager - minWager) * 0.35),
+      high: Math.round(minWager + (maxWager - minWager) * 0.70),
+      max: maxWager
+    };
+    const wagerAmount = amounts[modeKey];
+    const scaledBaseReward = Math.max(4, Math.round(((rival && rival.basePrize) || tierRef) * (isGate ? 1.0 : streak.prizeMult) * prizeScale));
+    const wagerProfitCap = Math.round(tierRef * 6.5);
+    const wagerProfit = wagerAmount > 0 ? Math.min(wagerProfitCap, Math.round(wagerAmount * wagerMult)) : 0;
+
+    return {
+      ratio: ratio,
+      band: band,
+      bandLabel: bandLabel,
+      tierRef: tierRef,
+      prizeScale: prizeScale,
+      wagerMult: wagerMult,
+      minWager: minWager,
+      maxWager: maxWager,
+      mode: modeKey,
+      amounts: amounts,
+      wagerAmount: wagerAmount,
+      scaledBaseReward: scaledBaseReward,
+      wagerProfit: wagerProfit,
+      totalWinGain: scaledBaseReward + wagerProfit,
+      affordable: coins >= wagerAmount,
+      isGateBoss: isGate,
+      isRookie: isRookie
+    };
+  }
+
   function pickRivalWeapon(targetTier, preferredType, usedKeys, opts) {
     const o = opts || {};
     if (o.signaturePair && o.signaturePair.length >= 2) {
@@ -286,8 +376,11 @@ const BattleSystem = (() => {
 
     // REQ-BATTLE-06: Regular rivals wield non-Star procedural contraptions showcasing upgraded HD items!
     if (o.proceduralOnly) {
-      const pool = ITEMS.filter(it => it.tier <= Math.max(1, targetTier));
-      const tierExact = ITEMS.filter(it => it.tier === Math.max(1, targetTier));
+      const hasHdFn = typeof SpriteEngine !== "undefined" && SpriteEngine.hasHDItem;
+      const allTierPool = ITEMS.filter(it => it.tier <= Math.max(1, targetTier));
+      const hdPool = hasHdFn ? allTierPool.filter(it => SpriteEngine.hasHDItem(it.id)) : allTierPool;
+      const pool = hdPool.length >= 4 ? hdPool : allTierPool;
+      const tierExact = pool.filter(it => it.tier === Math.max(1, targetTier));
       let fallback = null;
       for (let attempt = 0; attempt < 40; attempt++) {
         const a = (tierExact.length && Math.random() < 0.72)
@@ -361,12 +454,13 @@ const BattleSystem = (() => {
     return {
       id: spec.id,
       tierId: isGateBoss ? "gateboss" : "boss",
-      tierLabel: isGateBoss ? ("TIER " + spec.unlocksTier + " GATE BOSS") : "MUTATION BOSS",
+      tierLabel: isGateBoss ? ("T" + spec.unlocksTier + " GATE BOSS") : "MUTATION BOSS",
       tierCls: isGateBoss ? "tier-gate" : "tier-boss",
       isGateBoss: !!isGateBoss,
       isRoamingBoss: !isGateBoss,
       unlocksTier: isGateBoss ? spec.unlocksTier : 0,
       unlocksMutation: spec.unlocksMutation || null,
+      reqStars: isGateBoss ? (spec.reqStars || 0) : 0,
       noShatter: !!isGateBoss,
       customerId: spec.customerId,
       name: spec.name,
@@ -446,6 +540,9 @@ const BattleSystem = (() => {
       : null;
     if (gateSpec) {
       rivals.push(buildSpecialBoss(gateSpec, tierCap, true, usedKeys));
+      for (let ci = custPool.length - 1; ci >= 0; ci--) {
+        if (custPool[ci].id === gateSpec.customerId && custPool.length > 4) custPool.splice(ci, 1);
+      }
     }
 
     // 2. Standard procedural rivals (non-Star contraptions!)
@@ -543,18 +640,208 @@ const BattleSystem = (() => {
       });
     }
 
+    // Sort ascending so Tier Gate Boss is ALWAYS the bottom capstone!
+    function rivalSortWeight(rv) {
+      if (rv.isGateBoss) return 99;
+      if (rv.tierId === "boss" && !rv.isRoamingBoss) return 90;
+      if (rv.isRoamingBoss) return 50;
+      if (rv.isThemedRival) return 40;
+      if (rv.tierId === "highroller") return 30;
+      if (rv.tierId === "contender") return 20;
+      return 10;
+    }
+    rivals.sort((a, b) => rivalSortWeight(a) - rivalSortWeight(b));
     return rivals;
   }
 
   /* ==========================================================================
      INTERACTIVE WAIT-ATB CLASH ARENA (QTE Dodge/Parry + Permanent Mut Burn)
      ========================================================================== */
-  const CW = 320;
-  const CH = 170;
+  const CW = 360;
+  const CH = 220;
+  const PARRY_W = 220;
+  const PARRY_H = 220;
+  const COUNTER_W = 260;
+  const COUNTER_H = 196;
+  const COUNTER_FREQS = [330, 392, 440, 523.25, 587.33, 659.25];
   let active = false;
+  let paused = false;
   let rafId = null;
   let keyHandler = null;
+  let minigameBindings = null;
   let session = null;
+
+  function getParryNodePos(idx) {
+    const r = Math.floor(idx / 3);
+    const c = idx % 3;
+    return { x: 38 + c * 72, y: 38 + r * 72, id: idx };
+  }
+
+  function areKingNeighbors(a, b) {
+    if (a === b || a < 0 || b < 0 || a > 8 || b > 8) return false;
+    const ra = Math.floor(a / 3), ca = a % 3;
+    const rb = Math.floor(b / 3), cb = b % 3;
+    return Math.abs(ra - rb) <= 1 && Math.abs(ca - cb) <= 1;
+  }
+
+  function generateParryPattern(len) {
+    const targetLen = Math.max(3, Math.min(7, len || 4));
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const path = [Math.floor(Math.random() * 9)];
+      const used = {};
+      used[path[0]] = true;
+      while (path.length < targetLen) {
+        const cur = path[path.length - 1];
+        const nexts = [];
+        for (let n = 0; n < 9; n++) {
+          if (!used[n] && areKingNeighbors(cur, n)) nexts.push(n);
+        }
+        if (!nexts.length) break;
+        const pick = nexts[Math.floor(Math.random() * nexts.length)];
+        path.push(pick);
+        used[pick] = true;
+      }
+      if (path.length === targetLen) return path;
+    }
+    return [0, 1, 4, 5].slice(0, targetLen);
+  }
+
+  function generateCounterSequence(len) {
+    const targetLen = Math.max(3, Math.min(6, len || 3));
+    const pads = [];
+    let guard = 0;
+    while (pads.length < targetLen && guard < 400) {
+      guard++;
+      const x = 38 + Math.random() * (COUNTER_W - 76);
+      const y = 42 + Math.random() * (COUNTER_H - 78);
+      let ok = true;
+      for (let i = 0; i < pads.length; i++) {
+        const dx = pads[i].x - x;
+        const dy = pads[i].y - y;
+        if (Math.hypot(dx, dy) < 58) { ok = false; break; }
+      }
+      if (ok) pads.push({ id: pads.length, x: Math.round(x), y: Math.round(y), freq: COUNTER_FREQS[pads.length % COUNTER_FREQS.length] });
+    }
+    // Deterministic fallback grid if random packing failed
+    if (pads.length < targetLen) {
+      pads.length = 0;
+      const fallbackPts = [[52, 58], [130, 58], [208, 58], [68, 138], [130, 138], [192, 138]];
+      for (let i = 0; i < targetLen; i++) {
+        pads.push({ id: i, x: fallbackPts[i][0], y: fallbackPts[i][1], freq: COUNTER_FREQS[i % COUNTER_FREQS.length] });
+      }
+    }
+    const intervals = [0.38, 0.46, 0.54, 0.64];
+    const cueTimes = [];
+    let t = 0.28;
+    for (let i = 0; i < targetLen; i++) {
+      cueTimes.push(+t.toFixed(3));
+      if (i < targetLen - 1) {
+        t += intervals[Math.floor(Math.random() * intervals.length)];
+      }
+    }
+    return {
+      pads: pads,
+      cueTimes: cueTimes,
+      watchDur: +(t + 0.36).toFixed(3),
+      replayDur: +(t - 0.28 + 0.55).toFixed(3)
+    };
+  }
+
+  function distPointToSeg(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq <= 0.0001) return Math.hypot(px - x1, py - y1);
+    const u = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+    return Math.hypot(px - (x1 + u * dx), py - (y1 + u * dy));
+  }
+
+  function getParryPatternLength() {
+    if (!session) return 4;
+    const rv = session.rival;
+    const isBoss = !!(rv.isGateBoss || rv.isRoamingBoss || rv.tierId === "boss");
+    const enraged = isBoss && (session.rivalHp / Math.max(1, session.rivalMaxHp) <= 0.50);
+    const highStreak = (session.playerWeapon && (session.playerWeapon.wins || 0) >= 3);
+    if (enraged || (isBoss && highStreak)) return 7;
+    if (isBoss || rv.tierId === "highroller" || rv.isThemedRival) return 6;
+    if (rv.tierId === "contender") return 5;
+    return 4;
+  }
+
+  function getCounterPatternLength() {
+    if (!session) return 3;
+    const rv = session.rival;
+    const isBoss = !!(rv.isGateBoss || rv.isRoamingBoss || rv.tierId === "boss");
+    const enraged = isBoss && (session.rivalHp / Math.max(1, session.rivalMaxHp) <= 0.50);
+    const highStreak = (session.playerWeapon && (session.playerWeapon.wins || 0) >= 3);
+    if (enraged || (isBoss && highStreak)) return 6;
+    if (isBoss || rv.tierId === "highroller" || rv.isThemedRival) return 5;
+    if (rv.tierId === "contender") return 4;
+    return 3;
+  }
+
+  function getCurrentStock(kind) {
+    if (!session) return 0;
+    if (typeof session.getStock === "function") {
+      try {
+        const s = session.getStock();
+        return kind === "parry" ? (s.parry || 0) : (s.counter || 0);
+      } catch (_) {}
+    }
+    return kind === "parry" ? (session.localParryStock || 0) : (session.localCounterStock || 0);
+  }
+
+  function setPaused(flag) {
+    paused = !!flag;
+    if (!paused && session) session.lastTs = 0;
+  }
+
+  function debugGetMinigameState() {
+    if (!session) return null;
+    const mg = session.minigame;
+    if (!mg) {
+      return {
+        phase: session.phase,
+        paused: paused,
+        playerHp: session.playerHp,
+        rivalHp: session.rivalHp,
+        parryUsesLeft: session.parryUsesLeft,
+        counterUsesLeft: session.counterUsesLeft
+      };
+    }
+    return {
+      phase: session.phase,
+      paused: paused,
+      kind: mg.kind,
+      phaseTime: session.phaseTime,
+      target: mg.target ? mg.target.slice() : null,
+      playerPath: mg.playerPath ? mg.playerPath.slice() : null,
+      nodes: mg.kind === "parry" ? [0, 1, 2, 3, 4, 5, 6, 7, 8].map(getParryNodePos) : null,
+      pads: mg.pads ? mg.pads.map(p => ({ id: p.id, x: p.x, y: p.y })) : null,
+      cueTimes: mg.cueTimes ? mg.cueTimes.slice() : null,
+      leadInDur: mg.leadInDur || 0,
+      tapIndex: mg.tapIndex || 0,
+      inputDur: mg.inputDur || 0,
+      watchDur: mg.watchDur || 0,
+      logicalW: mg.kind === "counter" ? COUNTER_W : PARRY_W,
+      logicalH: mg.kind === "counter" ? COUNTER_H : PARRY_H
+    };
+  }
+
+  function syncHiDPICanvas(canvas, ctx, logicalW, logicalH) {
+    if (!canvas || !ctx) return 1;
+    const dpr = Math.min(3, Math.max(1, (typeof window !== "undefined" && window.devicePixelRatio) ? window.devicePixelRatio : 1));
+    const cssW = canvas.clientWidth || logicalW;
+    const scale = Math.min(3.5, Math.max(dpr, (cssW * dpr) / logicalW));
+    const bw = Math.round(logicalW * scale);
+    const bh = Math.round(logicalH * scale);
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    ctx.setTransform(bw / logicalW, 0, 0, bh / logicalH, 0, 0);
+    return scale;
+  }
 
   function setCritZones(center, greenWidth, goldWidth) {
     const greenEl = document.getElementById("critGreenZone");
@@ -687,9 +974,11 @@ const BattleSystem = (() => {
   function showActionDeck(mode) {
     const critSec = document.getElementById("critBarSection");
     const qteDeck = document.getElementById("qteDeck");
+    const mgDeck = document.getElementById("minigameDeck");
     const resBox = document.getElementById("battleResultBox");
     if (critSec) critSec.style.display = mode === "crit" ? "flex" : "none";
     if (qteDeck) qteDeck.style.display = mode === "qte" ? "flex" : "none";
+    if (mgDeck) mgDeck.style.display = mode === "minigame" ? "flex" : "none";
     if (resBox) resBox.style.display = mode === "result" ? "flex" : "none";
   }
 
@@ -712,7 +1001,8 @@ const BattleSystem = (() => {
     if (!session) return { grade: "GOOD", mult: 1.0, color: "#6ee787", label: "HIT!" };
     const cw = session.activeCritWindow || getCurrentCritWindow();
     const dist = Math.abs(session.markerPos - session.zoneCenter);
-    if (dist <= cw.goldWidth / 2) return { grade: "CRIT", mult: 1.60, color: "#ffd447", label: "PERFECT CRIT!" };
+    const hasBouncy = session.playerWeapon && Array.isArray(session.playerWeapon.traits) && session.playerWeapon.traits.indexOf("BOUNCY") !== -1;
+    if (dist <= cw.goldWidth / 2) return { grade: "CRIT", mult: hasBouncy ? 1.70 : 1.60, color: "#ffd447", label: hasBouncy ? "BOUNCY CRIT!" : "PERFECT CRIT!" };
     if (dist <= cw.greenWidth / 2) return { grade: "GOOD", mult: 1.10, color: "#6ee787", label: "GOOD HIT!" };
     return { grade: "MISS", mult: 0.65, color: "#b0a4d4", label: "GLANCING..." };
   }
@@ -723,10 +1013,15 @@ const BattleSystem = (() => {
       fighterUid: session.playerWeapon.uid,
       rival: session.rival,
       wagerEscrowed: session.wager,
+      wagerBand: session.wagerSpec ? session.wagerSpec.band : "even",
+      wagerProfit: session.wagerSpec ? session.wagerSpec.wagerProfit : 0,
+      scaledBaseReward: session.wagerSpec ? session.wagerSpec.scaledBaseReward : 0,
       playerHp: Math.max(1, Math.round(session.playerHp)),
       rivalHp: Math.max(1, Math.round(session.rivalHp)),
       playerGauge: Math.round(session.playerGauge),
       rivalGauge: Math.round(session.rivalGauge),
+      parryUsesLeft: session.parryUsesLeft || 0,
+      counterUsesLeft: session.counterUsesLeft || 0,
       bossMutUsed: !!session.bossMutUsed,
       discoBonusActive: !!session.discoBonusActive,
       startedAt: session.startedAt || Date.now()
@@ -757,8 +1052,8 @@ const BattleSystem = (() => {
     const cw = session.activeCritWindow;
     const band = (typeof TypeSystem !== "undefined" ? TypeSystem.precisionBand(cw.precision).label : "STD");
     const hintEl = document.getElementById("critWindowHint");
-    if (hintEl) hintEl.textContent = "PREC " + cw.precision + " (" + band + ") • GOLD 1.6x CRIT • SPD " + cw.barSpeed.toFixed(2) + "x";
-    setBattleLog("Your turn! Tap STRIKE!" + (session.playerMutCharges > 0 ? " Or burn your Mutation!" : ""));
+    if (hintEl) hintEl.textContent = "GOLD CRIT · GREEN HIT";
+    setBattleLog("Your turn — tap STRIKE" + (session.playerMutCharges > 0 ? " or Mutation" : ""));
   }
 
   function enterCombatCharge() {
@@ -776,6 +1071,31 @@ const BattleSystem = (() => {
     updateMutButtonUI();
   }
 
+  function updateDefenseDeckButtons(enabled) {
+    const bBtn = document.getElementById("qteBraceBtn");
+    const pBtn = document.getElementById("qteParryBtn");
+    const cBtn = document.getElementById("qteCounterBtn");
+    const pStock = getCurrentStock("parry");
+    const cStock = getCurrentStock("counter");
+    const pLeft = session ? Math.max(0, session.parryUsesLeft || 0) : 0;
+    const cLeft = session ? Math.max(0, session.counterUsesLeft || 0) : 0;
+
+    if (bBtn) {
+      bBtn.disabled = !enabled;
+      bBtn.innerHTML = '<span>BRACE</span><small>FREE &middot; -12%</small>';
+    }
+    if (pBtn) {
+      const ok = enabled && pLeft > 0 && pStock > 0;
+      pBtn.disabled = !ok;
+      pBtn.innerHTML = '<span>PARRY</span><small>' + (pStock <= 0 ? 'NO STOCK' : (pLeft + ' LEFT &middot; ' + pStock + ' STK')) + '</small>';
+    }
+    if (cBtn) {
+      const ok = enabled && cLeft > 0 && cStock > 0;
+      cBtn.disabled = !ok;
+      cBtn.innerHTML = '<span>COUNTER</span><small>' + (cStock <= 0 ? 'NO STOCK' : (cLeft + ' LEFT &middot; ' + cStock + ' STK')) + '</small>';
+    }
+  }
+
   function enterRivalTelegraph() {
     if (!session) return;
     const rMut = session.rival.weapon && session.rival.weapon.mutation;
@@ -784,24 +1104,474 @@ const BattleSystem = (() => {
     session.phaseTime = 0;
     session.qteResolved = false;
     session.qteOutcome = null;
-    session.qteDuration = (typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion())
-      ? 1.05
-      : (session.firstBattle ? 0.95 : 0.80);
+    session.minigame = null;
+    session.qteDuration = (typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion()) ? 2.40 : 1.85;
     if (typeof SFX !== "undefined" && SFX.qteWarn) SFX.qteWarn();
     showActionDeck("qte");
-    const dBtn = document.getElementById("qteDodgeBtn");
-    const pBtn = document.getElementById("qteParryBtn");
-    if (dBtn) dBtn.disabled = true;
-    if (pBtn) pBtn.disabled = true;
+    updateDefenseDeckButtons(false);
     const pt = document.getElementById("qtePromptText");
     if (pt) {
       pt.textContent = session.pendingBossMut
-        ? ("BOSS BURST: " + rMut.name.toUpperCase() + " INCOMING!!")
-        : (session.rival.name.toUpperCase() + " WINDS UP!");
+        ? ("BOSS BURST: " + rMut.name.toUpperCase())
+        : (session.rival.name.toUpperCase() + " ATTACKS");
     }
     const bar = document.getElementById("qteBarFill");
     if (bar) bar.style.width = "0%";
-    setBattleLog(session.pendingBossMut ? "Watch out! Boss Mutation incoming!" : "Get ready to DODGE or PARRY!");
+    setBattleLog(session.pendingBossMut ? "Boss Mutation incoming — choose defense" : "Choose BRACE, PARRY, or COUNTER");
+  }
+
+  function startParryMinigame() {
+    if (!session) return;
+    const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+    const len = getParryPatternLength();
+    const target = generateParryPattern(len);
+    const watchDur = 0.28 + len * 0.22 + (reduced ? 0.18 : 0);
+    const inputDur = 0.65 + len * 0.28 + (reduced ? 0.35 : 0);
+    session.minigame = {
+      kind: "parry",
+      target: target,
+      playerPath: [],
+      dragging: false,
+      lastPtr: null,
+      watchDur: watchDur,
+      inputDur: inputDur,
+      lastShownIdx: -1,
+      resolved: false,
+      tapCount: 0,
+      draggedMulti: false
+    };
+    session.phase = "PARRY_WATCH";
+    session.phaseTime = 0;
+    const canvas = document.getElementById("minigameCanvas");
+    if (canvas) {
+      canvas.width = PARRY_W;
+      canvas.height = PARRY_H;
+      canvas.style.aspectRatio = PARRY_W + " / " + PARRY_H;
+    }
+    const title = document.getElementById("minigameTitle");
+    const sub = document.getElementById("minigameSub");
+    if (title) title.textContent = "WATCH PATTERN (" + len + " DOTS)";
+    if (sub) sub.textContent = "Remember the swipe order";
+    const fill = document.getElementById("minigameTimerFill");
+    if (fill) fill.style.width = "0%";
+    showActionDeck("minigame");
+    setBattleLog("Memorize the " + len + "-dot Parry pattern");
+    drawMinigameCanvas();
+  }
+
+  function resolveParryMinigame() {
+    if (!session || !session.minigame || session.minigame.resolved) return;
+    const mg = session.minigame;
+    mg.resolved = true;
+    const target = mg.target;
+    const path = mg.playerPath;
+    const n = target.length;
+    let k = 0;
+    for (let i = 0; i < Math.min(n, path.length); i++) {
+      if (path[i] === target[i]) k++;
+    }
+    const w = Math.max(0, path.length - k);
+    const acc = k / Math.max(1, n);
+    const timeLeftRatio = Math.max(0, Math.min(1, (mg.inputDur - session.phaseTime) / Math.max(0.1, mg.inputDur)));
+
+    session.parryResult = { k: k, w: w, n: n, acc: acc, timeLeftRatio: timeLeftRatio };
+    if (k === n && w === 0 && timeLeftRatio >= 0.42) {
+      session.qteOutcome = "PARRY_PERFECT";
+    } else if (k === n && w === 0) {
+      session.qteOutcome = "PARRY_CLEAN";
+    } else if (acc >= 0.50) {
+      session.qteOutcome = "PARRY_PARTIAL";
+    } else {
+      session.qteOutcome = "GUARD_BREAK";
+    }
+    session.qteResolved = true;
+    session.minigame = null;
+    startRivalAnimFromQte();
+  }
+
+  function tryAddParryNode(nodeId, fromDrag) {
+    if (!session || session.phase !== "PARRY_SWIPE" || !session.minigame || session.minigame.resolved) return;
+    const mg = session.minigame;
+    if (mg.playerPath.indexOf(nodeId) !== -1) return;
+    mg.playerPath.push(nodeId);
+    if (fromDrag && mg.playerPath.length >= 2) mg.draggedMulti = true;
+    if (typeof SFX !== "undefined" && SFX.parryNode) SFX.parryNode(mg.playerPath.length - 1);
+    if (mg.playerPath.length >= mg.target.length) {
+      resolveParryMinigame();
+    }
+  }
+
+  function startCounterMinigame() {
+    if (!session) return;
+    const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+    const len = getCounterPatternLength();
+    const seq = generateCounterSequence(len);
+    const leadInDur = reduced ? 0.58 : 0.45;
+    session.minigame = {
+      kind: "counter",
+      pads: seq.pads,
+      cueTimes: seq.cueTimes,
+      watchDur: seq.watchDur + (reduced ? 0.20 : 0),
+      leadInDur: leadInDur,
+      inputDur: seq.replayDur + leadInDur + 0.35 + (reduced ? 0.35 : 0),
+      lastCuedIdx: -1,
+      tapIndex: 0,
+      tapScores: [],
+      tapFeedback: [],
+      seqHits: 0,
+      tightHits: 0,
+      marvHits: 0,
+      resolved: false
+    };
+    session.phase = "COUNTER_WATCH";
+    session.phaseTime = 0;
+    const canvas = document.getElementById("minigameCanvas");
+    if (canvas) {
+      canvas.width = COUNTER_W;
+      canvas.height = COUNTER_H;
+      canvas.style.aspectRatio = COUNTER_W + " / " + COUNTER_H;
+    }
+    const title = document.getElementById("minigameTitle");
+    const sub = document.getElementById("minigameSub");
+    if (title) title.textContent = "LISTEN & WATCH (" + len + " TAPS)";
+    if (sub) sub.textContent = "Copy the rhythm and order";
+    const fill = document.getElementById("minigameTimerFill");
+    if (fill) fill.style.width = "0%";
+    showActionDeck("minigame");
+    setBattleLog("Memorize the " + len + "-beat Counter rhythm");
+    drawMinigameCanvas();
+  }
+
+  function resolveCounterMinigame() {
+    if (!session || !session.minigame || session.minigame.resolved) return;
+    const mg = session.minigame;
+    mg.resolved = true;
+    const n = mg.pads.length;
+    let sum = 0;
+    for (let i = 0; i < mg.tapScores.length; i++) sum += mg.tapScores[i];
+    const score = sum / Math.max(1, n);
+    const seqHits = mg.seqHits;
+    const tight = mg.tightHits;
+    const marv = mg.marvHits;
+    const needMarv = Math.ceil(n * 0.6);
+
+    const m = session.matchup;
+    const pScalar = getPerHitScalar(session.playerWeapon.speed);
+    const basePlayerHit = Math.max(8, Math.round(30 * pScalar * (m.pEff / Math.max(1, m.rEff)) * (0.94 + Math.random() * 0.12)));
+
+    let outcome = "COUNTER_WHIFF";
+    let mult = 0;
+    if (seqHits === n && tight === n && marv >= needMarv) {
+      outcome = "COUNTER_GODLIKE";
+      mult = Math.max(1.35, Math.min(1.50, 1.35 + (score - 0.85) * 1.0));
+    } else if (seqHits === n && score >= 0.72) {
+      outcome = "COUNTER_SHARP";
+      mult = Math.max(0.85, Math.min(1.20, 0.85 + ((score - 0.72) / 0.28) * 0.35));
+    } else if (score >= 0.35) {
+      outcome = "COUNTER_CLASH";
+      mult = Math.max(0.25, Math.min(0.58, 0.25 + ((score - 0.35) / 0.37) * 0.33));
+    } else {
+      outcome = "COUNTER_WHIFF";
+      mult = 0;
+    }
+
+    session.counterResult = { score: score, seqHits: seqHits, tight: tight, marv: marv, n: n, counterDmg: mult > 0 ? Math.max(4, Math.round(basePlayerHit * mult)) : 0, mult: mult };
+    session.qteOutcome = outcome;
+    session.qteResolved = true;
+    session.minigame = null;
+    startRivalAnimFromQte();
+  }
+
+  function handleCounterPadTap(padIdx) {
+    if (!session || session.phase !== "COUNTER_TAP" || !session.minigame || session.minigame.resolved) return;
+    const mg = session.minigame;
+    const idx = mg.tapIndex;
+    if (idx >= mg.pads.length) return;
+    const expectedPad = mg.pads[idx];
+    const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+    const winMult = reduced ? 1.2 : 1.0;
+    const elapsedReplay = session.phaseTime - mg.leadInDur;
+    const targetRel = mg.cueTimes[idx] - mg.cueTimes[0];
+    const errMs = Math.abs(elapsedReplay - targetRel) * 1000;
+
+    let tapVal = 0;
+    let label = "MISS";
+    let col = "#ff5c6c";
+    if (padIdx === expectedPad.id) {
+      mg.seqHits++;
+      if (errMs <= 55) {
+        tapVal = 1.0; mg.tightHits++; mg.marvHits++; label = "MARVELOUS"; col = "#ffd447";
+      } else if (errMs <= 110 * winMult) {
+        tapVal = 0.82; mg.tightHits++; label = "PERFECT"; col = "#6ee787";
+      } else if (errMs <= 200 * winMult) {
+        tapVal = 0.50; mg.tightHits++; label = "GOOD"; col = "#4fd1e8";
+      } else if (errMs <= 280) {
+        tapVal = 0.22; label = "OFF-BEAT"; col = "#ff9f43";
+      } else {
+        tapVal = 0.08; label = "LATE/EARLY"; col = "#ff79c6";
+      }
+      if (typeof SFX !== "undefined" && SFX.counterCue) SFX.counterCue(expectedPad.freq);
+    } else {
+      if (typeof SFX !== "undefined" && SFX.guardBreak) SFX.guardBreak();
+      label = "WRONG";
+    }
+    mg.tapScores.push(tapVal);
+    mg.tapFeedback.push({ x: expectedPad.x, y: expectedPad.y, text: label, color: col, time: 0 });
+    mg.tapIndex++;
+    if (mg.tapIndex >= mg.pads.length) {
+      resolveCounterMinigame();
+    }
+  }
+
+  function drawMinigameCanvas() {
+    const canvas = document.getElementById("minigameCanvas");
+    if (!canvas || !session || !session.minigame) return;
+    const mg = session.minigame;
+    const ctx = canvas.getContext("2d");
+    const lw = mg.kind === "counter" ? COUNTER_W : PARRY_W;
+    const lh = mg.kind === "counter" ? COUNTER_H : PARRY_H;
+    syncHiDPICanvas(canvas, ctx, lw, lh);
+
+    ctx.fillStyle = "#120f20";
+    ctx.fillRect(0, 0, lw, lh);
+
+    if (mg.kind === "parry") {
+      const watchPhase = session.phase === "PARRY_WATCH";
+      const showCount = watchPhase
+        ? Math.min(mg.target.length, Math.floor(Math.max(0, session.phaseTime - 0.14) / ((mg.watchDur - 0.22) / Math.max(1, mg.target.length))) + 1)
+        : 0;
+
+      // Draw watch preview lines OR player's swipe path
+      const drawSeq = watchPhase ? mg.target.slice(0, showCount) : mg.playerPath;
+      if (drawSeq.length >= 2) {
+        ctx.save();
+        ctx.strokeStyle = watchPhase ? "#ffd447" : "#4fd1e8";
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        for (let i = 0; i < drawSeq.length; i++) {
+          const pt = getParryNodePos(drawSeq[i]);
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        if (!watchPhase && mg.dragging && mg.lastPtr) {
+          ctx.lineTo(mg.lastPtr.x, mg.lastPtr.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      } else if (!watchPhase && drawSeq.length === 1 && mg.dragging && mg.lastPtr) {
+        const pt = getParryNodePos(drawSeq[0]);
+        ctx.strokeStyle = "rgba(79, 209, 232, 0.7)";
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+        ctx.lineTo(mg.lastPtr.x, mg.lastPtr.y);
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < 9; i++) {
+        const pt = getParryNodePos(i);
+        const wIdx = watchPhase ? drawSeq.indexOf(i) : -1;
+        const pIdx = !watchPhase ? mg.playerPath.indexOf(i) : -1;
+        const activeWatch = wIdx !== -1;
+        const activePlay = pIdx !== -1;
+        const isLatest = activeWatch && wIdx === showCount - 1;
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isLatest ? 23 : 19, 0, Math.PI * 2);
+        ctx.fillStyle = activeWatch ? "rgba(255, 212, 71, 0.25)" : (activePlay ? "rgba(79, 209, 232, 0.26)" : "#1d1931");
+        ctx.fill();
+        ctx.lineWidth = isLatest ? 3.5 : 2.5;
+        ctx.strokeStyle = activeWatch ? "#ffd447" : (activePlay ? "#4fd1e8" : "#49406e");
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = activeWatch ? "#ffe88f" : (activePlay ? "#7ff0ff" : "#7c739e");
+        ctx.fill();
+
+        if (activeWatch) {
+          ctx.fillStyle = "#120d1d";
+          ctx.font = "900 10px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(wIdx + 1), pt.x, pt.y);
+        }
+      }
+    } else if (mg.kind === "counter") {
+      const watchPhase = session.phase === "COUNTER_WATCH";
+      const elapsedReplay = session.phaseTime - mg.leadInDur;
+
+      // Subtle rhythm guide bar at top
+      const barY = 10;
+      ctx.fillStyle = "#211c36";
+      ctx.fillRect(16, barY, COUNTER_W - 32, 8);
+      if (!watchPhase) {
+        const span = Math.max(0.5, (mg.cueTimes[mg.cueTimes.length - 1] - mg.cueTimes[0]) + 0.35);
+        const rel = elapsedReplay / span;
+        if (elapsedReplay < 0) {
+          const leadPct = 1 - Math.abs(elapsedReplay) / Math.max(0.1, mg.leadInDur);
+          ctx.fillStyle = "#ff9f43";
+          ctx.fillRect(16, barY, (COUNTER_W - 32) * Math.max(0, leadPct), 8);
+        } else {
+          ctx.fillStyle = "#6ee787";
+          ctx.fillRect(16, barY, (COUNTER_W - 32) * Math.max(0, Math.min(1, rel)), 8);
+        }
+        // Beat tick markers
+        for (let i = 0; i < mg.cueTimes.length; i++) {
+          const bx = 16 + ((mg.cueTimes[i] - mg.cueTimes[0]) / span) * (COUNTER_W - 32);
+          ctx.fillStyle = i < mg.tapIndex ? "#4a4366" : "#ffd447";
+          ctx.fillRect(bx - 1.5, barY - 2, 3, 12);
+        }
+      } else {
+        ctx.fillStyle = "#ffd447";
+        ctx.fillRect(16, barY, (COUNTER_W - 32) * Math.min(1, session.phaseTime / Math.max(0.1, mg.watchDur)), 8);
+      }
+
+      for (let i = 0; i < mg.pads.length; i++) {
+        const p = mg.pads[i];
+        let lit = 0;
+        if (watchPhase) {
+          const dtCue = session.phaseTime - mg.cueTimes[i];
+          if (dtCue >= 0 && dtCue <= 0.34) lit = 1 - dtCue / 0.34;
+        }
+        const alreadyDone = !watchPhase && i < mg.tapIndex;
+        const isCurrentRing = !watchPhase && elapsedReplay >= -0.05 && i === mg.tapIndex;
+        const rBase = 24;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rBase + lit * 6, 0, Math.PI * 2);
+        ctx.fillStyle = lit > 0.05
+          ? ("rgba(255, 212, 71, " + (0.28 + lit * 0.55).toFixed(2) + ")")
+          : (alreadyDone ? "#191529" : "#221d38");
+        ctx.fill();
+        ctx.lineWidth = lit > 0.05 ? 3.5 : 2.5;
+        ctx.strokeStyle = lit > 0.05 ? "#ffd447" : (alreadyDone ? "#36304d" : "#6a6091");
+        ctx.stroke();
+
+        // Subtle shrinking beat cue ring on next expected pad once lead-in ends
+        if (isCurrentRing && !watchPhase) {
+          const targetRel = mg.cueTimes[i] - mg.cueTimes[0];
+          const toGo = targetRel - elapsedReplay;
+          if (toGo >= -0.25 && toGo <= 0.65) {
+            const ringR = rBase + Math.max(0, toGo) * 34;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, ringR, 0, Math.PI * 2);
+            ctx.strokeStyle = Math.abs(toGo) <= 0.08 ? "rgba(255, 212, 71, 0.72)" : "rgba(110, 231, 135, 0.38)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = lit > 0.05 ? "#fff6c2" : (alreadyDone ? "#3c3657" : "#9c94c0");
+        ctx.fill();
+      }
+
+      // Draw short tap feedback text
+      for (let i = mg.tapFeedback.length - 1; i >= 0; i--) {
+        const fb = mg.tapFeedback[i];
+        ctx.font = "900 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = fb.color;
+        ctx.globalAlpha = Math.max(0, 1 - fb.time / 0.55);
+        ctx.fillText(fb.text, fb.x, fb.y - 30 - fb.time * 22);
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  function canvasEventToLogical(canvas, e, lw, lh) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / Math.max(1, rect.width)) * lw,
+      y: ((e.clientY - rect.top) / Math.max(1, rect.height)) * lh
+    };
+  }
+
+  function attachMinigameListeners() {
+    detachMinigameListeners();
+    const canvas = document.getElementById("minigameCanvas");
+    if (!canvas) return;
+    const onDown = function (e) {
+      if (!active || paused || !session || !session.minigame) return;
+      const mg = session.minigame;
+      if (session.phase === "PARRY_SWIPE" && mg.kind === "parry") {
+        e.preventDefault();
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        const pt = canvasEventToLogical(canvas, e, PARRY_W, PARRY_H);
+        mg.dragging = true;
+        mg.lastPtr = pt;
+        mg.draggedMulti = false;
+        mg.tapCount++;
+        for (let i = 0; i < 9; i++) {
+          const np = getParryNodePos(i);
+          if (Math.hypot(pt.x - np.x, pt.y - np.y) <= 25) {
+            tryAddParryNode(i, false);
+            break;
+          }
+        }
+        drawMinigameCanvas();
+      } else if (session.phase === "COUNTER_TAP" && mg.kind === "counter") {
+        e.preventDefault();
+        const pt = canvasEventToLogical(canvas, e, COUNTER_W, COUNTER_H);
+        let hitIdx = -1;
+        let bestDist = 30;
+        for (let i = 0; i < mg.pads.length; i++) {
+          const d = Math.hypot(pt.x - mg.pads[i].x, pt.y - mg.pads[i].y);
+          if (d <= bestDist) { bestDist = d; hitIdx = mg.pads[i].id; }
+        }
+        if (hitIdx !== -1) handleCounterPadTap(hitIdx);
+        else handleCounterPadTap(-1);
+        drawMinigameCanvas();
+      }
+    };
+    const onMove = function (e) {
+      if (!active || paused || !session || session.phase !== "PARRY_SWIPE" || !session.minigame || !session.minigame.dragging) return;
+      e.preventDefault();
+      const mg = session.minigame;
+      const prev = mg.lastPtr;
+      const pt = canvasEventToLogical(canvas, e, PARRY_W, PARRY_H);
+      mg.lastPtr = pt;
+      for (let i = 0; i < 9; i++) {
+        const np = getParryNodePos(i);
+        const direct = Math.hypot(pt.x - np.x, pt.y - np.y) <= 25;
+        const along = prev ? distPointToSeg(np.x, np.y, prev.x, prev.y, pt.x, pt.y) <= 18 : false;
+        if (direct || along) {
+          tryAddParryNode(i, true);
+        }
+      }
+      drawMinigameCanvas();
+    };
+    const onUp = function (e) {
+      if (!session || !session.minigame || session.minigame.kind !== "parry") return;
+      const mg = session.minigame;
+      if (mg.dragging) {
+        mg.dragging = false;
+        mg.lastPtr = null;
+        if (mg.draggedMulti && !mg.resolved) {
+          resolveParryMinigame();
+        }
+      }
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("pointerup", onUp);
+    canvas.addEventListener("pointercancel", onUp);
+    minigameBindings = { canvas: canvas, onDown: onDown, onMove: onMove, onUp: onUp };
+  }
+
+  function detachMinigameListeners() {
+    if (!minigameBindings) return;
+    const b = minigameBindings;
+    b.canvas.removeEventListener("pointerdown", b.onDown);
+    b.canvas.removeEventListener("pointermove", b.onMove);
+    b.canvas.removeEventListener("pointerup", b.onUp);
+    b.canvas.removeEventListener("pointercancel", b.onUp);
+    minigameBindings = null;
   }
 
   function finishBattle(outcome) {
@@ -820,7 +1590,9 @@ const BattleSystem = (() => {
     showActionDeck("result");
     if (portEl && session.rival && session.rival.customerId) {
       const cid = session.rival.customerId;
-      if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.renderReactionPortraitURL) {
+      if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.setReactionPortrait) {
+        AvatarRenderer.setReactionPortrait(portEl, cid, outcome === "WIN" ? "ko_cry" : "win_gloat");
+      } else if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.renderReactionPortraitURL) {
         portEl.src = AvatarRenderer.renderReactionPortraitURL(cid, outcome === "WIN" ? "ko_cry" : "win_gloat");
         portEl.className = "b-res-portrait hd-portrait";
       } else if (typeof SpriteEngine !== "undefined") {
@@ -841,26 +1613,35 @@ const BattleSystem = (() => {
 
     const m = session.matchup;
     const wager = session.wager || 0;
-    const discoBonus = (outcome === "WIN" && session.discoBonusActive) ? Math.round(m.totalReward * 0.25) : 0;
-    const antiFlexBonus = (outcome === "WIN" && session.playerWeapon && session.playerWeapon.isAntiSynergy) ? (m.totalReward + discoBonus) : 0;
-    const totalReward = outcome === "WIN" ? (m.totalReward + discoBonus + antiFlexBonus) : 0;
+    const ws = session.wagerSpec || computeWagerSpec(session.playerWeapon, session.rival, 999999, "low");
+    const baseReward = (typeof session.scaledBaseRewardOverride === "number")
+      ? session.scaledBaseRewardOverride
+      : (ws ? ws.scaledBaseReward : m.totalReward);
+    const wagerProfit = (outcome === "WIN" && wager > 0)
+      ? (typeof session.wagerProfitOverride === "number" ? session.wagerProfitOverride : ws.wagerProfit)
+      : 0;
+    const discoBonus = (outcome === "WIN" && session.discoBonusActive) ? Math.round(baseReward * 0.25) : 0;
+    const antiFlexBonus = (outcome === "WIN" && session.playerWeapon && session.playerWeapon.isAntiSynergy) ? (baseReward + discoBonus) : 0;
+    const totalReward = outcome === "WIN" ? (baseReward + discoBonus + antiFlexBonus + wagerProfit) : 0;
     const payout = outcome === "WIN" ? (wager + totalReward) : 0;
     const newWins = outcome === "WIN" ? ((session.playerWeapon.wins || 0) + 1) : (session.playerWeapon.wins || 0);
     const nextStreak = getStreakChallenge(newWins);
+    const supplyDrop = !!(outcome === "WIN" && session.rival.isGateBoss);
 
     if (unlockEl) {
       const unlocks = [];
       if (outcome === "WIN") {
-        if (antiFlexBonus > 0) unlocks.push("ANTI-SYNERGY FLEX 2x!");
-        if (session.rival.unlocksTier) unlocks.push("TIER " + session.rival.unlocksTier + " SHOP UNLOCKED!");
+        if (antiFlexBonus > 0) unlocks.push("ANTI-SYNERGY 2x BASE");
+        if (session.rival.unlocksTier) unlocks.push("TIER " + session.rival.unlocksTier + " UNLOCKED");
         if (session.rival.unlocksMutation) {
           const um = typeof getMutation === "function" ? getMutation(session.rival.unlocksMutation) : null;
-          unlocks.push("MUTATION LEARNED: " + (um ? um.name.toUpperCase() : session.rival.unlocksMutation.toUpperCase()) + "!");
+          unlocks.push("MUTATION: " + (um ? um.name.toUpperCase() : session.rival.unlocksMutation.toUpperCase()));
         }
+        if (supplyDrop) unlocks.push("+2 PARRY · +1 COUNTER");
       }
       if (unlocks.length) {
         unlockEl.style.display = "block";
-        unlockEl.textContent = unlocks.join("  •  ");
+        unlockEl.textContent = unlocks.join(" · ");
       } else {
         unlockEl.style.display = "none";
       }
@@ -870,52 +1651,51 @@ const BattleSystem = (() => {
       if (typeof SFX !== "undefined" && SFX.star) SFX.star();
       if (typeof Music !== "undefined" && Music.setState) Music.setState("victory");
       if (titleEl) {
-        titleEl.textContent = m.isUnderdog ? "UNDERDOG VICTORY!!" : "VICTORY!!";
+        titleEl.textContent = m.isUnderdog ? "UNDERDOG VICTORY" : "VICTORY";
         titleEl.style.color = "var(--gold)";
       }
       if (subEl) {
         subEl.textContent = session.playerWeapon.name + " now has " + newWins + " win" + (newWins === 1 ? "" : "s") +
-          " (+" + Math.round((nextStreak.resaleMult - 1) * 100) + "% resale!)";
+          " (+" + Math.round((nextStreak.resaleMult - 1) * 100) + "% resale)";
       }
       if (rewEl) {
-        if (wager > 0) rewEl.textContent = "WON ★" + payout + " (WAGER ★" + wager + " + ★" + totalReward + " PROFIT!)";
-        else if (m.isUnderdog) rewEl.textContent = "+" + totalReward + " COINS (incl. +" + m.underdogBonus + " UPSET BONUS!)";
-        else rewEl.textContent = "+" + totalReward + " COINS!" + (discoBonus > 0 ? " (DISCO +★" + discoBonus + "!)" : "");
+        if (wager > 0) rewEl.textContent = "WON ★" + payout + " (Stake ★" + wager + " + ★" + totalReward + " gain)";
+        else rewEl.textContent = "+★" + totalReward + (discoBonus > 0 ? (" (Disco +★" + discoBonus + ")") : "");
         rewEl.style.color = "var(--green)";
       }
       if (sellBtn) sellBtn.style.display = "inline-flex";
     } else if (outcome === "GATE_DEFEAT") {
       if (typeof SFX !== "undefined" && SFX.defeat) SFX.defeat();
       if (titleEl) {
-        titleEl.textContent = "BOSS TOO TOUGH!";
+        titleEl.textContent = "BOSS TOO TOUGH";
         titleEl.style.color = "var(--orange)";
       }
       if (subEl) {
         const wInfo = getTypeInfo(m.rType);
         const hintWeaks = typeof TypeSystem !== "undefined" ? TypeSystem.getWeaknesses(wInfo.id) : [];
-        const hintTxt = hintWeaks.length ? (" Try " + hintWeaks.join("/") + " weapons!") : " Try higher Precision or a Mutation!";
-        subEl.textContent = "Weapon returned safely to Rack (no shatter, ★0 lost)." + hintTxt;
+        const hintTxt = hintWeaks.length ? (" Try " + hintWeaks[0] + " weapons.") : " Try higher Precision or a Mutation.";
+        subEl.textContent = "Weapon returned safely (no shatter)." + hintTxt;
       }
       if (rewEl) {
-        rewEl.textContent = "NO SHATTER · RETRY ANYTIME!";
-        rewEl.style.color = "var(--cyan)";
+        rewEl.textContent = wager > 0 ? ("NO SHATTER · WAGER LOST (-★" + wager + ")") : "NO SHATTER · ★0 LOST";
+        rewEl.style.color = wager > 0 ? "var(--red)" : "var(--cyan)";
       }
       if (sellBtn) sellBtn.style.display = "none";
     } else if (outcome === "SHIELD_SAVE") {
       if (typeof SFX !== "undefined" && SFX.shieldSave) SFX.shieldSave();
-      if (titleEl) { titleEl.textContent = "DUCT-TAPE SAVE!!"; titleEl.style.color = "var(--cyan)"; }
-      if (subEl) subEl.textContent = "Your Insurance Shield absorbed the final blow and saved " + session.playerWeapon.name + "!";
+      if (titleEl) { titleEl.textContent = "DUCT-TAPE SAVE"; titleEl.style.color = "var(--cyan)"; }
+      if (subEl) subEl.textContent = "Insurance Shield saved " + session.playerWeapon.name + ".";
       if (rewEl) {
-        rewEl.textContent = wager > 0 ? ("WEAPON SAVED · WAGER LOST (-★" + wager + ")") : "WEAPON RETURNED TO RACK (SHIELD USED)";
+        rewEl.textContent = wager > 0 ? ("WEAPON SAVED · WAGER LOST (-★" + wager + ")") : "WEAPON SAVED (SHIELD USED)";
         rewEl.style.color = wager > 0 ? "var(--red)" : "var(--cyan)";
       }
       if (sellBtn) sellBtn.style.display = "none";
     } else {
       if (typeof SFX !== "undefined" && SFX.defeat) SFX.defeat();
-      if (titleEl) { titleEl.textContent = "WEAPON SHATTERED!"; titleEl.style.color = "var(--red)"; }
-      if (subEl) subEl.textContent = session.rival.name + "'s " + session.rival.weapon.name + " broke your " + session.playerWeapon.name + ". Slot freed!";
+      if (titleEl) { titleEl.textContent = "WEAPON SHATTERED"; titleEl.style.color = "var(--red)"; }
+      if (subEl) subEl.textContent = session.rival.name + " broke " + session.playerWeapon.name + ". Slot freed.";
       if (rewEl) {
-        rewEl.textContent = wager > 0 ? ("WAGER LOST (-★" + wager + ") • FORGE A COUNTER!") : "0 COINS • FORGE A COUNTER!";
+        rewEl.textContent = wager > 0 ? ("WAGER LOST (-★" + wager + ")") : "0 COINS";
         rewEl.style.color = wager > 0 ? "var(--red)" : "var(--muted)";
       }
       if (sellBtn) sellBtn.style.display = "none";
@@ -931,8 +1711,10 @@ const BattleSystem = (() => {
         matchup: m,
         isUnderdog: m.isUnderdog,
         wager: wager,
+        wagerProfit: wagerProfit,
         payout: payout,
         totalReward: totalReward,
+        supplyDrop: supplyDrop,
         underdogBonus: outcome === "WIN" ? m.underdogBonus : 0,
         bossMutationWitnessed: session.bossMutationWitnessed || null
       });
@@ -988,27 +1770,44 @@ const BattleSystem = (() => {
   }
 
   function triggerQte(kind) {
-    if (!active || !session || session.phase !== "RIVAL_QTE" || session.qteResolved || session.phaseGuardSec > 0) return;
-    session.qteResolved = true;
-    const dBtn = document.getElementById("qteDodgeBtn");
-    const pBtn = document.getElementById("qteParryBtn");
-    if (dBtn) dBtn.disabled = true;
-    if (pBtn) pBtn.disabled = true;
-
-    const tNorm = Math.max(0, Math.min(1, session.phaseTime / Math.max(0.1, session.qteDuration)));
-    const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
-    const pLo = reduced ? 0.36 : 0.46;
-    const pHi = reduced ? 0.95 : 0.90;
-
-    if (kind === "dodge") {
-      if (tNorm >= 0.10) {
-        session.qteOutcome = (session.playerWeapon.speed || 50) >= 70 ? "FAST_DODGE" : "DODGED";
-      } else {
-        session.qteOutcome = "EARLY";
+    if (!active || paused || !session || session.phase !== "RIVAL_QTE" || session.qteResolved || session.phaseGuardSec > 0) return;
+    const mode = kind === "dodge" ? "brace" : kind;
+    if (mode === "parry") {
+      const stk = getCurrentStock("parry");
+      if ((session.parryUsesLeft || 0) <= 0 || stk <= 0) {
+        if (typeof SFX !== "undefined" && SFX.denied) SFX.denied();
+        return;
       }
-    } else {
-      session.qteOutcome = (tNorm >= pLo && tNorm <= pHi) ? "PARRY" : "GUARD_BREAK";
+      session.parryUsesLeft = Math.max(0, (session.parryUsesLeft || 0) - 1);
+      session.localParryStock = Math.max(0, (session.localParryStock || 0) - 1);
+      if (typeof session.onTacticalSpent === "function") {
+        try { session.onTacticalSpent("parry"); } catch (_) {}
+      }
+      emitCheckpoint();
+      updateDefenseDeckButtons(false);
+      startParryMinigame();
+      return;
     }
+    if (mode === "counter") {
+      const stk = getCurrentStock("counter");
+      if ((session.counterUsesLeft || 0) <= 0 || stk <= 0) {
+        if (typeof SFX !== "undefined" && SFX.denied) SFX.denied();
+        return;
+      }
+      session.counterUsesLeft = Math.max(0, (session.counterUsesLeft || 0) - 1);
+      session.localCounterStock = Math.max(0, (session.localCounterStock || 0) - 1);
+      if (typeof session.onTacticalSpent === "function") {
+        try { session.onTacticalSpent("counter"); } catch (_) {}
+      }
+      emitCheckpoint();
+      updateDefenseDeckButtons(false);
+      startCounterMinigame();
+      return;
+    }
+    // Free BRACE (88% dmg)
+    session.qteResolved = true;
+    updateDefenseDeckButtons(false);
+    session.qteOutcome = "BRACE";
     startRivalAnimFromQte();
   }
 
@@ -1017,18 +1816,69 @@ const BattleSystem = (() => {
     const rBase = (session.rival.tierId === "boss" || session.rival.isGateBoss) ? 34 : (session.rival.tierId === "highroller" ? 30 : 26);
     const rScalar = getPerHitScalar(session.rival.weapon.speed);
     const mutMult = session.pendingBossMut ? 1.25 : 1.0;
-    const rawDmg = Math.max(10, Math.min(88, Math.round(rBase * rScalar * mutMult * (session.matchup.rEff / Math.max(1, session.matchup.pEff)) * (0.90 + Math.random() * 0.20))));
+    const pHasSlippy = session.playerWeapon && Array.isArray(session.playerWeapon.traits) && session.playerWeapon.traits.indexOf("SLIPPY") !== -1;
+    const rawDmg = Math.max(10, Math.min(88, Math.round(rBase * rScalar * mutMult * (pHasSlippy ? 0.92 : 1.0) * (session.matchup.rEff / Math.max(1, session.matchup.pEff)) * (0.90 + Math.random() * 0.20))));
+
     let finalDmg = rawDmg;
-    if (session.qteOutcome === "FAST_DODGE" || session.qteOutcome === "PARRY") finalDmg = 0;
-    else if (session.qteOutcome === "DODGED") finalDmg = Math.max(2, Math.round(rawDmg * 0.22));
-    else if (session.qteOutcome === "EARLY") finalDmg = Math.round(rawDmg * 0.85);
-    else if (session.qteOutcome === "GUARD_BREAK") finalDmg = Math.round(rawDmg * 1.15);
+    let counterDmg = 0;
+    let playerFirst = false;
+
+    const oc = session.qteOutcome;
+    if (oc === "PARRY_PERFECT" || oc === "PARRY") {
+      finalDmg = 0;
+    } else if (oc === "PARRY_CLEAN") {
+      const tr = (session.parryResult && session.parryResult.timeLeftRatio) || 0.2;
+      const mit = Math.max(0.72, Math.min(0.82, 0.72 + (tr / 0.42) * 0.10));
+      finalDmg = Math.max(2, Math.round(rawDmg * (1 - mit)));
+    } else if (oc === "PARRY_PARTIAL") {
+      const acc = (session.parryResult && session.parryResult.acc) || 0.5;
+      const mit = Math.max(0.40, Math.min(0.68, 0.40 + ((acc - 0.50) / 0.50) * 0.28));
+      finalDmg = Math.max(3, Math.round(rawDmg * (1 - mit)));
+    } else if (oc === "GUARD_BREAK") {
+      finalDmg = Math.round(rawDmg * 1.15);
+    } else if (oc === "COUNTER_GODLIKE") {
+      finalDmg = Math.max(2, Math.round(rawDmg * 0.15));
+      counterDmg = (session.counterResult && session.counterResult.counterDmg) || 12;
+      playerFirst = true;
+    } else if (oc === "COUNTER_SHARP") {
+      finalDmg = Math.max(3, Math.round(rawDmg * 0.35));
+      counterDmg = (session.counterResult && session.counterResult.counterDmg) || 8;
+      playerFirst = true;
+    } else if (oc === "COUNTER_CLASH") {
+      const sc = (session.counterResult && session.counterResult.score) || 0.5;
+      const dmgFrac = Math.max(0.50, Math.min(0.75, 0.75 - ((sc - 0.35) / 0.37) * 0.25));
+      finalDmg = Math.max(4, Math.round(rawDmg * dmgFrac));
+      counterDmg = (session.counterResult && session.counterResult.counterDmg) || 5;
+      playerFirst = false;
+    } else if (oc === "COUNTER_WHIFF") {
+      finalDmg = Math.round(rawDmg * 1.10);
+      counterDmg = 0;
+    } else if (oc === "BRACE") {
+      finalDmg = Math.max(4, Math.round(rawDmg * 0.88));
+    } else {
+      finalDmg = rawDmg;
+    }
 
     session.pendingRivalDmg = finalDmg;
     session.pendingRivalRawDmg = rawDmg;
+    session.pendingCounterDmg = counterDmg;
+    session.counterPlayerFirst = playerFirst;
     session.phase = "RIVAL_ANIM";
     session.phaseTime = 0;
     session.rivalHitApplied = false;
+    showActionDeck("qte");
+    updateDefenseDeckButtons(false);
+  }
+
+  function enterKoBeat(outcome) {
+    if (!session) return;
+    const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+    session.phase = "KO_BEAT";
+    session.phaseTime = 0;
+    session.pendingOutcome = outcome;
+    session.koBeatDur = reduced ? 0.20 : 0.58;
+    const fBtn = document.getElementById("forfeitBattleBtn");
+    if (fBtn) fBtn.disabled = true;
   }
 
   function forfeitBattle() {
@@ -1056,6 +1906,7 @@ const BattleSystem = (() => {
     const canvas = document.getElementById("battleCanvas");
     if (!canvas || !session) return;
     const ctx = canvas.getContext("2d");
+    syncHiDPICanvas(canvas, ctx, CW, CH);
 
     const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
     ctx.save();
@@ -1068,28 +1919,28 @@ const BattleSystem = (() => {
 
     const bg = ctx.createLinearGradient(0, 0, 0, CH);
     bg.addColorStop(0, session.rival.isGateBoss ? "#2a1230" : "#1c1533");
-    bg.addColorStop(0.66, session.rival.isGateBoss ? "#3e1c47" : "#2c1f4d");
-    bg.addColorStop(0.67, "#1b162d");
+    bg.addColorStop(0.72, session.rival.isGateBoss ? "#3e1c47" : "#2c1f4d");
+    bg.addColorStop(0.73, "#1b162d");
     bg.addColorStop(1, "#120d1d");
     ctx.fillStyle = bg;
     ctx.fillRect(-10, -10, CW + 20, CH + 20);
 
     ctx.fillStyle = "rgba(92, 225, 230, 0.08)";
-    ctx.beginPath(); ctx.moveTo(45, 0); ctx.lineTo(135, 118); ctx.lineTo(20, 118); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(52, 0); ctx.lineTo(156, 162); ctx.lineTo(18, 162); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "rgba(255, 121, 198, 0.08)";
-    ctx.beginPath(); ctx.moveTo(275, 0); ctx.lineTo(300, 118); ctx.lineTo(185, 118); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(CW - 52, 0); ctx.lineTo(CW - 18, 162); ctx.lineTo(CW - 156, 162); ctx.closePath(); ctx.fill();
 
     ctx.fillStyle = "#3f3269";
-    ctx.fillRect(0, 114, CW, 3);
+    ctx.fillRect(0, 158, CW, 3);
     ctx.fillStyle = "rgba(255, 212, 71, 0.28)";
-    ctx.fillRect(CW / 2 - 2, 118, 4, 48);
+    ctx.fillRect(CW / 2 - 2, 162, 4, 52);
 
     ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-    ctx.beginPath(); ctx.ellipse(76, 134, 42, 9, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(244, 134, 42, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(88, 178, 54, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(272, 178, 54, 11, 0, 0, Math.PI * 2); ctx.fill();
 
-    let px = 76, py = 88 + Math.sin(session.tick * 0.09) * 3.0, pRot = -0.06, pAlpha = 1;
-    let rx = 244, ry = 88 + Math.sin(session.tick * 0.09 + 1.8) * 3.0, rRot = 0.06, rAlpha = 1;
+    let px = 88, py = 120 + Math.sin(session.tick * 0.09) * 3.0, pRot = -0.05, pAlpha = 1;
+    let rx = 272, ry = 120 + Math.sin(session.tick * 0.09 + 1.8) * 3.0, rRot = 0.05, rAlpha = 1;
     let activeMotionBeam = null;
     let activeProj = null;
     let activeDrop = null;
@@ -1100,154 +1951,157 @@ const BattleSystem = (() => {
       const p = Math.min(1, session.phaseTime / dur);
       const motion = (session.playerWeapon && session.playerWeapon.motion) || "swing";
       if (motion === "beam" && session.phase === "PLAYER_ANIM") {
-        px = 70 + (reduced ? 0 : Math.sin(session.tick * 1.6) * 2.5);
-        if (p >= 0.16 && p <= 0.80) activeMotionBeam = { x0: px + 26, x1: 230, y: py - 4, color: getTypeInfo(session.matchup.pType).color };
-        if (p >= 0.42 && p < 0.72) { rx = 244 + Math.sin(p * 30) * 7; rRot = 0.22; }
+        px = 80 + (reduced ? 0 : Math.sin(session.tick * 1.6) * 2.5);
+        if (p >= 0.16 && p <= 0.80) activeMotionBeam = { x0: px + 36, x1: 256, y: py - 4, color: getTypeInfo(session.matchup.pType).color };
+        if (p >= 0.42 && p < 0.72) { rx = 272 + Math.sin(p * 30) * 8; rRot = 0.22; }
       } else if (motion === "shoot" && session.phase === "PLAYER_ANIM") {
-        px = p < 0.45 ? (76 - Math.sin((p / 0.45) * Math.PI) * 14) : 76;
-        if (p >= 0.15 && p <= 0.58) activeProj = { x: 96 + ((p - 0.15) / 0.43) * 142, y: 84, color: getTypeInfo(session.matchup.pType).color };
-        if (p >= 0.45 && p < 0.75) { rx = 244 + Math.sin(p * 28) * 8; rRot = 0.22; }
+        px = p < 0.45 ? (88 - Math.sin((p / 0.45) * Math.PI) * 16) : 88;
+        if (p >= 0.15 && p <= 0.58) activeProj = { x: 112 + ((p - 0.15) / 0.43) * 150, y: 114, color: getTypeInfo(session.matchup.pType).color };
+        if (p >= 0.45 && p < 0.75) { rx = 272 + Math.sin(p * 28) * 8; rRot = 0.22; }
       } else if (motion === "drop" && session.phase === "PLAYER_ANIM") {
-        px = 76; pRot = -0.35 * Math.sin(p * Math.PI);
-        if (p >= 0.18 && p <= 0.62) activeDrop = { x: 244, y: -12 + ((p - 0.18) / 0.44) * 96, color: getTypeInfo(session.matchup.pType).color };
-        if (p >= 0.46 && p < 0.78) { rx = 244; ry = 94; rRot = 0.28; }
+        px = 88; pRot = -0.35 * Math.sin(p * Math.PI);
+        if (p >= 0.18 && p <= 0.62) activeDrop = { x: 272, y: -16 + ((p - 0.18) / 0.44) * 130, color: getTypeInfo(session.matchup.pType).color };
+        if (p >= 0.46 && p < 0.78) { rx = 272; ry = 128; rRot = 0.28; }
       } else if (p < 0.45) {
         const k = p / 0.45;
-        px = 76 + k * 124;
-        py = 88 - Math.sin(k * Math.PI) * (session.phase === "PLAYER_MUT_ANIM" ? 32 : 24);
+        px = 88 + k * 142;
+        py = 120 - Math.sin(k * Math.PI) * (session.phase === "PLAYER_MUT_ANIM" ? 36 : 28);
         pRot = (motion === "spin") ? k * Math.PI * 5 : k * 0.48;
-        if (motion === "swing" && k > 0.45) activeSwingArc = { x: px + 8, y: py, dir: 1, color: "#ffd447" };
+        if (motion === "swing" && k > 0.45) activeSwingArc = { x: px + 10, y: py, dir: 1, color: "#ffd447" };
       } else {
         const k = (p - 0.45) / 0.55;
-        px = 200 - k * 124;
-        py = 88 - Math.sin(k * Math.PI) * 8;
+        px = 230 - k * 142;
+        py = 120 - Math.sin(k * Math.PI) * 10;
         pRot = (motion === "spin") ? (1 - k) * Math.PI * 3 : (1 - k) * 0.48;
-        if (k < 0.5) { rx = 244 + Math.sin(k * 28) * 8; rRot = 0.22; }
+        if (k < 0.5) { rx = 272 + Math.sin(k * 28) * 9; rRot = 0.22; }
       }
     } else if (session.phase === "RIVAL_TELEGRAPH" || session.phase === "RIVAL_QTE") {
-      rx = 260 + (reduced ? 0 : Math.sin(session.tick * 0.5) * 2);
+      rx = 286 + (reduced ? 0 : Math.sin(session.tick * 0.5) * 2);
       rRot = 0.22;
     } else if (session.phase === "RIVAL_ANIM") {
       const p = Math.min(1, session.phaseTime / 0.48);
       const rMotion = (session.rival.weapon && session.rival.weapon.motion) || "swing";
       if (rMotion === "beam") {
-        rx = 250 + (reduced ? 0 : Math.sin(session.tick * 1.6) * 2.5);
-        if (p >= 0.16 && p <= 0.80) activeMotionBeam = { x0: 88, x1: rx - 26, y: ry - 4, color: getTypeInfo(session.matchup.rType).color };
+        rx = 278 + (reduced ? 0 : Math.sin(session.tick * 1.6) * 2.5);
+        if (p >= 0.16 && p <= 0.80) activeMotionBeam = { x0: 104, x1: rx - 36, y: ry - 4, color: getTypeInfo(session.matchup.rType).color };
       } else if (rMotion === "shoot") {
-        rx = p < 0.45 ? (244 + Math.sin((p / 0.45) * Math.PI) * 14) : 244;
-        if (p >= 0.15 && p <= 0.58) activeProj = { x: 224 - ((p - 0.15) / 0.43) * 142, y: 84, color: getTypeInfo(session.matchup.rType).color };
+        rx = p < 0.45 ? (272 + Math.sin((p / 0.45) * Math.PI) * 16) : 272;
+        if (p >= 0.15 && p <= 0.58) activeProj = { x: 248 - ((p - 0.15) / 0.43) * 150, y: 114, color: getTypeInfo(session.matchup.rType).color };
       } else if (p < 0.45) {
         const k = p / 0.45;
-        rx = 244 - k * 124;
-        ry = 88 - Math.sin(k * Math.PI) * 24;
+        rx = 272 - k * 142;
+        ry = 120 - Math.sin(k * Math.PI) * 28;
         rRot = (rMotion === "spin") ? -k * Math.PI * 5 : -k * 0.42;
-        if (rMotion === "swing" && k > 0.45) activeSwingArc = { x: rx - 8, y: ry, dir: -1, color: "#ff79c6" };
+        if (rMotion === "swing" && k > 0.45) activeSwingArc = { x: rx - 10, y: ry, dir: -1, color: "#ff79c6" };
       } else {
         const k = (p - 0.45) / 0.55;
-        rx = 120 + k * 124;
-        ry = 88 - Math.sin(k * Math.PI) * 8;
+        rx = 130 + k * 142;
+        ry = 120 - Math.sin(k * Math.PI) * 10;
         rRot = (rMotion === "spin") ? -(1 - k) * Math.PI * 3 : -(1 - k) * 0.42;
-        if (k < 0.5 && session.qteOutcome !== "DODGED" && session.qteOutcome !== "FAST_DODGE") {
-          px = 76 - Math.sin(k * 28) * 8;
+        if (k < 0.5 && session.qteOutcome !== "PARRY_PERFECT" && session.qteOutcome !== "PARRY") {
+          px = 88 - Math.sin(k * 28) * 9;
           pRot = -0.22;
         }
       }
-      if (session.qteOutcome === "DODGED" || session.qteOutcome === "FAST_DODGE") {
-        px = 42;
-        pAlpha = 0.72;
+      if (session.qteOutcome === "PARRY_PERFECT" || session.qteOutcome === "PARRY") {
+        px = 70;
+        pAlpha = 0.92;
       }
+    } else if (session.phase === "KO_BEAT") {
+      if (session.pendingOutcome === "WIN") { rAlpha = 0.35; rRot = 0.95; ry = 148; }
+      else if (session.pendingOutcome === "SHATTERED") { pAlpha = 0.28; pRot = -0.95; py = 150; }
     } else if (session.phase === "DONE") {
-      if (session.outcome === "WIN") { rAlpha = 0.25; rRot = 1.2; ry = 114; }
-      else if (session.outcome === "SHATTERED") { pAlpha = 0.15; pRot = -1.2; py = 116; }
+      if (session.outcome === "WIN") { rAlpha = 0.25; rRot = 1.2; ry = 152; }
+      else if (session.outcome === "SHATTERED") { pAlpha = 0.15; pRot = -1.2; py = 154; }
     }
 
     // Status tints
     if (session.rivalFreezeTimer > 0) {
       ctx.fillStyle = "rgba(168, 249, 255, 0.22)";
-      ctx.beginPath(); ctx.arc(244, 84, 48, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(272, 118, 60, 0, Math.PI * 2); ctx.fill();
     } else if (session.rivalSlowTimer > 0) {
       ctx.fillStyle = "rgba(180, 255, 107, 0.18)";
-      ctx.beginPath(); ctx.arc(244, 84, 48, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(272, 118, 60, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Draw player weapon
+    // Draw hero-sized player weapon (118x118 logical, ~354x354 physical on 3x DPR!)
     ctx.save();
     ctx.globalAlpha = pAlpha;
     ctx.translate(Math.round(px), Math.round(py));
     ctx.rotate(pRot);
     if (typeof FusionRenderer !== "undefined") {
-      FusionRenderer.drawAnimatedWeapon(ctx, session.playerWeapon, -42, -42, 84, session.tick);
+      FusionRenderer.drawAnimatedWeapon(ctx, session.playerWeapon, -59, -59, 118, session.tick);
     }
     if (session.playerFlash > 0) {
       ctx.fillStyle = reduced ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0.72)";
-      ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.fill();
     }
     if (session.voidAutoParry) {
       ctx.strokeStyle = "#9b5de5";
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.stroke();
     } else if (session.playerWeapon.insured && session.outcome !== "SHATTERED") {
       ctx.strokeStyle = "#5ce1e6";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.restore();
 
-    // Draw rival weapon (flipped)
+    // Draw hero-sized rival weapon (flipped)
     ctx.save();
     ctx.globalAlpha = rAlpha;
     ctx.translate(Math.round(rx), Math.round(ry));
     ctx.rotate(rRot);
     ctx.scale(-1, 1);
     if (typeof FusionRenderer !== "undefined") {
-      FusionRenderer.drawAnimatedWeapon(ctx, session.rival.weapon, -42, -42, 84, session.tick + 17);
+      FusionRenderer.drawAnimatedWeapon(ctx, session.rival.weapon, -59, -59, 118, session.tick + 17);
     }
     if (session.rivalFlash > 0) {
       ctx.fillStyle = reduced ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0.72)";
-      ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
 
-    // Active motion FX (beam / projectile / drop / swing smear!)
+    // Active motion FX
     if (activeSwingArc) {
       ctx.save();
       ctx.strokeStyle = activeSwingArc.color;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 5;
       ctx.beginPath();
-      if (activeSwingArc.dir > 0) ctx.arc(activeSwingArc.x - 16, activeSwingArc.y + 8, 34, -1.1, 0.4);
-      else ctx.arc(activeSwingArc.x + 16, activeSwingArc.y + 8, 34, Math.PI - 0.4, Math.PI + 1.1);
+      if (activeSwingArc.dir > 0) ctx.arc(activeSwingArc.x - 18, activeSwingArc.y + 8, 44, -1.1, 0.4);
+      else ctx.arc(activeSwingArc.x + 18, activeSwingArc.y + 8, 44, Math.PI - 0.4, Math.PI + 1.1);
       ctx.stroke();
       ctx.restore();
     }
     if (activeMotionBeam) {
       const bw = Math.max(8, activeMotionBeam.x1 - activeMotionBeam.x0);
       ctx.fillStyle = activeMotionBeam.color;
-      ctx.fillRect(activeMotionBeam.x0, activeMotionBeam.y - 9, bw, 18);
+      ctx.fillRect(activeMotionBeam.x0, activeMotionBeam.y - 10, bw, 20);
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(activeMotionBeam.x0, activeMotionBeam.y - 3, bw, 6);
     }
     if (activeProj) {
       ctx.fillStyle = "#120d1d";
-      ctx.beginPath(); ctx.arc(activeProj.x, activeProj.y, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(activeProj.x, activeProj.y, 11, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = activeProj.color;
-      ctx.beginPath(); ctx.arc(activeProj.x, activeProj.y, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(activeProj.x, activeProj.y, 8, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(activeProj.x - 2, activeProj.y - 2, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(activeProj.x - 2.5, activeProj.y - 2.5, 3, 0, Math.PI * 2); ctx.fill();
     }
     if (activeDrop) {
       ctx.fillStyle = "#120d1d";
-      ctx.fillRect(activeDrop.x - 16, activeDrop.y - 12, 32, 24);
+      ctx.fillRect(activeDrop.x - 18, activeDrop.y - 14, 36, 28);
       ctx.fillStyle = activeDrop.color;
-      ctx.fillRect(activeDrop.x - 13, activeDrop.y - 9, 26, 18);
+      ctx.fillRect(activeDrop.x - 15, activeDrop.y - 11, 30, 22);
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(activeDrop.x - 10, activeDrop.y - 6, 8, 5);
+      ctx.fillRect(activeDrop.x - 12, activeDrop.y - 8, 9, 6);
     }
 
-    // Embedded Live Road Rash / Puzzle Fighter Avatars!
+    // Embedded Live HD Avatars!
     if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.drawBattleAvatar) {
       const pOutcome = session.phase === "DONE" ? (session.outcome === "WIN" ? "win_gloat" : "ko_cry") : null;
       const rOutcome = session.phase === "DONE" ? (session.outcome === "WIN" ? "ko_cry" : "win_gloat") : null;
-      AvatarRenderer.drawBattleAvatar(ctx, session.playerAvatarId || "player", 6, 6, 42, {
+      AvatarRenderer.drawBattleAvatar(ctx, session.playerAvatarId || "player", 8, 8, 48, {
         hpPct: session.playerHp / Math.max(1, session.playerMaxHp),
         outcome: pOutcome,
         hitFlash: session.playerFlash,
@@ -1255,7 +2109,7 @@ const BattleSystem = (() => {
         isRightSide: false,
         reducedMotion: reduced
       });
-      AvatarRenderer.drawBattleAvatar(ctx, session.rival.customerId || "knight", CW - 48, 6, 42, {
+      AvatarRenderer.drawBattleAvatar(ctx, session.rival.customerId || "knight", CW - 56, 8, 48, {
         hpPct: session.rivalHp / Math.max(1, session.rivalMaxHp),
         outcome: rOutcome,
         hitFlash: session.rivalFlash,
@@ -1265,46 +2119,44 @@ const BattleSystem = (() => {
       });
     }
 
-    // Compact comic Rival Speech Bubble!
+    // Compact comic Rival Speech Bubble (fixed word-wrap order!)
     if (session.bubble && session.bubble.text) {
       ctx.save();
-      const bx = 56;
-      const by = 8;
-      const bw = CW - 112;
-      const bh = 32;
+      const bx = 64;
+      const by = 10;
+      const bw = CW - 128;
+      const bh = 38;
       const alpha = Math.min(1, Math.min(session.bubble.time / 0.14, (session.bubble.dur - session.bubble.time) / 0.25));
       ctx.globalAlpha = Math.max(0, alpha);
       ctx.fillStyle = "#fff9e6";
       ctx.strokeStyle = "#120d1d";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(bx, by, bw, bh, 6);
+      ctx.roundRect(bx, by, bw, bh, 8);
       ctx.fill();
       ctx.stroke();
-      // Pointer triangle toward rival avatar
       ctx.beginPath();
-      ctx.moveTo(bx + bw - 1, by + 12);
-      ctx.lineTo(bx + bw + 7, by + 16);
-      ctx.lineTo(bx + bw - 1, by + 20);
+      ctx.moveTo(bx + bw - 1, by + 14);
+      ctx.lineTo(bx + bw + 8, by + 19);
+      ctx.lineTo(bx + bw - 1, by + 24);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // Simple 2-line wrap
       const words = session.bubble.text.split(" ");
       let l1 = "";
       let l2 = "";
       for (let wi = 0; wi < words.length; wi++) {
-        if ((l1 + " " + words[wi]).trim().length <= 29) l1 = (l1 + " " + words[wi]).trim();
+        if (!l2 && (l1 + " " + words[wi]).trim().length <= 32) l1 = (l1 + " " + words[wi]).trim();
         else l2 = (l2 + " " + words[wi]).trim();
       }
-      if (l2.length > 29) l2 = l2.slice(0, 27) + "..";
+      if (l2.length > 32) l2 = l2.slice(0, 30) + "..";
       ctx.fillStyle = "#120d1d";
-      ctx.font = "bold 9px 'Courier New', monospace";
+      ctx.font = "700 10.5px 'Trebuchet MS', 'Segoe UI', sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       if (l2) {
-        ctx.fillText(l1, bx + bw / 2, by + 11);
-        ctx.fillText(l2, bx + bw / 2, by + 22);
+        ctx.fillText(l1, bx + bw / 2, by + 13);
+        ctx.fillText(l2, bx + bw / 2, by + 26);
       } else {
         ctx.fillText(l1, bx + bw / 2, by + bh / 2);
       }
@@ -1319,62 +2171,57 @@ const BattleSystem = (() => {
       const fade = p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1;
       ctx.save();
       ctx.globalAlpha = fade;
-      ctx.translate(CW / 2, 54);
-      if (!reduced) ctx.rotate(-0.045);
+      ctx.translate(CW / 2, 66);
+      if (!reduced) ctx.rotate(-0.04);
       ctx.scale(pop, pop);
       ctx.fillStyle = "#120d1d";
-      ctx.fillRect(-102, -16, 204, bn.sub ? 34 : 26);
+      ctx.fillRect(-114, -18, 228, bn.sub ? 38 : 28);
       ctx.fillStyle = bn.bg;
-      ctx.fillRect(-99, -13, 198, bn.sub ? 28 : 20);
+      ctx.fillRect(-111, -15, 222, bn.sub ? 32 : 22);
       ctx.strokeStyle = bn.color;
       ctx.lineWidth = 2;
-      ctx.strokeRect(-99, -13, 198, bn.sub ? 28 : 20);
-      ctx.font = "900 13px sans-serif";
+      ctx.strokeRect(-111, -15, 222, bn.sub ? 32 : 22);
+      ctx.font = "900 14px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.lineWidth = 3;
       ctx.strokeStyle = "#120d1d";
-      ctx.strokeText(bn.text, 0, bn.sub ? -4 : -2);
+      ctx.strokeText(bn.text, 0, bn.sub ? -5 : -2);
       ctx.fillStyle = bn.color;
-      ctx.fillText(bn.text, 0, bn.sub ? -4 : -2);
+      ctx.fillText(bn.text, 0, bn.sub ? -5 : -2);
       if (bn.sub) {
-        ctx.font = "bold 9px 'Courier New', monospace";
+        ctx.font = "700 10px 'Trebuchet MS', sans-serif";
         ctx.fillStyle = "#ffffff";
-        ctx.fillText(bn.sub, 0, 9);
+        ctx.fillText(bn.sub, 0, 10);
       }
       ctx.restore();
     }
 
-    // Shenmue-style shrinking QTE ring!
     if (session.phase === "RIVAL_TELEGRAPH") {
       ctx.fillStyle = "#ffca3a";
-      ctx.font = "bold 28px 'Courier New', monospace";
+      ctx.font = "900 32px sans-serif";
       ctx.textAlign = "center";
       ctx.lineWidth = 5;
       ctx.strokeStyle = "#120d1d";
-      ctx.strokeText("!", 244, 42);
-      ctx.fillText("!", 244, 42);
-    } else if (session.phase === "RIVAL_QTE" && !reduced) {
-      const tNorm = Math.max(0, Math.min(1, session.phaseTime / Math.max(0.1, session.qteDuration)));
-      const outerR = Math.max(14, 58 - tNorm * 40);
-      ctx.strokeStyle = (tNorm >= 0.46 && tNorm <= 0.90) ? "#ffca3a" : "#4fd1e8";
-      ctx.lineWidth = (tNorm >= 0.46 && tNorm <= 0.90) ? 5 : 3;
-      ctx.beginPath(); ctx.arc(CW / 2, 82, outerR, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = "rgba(255, 202, 58, 0.55)";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(CW / 2, 82, 24, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeText("!", 272, 68);
+      ctx.fillText("!", 272, 68);
+    } else if ((session.phase === "RIVAL_QTE" || session.phase === "PARRY_WATCH" || session.phase === "PARRY_SWIPE" || session.phase === "COUNTER_WATCH" || session.phase === "COUNTER_TAP") && !reduced) {
+      const pulse = 0.5 + 0.5 * Math.sin(session.tick * 0.22);
+      ctx.strokeStyle = (session.phase === "COUNTER_WATCH" || session.phase === "COUNTER_TAP") ? "rgba(110, 231, 135, 0.6)" : "rgba(255, 202, 58, 0.55)";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(CW / 2, 114, 24 + pulse * 10, 0, Math.PI * 2); ctx.stroke();
     }
 
     if (session.phase === "COMBAT_CHARGE") {
-      ctx.fillStyle = "rgba(255, 212, 71, 0.42)";
-      ctx.font = "bold 12px 'Courier New', monospace";
+      ctx.fillStyle = "rgba(255, 212, 71, 0.48)";
+      ctx.font = "700 12px 'Trebuchet MS', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("CHARGING...", CW / 2, 152);
+      ctx.fillText("CHARGING...", CW / 2, 204);
     } else if (session.phase === "READY_STRIKE") {
-      ctx.fillStyle = "rgba(255, 212, 71, 0.50)";
-      ctx.font = "bold 14px 'Courier New', monospace";
+      ctx.fillStyle = "rgba(255, 212, 71, 0.65)";
+      ctx.font = "800 14px 'Trebuchet MS', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("STRIKE!", CW / 2, 152);
+      ctx.fillText("STRIKE!", CW / 2, 204);
     }
 
     const fScale = typeof session.lastFrameScale === "number" ? session.lastFrameScale : 1;
@@ -1382,7 +2229,7 @@ const BattleSystem = (() => {
       ctx.save();
       ctx.globalAlpha = session.shieldFlash;
       ctx.fillStyle = "rgba(92, 225, 230, 0.35)";
-      ctx.beginPath(); ctx.arc(76, 82, 52, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(88, 120, 66, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#5ce1e6"; ctx.lineWidth = 4; ctx.stroke();
       ctx.restore();
       session.shieldFlash = Math.max(0, session.shieldFlash - 0.025 * fScale);
@@ -1507,6 +2354,13 @@ const BattleSystem = (() => {
       if (session.bubble.time >= session.bubble.dur) session.bubble = null;
     }
 
+    if (paused) {
+      session.lastTs = 0;
+      drawArenaFrame();
+      if (session) rafId = requestAnimationFrame(loop);
+      return;
+    }
+
     if (session.hitStopFrames > 0) {
       session.hitStopFrames = Math.max(0, session.hitStopFrames - fScale);
       drawArenaFrame();
@@ -1520,8 +2374,11 @@ const BattleSystem = (() => {
 
       const pCd = getCooldownSec(session.playerWeapon.speed);
       const rCd = getCooldownSec(session.rival.weapon.speed);
-      const rMod = session.rivalFreezeTimer > 0 ? 0 : (session.rivalSlowTimer > 0 ? 0.65 : 1.0);
-      session.playerGauge = Math.min(100, session.playerGauge + (100 / pCd) * dt);
+      const rSticky = session.rival.weapon && Array.isArray(session.rival.weapon.traits) && session.rival.weapon.traits.indexOf("STICKY") !== -1;
+      const pSticky = session.playerWeapon && Array.isArray(session.playerWeapon.traits) && session.playerWeapon.traits.indexOf("STICKY") !== -1;
+      const rMod = (session.rivalFreezeTimer > 0 ? 0 : (session.rivalSlowTimer > 0 ? 0.65 : 1.0)) * (pSticky ? 0.92 : 1.0);
+      const pMod = rSticky ? 0.92 : 1.0;
+      session.playerGauge = Math.min(100, session.playerGauge + (100 / pCd) * pMod * dt);
       session.rivalGauge = Math.min(100, session.rivalGauge + (100 / rCd) * rMod * dt);
       updateAtbUI();
 
@@ -1578,9 +2435,9 @@ const BattleSystem = (() => {
         if (session.rivalHp <= 0) {
           session.trauma = 0.95; session.hitStopFrames = 6; session.rivalFlash = 5;
           spawnParticles(240, 82, "#ffd447", 36, 4.8);
-          addPopup(220, 62, "KO!!", "#ffd447", 1.6);
-          setBattleLog("KO! " + session.rival.name + "'s weapon goes flying!");
-          finishBattle("WIN");
+          addPopup(220, 62, "KO!", "#ffd447", 1.6);
+          setBattleLog("KO! " + session.rival.name + "'s weapon goes flying");
+          enterKoBeat("WIN");
         } else {
           session.playerGauge = 0;
           emitCheckpoint();
@@ -1597,8 +2454,8 @@ const BattleSystem = (() => {
         if (session.rivalHp <= 0) {
           session.trauma = 0.95; session.hitStopFrames = 6;
           spawnParticles(240, 82, "#ffd447", 36, 4.8);
-          addPopup(220, 62, "KO!!", "#ffd447", 1.6);
-          finishBattle("WIN");
+          addPopup(220, 62, "KO!", "#ffd447", 1.6);
+          enterKoBeat("WIN");
         } else {
           session.playerGauge = Math.min(95, session.pendingMut.abilityKind === "atb_boost" ? 45 : 0);
           emitCheckpoint();
@@ -1610,18 +2467,15 @@ const BattleSystem = (() => {
       if (session.phaseTime >= 0.42) {
         if (session.voidAutoParry) {
           session.voidAutoParry = false;
-          session.qteOutcome = "PARRY";
+          session.qteOutcome = "PARRY_PERFECT";
           session.qteResolved = true;
           startRivalAnimFromQte();
         } else {
           session.phase = "RIVAL_QTE";
           session.phaseTime = 0;
           session.phaseGuardSec = 0.08;
-          const dBtn = document.getElementById("qteDodgeBtn");
-          const pBtn = document.getElementById("qteParryBtn");
-          if (dBtn) dBtn.disabled = false;
-          if (pBtn) pBtn.disabled = false;
-          setBattleLog("TAP DODGE (SAFE) OR PARRY IN GOLD!");
+          updateDefenseDeckButtons(true);
+          setBattleLog("BRACE (free), PARRY (pattern), or COUNTER (rhythm)");
         }
       }
     } else if (active && session.phase === "RIVAL_QTE") {
@@ -1632,11 +2486,76 @@ const BattleSystem = (() => {
       if (session.phaseTime >= session.qteDuration && !session.qteResolved) {
         session.qteResolved = true;
         session.qteOutcome = "HIT";
-        const dBtn = document.getElementById("qteDodgeBtn");
-        const pBtn = document.getElementById("qteParryBtn");
-        if (dBtn) dBtn.disabled = true;
-        if (pBtn) pBtn.disabled = true;
+        updateDefenseDeckButtons(false);
         startRivalAnimFromQte();
+      }
+    } else if (active && session.phase === "PARRY_WATCH" && session.minigame) {
+      session.phaseTime += dt;
+      const mg = session.minigame;
+      const stepDur = (mg.watchDur - 0.22) / Math.max(1, mg.target.length);
+      const shown = Math.min(mg.target.length - 1, Math.floor(Math.max(0, session.phaseTime - 0.14) / Math.max(0.1, stepDur)));
+      if (shown > mg.lastShownIdx && session.phaseTime >= 0.14) {
+        mg.lastShownIdx = shown;
+        if (typeof SFX !== "undefined" && SFX.parryNode) SFX.parryNode(shown);
+      }
+      const fill = document.getElementById("minigameTimerFill");
+      if (fill) fill.style.width = Math.min(100, (session.phaseTime / Math.max(0.1, mg.watchDur)) * 100).toFixed(1) + "%";
+      drawMinigameCanvas();
+      if (session.phaseTime >= mg.watchDur) {
+        session.phase = "PARRY_SWIPE";
+        session.phaseTime = 0;
+        const title = document.getElementById("minigameTitle");
+        const sub = document.getElementById("minigameSub");
+        if (title) title.textContent = "SWIPE THE PATTERN";
+        if (sub) sub.textContent = "Drag or tap the " + mg.target.length + " dots in order";
+        setBattleLog("Copy the Parry pattern");
+        drawMinigameCanvas();
+      }
+    } else if (active && session.phase === "PARRY_SWIPE" && session.minigame) {
+      session.phaseTime += dt;
+      const mg = session.minigame;
+      const fill = document.getElementById("minigameTimerFill");
+      const remPct = Math.max(0, 100 - (session.phaseTime / Math.max(0.1, mg.inputDur)) * 100);
+      if (fill) fill.style.width = remPct.toFixed(1) + "%";
+      drawMinigameCanvas();
+      if (session.phaseTime >= mg.inputDur) {
+        resolveParryMinigame();
+      }
+    } else if (active && session.phase === "COUNTER_WATCH" && session.minigame) {
+      session.phaseTime += dt;
+      const mg = session.minigame;
+      for (let i = 0; i < mg.cueTimes.length; i++) {
+        if (i > mg.lastCuedIdx && session.phaseTime >= mg.cueTimes[i]) {
+          mg.lastCuedIdx = i;
+          if (typeof SFX !== "undefined" && SFX.counterCue) SFX.counterCue(mg.pads[i].freq);
+        }
+      }
+      const fill = document.getElementById("minigameTimerFill");
+      if (fill) fill.style.width = Math.min(100, (session.phaseTime / Math.max(0.1, mg.watchDur)) * 100).toFixed(1) + "%";
+      drawMinigameCanvas();
+      if (session.phaseTime >= mg.watchDur) {
+        session.phase = "COUNTER_TAP";
+        session.phaseTime = 0;
+        const title = document.getElementById("minigameTitle");
+        const sub = document.getElementById("minigameSub");
+        if (title) title.textContent = "REPEAT THE RHYTHM";
+        if (sub) sub.textContent = "Tap the pads in order on the beat";
+        setBattleLog("Wait for lead-in, then tap in rhythm");
+        drawMinigameCanvas();
+      }
+    } else if (active && session.phase === "COUNTER_TAP" && session.minigame) {
+      session.phaseTime += dt;
+      const mg = session.minigame;
+      for (let i = mg.tapFeedback.length - 1; i >= 0; i--) {
+        mg.tapFeedback[i].time += dt;
+        if (mg.tapFeedback[i].time >= 0.55) mg.tapFeedback.splice(i, 1);
+      }
+      const fill = document.getElementById("minigameTimerFill");
+      const remPct = Math.max(0, 100 - (session.phaseTime / Math.max(0.1, mg.inputDur)) * 100);
+      if (fill) fill.style.width = remPct.toFixed(1) + "%";
+      drawMinigameCanvas();
+      if (session.phaseTime >= mg.inputDur) {
+        resolveCounterMinigame();
       }
     } else if (active && session.phase === "RIVAL_ANIM") {
       session.phaseTime += dt;
@@ -1652,74 +2571,146 @@ const BattleSystem = (() => {
           addPopup(160, 26, "BOSS: " + rMut.name.toUpperCase() + "!", rMut.color, 1.0);
         }
 
-        if (session.qteOutcome === "PARRY") {
+        const oc = session.qteOutcome;
+        const rCol = getTypeInfo(session.matchup.rType).color;
+        if (oc === "PARRY_PERFECT" || oc === "PARRY") {
           if (typeof SFX !== "undefined" && SFX.parry) SFX.parry();
-          const counterDmg = Math.max(6, Math.round(session.pendingRivalRawDmg * 0.55));
-          session.rivalHp = Math.max(0, session.rivalHp - counterDmg);
-          session.playerGauge = Math.min(100, session.playerGauge + 25);
-          session.rivalFlash = 4;
-          session.trauma = Math.min(1, session.trauma + 0.55);
-          session.hitStopFrames = 5;
+          session.playerGauge = Math.min(100, session.playerGauge + 15);
+          session.rivalFlash = 3;
+          session.trauma = Math.min(1, session.trauma + 0.42);
+          session.hitStopFrames = 4;
           spawnParticles(160, 80, "#ffd447", 24, 4.2);
-          addPopup(110, 42, "PARRIED!", "#ffd447", 1.25);
-          addPopup(226, 56, "COUNTER -" + counterDmg, "#5ce1e6", 1.05);
-          triggerBanner("PERFECT PARRY!", "COUNTER -" + counterDmg, "#ffd447", "#0d3a4d", 0.92);
-          triggerBubble(typeof RivalPersonas !== "undefined" ? RivalPersonas.pickLine(session.rival.customerId, "hurtLines", "Whoa!") : "Whoa!", 2.0);
-          setBattleLog("PERFECT PARRY! Counter-hit for " + counterDmg + "!");
-        } else if (session.qteOutcome === "DODGED" || session.qteOutcome === "FAST_DODGE") {
+          addPopup(110, 42, "PERFECT! 0 DMG", "#ffd447", 1.2);
+          addPopup(110, 62, "+15 ATB", "#5ce1e6", 0.9);
+          triggerBanner("PERFECT PARRY", "0 DAMAGE · +15 ATB", "#ffd447", "#0d3a4d", 0.92);
+          setBattleLog("Perfect Parry — 0 damage taken");
+        } else if (oc === "PARRY_CLEAN") {
+          if (typeof SFX !== "undefined" && SFX.parry) SFX.parry();
+          session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          session.trauma = Math.min(1, session.trauma + 0.28);
+          spawnParticles(150, 80, "#4fd1e8", 16, 3.2);
+          addPopup(100, 46, "DEFLECT -" + session.pendingRivalDmg, "#4fd1e8", 1.05);
+          triggerBanner("CLEAN DEFLECT", "REDUCED DAMAGE", "#4fd1e8", "#10283d", 0.80);
+          setBattleLog("Clean Deflect — took only " + session.pendingRivalDmg);
+        } else if (oc === "PARRY_PARTIAL") {
           if (typeof SFX !== "undefined" && SFX.dodge) SFX.dodge();
-          if (session.pendingRivalDmg > 0) {
-            session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
-            addPopup(92, 48, "DODGED -" + session.pendingRivalDmg, "#4fd1e8", 1.0);
-          } else {
-            addPopup(92, 48, "WHOOSH! 0 DMG", "#4fd1e8", 1.1);
+          session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          session.playerFlash = 2;
+          spawnParticles(120, 80, "#4fd1e8", 12, 2.8);
+          addPopup(96, 48, "PARTIAL -" + session.pendingRivalDmg, "#8ae8ff", 1.0);
+          triggerBanner("PARTIAL PARRY", "CHIPPED -" + session.pendingRivalDmg, "#8ae8ff", "#162638", 0.78);
+          setBattleLog("Partial Parry — mitigated part of the hit");
+        } else if (oc === "COUNTER_GODLIKE") {
+          if (typeof SFX !== "undefined" && SFX.crit) SFX.crit();
+          session.rivalHp = Math.max(0, session.rivalHp - session.pendingCounterDmg);
+          if (session.rivalHp > 0) session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          session.playerGauge = Math.min(100, session.playerGauge + 20);
+          session.rivalFlash = 5;
+          session.trauma = Math.min(1, session.trauma + 0.65);
+          session.hitStopFrames = 5;
+          spawnParticles(226, 78, "#ffd447", 28, 4.5);
+          addPopup(226, 46, "GODLIKE -" + session.pendingCounterDmg, "#ffd447", 1.25);
+          if (session.rivalHp > 0) addPopup(96, 48, "-" + session.pendingRivalDmg, "#6ee787", 0.95);
+          triggerBanner("GODLIKE COUNTER", "HIT -" + session.pendingCounterDmg + " · +20 ATB", "#ffd447", "#143d2b", 0.95);
+          setBattleLog("Godlike Counter — struck first for " + session.pendingCounterDmg);
+        } else if (oc === "COUNTER_SHARP") {
+          if (typeof SFX !== "undefined" && SFX.parry) SFX.parry();
+          session.rivalHp = Math.max(0, session.rivalHp - session.pendingCounterDmg);
+          if (session.rivalHp > 0) session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          session.rivalFlash = 4;
+          session.trauma = Math.min(1, session.trauma + 0.48);
+          session.hitStopFrames = 4;
+          spawnParticles(226, 78, "#6ee787", 20, 3.8);
+          addPopup(226, 48, "COUNTER -" + session.pendingCounterDmg, "#6ee787", 1.15);
+          if (session.rivalHp > 0) addPopup(96, 48, "-" + session.pendingRivalDmg, "#ff9f43", 0.95);
+          triggerBanner("SHARP COUNTER", "STRUCK FIRST -" + session.pendingCounterDmg, "#6ee787", "#0f3d2e", 0.88);
+          setBattleLog("Sharp Counter — struck first for " + session.pendingCounterDmg);
+        } else if (oc === "COUNTER_CLASH") {
+          if (typeof SFX !== "undefined" && SFX.effect) SFX.effect(session.rival.weapon.effect);
+          session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          if (session.playerHp > 0 && session.pendingCounterDmg > 0) {
+            session.rivalHp = Math.max(0, session.rivalHp - session.pendingCounterDmg);
+            addPopup(226, 52, "CHIP -" + session.pendingCounterDmg, "#6ee787", 0.95);
           }
-          triggerBanner(session.qteOutcome === "FAST_DODGE" ? "FAST DODGE!" : "DODGED!", session.pendingRivalDmg > 0 ? "GLANCING HIT" : "0 DMG", "#4fd1e8", "#10283d", 0.72);
-          setBattleLog(session.qteOutcome === "FAST_DODGE" ? "Fast weapon clean dodge!" : "Dodged most of the blow!");
+          session.playerFlash = 3;
+          session.trauma = Math.min(1, session.trauma + 0.36);
+          addPopup(92, 48, "-" + session.pendingRivalDmg, "#ff9f43", 1.05);
+          triggerBanner("COUNTER CLASH", "TRADED BLOWS", "#ff9f43", "#3d220d", 0.82);
+          setBattleLog("Counter Clash — traded blows");
+        } else if (oc === "COUNTER_WHIFF" || oc === "GUARD_BREAK") {
+          if (typeof SFX !== "undefined" && SFX.guardBreak) SFX.guardBreak();
+          session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          session.playerFlash = 4;
+          session.trauma = Math.min(1, session.trauma + 0.56);
+          spawnParticles(92, 78, rCol, 20, 3.6);
+          addPopup(92, 30, oc === "COUNTER_WHIFF" ? "WHIFFED" : "GUARD BREAK", "#ff5c6c", 1.0);
+          addPopup(92, 48, "-" + session.pendingRivalDmg, "#ff5c6c", 1.12);
+          triggerBanner(oc === "COUNTER_WHIFF" ? "COUNTER WHIFF" : "GUARD BROKEN", oc === "COUNTER_WHIFF" ? "110% PUNISH" : "115% DAMAGE", "#ff5c6c", "#420d16", 0.86);
+          setBattleLog("Defense broken — took " + session.pendingRivalDmg);
+        } else if (oc === "BRACE") {
+          if (typeof SFX !== "undefined" && SFX.effect) SFX.effect(session.rival.weapon.effect);
+          session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          session.playerFlash = 2;
+          session.trauma = Math.min(1, session.trauma + 0.34);
+          spawnParticles(92, 78, rCol, 14, 3.0);
+          addPopup(92, 48, "BRACE -" + session.pendingRivalDmg, "#c8c2e0", 1.02);
+          setBattleLog("Braced — took " + session.pendingRivalDmg);
         } else {
           session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
-          const rCol = getTypeInfo(session.matchup.rType).color;
-          if (session.qteOutcome === "GUARD_BREAK") {
-            if (typeof SFX !== "undefined" && SFX.guardBreak) SFX.guardBreak();
-            addPopup(92, 30, "GUARD BREAK!", "#ff5c6c", 1.0);
-            triggerBanner("GUARD BROKEN!", "115% DAMAGE", "#ff5c6c", "#420d16", 0.85);
-          } else {
-            if (typeof SFX !== "undefined" && SFX.effect) SFX.effect(session.rival.weapon.effect);
-            if (Math.random() < 0.45 && typeof RivalPersonas !== "undefined") {
-              triggerBubble(RivalPersonas.pickLine(session.rival.customerId, "bigHitLines", "BAM!"), 1.9);
-            }
-          }
+          if (typeof SFX !== "undefined" && SFX.effect) SFX.effect(session.rival.weapon.effect);
           session.trauma = Math.min(1, session.trauma + (session.rival.tierId === "boss" || session.rival.isGateBoss ? 0.58 : 0.42));
           session.playerFlash = 3;
           spawnParticles(92, 78, rCol, 16, 3.2);
           addPopup(92, 48, "-" + session.pendingRivalDmg, "#ff5c6c", 1.08);
+          setBattleLog("Direct hit — took " + session.pendingRivalDmg);
         }
         updateHpUI();
+        updateAtbUI();
       }
       if (session.phaseTime >= 0.48) {
-        if (session.rivalHp <= 0) {
-          addPopup(220, 62, "PARRY KO!!", "#ffd447", 1.4);
-          finishBattle("WIN");
-        } else if (session.playerHp <= 0) {
+        if (session.playerHp <= 0 && !session.counterPlayerFirst) {
           if (session.rival.noShatter) {
-            addPopup(96, 62, "KNOCKED BACK!", "#ff9f43", 1.2);
-            finishBattle("GATE_DEFEAT");
+            addPopup(96, 62, "KNOCKED BACK", "#ff9f43", 1.2);
+            enterKoBeat("GATE_DEFEAT");
           } else if (session.playerWeapon.insured) {
             session.shieldFlash = 1.0; session.trauma = 0.72; session.hitStopFrames = 5;
             spawnParticles(76, 82, "#5ce1e6", 30, 4.2);
-            addPopup(100, 56, "SAVED BY TAPE!", "#5ce1e6", 1.15);
-            finishBattle("SHIELD_SAVE");
+            addPopup(100, 56, "SAVED BY TAPE", "#5ce1e6", 1.15);
+            enterKoBeat("SHIELD_SAVE");
           } else {
             session.trauma = 0.92; session.hitStopFrames = 6; session.playerFlash = 5;
             spawnParticles(76, 82, "#ff5c6c", 34, 4.8);
-            addPopup(96, 62, "SHATTERED!", "#ff5c6c", 1.35);
-            finishBattle("SHATTERED");
+            addPopup(96, 62, "SHATTERED", "#ff5c6c", 1.35);
+            enterKoBeat("SHATTERED");
+          }
+        } else if (session.rivalHp <= 0) {
+          addPopup(220, 62, "KO!", "#ffd447", 1.4);
+          enterKoBeat("WIN");
+        } else if (session.playerHp <= 0) {
+          if (session.rival.noShatter) {
+            addPopup(96, 62, "KNOCKED BACK", "#ff9f43", 1.2);
+            enterKoBeat("GATE_DEFEAT");
+          } else if (session.playerWeapon.insured) {
+            session.shieldFlash = 1.0; session.trauma = 0.72; session.hitStopFrames = 5;
+            spawnParticles(76, 82, "#5ce1e6", 30, 4.2);
+            addPopup(100, 56, "SAVED BY TAPE", "#5ce1e6", 1.15);
+            enterKoBeat("SHIELD_SAVE");
+          } else {
+            session.trauma = 0.92; session.hitStopFrames = 6; session.playerFlash = 5;
+            spawnParticles(76, 82, "#ff5c6c", 34, 4.8);
+            addPopup(96, 62, "SHATTERED", "#ff5c6c", 1.35);
+            enterKoBeat("SHATTERED");
           }
         } else {
           session.rivalGauge = 0;
           emitCheckpoint();
           enterCombatCharge();
         }
+      }
+    } else if (active && session.phase === "KO_BEAT") {
+      session.phaseTime += dt;
+      if (session.phaseTime >= (session.koBeatDur || 0.58)) {
+        finishBattle(session.pendingOutcome || "WIN");
       }
     }
 
@@ -1735,18 +2726,42 @@ const BattleSystem = (() => {
     if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.preloadPortrait && rival && rival.customerId) {
       AvatarRenderer.preloadPortrait(rival.customerId);
     }
+    if (typeof FusionRenderer !== "undefined" && FusionRenderer.preloadWeapon) {
+      FusionRenderer.preloadWeapon(playerWeapon);
+      FusionRenderer.preloadWeapon(rival.weapon);
+    }
     const matchup = estimateMatchup(playerWeapon, rival);
     const pMaxHp = getWeaponMaxHp(playerWeapon);
     const rMaxHp = rival.maxHp || 100;
-    const wager = rs ? (rs.wagerEscrowed || 0) : (rival.wager || 0);
+    const isBossFight = !!(rival.isGateBoss || rival.isRoamingBoss || rival.tierId === "boss");
+    const wagerSpec = computeWagerSpec(playerWeapon, rival, o.playerCoins != null ? o.playerCoins : 999999, o.wagerMode || "low");
+    const wager = rs ? (rs.wagerEscrowed || 0) : (o.wagerAmount != null ? o.wagerAmount : wagerSpec.wagerAmount);
+    const scaledBaseOverride = rs && typeof rs.scaledBaseReward === "number" && rs.scaledBaseReward > 0 ? rs.scaledBaseReward : wagerSpec.scaledBaseReward;
+    const wagerProfitOverride = rs && typeof rs.wagerProfit === "number" ? rs.wagerProfit : wagerSpec.wagerProfit;
 
     session = {
       playerWeapon: playerWeapon,
       rival: rival,
       matchup: matchup,
+      wagerSpec: wagerSpec,
+      scaledBaseRewardOverride: scaledBaseOverride,
+      wagerProfitOverride: wagerProfitOverride,
       onComplete: onComplete,
       onTurnCheckpoint: o.onTurnCheckpoint || null,
       onMutationSpent: o.onMutationSpent || null,
+      onTacticalSpent: o.onTacticalSpent || null,
+      getStock: o.getStock || null,
+      localParryStock: o.parryStock != null ? o.parryStock : 3,
+      localCounterStock: o.counterStock != null ? o.counterStock : 2,
+      parryUsesLeft: (rs && typeof rs.parryUsesLeft === "number") ? rs.parryUsesLeft : 2,
+      counterUsesLeft: (rs && typeof rs.counterUsesLeft === "number") ? rs.counterUsesLeft : (isBossFight ? 2 : 1),
+      minigame: null,
+      parryResult: null,
+      counterResult: null,
+      pendingCounterDmg: 0,
+      counterPlayerFirst: false,
+      pendingOutcome: null,
+      koBeatDur: 0.58,
       phase: "COMBAT_CHARGE",
       phaseTime: 0,
       phaseGuardSec: 0,
@@ -1757,8 +2772,8 @@ const BattleSystem = (() => {
       playerMaxHp: pMaxHp,
       rivalHp: rs ? Math.min(rMaxHp, Math.max(1, rs.rivalHp)) : rMaxHp,
       rivalMaxHp: rMaxHp,
-      playerGauge: rs ? (rs.playerGauge || 0) : 72, // start snappy!
-      rivalGauge: rs ? (rs.rivalGauge || 0) : 25,
+      playerGauge: rs ? (rs.playerGauge || 0) : Math.min(85, 68 + (Array.isArray(playerWeapon.traits) && playerWeapon.traits.indexOf("LOUD") !== -1 ? 10 : 0)),
+      rivalGauge: rs ? (rs.rivalGauge || 0) : Math.min(85, 24 + (rival.weapon && Array.isArray(rival.weapon.traits) && rival.weapon.traits.indexOf("LOUD") !== -1 ? 10 : 0)),
       playerMutCharges: (playerWeapon.mutation && !playerWeapon.mutationDepleted) ? (playerWeapon.mutationCharges || playerWeapon.mutation.maxCharges || 1) : 0,
       wager: wager,
       markerPos: 0.05,
@@ -1822,13 +2837,23 @@ const BattleSystem = (() => {
     if (pt) { pt.textContent = matchup.pType; pt.className = "btype-pill btype-" + matchup.pType; }
     if (rn) rn.textContent = rival.weapon.name;
     if (rt) { rt.textContent = matchup.rType; rt.className = "btype-pill btype-" + matchup.rType; }
+    const pPort = document.getElementById("bPlayerPortrait");
+    const rPort = document.getElementById("bRivalPortrait");
+    if (pPort && typeof FusionRenderer !== "undefined" && FusionRenderer.getWeaponSnapshotURL) {
+      pPort.src = FusionRenderer.getWeaponSnapshotURL(playerWeapon);
+      pPort.className = "b-hud-portrait " + ((FusionRenderer.hasHDArt && FusionRenderer.hasHDArt(playerWeapon.key)) ? "hd-art" : ((FusionRenderer.hasHDVisual && FusionRenderer.hasHDVisual(playerWeapon)) ? "hd-smooth" : ""));
+    }
+    if (rPort && typeof FusionRenderer !== "undefined" && FusionRenderer.getWeaponSnapshotURL) {
+      rPort.src = FusionRenderer.getWeaponSnapshotURL(rival.weapon);
+      rPort.className = "b-hud-portrait " + ((FusionRenderer.hasHDArt && FusionRenderer.hasHDArt(rival.weapon.key)) ? "hd-art" : ((FusionRenderer.hasHDVisual && FusionRenderer.hasHDVisual(rival.weapon)) ? "hd-smooth" : ""));
+    }
 
     const forfeitBtn = document.getElementById("forfeitBattleBtn");
     if (forfeitBtn) {
       forfeitBtn.disabled = false;
       forfeitBtn.classList.remove("confirming");
       forfeitBtn.dataset.confirming = "0";
-      forfeitBtn.textContent = wager > 0 ? ("FORFEIT (LOSE ★" + wager + ")") : "EXIT BATTLE";
+      forfeitBtn.textContent = wager > 0 ? ("EXIT -★" + wager) : "EXIT";
     }
 
     updateHpUI();
@@ -1842,14 +2867,27 @@ const BattleSystem = (() => {
     if (modal) modal.classList.add("open");
     if (typeof document !== "undefined" && document.body) document.body.classList.add("modal-open");
 
+    attachMinigameListeners();
     keyHandler = function (e) {
-      if (!active || !session) return;
+      if (!active || paused || !session) return;
       if (session.phase === "READY_STRIKE") {
         if (e.code === "Space") { e.preventDefault(); triggerStrike(); }
         else if (e.code === "KeyM") { e.preventDefault(); triggerMutation(); }
       } else if (session.phase === "RIVAL_QTE") {
-        if (e.code === "KeyA" || e.code === "ArrowLeft") { e.preventDefault(); triggerQte("dodge"); }
-        else if (e.code === "KeyD" || e.code === "ArrowRight" || e.code === "Space") { e.preventDefault(); triggerQte("parry"); }
+        if (e.code === "KeyA" || e.code === "ArrowLeft" || e.code === "Digit1") { e.preventDefault(); triggerQte("brace"); }
+        else if (e.code === "KeyS" || e.code === "KeyD" || e.code === "Space" || e.code === "Digit2") { e.preventDefault(); triggerQte("parry"); }
+        else if (e.code === "KeyC" || e.code === "ArrowRight" || e.code === "Digit3") { e.preventDefault(); triggerQte("counter"); }
+      } else if (session.phase === "PARRY_SWIPE" && session.minigame) {
+        const keyMap = { KeyQ: 0, KeyW: 1, KeyE: 2, KeyA: 3, KeyS: 4, KeyD: 5, KeyZ: 6, KeyX: 7, KeyC: 8 };
+        if (keyMap[e.code] != null) { e.preventDefault(); tryAddParryNode(keyMap[e.code], false); drawMinigameCanvas(); }
+        else if (e.code === "Enter") { e.preventDefault(); resolveParryMinigame(); }
+      } else if (session.phase === "COUNTER_TAP" && session.minigame) {
+        const digitMap = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4, Digit6: 5 };
+        if (digitMap[e.code] != null && digitMap[e.code] < session.minigame.pads.length) {
+          e.preventDefault();
+          handleCounterPadTap(digitMap[e.code]);
+          drawMinigameCanvas();
+        }
       }
     };
     window.addEventListener("keydown", keyHandler);
@@ -1858,7 +2896,9 @@ const BattleSystem = (() => {
 
   function stopBattle() {
     active = false;
+    paused = false;
     session = null;
+    detachMinigameListeners();
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (keyHandler) { window.removeEventListener("keydown", keyHandler); keyHandler = null; }
   }
@@ -1870,6 +2910,10 @@ const BattleSystem = (() => {
     SHIELD_COST: SHIELD_COST,
     getShieldCost: getShieldCost,
     MAX_SHIELDS: MAX_SHIELDS,
+    MAX_PARRY_STOCK: MAX_PARRY_STOCK,
+    MAX_COUNTER_STOCK: MAX_COUNTER_STOCK,
+    getParryCost: getParryCost,
+    getCounterCost: getCounterCost,
     REROLL_COST: REROLL_COST,
     TYPE_RING_ORDER: TYPE_RING_ORDER,
     TIER_GATE_BOSSES: TIER_GATE_BOSSES,
@@ -1886,13 +2930,17 @@ const BattleSystem = (() => {
     getWeaponCombatPower: getWeaponCombatPower,
     getStreakChallenge: getStreakChallenge,
     computeCritWindow: computeCritWindow,
+    computeWagerSpec: computeWagerSpec,
     setMatchupObserver: setMatchupObserver,
     estimateMatchup: estimateMatchup,
     createThemedRival: createThemedRival,
     generateRivals: generateRivals,
     startBattle: startBattle,
     stopBattle: stopBattle,
+    setPaused: setPaused,
+    debugGetMinigameState: debugGetMinigameState,
     isActive: function () { return !!active; },
+    getActiveCombatants: function () { return session ? { playerWeapon: session.playerWeapon, rival: session.rival } : null; },
     getSessionSnapshot: getSessionSnapshot,
     forfeitBattle: forfeitBattle,
     triggerStrike: triggerStrike,

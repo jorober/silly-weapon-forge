@@ -585,7 +585,7 @@ const EASTER_EGG_RECIPES = {
 };
 
 const MAX_FUSION_GEN = 2;
-const FUSION_FEES = [0, 15, 35, 75, 160, 320];
+const FUSION_FEES = [0, 20, 48, 105, 230, 460];
 
 function getTierInfo(tierNum) {
   for (let i = 0; i < TIERS.length; i++) {
@@ -603,11 +603,16 @@ function getWeaponCraftCost(idA, idB, mutationId) {
   const feeA = tierA.craftFee;
   const feeB = tierB.craftFee;
   const mutFee = mut ? mut.craftCost : 0;
+  // Close cross-tier fee arbitrage (e.g. T5 + T1 free pays surcharge)
+  const crossGap = (Math.max(feeA, feeB) > 0 && feeA !== feeB)
+    ? Math.round((Math.max(feeA, feeB) - Math.min(feeA, feeB)) * 0.35)
+    : 0;
   return {
     feeA: feeA,
     feeB: feeB,
+    crossGap: crossGap,
     mutFee: mutFee,
-    total: feeA + feeB + mutFee
+    total: feeA + feeB + crossGap + mutFee
   };
 }
 
@@ -670,7 +675,7 @@ function craftWeapon(idA, idB, mutationId, opts) {
   const mut = getMutation(mutationId);
   const costInfo = getWeaponCraftCost(idA, idB, mutationId);
   const maxTier = Math.max(itemA.tier, itemB.tier);
-  const baseCraftCost = costInfo.feeA + costInfo.feeB;
+  const baseCraftCost = costInfo.feeA + costInfo.feeB + (costInfo.crossGap || 0);
   const star = STAR_RECIPES[key] || null;
   const egg = !star ? (EASTER_EGG_RECIPES[key] || null) : null;
   const anti = (!star && !egg) ? (ANTI_RECIPES[key] || null) : null;
@@ -704,7 +709,7 @@ function craftWeapon(idA, idB, mutationId, opts) {
     silly = star.silly;
     effect = star.effect;
     motion = star.motion;
-    baseValue = Math.max(14, Math.round(star.value * 0.60));
+    baseValue = Math.max(12, Math.round(star.value * 0.46));
     desc = star.desc;
     popup = star.popup;
     overrideType = star.battleType || null;
@@ -715,7 +720,7 @@ function craftWeapon(idA, idB, mutationId, opts) {
     silly = egg.silly;
     effect = egg.effect;
     motion = egg.motion;
-    baseValue = Math.max(18, Math.round(egg.value * 0.65));
+    baseValue = Math.max(15, Math.round(egg.value * 0.50));
     desc = egg.desc;
     popup = egg.popup;
     overrideType = egg.battleType || null;
@@ -728,7 +733,7 @@ function craftWeapon(idA, idB, mutationId, opts) {
       silly = 99;
       effect = "boom";
       motion = "drop";
-      baseValue = Math.max(16, Math.round(baseCraftCost * 0.65) + 12);
+      baseValue = Math.max(12, Math.round(baseCraftCost * 0.55) + 8);
       popup = "BZZT-OVERHEAT!";
       desc = "Two boosters plugged into each other until the fuses exploded in stereo.";
     } else {
@@ -737,7 +742,7 @@ function craftWeapon(idA, idB, mutationId, opts) {
       silly = anti.silly;
       effect = anti.effect;
       motion = anti.motion;
-      baseValue = Math.max(16, Math.round(anti.value * 0.70));
+      baseValue = Math.max(12, Math.round(anti.value * 0.58));
       popup = anti.popup;
       desc = anti.desc;
     }
@@ -800,12 +805,12 @@ function craftWeapon(idA, idB, mutationId, opts) {
     popup = AUTO_POPUPS[effect] || "BONK!";
 
     if (baseCraftCost === 0) {
-      baseValue = Math.round(3 + eff * 0.05 + silly * 0.04);
+      baseValue = Math.round(2 + eff * 0.045 + silly * 0.035);
     } else {
       const quality = Math.min(1, Math.max(0, (eff * 0.65 + silly * 0.35) / 100));
       // Smooth floor so fresh paid combos stay modestly positive while Star Recipes & cravings excel
-      const mult = 0.90 + quality * 0.65;
-      baseValue = Math.round(baseCraftCost * mult);
+      const mult = 0.86 + quality * 0.54;
+      baseValue = Math.round((costInfo.feeA + costInfo.feeB + (costInfo.crossGap || 0)) * mult);
     }
 
     const flavorEnd = AUTO_FLAVORS[seed % AUTO_FLAVORS.length];
@@ -834,7 +839,10 @@ function craftWeapon(idA, idB, mutationId, opts) {
     } else {
       eff = Math.max(1, Math.min(100, eff + mut.effBonus));
       silly = Math.max(1, Math.min(100, silly + mut.sillyBonus));
-      baseValue = Math.round(baseValue * mut.valMult);
+      // Cap mutation value gain relative to mutation cost so cheap muts cannot print coins on T5
+      const rawGain = Math.round(baseValue * (mut.valMult - 1));
+      const capGain = Math.round(mut.craftCost * 1.65 + 10);
+      baseValue = baseValue + Math.min(rawGain, capGain);
       if (mut.effect) {
         effect = mut.effect;
       }
@@ -911,7 +919,7 @@ function getWeaponFusionCost(wA, wB, mutationId) {
   const mtB = (wB && wB.maxTier) || 1;
   const maxTier = Math.max(1, Math.min(5, Math.max(mtA, mtB)));
   const mut = getMutation(mutationId);
-  const baseFee = FUSION_FEES[maxTier] || 15;
+  const baseFee = (FUSION_FEES[maxTier] || 20) + Math.round((((wA && wA.craftCost) || 0) + ((wB && wB.craftCost) || 0)) * 0.25);
   const mutFee = mut ? mut.craftCost : 0;
   return { baseFee: baseFee, mutFee: mutFee, total: baseFee + mutFee };
 }
@@ -1048,7 +1056,9 @@ function fuseWeapons(wA, wB, mutationId, opts) {
     } else {
       eff = Math.max(1, Math.min(100, eff + mut.effBonus));
       silly = Math.max(1, Math.min(100, silly + mut.sillyBonus));
-      baseValue = Math.round(baseValue * mut.valMult);
+      const rawGain = Math.round(baseValue * (mut.valMult - 1));
+      const capGain = Math.round(mut.craftCost * 1.65 + 10);
+      baseValue = baseValue + Math.min(rawGain, capGain);
       if (mut.effect) effect = mut.effect;
       popup = mut.popup + " " + popup;
     }

@@ -32,30 +32,28 @@ const TypeSystem = (() => {
     }
   };
 
-  // Only obvious real-world physics matchups apply (1.5x super / 0.75x weak / 1.0x neutral)
+  // Clean 1-to-1 real-world physics ring (each element has 1 Strength & 1 Weakness)
+  // WATER > FIRE > METAL > WOOD > ELECTRIC > WATER
   const MATCHUP_MATRIX = {
     WATER: {
       FIRE: { mult: 1.5, cls: "super", tag: "SUPER EFFECTIVE!", verb: "douses flames!" },
       ELECTRIC: { mult: 0.75, cls: "weak", tag: "NOT EFFECTIVE", verb: "conducts shocks!" }
     },
     FIRE: {
-      WOOD: { mult: 1.5, cls: "super", tag: "SUPER EFFECTIVE!", verb: "burns wood & fluff!" },
-      WATER: { mult: 0.75, cls: "weak", tag: "NOT EFFECTIVE", verb: "doused by water!" },
-      METAL: { mult: 0.75, cls: "weak", tag: "NOT EFFECTIVE", verb: "fireproof metal!" }
-    },
-    ELECTRIC: {
-      WATER: { mult: 1.5, cls: "super", tag: "SUPER EFFECTIVE!", verb: "shocks water!" },
-      METAL: { mult: 1.5, cls: "super", tag: "SUPER EFFECTIVE!", verb: "zaps & magnetizes metal!" },
-      WOOD: { mult: 0.75, cls: "weak", tag: "NOT EFFECTIVE", verb: "insulated by wood/rubber!" }
+      METAL: { mult: 1.5, cls: "super", tag: "SUPER EFFECTIVE!", verb: "melts metal!" },
+      WATER: { mult: 0.75, cls: "weak", tag: "NOT EFFECTIVE", verb: "doused by water!" }
     },
     METAL: {
-      WOOD: { mult: 1.5, cls: "super", tag: "SUPER EFFECTIVE!", verb: "crushes wood & fluff!" },
-      ELECTRIC: { mult: 0.75, cls: "weak", tag: "NOT EFFECTIVE", verb: "shocked & magnetized!" }
+      WOOD: { mult: 1.5, cls: "super", tag: "SUPER EFFECTIVE!", verb: "chops & crushes wood!" },
+      FIRE: { mult: 0.75, cls: "weak", tag: "NOT EFFECTIVE", verb: "melted by fire!" }
     },
     WOOD: {
       ELECTRIC: { mult: 1.5, cls: "super", tag: "SUPER EFFECTIVE!", verb: "insulates shocks!" },
-      FIRE: { mult: 0.75, cls: "weak", tag: "NOT EFFECTIVE", verb: "catches fire!" },
-      METAL: { mult: 0.75, cls: "weak", tag: "NOT EFFECTIVE", verb: "smashed by metal!" }
+      METAL: { mult: 0.75, cls: "weak", tag: "NOT EFFECTIVE", verb: "chopped by metal!" }
+    },
+    ELECTRIC: {
+      WATER: { mult: 1.5, cls: "super", tag: "SUPER EFFECTIVE!", verb: "electrifies water!" },
+      WOOD: { mult: 0.75, cls: "weak", tag: "NOT EFFECTIVE", verb: "grounded by wood!" }
     },
     NEUTRAL: {}
   };
@@ -63,31 +61,31 @@ const TypeSystem = (() => {
   const PHYSICAL_TRAITS = {
     SLIPPY: {
       id: "SLIPPY", label: "SLIPPY", color: "#5ce1e6", ink: "#052226",
-      desc: "Slick, peel-y, icy, or wheeled."
+      desc: "Slick! -8% incoming rival damage."
     },
     STINKY: {
       id: "STINKY", label: "STINKY", color: "#a3e635", ink: "#142402",
-      desc: "Guaranteed to clear a room."
+      desc: "Rancid! +10% quirky buyer tip."
     },
     STICKY: {
       id: "STICKY", label: "STICKY", color: "#f472b6", ink: "#2b081b",
-      desc: "Tacky, gooey, inky, or clamped tight."
+      desc: "Gooey! -8% rival ATB speed."
     },
     LOUD: {
       id: "LOUD", label: "LOUD", color: "#facc15", ink: "#2b2000",
-      desc: "Honks, blasts, buzzes, or shreds."
+      desc: "Booming! +10 opening ATB."
     },
     BOUNCY: {
       id: "BOUNCY", label: "BOUNCY", color: "#38bdf8", ink: "#042230",
-      desc: "Springy, fluffy, stretchy, or whirly."
+      desc: "Springy! +10% Gold Crit dmg."
     },
     COSMIC: {
       id: "COSMIC", label: "COSMIC", color: "#c084fc", ink: "#210a38",
-      desc: "Warps scale, time, space, or physics."
+      desc: "Warpy! +6% combat power."
     },
     ROYAL: {
       id: "ROYAL", label: "ROYAL", color: "#fbbf24", ink: "#291800",
-      desc: "Sparkly, famous, fancy, or gleaming."
+      desc: "Fancy! +10% royal buyer tip."
     }
   };
 
@@ -196,10 +194,27 @@ const TypeSystem = (() => {
     return out;
   }
 
+  function getDirectMatchupSummary(typeId, secondaryType) {
+    const pType = (typeId && TYPES[typeId]) ? typeId : "NEUTRAL";
+    const sList = getStrengths(pType);
+    const wList = getWeaknesses(pType);
+    let hybridStrongVs = null;
+    if (secondaryType && TYPES[secondaryType] && secondaryType !== "NEUTRAL" && secondaryType !== pType) {
+      const hs = getStrengths(secondaryType);
+      if (hs.length && hs[0] !== sList[0]) hybridStrongVs = hs[0];
+    }
+    return {
+      primaryType: pType,
+      strongVs: sList.length ? sList[0] : null,
+      weakTo: wList.length ? wList[0] : null,
+      hybridStrongVs: hybridStrongVs
+    };
+  }
+
   function precisionBand(precision) {
     const p = typeof precision === "number" ? precision : 48;
     if (p >= 75) return { label: "WIDE", cls: "prec-wide" };
-    if (p >= 45) return { label: "STD", cls: "prec-std" };
+    if (p >= 45) return { label: "NORMAL", cls: "prec-std" };
     return { label: "TIGHT", cls: "prec-tight" };
   }
 
@@ -214,6 +229,7 @@ const TypeSystem = (() => {
     getWeaponAttackMatchup: getWeaponAttackMatchup,
     getStrengths: getStrengths,
     getWeaknesses: getWeaknesses,
+    getDirectMatchupSummary: getDirectMatchupSummary,
     matchupKey: matchupKey,
     deriveWeaponType: deriveWeaponType,
     deriveWeaponTraits: deriveWeaponTraits,

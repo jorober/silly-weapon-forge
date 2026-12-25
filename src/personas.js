@@ -387,148 +387,186 @@ const AvatarRenderer = (() => {
     return c;
   }
 
+  function isImageURL(url) {
+    return typeof url === "string" && (
+      url.indexOf("data:") === 0 ||
+      url.indexOf("./assets/") === 0 ||
+      url.indexOf("assets/") === 0 ||
+      url.indexOf("/") === 0 ||
+      /\.(webp|png|jpe?g)(\?|$)/i.test(url)
+    );
+  }
+
+  function hasHDPortraitKey(id, mood) {
+    if (typeof SpriteEngine === "undefined" || !SpriteEngine.hasHDCustomer) return false;
+    if (mood === "ko_cry" || mood === "defeat") {
+      return !!(SpriteEngine.hasHDCustomer(id + "_defeat") || SpriteEngine.hasHDCustomer(id));
+    }
+    return !!SpriteEngine.hasHDCustomer(id);
+  }
+
   function buildPlayerPortrait() {
-    const c = createCanvas(128, 128);
+    const c = createCanvas(256, 256);
     const ctx = c.getContext("2d");
-    // Background radial glow
-    const bg = ctx.createRadialGradient(64, 58, 12, 64, 64, 74);
-    bg.addColorStop(0, "#3a4063");
-    bg.addColorStop(1, "#181a28");
+    ctx.scale(2, 2);
+    // Warm smithy studio radial glow
+    const bg = ctx.createRadialGradient(64, 56, 10, 64, 64, 78);
+    bg.addColorStop(0, "#464f78");
+    bg.addColorStop(0.65, "#232840");
+    bg.addColorStop(1, "#141624");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 128, 128);
 
-    // Shoulders & cyan blacksmith apron
+    // Subtle rim vignette
+    ctx.strokeStyle = "rgba(255, 202, 58, 0.22)";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(64, 64, 54, 0, Math.PI * 2); ctx.stroke();
+
+    // Shoulders & cyan blacksmith apron with cel shading
     ctx.fillStyle = INK;
-    ctx.beginPath(); ctx.roundRect(22, 88, 84, 44, 22); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(18, 88, 92, 46, 22); ctx.fill();
     ctx.fillStyle = "#485175";
-    ctx.beginPath(); ctx.roundRect(26, 92, 76, 40, 18); ctx.fill();
-    ctx.fillStyle = "#5ce1e6";
+    ctx.beginPath(); ctx.roundRect(22, 92, 84, 42, 18); ctx.fill();
+    ctx.fillStyle = "#333b59";
+    ctx.beginPath(); ctx.roundRect(22, 110, 84, 24, 10); ctx.fill();
+    ctx.fillStyle = "#3ec6cc";
     ctx.fillRect(42, 92, 44, 38);
-    ctx.fillStyle = "#120d1d";
-    ctx.fillRect(42, 92, 4, 38);
-    ctx.fillRect(82, 92, 4, 38);
-    // Straps + brass rivet
+    ctx.fillStyle = "#76eef4";
+    ctx.fillRect(44, 93, 14, 36);
+    ctx.fillStyle = INK;
+    ctx.fillRect(40, 92, 3.5, 38);
+    ctx.fillRect(84.5, 92, 3.5, 38);
+    // Leather straps + brass rivets
     ctx.fillStyle = "#ff9f43";
-    ctx.fillRect(44, 92, 8, 20);
-    ctx.fillRect(76, 92, 8, 20);
+    ctx.fillRect(44, 92, 8, 22);
+    ctx.fillRect(76, 92, 8, 22);
     ctx.fillStyle = "#ffd447";
     ctx.beginPath(); ctx.arc(48, 106, 3.5, 0, Math.PI * 2); ctx.arc(80, 106, 3.5, 0, Math.PI * 2); ctx.fill();
 
-    // Spiky brown hair back
+    // Spiky chestnut hair with layered highlight
     ctx.fillStyle = INK;
     ctx.beginPath();
-    ctx.moveTo(22, 66); ctx.lineTo(14, 42); ctx.lineTo(32, 38); ctx.lineTo(30, 18);
-    ctx.lineTo(52, 26); ctx.lineTo(66, 12); ctx.lineTo(80, 26); ctx.lineTo(100, 18);
-    ctx.lineTo(96, 38); ctx.lineTo(114, 44); ctx.lineTo(104, 68); ctx.closePath(); ctx.fill();
+    ctx.moveTo(20, 66); ctx.quadraticCurveTo(10, 44, 14, 38); ctx.lineTo(31, 35); ctx.lineTo(29, 16);
+    ctx.lineTo(52, 24); ctx.lineTo(66, 9); ctx.lineTo(81, 24); ctx.lineTo(102, 16);
+    ctx.lineTo(97, 36); ctx.lineTo(115, 42); ctx.lineTo(106, 68); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#8a5230";
     ctx.beginPath();
-    ctx.moveTo(26, 62); ctx.lineTo(21, 45); ctx.lineTo(36, 42); ctx.lineTo(35, 24);
-    ctx.lineTo(54, 31); ctx.lineTo(66, 18); ctx.lineTo(78, 31); ctx.lineTo(94, 24);
-    ctx.lineTo(92, 42); ctx.lineTo(107, 47); ctx.lineTo(99, 64); ctx.closePath(); ctx.fill();
+    ctx.moveTo(24, 62); ctx.lineTo(19, 43); ctx.lineTo(35, 39); ctx.lineTo(34, 21);
+    ctx.lineTo(54, 29); ctx.lineTo(66, 15); ctx.lineTo(79, 29); ctx.lineTo(95, 22);
+    ctx.lineTo(93, 40); ctx.lineTo(109, 45); ctx.lineTo(101, 64); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#b57445";
+    ctx.beginPath();
+    ctx.moveTo(39, 32); ctx.quadraticCurveTo(64, 18, 86, 30); ctx.quadraticCurveTo(64, 27, 42, 36); ctx.closePath(); ctx.fill();
 
-    // Face
+    // Ears
     ctx.fillStyle = INK;
-    ctx.beginPath(); ctx.roundRect(30, 38, 68, 58, 26); ctx.fill();
-    ctx.fillStyle = "#ffdfb8";
-    ctx.beginPath(); ctx.roundRect(34, 42, 60, 50, 22); ctx.fill();
+    ctx.beginPath(); ctx.arc(30, 64, 9, 0, Math.PI * 2); ctx.arc(98, 64, 9, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#f2c191";
-    ctx.beginPath(); ctx.roundRect(34, 76, 60, 16, 12); ctx.fill();
+    ctx.beginPath(); ctx.arc(30, 64, 6, 0, Math.PI * 2); ctx.arc(98, 64, 6, 0, Math.PI * 2); ctx.fill();
 
-    // Eyes & grin
+    // Face with smooth cel shadow
     ctx.fillStyle = INK;
-    ctx.beginPath(); ctx.arc(49, 64, 5.5, 0, Math.PI * 2); ctx.arc(79, 64, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(29, 36, 70, 60, 28); ctx.fill();
+    ctx.fillStyle = "#ffe2bd";
+    ctx.beginPath(); ctx.roundRect(33, 40, 62, 52, 24); ctx.fill();
+    ctx.fillStyle = "#f3c396";
+    ctx.beginPath(); ctx.roundRect(33, 74, 62, 18, 12); ctx.fill();
+
+    // Expressive eyes & grin
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.ellipse(49, 64, 5.5, 6.2, 0, 0, Math.PI * 2); ctx.ellipse(79, 64, 5.5, 6.2, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(47.5, 62, 2.1, 0, Math.PI * 2); ctx.arc(77.5, 62, 2.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(47.2, 61.5, 2.2, 0, Math.PI * 2); ctx.arc(77.2, 61.5, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(51, 66.5, 1.1, 0, Math.PI * 2); ctx.arc(81, 66.5, 1.1, 0, Math.PI * 2); ctx.fill();
     // Rosy cheeks
-    ctx.fillStyle = "rgba(255, 121, 160, 0.55)";
-    ctx.beginPath(); ctx.ellipse(42, 74, 6, 3.5, 0, 0, Math.PI * 2); ctx.ellipse(86, 74, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-    // Cheerful smile
+    ctx.fillStyle = "rgba(255, 121, 160, 0.50)";
+    ctx.beginPath(); ctx.ellipse(41, 74, 6.5, 3.6, 0, 0, Math.PI * 2); ctx.ellipse(87, 74, 6.5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+    // Confident smile
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3.6;
     ctx.lineCap = "round";
-    ctx.beginPath(); ctx.arc(64, 72, 11, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(64, 71, 11.5, 0.14 * Math.PI, 0.86 * Math.PI); ctx.stroke();
 
-    // Forehead Brass Goggles
+    // Brass Forge Goggles on forehead
     ctx.fillStyle = INK;
-    ctx.fillRect(28, 34, 72, 12);
-    ctx.beginPath(); ctx.arc(48, 38, 13, 0, Math.PI * 2); ctx.arc(80, 38, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(27, 34, 74, 12);
+    ctx.beginPath(); ctx.arc(48, 38, 14, 0, Math.PI * 2); ctx.arc(80, 38, 14, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#ff9f43";
-    ctx.beginPath(); ctx.arc(48, 38, 10, 0, Math.PI * 2); ctx.arc(80, 38, 10, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#5ce1e6";
-    ctx.beginPath(); ctx.arc(48, 38, 6.5, 0, Math.PI * 2); ctx.arc(80, 38, 6.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(45.5, 35.5, 2.2, 0, Math.PI * 2); ctx.arc(77.5, 35.5, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(48, 38, 10.8, 0, Math.PI * 2); ctx.arc(80, 38, 10.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#4fd1e8";
+    ctx.beginPath(); ctx.arc(48, 38, 7.2, 0, Math.PI * 2); ctx.arc(80, 38, 7.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#d9fbff";
+    ctx.beginPath(); ctx.ellipse(45.5, 35, 3.2, 1.8, -0.45, 0, Math.PI * 2); ctx.ellipse(77.5, 35, 3.2, 1.8, -0.45, 0, Math.PI * 2); ctx.fill();
     return c;
   }
 
   function buildSwimmerPortrait() {
-    const c = createCanvas(128, 128);
+    const c = createCanvas(256, 256);
     const ctx = c.getContext("2d");
+    ctx.scale(2, 2);
     // Tropical pool radial backdrop
-    const bg = ctx.createRadialGradient(64, 58, 10, 64, 64, 74);
-    bg.addColorStop(0, "#1d6f8a");
-    bg.addColorStop(1, "#0d2536");
+    const bg = ctx.createRadialGradient(64, 56, 10, 64, 64, 78);
+    bg.addColorStop(0, "#2486a8");
+    bg.addColorStop(0.7, "#11435e");
+    bg.addColorStop(1, "#0b2030");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 128, 128);
-    // Water shimmer lines
-    ctx.strokeStyle = "rgba(168, 249, 255, 0.25)";
+    // Water shimmer waves
+    ctx.strokeStyle = "rgba(168, 249, 255, 0.28)";
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(8, 108); ctx.quadraticCurveTo(32, 98, 64, 108); ctx.quadraticCurveTo(96, 118, 120, 106); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(6, 106); ctx.quadraticCurveTo(34, 96, 64, 106); ctx.quadraticCurveTo(96, 116, 122, 104); ctx.stroke();
 
-    // Tanned athletic shoulders + bright yellow life-vest strap
+    // Tanned shoulders + whistle lanyard
     ctx.fillStyle = INK;
     ctx.beginPath(); ctx.roundRect(18, 86, 92, 46, 22); ctx.fill();
-    ctx.fillStyle = "#e5a875";
+    ctx.fillStyle = "#e8ab78";
     ctx.beginPath(); ctx.roundRect(22, 90, 84, 42, 18); ctx.fill();
-    // Tropical sash/whistle cord
+    ctx.fillStyle = "#d4915d";
+    ctx.beginPath(); ctx.roundRect(22, 112, 84, 20, 10); ctx.fill();
     ctx.fillStyle = "#ffd447";
     ctx.fillRect(58, 92, 12, 34);
     ctx.fillStyle = INK;
-    ctx.fillRect(58, 92, 2, 34);
-    ctx.fillRect(68, 92, 2, 34);
+    ctx.fillRect(58, 92, 2.5, 34);
+    ctx.fillRect(67.5, 92, 2.5, 34);
 
     // Head base
     ctx.fillStyle = INK;
-    ctx.beginPath(); ctx.roundRect(30, 26, 68, 68, 28); ctx.fill();
-    ctx.fillStyle = "#f2ba88";
-    ctx.beginPath(); ctx.roundRect(34, 38, 60, 52, 22); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(29, 25, 70, 70, 29); ctx.fill();
+    ctx.fillStyle = "#f4be8c";
+    ctx.beginPath(); ctx.roundRect(33, 38, 62, 53, 23); ctx.fill();
 
-    // Sleek Cyan Swim Cap!
+    // Cyan Swim Cap + highlight
     ctx.fillStyle = INK;
-    ctx.beginPath(); ctx.arc(64, 44, 34, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.arc(64, 44, 34.5, Math.PI, 0); ctx.fill();
     ctx.fillStyle = "#38bdf8";
-    ctx.beginPath(); ctx.arc(64, 46, 30, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = "#a8f9ff";
-    ctx.beginPath(); ctx.ellipse(54, 28, 11, 5, -0.3, 0, Math.PI * 2); ctx.fill();
-    // Yellow racing stripe on swim cap
-    ctx.fillStyle = "#ffd447";
+    ctx.beginPath(); ctx.arc(64, 46, 30.5, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#ffca3a";
     ctx.fillRect(59, 17, 10, 27);
+    ctx.fillStyle = "#ccf8ff";
+    ctx.beginPath(); ctx.ellipse(48, 29, 10, 4.5, -0.35, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = INK;
-    ctx.fillRect(30, 42, 68, 4);
+    ctx.fillRect(29, 42, 70, 4);
 
-    // Gold-rimmed Swim Goggles over eyes!
+    // Gold-rimmed Swim Goggles
     ctx.fillStyle = INK;
-    ctx.fillRect(28, 52, 72, 10);
-    ctx.beginPath(); ctx.roundRect(35, 48, 26, 20, 8); ctx.roundRect(67, 48, 26, 20, 8); ctx.fill();
-    ctx.fillStyle = "#ffd447";
-    ctx.beginPath(); ctx.roundRect(38, 51, 20, 14, 6); ctx.roundRect(70, 51, 20, 14, 6); ctx.fill();
+    ctx.fillRect(27, 51, 74, 10);
+    ctx.beginPath(); ctx.roundRect(34, 47, 27, 21, 9); ctx.roundRect(67, 47, 27, 21, 9); ctx.fill();
+    ctx.fillStyle = "#ffca3a";
+    ctx.beginPath(); ctx.roundRect(37.5, 50.5, 20, 14, 6); ctx.roundRect(70.5, 50.5, 20, 14, 6); ctx.fill();
     ctx.fillStyle = "#0ea5e9";
-    ctx.beginPath(); ctx.roundRect(41, 53.5, 14, 9, 4); ctx.roundRect(73, 53.5, 14, 9, 4); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(40.5, 53, 14, 9, 4); ctx.roundRect(73.5, 53, 14, 9, 4); ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(43, 55, 5, 2.5);
-    ctx.fillRect(75, 55, 5, 2.5);
+    ctx.beginPath(); ctx.ellipse(45, 56, 3.2, 1.5, -0.3, 0, Math.PI * 2); ctx.ellipse(78, 56, 3.2, 1.5, -0.3, 0, Math.PI * 2); ctx.fill();
 
-    // Confident cheesy grin + gleaming tooth sparkle!
+    // Confident cheesy grin + sparkle
     ctx.fillStyle = INK;
     ctx.beginPath(); ctx.roundRect(46, 72, 36, 13, 6); ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.roundRect(49, 74, 30, 8, 4); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(49, 74.5, 30, 8, 4); ctx.fill();
     ctx.fillStyle = INK;
-    ctx.fillRect(49, 78, 30, 1.5);
-    // Gleaming star sparkle by grin
+    ctx.fillRect(49, 78.5, 30, 1.5);
     ctx.fillStyle = "#fff3a1";
-    ctx.fillRect(86, 70, 2, 10);
-    ctx.fillRect(82, 74, 10, 2);
+    ctx.beginPath(); ctx.moveTo(87, 67); ctx.lineTo(89, 73); ctx.lineTo(95, 75); ctx.lineTo(89, 77); ctx.lineTo(87, 83); ctx.lineTo(85, 77); ctx.lineTo(79, 75); ctx.lineTo(85, 73); ctx.closePath(); ctx.fill();
     return c;
   }
 
@@ -540,6 +578,11 @@ const AvatarRenderer = (() => {
   }
 
   function getPortraitURL(id, mood) {
+    if (hasHDPortraitKey(id, mood) && typeof SpriteEngine !== "undefined" && SpriteEngine.getCustomerURL) {
+      return (mood === "ko_cry" || mood === "defeat")
+        ? (SpriteEngine.getCustomerDefeatURL ? SpriteEngine.getCustomerDefeatURL(id) : SpriteEngine.getCustomerURL(id))
+        : SpriteEngine.getCustomerURL(id);
+    }
     if (id === "player" || id === "swimmer") {
       const ck = id + "_" + (mood || "smug");
       if (procPortraitURLCache[ck]) return procPortraitURLCache[ck];
@@ -554,25 +597,25 @@ const AvatarRenderer = (() => {
   }
 
   function getPortraitSource(id, mood) {
+    if (typeof SpriteEngine !== "undefined" && hasHDPortraitKey(id, mood)) {
+      const url = (mood === "ko_cry" || mood === "defeat")
+        ? (SpriteEngine.getCustomerDefeatURL ? SpriteEngine.getCustomerDefeatURL(id) : SpriteEngine.getCustomerURL(id))
+        : SpriteEngine.getCustomerURL(id);
+      if (url && isImageURL(url)) {
+        const ck = id + "@" + ((mood === "ko_cry" || mood === "defeat") ? "defeat" : "main");
+        let img = hdImgCache[ck];
+        if (!img && typeof Image !== "undefined") {
+          img = new Image();
+          img.src = url;
+          hdImgCache[ck] = img;
+        }
+        if (img && img.complete && img.naturalWidth > 0) return img;
+      }
+    }
     if (id === "player" || id === "swimmer") {
       return getProceduralPortraitCanvas(id);
     }
-    if (typeof SpriteEngine === "undefined") return null;
-    const url = (mood === "ko_cry" || mood === "defeat")
-      ? (SpriteEngine.getCustomerDefeatURL ? SpriteEngine.getCustomerDefeatURL(id) : SpriteEngine.getCustomerURL(id))
-      : SpriteEngine.getCustomerURL(id);
-    if (!url) return null;
-    if (url.indexOf("data:") === 0 || url.indexOf("assets/") === 0) {
-      const ck = id + "@" + (mood === "ko_cry" ? "defeat" : "main");
-      let img = hdImgCache[ck];
-      if (!img && typeof Image !== "undefined") {
-        img = new Image();
-        img.src = url;
-        hdImgCache[ck] = img;
-      }
-      if (img && img.complete && img.naturalWidth > 0) return img;
-    }
-    return SpriteEngine.getCustomerCanvas ? SpriteEngine.getCustomerCanvas(id, 4) : null;
+    return (typeof SpriteEngine !== "undefined" && SpriteEngine.getCustomerCanvas) ? SpriteEngine.getCustomerCanvas(id, 4) : null;
   }
 
   function drawBattleAvatar(ctx, id, x, y, size, opts) {
@@ -631,10 +674,11 @@ const AvatarRenderer = (() => {
       ctx.restore();
     }
 
-    // Portrait bitmap
+    // Portrait bitmap (always smooth HD!)
     const src = getPortraitSource(id, mood);
     if (src) {
-      ctx.imageSmoothingEnabled = (id === "player" || id === "swimmer") || !(src instanceof HTMLCanvasElement);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(src, -s / 2, -s / 2, s, s);
     }
 
@@ -706,21 +750,24 @@ const AvatarRenderer = (() => {
     }
 
     if (mood === "ko_cry") {
+      const hasDefeatHd = typeof SpriteEngine !== "undefined" && SpriteEngine.hasHDCustomer && SpriteEngine.hasHDCustomer(id + "_defeat");
       // Desaturated gloom tint
-      ctx.fillStyle = "rgba(38, 46, 92, 0.36)";
+      ctx.fillStyle = hasDefeatHd ? "rgba(38, 46, 92, 0.14)" : "rgba(38, 46, 92, 0.36)";
       ctx.fillRect(-s / 2, -s / 2, s, s);
-      // Anime waterfall tears from both eyes!
-      const tearShift = reduced ? 0 : (t * 0.18) % 1;
-      const tearW = Math.max(3, s * 0.09);
-      [anchor.eyeLx, anchor.eyeRx].forEach(ex => {
-        ctx.fillStyle = "#38bdf8";
-        ctx.fillRect(px(ex) - tearW / 2, py(anchor.eyeY + 0.02), tearW, s * 0.48);
-        ctx.fillStyle = "#e0f7ff";
-        for (let i = 0; i < 3; i++) {
-          const ty = py(anchor.eyeY + 0.04 + ((tearShift + i * 0.33) % 1) * 0.42);
-          ctx.fillRect(px(ex) - tearW * 0.25, ty, tearW * 0.5, s * 0.08);
-        }
-      });
+      // Skip opaque rectangular tear bars when bespoke HD _defeat artwork already draws crying eyes
+      if (!hasDefeatHd) {
+        const tearShift = reduced ? 0 : (t * 0.18) % 1;
+        const tearW = Math.max(3, s * 0.09);
+        [anchor.eyeLx, anchor.eyeRx].forEach(ex => {
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(px(ex) - tearW / 2, py(anchor.eyeY + 0.02), tearW, s * 0.48);
+          ctx.fillStyle = "#e0f7ff";
+          for (let i = 0; i < 3; i++) {
+            const ty = py(anchor.eyeY + 0.04 + ((tearShift + i * 0.33) % 1) * 0.42);
+            ctx.fillRect(px(ex) - tearW * 0.25, ty, tearW * 0.5, s * 0.08);
+          }
+        });
+      }
       // 3 Orbiting golden dizzy stars above crown
       for (let i = 0; i < 3; i++) {
         const ang = (reduced ? 0 : t * 0.09) + i * (Math.PI * 2 / 3);
@@ -763,13 +810,13 @@ const AvatarRenderer = (() => {
   }
 
   function preloadPortrait(id) {
-    if (!id || id === "player" || id === "swimmer" || typeof SpriteEngine === "undefined") return;
+    if (!id || typeof SpriteEngine === "undefined" || !hasHDPortraitKey(id, "main")) return;
     ["main", "defeat"].forEach(m => {
       const url = m === "defeat"
         ? (SpriteEngine.getCustomerDefeatURL ? SpriteEngine.getCustomerDefeatURL(id) : SpriteEngine.getCustomerURL(id))
         : SpriteEngine.getCustomerURL(id);
       const ck = id + "@" + m;
-      if (url && !hdImgCache[ck] && typeof Image !== "undefined" && (url.indexOf("data:") === 0 || url.indexOf("assets/") === 0)) {
+      if (url && !hdImgCache[ck] && typeof Image !== "undefined" && isImageURL(url)) {
         const img = new Image();
         img.src = url;
         hdImgCache[ck] = img;
@@ -778,9 +825,9 @@ const AvatarRenderer = (() => {
   }
 
   function renderReactionPortraitURL(id, mood) {
-    const c = createCanvas(128, 128);
+    const c = createCanvas(256, 256);
     const ctx = c.getContext("2d");
-    drawBattleAvatar(ctx, id, 4, 4, 120, {
+    drawBattleAvatar(ctx, id, 8, 8, 240, {
       hpPct: mood === "ko_cry" ? 0 : 1,
       outcome: mood === "ko_cry" ? "ko_cry" : "win_gloat",
       tick: 24,
@@ -790,11 +837,43 @@ const AvatarRenderer = (() => {
     return c.toDataURL("image/png");
   }
 
+  function setReactionPortrait(imgEl, id, mood) {
+    if (!imgEl || !id) return;
+    imgEl.className = "b-res-portrait hd-portrait";
+    const isDef = mood === "ko_cry" || mood === "defeat";
+    const ck = id + "@" + (isDef ? "defeat" : "main");
+    if (hasHDPortraitKey(id, mood)) {
+      const rawUrl = getPortraitURL(id, mood);
+      const cached = hdImgCache[ck];
+      if (cached && cached.complete && cached.naturalWidth > 0) {
+        imgEl.src = renderReactionPortraitURL(id, mood);
+      } else {
+        imgEl.src = rawUrl;
+        if (typeof Image !== "undefined") {
+          const loader = cached || new Image();
+          if (!cached) {
+            loader.src = rawUrl;
+            hdImgCache[ck] = loader;
+          }
+          loader.addEventListener("load", function () {
+            if (imgEl.dataset && imgEl.dataset.pid === id) {
+              imgEl.src = renderReactionPortraitURL(id, mood);
+            }
+          }, { once: true });
+          if (imgEl.dataset) imgEl.dataset.pid = id;
+        }
+      }
+      return;
+    }
+    imgEl.src = renderReactionPortraitURL(id, mood);
+  }
+
   return {
     PORTRAIT_ANCHORS: PORTRAIT_ANCHORS,
     getPortraitURL: getPortraitURL,
     preloadPortrait: preloadPortrait,
     drawBattleAvatar: drawBattleAvatar,
-    renderReactionPortraitURL: renderReactionPortraitURL
+    renderReactionPortraitURL: renderReactionPortraitURL,
+    setReactionPortrait: setReactionPortrait
   };
 })();

@@ -263,12 +263,12 @@ const DummyArena = (() => {
 
   // ---- 6 Purchasable & Swappable Typed Target Dummies (REQ-DUMMY-01) ----
   const TARGET_DUMMIES = [
-    { id: "straw", name: "Straw Scarecrow", cost: 0, maxHp: 100, physicsType: "WOOD", desc: "Classic burlap target. Weak to FIRE & METAL." },
-    { id: "tincan", name: "Tin Can Knight", cost: 120, maxHp: 140, physicsType: "METAL", desc: "Clangs loudly! Weak to ELECTRIC shocks." },
-    { id: "splash", name: "Splash Barrel", cost: 240, maxHp: 120, physicsType: "WATER", desc: "Sloshes on impact! Weak to ELECTRIC, resists FIRE." },
-    { id: "bbq", name: "Backyard BBQ", cost: 420, maxHp: 160, physicsType: "FIRE", desc: "Sizzles hot coals! Weak to WATER splashes." },
-    { id: "toasterbot", name: "Toaster-Bot 5000", cost: 750, maxHp: 200, physicsType: "ELECTRIC", desc: "Sparks wildly! Weak to WOOD insulation." },
-    { id: "goldtrophy", name: "Solid Gold Trophy", cost: 1500, maxHp: 300, physicsType: "NEUTRAL", desc: "Luxury flex! Destroy for GOLD CRUSHER (+10% sale tip)." }
+    { id: "straw", name: "Straw Scarecrow", cost: 0, maxHp: 100, physicsType: "WOOD", desc: "Classic burlap target. Weak to METAL." },
+    { id: "tincan", name: "Tin Can Knight", cost: 120, maxHp: 140, physicsType: "METAL", desc: "Clangs loudly. Weak to FIRE." },
+    { id: "splash", name: "Splash Barrel", cost: 240, maxHp: 120, physicsType: "WATER", desc: "Sloshes on impact. Weak to ELECTRIC." },
+    { id: "bbq", name: "Backyard BBQ", cost: 420, maxHp: 160, physicsType: "FIRE", desc: "Sizzles hot coals. Weak to WATER." },
+    { id: "toasterbot", name: "Toaster-Bot 5000", cost: 750, maxHp: 200, physicsType: "ELECTRIC", desc: "Sparks wildly. Weak to WOOD." },
+    { id: "goldtrophy", name: "Solid Gold Trophy", cost: 1500, maxHp: 300, physicsType: "NEUTRAL", desc: "Luxury flex. +10% sale tip on KO." }
   ];
 
   function getDummy(id) {
@@ -2098,9 +2098,9 @@ const DummyArena = (() => {
     if (sx != null && sy != null) ctx.scale(sx, sy);
     if (typeof FusionRenderer !== "undefined" && FusionRenderer.drawAnimatedWeapon) {
       const drawSz = (FusionRenderer.hasHDVisual && w && FusionRenderer.hasHDVisual(w))
-        ? Math.round(size * 1.25)
+        ? Math.round(size * 1.42)
         : (FusionRenderer.hasHDArt && w && FusionRenderer.hasHDArt(w.key))
-          ? Math.round(size * 1.25) : size;
+          ? Math.round(size * 1.42) : size;
       FusionRenderer.drawAnimatedWeapon(ctx, w, -drawSz / 2, -drawSz / 2, drawSz, tick);
     } else {
       // Simple retro fallback bat/sword icon
@@ -2649,9 +2649,25 @@ const DummyArena = (() => {
     }
   }
 
+  let dprScale = 2;
+
+  function syncArenaCanvasDpr() {
+    if (!canvas || !ctx) return;
+    const raw = (typeof window !== "undefined" && window.devicePixelRatio) ? window.devicePixelRatio : 2;
+    dprScale = Math.min(3, Math.max(2, Math.ceil(raw)));
+    const bw = CW * dprScale;
+    const bh = CH * dprScale;
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    ctx.setTransform(dprScale, 0, 0, dprScale, 0, 0);
+  }
+
   // ---- Main Render ----
   function render() {
     if (!ctx) return;
+    syncArenaCanvasDpr();
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, CW, CH);
 
@@ -2740,9 +2756,11 @@ const DummyArena = (() => {
     onStatus = typeof onStatusChange === "function" ? onStatusChange : null;
   }
 
-  function open(nextWeapon) {
+  function open(nextWeapon, opts) {
     if (!canvas) init("dummyCanvas", onStatus);
     weapon = nextWeapon || weapon;
+    const o = opts || {};
+    const delayMs = typeof o.delayAutoHitMs === "number" ? Math.max(120, o.delayAutoHitMs) : 240;
     clearTimers();
     resetDummyState(false, false);
     respawnBounce = 0.55;
@@ -2753,13 +2771,13 @@ const DummyArena = (() => {
     running = true;
     render();
     rafId = requestAnimationFrame(loop);
-    // Auto-fire one choreographed hit after ~220ms!
+    // Auto-fire one choreographed hit (delayed on new Star/Egg discovery so reveal lands cleanly!)
     autoHitTimer = setTimeout(() => {
       autoHitTimer = null;
       if (running && weapon) {
         startAttack(weapon);
       }
-    }, 220);
+    }, delayMs);
   }
 
   function hit(weaponOverride) {

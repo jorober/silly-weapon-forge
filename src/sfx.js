@@ -306,6 +306,13 @@ const SFX = (() => {
     tone("triangle", 196, 587, 0.22, 0.11, 0.01);
   }
 
+  function forgeWindup() {
+    // Rising metallic furnace anticipation swell
+    tone("triangle", 150, 340, 0.28, 0.09, 0);
+    tone("sine", 220, 440, 0.26, 0.06, 0.03);
+    noise(0.28, 900, 1.4, "bandpass", 0.055, 0, 2600);
+  }
+
   function forge() {
     // Anvil strike clangs + furnace hiss
     noise(0.08, 2800, 2.5, "bandpass", 0.18, 0);
@@ -318,11 +325,23 @@ const SFX = (() => {
   }
 
   function star() {
-    duckMusic(-7, 450, 500);
-    arp([523, 659, 784, 1047, 1319, 1568], "square", 0.055, 0.15, 0.11, 0);
-    arp([784, 1047, 1319, 1568, 2093], "triangle", 0.055, 0.22, 0.09, 0.04);
-    noise(0.24, 4800, 2.0, "highpass", 0.06, 0.18, 7200);
-    vibrate([18, 25, 35]);
+    // Clean, non-jarring sparkle chime for re-crafted Stars & victory
+    duckMusic(-3, 240, 300);
+    arp([523.25, 659.25, 783.99, 1046.5], "triangle", 0.048, 0.18, 0.10, 0);
+    chord([523.25, 783.99, 1046.5], "sine", 0.28, 0.06, 0.19);
+    vibrate([14, 18]);
+  }
+
+  function starDiscovery() {
+    // Celebratory Cmaj9 crystalline bell cascade for NEW Star Weapons & Easter Eggs
+    duckMusic(-4, 400, 400);
+    tone("triangle", 261.63, 523.25, 0.24, 0.11, 0.00);
+    arp([523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98], "triangle", 0.058, 0.24, 0.115, 0.02);
+    arp([1046.5, 1318.5, 1568.0, 1975.5, 2349.3], "sine", 0.058, 0.28, 0.06, 0.05);
+    chord([523.25, 659.25, 783.99, 1174.66, 1567.98], "triangle", 0.52, 0.072, 0.36);
+    tone("sine", 2093.0, 2093.0, 0.38, 0.05, 0.42);
+    noise(0.20, 5800, 2.5, "bandpass", 0.04, 0.34, 8400);
+    vibrate([16, 24, 42]);
   }
 
   function coin() {
@@ -601,6 +620,19 @@ const SFX = (() => {
     vibrate([28, 14, 28]);
   }
 
+  function parryNode(step) {
+    const scale = [523.25, 587.33, 659.25, 783.99, 880, 987.77, 1046.5];
+    const f = scale[Math.max(0, Math.min(scale.length - 1, step || 0))];
+    tone("triangle", f, f * 1.01, 0.11, 0.11, 0);
+    tone("sine", f * 2, f * 2, 0.08, 0.04, 0.01);
+  }
+
+  function counterCue(freq) {
+    const f = typeof freq === "number" ? freq : 523.25;
+    tone("square", f, f, 0.06, 0.08, 0);
+    tone("triangle", f * 0.5, f * 0.5, 0.09, 0.06, 0);
+  }
+
   return {
     get muted() {
       return muted;
@@ -681,8 +713,10 @@ const SFX = (() => {
     coinTick,
     vibrate,
     mutate,
+    forgeWindup,
     forge,
     star,
+    starDiscovery,
     coin,
     unlock,
     tierUp,
@@ -700,6 +734,8 @@ const SFX = (() => {
     qteWarn,
     dodge,
     parry,
-    guardBreak
+    guardBreak,
+    parryNode,
+    counterCue
   };
 })();

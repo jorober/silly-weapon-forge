@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-<title>Silly Weapon Forge v4</title>
+<title>Silly Weapon Forge v5</title>
 <style>
 /*__CSS__*/
 </style>
@@ -46,10 +46,6 @@
       <div class="forge-mode-toggle" id="forgeModeToggle" role="tablist" aria-label="Forge mode">
         <button class="mode-tab active" id="modeItemsBtn" role="tab" aria-selected="true">ITEMS</button>
         <button class="mode-tab" id="modeFuseBtn" role="tab" aria-selected="false">FUSE WEAPONS</button>
-      </div>
-
-      <div class="fuse-mode-hint" id="fuseModeHint" style="display:none;">
-        Combine 2 Rack weapons into a Gen I/II Hybrid (dual-type offense, frees 1 slot!).
       </div>
 
       <div class="filter-bar">
@@ -96,123 +92,146 @@
       </div>
 
       <div class="rack-full-notice" id="rackFullNotice" style="display:none;">
-        <span>Rack full! Sell or battle a weapon to make room.</span>
+        <span>Arsenal full. Fuse or battle to free a slot.</span>
         <div class="rack-full-btns">
-          <button class="btn btn-cyan btn-sm" id="noticeGoRackBtn">OPEN RACK</button>
+          <button class="btn btn-cyan btn-sm" id="noticeGoFuseBtn">FUSE 2 WEAPONS</button>
           <button class="btn btn-red btn-sm" id="noticeGoBattleBtn">BATTLE</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- SCREEN 2: WEAPON RACK -->
-  <main class="screen" id="screen-rack">
-    <div class="section-title">
-      <span>WEAPON RACK</span>
-      <span class="section-sub" id="rackCapLabel">0 / 5 slots</span>
-    </div>
-
-    <div class="px-box rack-gear-strip" id="rackGearStrip"></div>
-    <div class="rack-list" id="rackList"></div>
-  </main>
-
-  <!-- SCREEN 3: BATTLE ARENA -->
+  <!-- SCREEN 2: UNIFIED BATTLE & ARSENAL -->
   <main class="screen" id="screen-battle">
-    <div class="section-title">
-      <span>BATTLE ARENA</span>
-      <span class="section-sub">Risk weapon for big coins</span>
+    <div class="battle-grid-layout">
+      <!-- ZONE 1: ARSENAL DECK -->
+      <section class="battle-arsenal-col">
+        <div class="section-title">
+          <span>ARSENAL</span>
+          <span class="section-sub" id="rackCapLabel">0 / 5 slots</span>
+        </div>
+
+        <div class="px-box rack-gear-strip" id="rackGearStrip"></div>
+
+        <div class="px-box fighter-picker-box">
+          <div class="section-title fighter-picker-head">
+            <span>YOUR WEAPON</span>
+            <span class="section-sub" id="battleSelectedInfo">None selected</span>
+          </div>
+          <div class="fighter-strip" id="battleFighterStrip"></div>
+        </div>
+
+        <div class="px-box arsenal-spotlight rack-card" id="arsenalSpotlight"></div>
+      </section>
+
+      <!-- ZONE 2: OPPONENTS & WAGERS -->
+      <section class="battle-opponents-col">
+        <div class="section-title">
+          <span>OPPONENTS</span>
+          <button class="btn btn-ghost btn-sm btn-inline" id="rerollRivalsBtn">NEW RIVALS (&#9733;20)</button>
+        </div>
+
+        <div class="wager-bar" id="battleWagerBar" role="group" aria-label="Battle wager tier">
+          <button class="wager-pill active" data-wager="low">SAFE</button>
+          <button class="wager-pill" data-wager="mid">STD</button>
+          <button class="wager-pill" data-wager="high">BOLD</button>
+          <button class="wager-pill" data-wager="max">MAX</button>
+        </div>
+
+        <div class="rival-board" id="rivalBoard"></div>
+      </section>
     </div>
 
-    <div class="px-box matchup-helper" id="matchupHelper">
-      <div class="matchup-helper-row">
-        <div class="matchup-helper-main" id="matchupHelperMain">Select a fighter to check witnessed matchups</div>
-        <button class="btn btn-cyan btn-sm btn-inline" id="openFieldNotesBtn">FIELD NOTES</button>
+    <!-- ZONE 3: COLLAPSIBLE HALL OF FAME -->
+    <details class="px-box hof-drawer" id="hofDrawer">
+      <summary class="hof-summary">
+        <span>HALL OF FAME</span>
+        <span class="section-sub">Top 5 Legends</span>
+      </summary>
+      <div class="hof-drawer-body">
+        <div class="records-row" id="hofStatsRow"></div>
+        <div class="hof-list" id="hofList"></div>
       </div>
-    </div>
-
-    <div class="px-box fighter-picker-box">
-      <div class="section-title fighter-picker-head">
-        <span>YOUR FIGHTER</span>
-        <span class="section-sub" id="battleSelectedInfo">None selected</span>
-      </div>
-      <div class="fighter-strip" id="battleFighterStrip"></div>
-    </div>
-
-    <div class="section-title">
-      <span>OPPONENTS</span>
-      <button class="btn btn-ghost btn-sm btn-inline" id="rerollRivalsBtn">NEW RIVALS (&#9733;20)</button>
-    </div>
-
-    <div class="rival-board" id="rivalBoard"></div>
-
-    <div class="section-title">
-      <span>HALL OF FAME</span>
-      <span class="section-sub">Top 5 Legends</span>
-    </div>
-
-    <div class="records-row" id="hofStatsRow"></div>
-    <div class="hof-list" id="hofList"></div>
+    </details>
   </main>
 
-  <!-- SCREEN 4: SUPPLY SHOP -->
+  <!-- SCREEN 3: SUPPLY SHOP -->
   <main class="screen" id="screen-shop">
     <div class="section-title">
       <span>SUPPLY SHOP</span>
       <span class="section-sub" id="shopTierSummary">Tier 1 / 5</span>
     </div>
 
-    <div class="px-box shop-upgrades-box" id="shopUpgradesBox"></div>
-    <div class="px-box shop-dummies-box" id="shopDummiesBox"></div>
+    <div class="shop-mode-tabs" id="shopModeTabs" role="tablist" aria-label="Shop section">
+      <button class="mode-tab active" data-shop-tab="supplies" role="tab" aria-selected="true">SUPPLIES</button>
+      <button class="mode-tab" data-shop-tab="gear" role="tab" aria-selected="false">GEAR &amp; DUMMIES</button>
+    </div>
 
-    <div class="tier-pills" id="shopTierTabs"></div>
-    <div class="px-box tier-banner" id="shopTierBanner"></div>
-    <div class="shop-grid" id="supplyGrid"></div>
+    <div id="shopSuppliesPanel">
+      <div class="tier-pills" id="shopTierTabs"></div>
+      <div class="px-box tier-banner" id="shopTierBanner"></div>
+      <div class="shop-grid" id="supplyGrid"></div>
+    </div>
+
+    <div id="shopGearPanel" style="display:none;">
+      <div class="px-box shop-upgrades-box" id="shopUpgradesBox"></div>
+      <div class="px-box shop-dummies-box" id="shopDummiesBox"></div>
+    </div>
   </main>
 
-  <!-- SCREEN 5: WEAPON DEX -->
+  <!-- SCREEN 4: WEAPON DEX -->
   <main class="screen" id="screen-dex">
-    <div class="records-row">
-      <div class="record-box">
-        <div class="record-val" id="recCrafted">0</div>
-        <div class="record-lbl">Crafted</div>
+    <div class="dex-mode-tabs" id="dexModeTabs" role="tablist" aria-label="Dex view">
+      <button class="mode-tab active" data-dex-mode="recipes" role="tab" aria-selected="true">RECIPES</button>
+      <button class="mode-tab" data-dex-mode="records" role="tab" aria-selected="false">RECORDS</button>
+    </div>
+
+    <div id="dexRecordsPanel" style="display:none;">
+      <div class="records-row">
+        <div class="record-box">
+          <div class="record-val" id="recCrafted">0</div>
+          <div class="record-lbl">Crafted</div>
+        </div>
+        <div class="record-box">
+          <div class="record-val" id="recBestPrice">0</div>
+          <div class="record-lbl">Best Sale</div>
+        </div>
+        <div class="record-box">
+          <div class="record-val" id="recSold">0</div>
+          <div class="record-lbl">Sold</div>
+        </div>
+        <div class="record-box">
+          <div class="record-val" id="recEarned">0</div>
+          <div class="record-lbl">Total Sales</div>
+        </div>
       </div>
-      <div class="record-box">
-        <div class="record-val" id="recBestPrice">0</div>
-        <div class="record-lbl">Best Sale</div>
+
+      <div class="section-title">
+        <span>MASTERY BADGES</span>
+        <span class="section-sub" id="masteryCount">0 / 6 earned</span>
       </div>
-      <div class="record-box">
-        <div class="record-val" id="recSold">0</div>
-        <div class="record-lbl">Sold</div>
+      <div class="mastery-grid" id="masteryGrid"></div>
+    </div>
+
+    <div id="dexRecipesPanel">
+      <div class="section-title">
+        <span id="dexTitleLabel">STAR RECIPES</span>
+        <span class="section-sub" id="dexSub">0 / 90 found</span>
       </div>
-      <div class="record-box">
-        <div class="record-val" id="recEarned">0</div>
-        <div class="record-lbl">Total Sales</div>
+
+      <div class="dex-cat-tabs" id="dexCategoryTabs" role="tablist" aria-label="Dex category">
+        <button class="dex-cat-tab active" data-dex-cat="stars" role="tab" aria-selected="true">STARS</button>
+        <button class="dex-cat-tab" data-dex-cat="eggs" role="tab" aria-selected="false">EGGS</button>
+        <button class="dex-cat-tab" data-dex-cat="blunders" role="tab" aria-selected="false">BLUNDERS</button>
       </div>
-    </div>
 
-    <div class="section-title">
-      <span>MASTERY BADGES</span>
-      <span class="section-sub" id="masteryCount">0 / 6 earned</span>
-    </div>
-    <div class="mastery-grid" id="masteryGrid"></div>
+      <div class="filter-bar">
+        <div class="tier-pills" id="dexTierPills"></div>
+        <input type="text" class="search-input" id="dexSearch" placeholder="Search recipes..." />
+      </div>
 
-    <div class="section-title">
-      <span id="dexTitleLabel">STAR RECIPES</span>
-      <span class="section-sub" id="dexSub">0 / 90 found</span>
+      <div class="dex-list" id="dexList"></div>
     </div>
-
-    <div class="dex-cat-tabs" id="dexCategoryTabs" role="tablist" aria-label="Dex category">
-      <button class="dex-cat-tab active" data-dex-cat="stars" role="tab" aria-selected="true">STARS (90)</button>
-      <button class="dex-cat-tab" data-dex-cat="eggs" role="tab" aria-selected="false">EGGS (10)</button>
-      <button class="dex-cat-tab" data-dex-cat="blunders" role="tab" aria-selected="false">BLUNDERS (12)</button>
-    </div>
-
-    <div class="filter-bar">
-      <div class="tier-pills" id="dexTierPills"></div>
-      <input type="text" class="search-input" id="dexSearch" placeholder="Search recipes..." />
-    </div>
-
-    <div class="dex-list" id="dexList"></div>
   </main>
 
   <!-- SCREEN 6: INFO / SETTINGS -->
@@ -225,10 +244,7 @@
     <div class="px-box settings-card">
       <div class="setting-row setting-row-audio">
         <div class="setting-row-top">
-          <div>
-            <div class="setting-label">Music (BGM)</div>
-            <div class="setting-sub">Chill forge grooves &amp; arena funk</div>
-          </div>
+          <div class="setting-label">Music (BGM)</div>
           <button class="btn btn-green btn-sm setting-toggle-btn" id="settingMusicBtn" aria-pressed="true">ON</button>
         </div>
         <div class="setting-slider-row">
@@ -238,10 +254,7 @@
       </div>
       <div class="setting-row setting-row-audio">
         <div class="setting-row-top">
-          <div>
-            <div class="setting-label">Sound Effects (SFX)</div>
-            <div class="setting-sub">Chiptune forge, sell, and battle sounds</div>
-          </div>
+          <div class="setting-label">Sound Effects (SFX)</div>
           <button class="btn btn-green btn-sm setting-toggle-btn" id="settingSfxBtn" aria-pressed="true">ON</button>
         </div>
         <div class="setting-slider-row">
@@ -250,30 +263,24 @@
         </div>
       </div>
       <div class="setting-row">
-        <div>
-          <div class="setting-label">Haptics (Vibration)</div>
-          <div class="setting-sub">Short phone buzz on hits and buttons</div>
-        </div>
+        <div class="setting-label">Haptics</div>
         <button class="btn btn-green btn-sm setting-toggle-btn" id="settingHapticsBtn" aria-pressed="true">ON</button>
       </div>
       <div class="setting-row">
         <div>
           <div class="setting-label">Reduce Shake &amp; Flash</div>
-          <div class="setting-sub">Tones down screen shake, flashes, and motion</div>
+          <div class="setting-sub">Tones down motion and flashes</div>
         </div>
         <button class="btn btn-ghost btn-sm setting-toggle-btn" id="settingMotionBtn" aria-pressed="false">OFF</button>
       </div>
       <div class="setting-row">
-        <div>
-          <div class="setting-label">Main Menu &amp; Save Slots</div>
-          <div class="setting-sub">Switch, create, or manage your 3 save slots</div>
-        </div>
+        <div class="setting-label">Save Slots</div>
         <button class="btn btn-cyan btn-sm btn-inline" id="goMainMenuBtn">MENU</button>
       </div>
       <div class="setting-row">
         <div>
-          <div class="setting-label">App Version &amp; Updates</div>
-          <div class="setting-sub" id="settingsBuildVersion">v4</div>
+          <div class="setting-label">Version</div>
+          <div class="setting-sub" id="settingsBuildVersion">v5</div>
         </div>
         <button class="btn btn-ghost btn-sm btn-inline" id="checkUpdatesBtn">CHECK</button>
       </div>
@@ -281,9 +288,9 @@
 
     <div class="px-box info-card">
       <h3>HOW TO PLAY</h3>
-      <p><strong>1. FORGE:</strong> Combine any 2 items to discover <strong>Star Recipes</strong>, inherited physical traits, and precision weapons.</p>
-      <p><strong>2. MUTATE:</strong> Tap <strong>MUTATE</strong> to infuse effects and boost sell value.</p>
-      <p><strong>3. TEST &amp; BATTLE:</strong> Whack the target dummy, sell to quirky buyers, or test real-world physics matchups in the Arena. Discovered matchups are logged automatically in <strong>FIELD NOTES</strong>.</p>
+      <p><strong>1. FORGE:</strong> Combine 2 items to craft weapons and discover Star Recipes.</p>
+      <p><strong>2. INSPECT:</strong> Tap any weapon icon anywhere to check its stats and element matchup.</p>
+      <p><strong>3. BATTLE:</strong> Wager coins, swipe Parry patterns, and tap Counter rhythms to win big.</p>
     </div>
 
     <div class="px-box danger-zone">
@@ -293,18 +300,14 @@
     </div>
   </main>
 
-  <!-- BOTTOM NAV -->
+  <!-- BOTTOM NAV (4 TABS: FORGE | BATTLE | SHOP | DEX) -->
   <nav class="nav">
     <button class="nav-btn active" data-tab="forge">
       <span class="nav-ico">&#9874;</span>
       <span>FORGE</span>
     </button>
-    <button class="nav-btn" data-tab="rack">
-      <span class="nav-ico">&#9635;<span class="nav-badge" id="navRackBadge">0/5</span></span>
-      <span>RACK</span>
-    </button>
     <button class="nav-btn" data-tab="battle">
-      <span class="nav-ico">&#9876;</span>
+      <span class="nav-ico">&#9876;<span class="nav-badge" id="navRackBadge">0/5</span></span>
       <span>BATTLE</span>
     </button>
     <button class="nav-btn" data-tab="shop">
@@ -340,6 +343,7 @@
       <div class="badge-row">
         <div class="badge-group">
           <span class="badge rarity-common" id="mRarityBadge">COMMON</span>
+          <span class="badge badge-star-weapon" id="mStarBadge" style="display:none;">&#9733; STAR WEAPON</span>
           <span class="btype-pill btype-HEAVY" id="mTypeClassBadge">HEAVY</span>
           <span class="btype-pill" id="mTypeClassBadge2" style="display:none;"></span>
           <span class="badge" id="mSpecialBadge" style="display:none;"></span>
@@ -347,8 +351,12 @@
         </div>
       </div>
 
-      <div class="weapon-hero-showcase">
+      <div class="star-reveal-banner" id="mStarRevealBanner" style="display:none;"></div>
+
+      <div class="weapon-hero-showcase" id="mHeroShowcase">
         <div class="weapon-preview-wrap" id="weaponPreviewWrap" role="button" tabindex="0" aria-label="View larger weapon art" title="Tap to inspect full artwork">
+          <div class="star-sunburst" id="mStarSunburst" aria-hidden="true"></div>
+          <div class="star-burst-layer" id="mStarBurstLayer" aria-hidden="true"></div>
           <canvas id="mWeaponCanvas" width="168" height="168"></canvas>
           <span class="inspect-cue" aria-hidden="true">&#128269;</span>
         </div>
@@ -360,37 +368,26 @@
         </div>
       </div>
 
-      <div class="stat-bars">
-        <div class="stat-block">
-          <div class="stat-head"><span>EFF</span><span id="mEffNum">74/100</span></div>
-          <div class="bar-track"><div class="bar-fill bar-eff" id="mEffBar" style="width:74%"></div></div>
-        </div>
-        <div class="stat-block">
-          <div class="stat-head"><span>SILLY</span><span id="mSillyNum">78/100</span></div>
-          <div class="bar-track"><div class="bar-fill bar-silly" id="mSillyBar" style="width:78%"></div></div>
-        </div>
-        <div class="stat-block">
-          <div class="stat-head"><span>PREC</span><span id="mPrecNum">58 (STD)</span></div>
-          <div class="bar-track"><div class="bar-fill bar-prec" id="mPrecBar" style="width:58%"></div></div>
-        </div>
-        <div class="stat-block">
-          <div class="stat-head"><span>DMG</span><span id="mMotionTag">SWING</span></div>
-          <div class="dmg-big" id="mDmgNum">42</div>
-        </div>
+      <div class="weapon-stats-strip">
+        <div class="wstat-tile"><span class="wstat-lbl">POWER</span><span class="wstat-val" id="mPowerNum">42</span></div>
+        <div class="wstat-tile"><span class="wstat-lbl">SPEED</span><span class="wstat-val" id="mSpeedNum">MED</span></div>
+        <div class="wstat-tile"><span class="wstat-lbl">CRIT AIM</span><span class="wstat-val" id="mCritNum">NORMAL</span></div>
+        <div class="wstat-tile"><span class="wstat-lbl">SILLY</span><span class="wstat-val" id="mSillyNum">78</span></div>
       </div>
+      <div class="weapon-matchup-line" id="mMatchupLine"></div>
 
       <div class="arena-wrap">
         <canvas id="dummyCanvas" width="280" height="156"></canvas>
       </div>
 
       <div class="dummy-bar">
-        <span class="dummy-bar-label" id="activeDummyLabel">Straw Scarecrow · WOOD (100 HP)</span>
-        <button class="btn btn-ghost btn-sm btn-inline" id="swapDummyBtn">SWAP DUMMY</button>
+        <span class="dummy-bar-label" id="activeDummyLabel">Straw Scarecrow · WOOD</span>
+        <button class="btn btn-ghost btn-sm btn-inline" id="swapDummyBtn">SWAP</button>
       </div>
 
       <div class="arena-primary-row">
-        <button class="btn btn-cyan btn-cta" id="testDummyBtn">WHACK DUMMY!</button>
-        <button class="btn btn-ghost btn-reset-dummy" id="respawnDummyBtn" title="Reset Dummy">NEW DUMMY</button>
+        <button class="btn btn-cyan btn-cta" id="testDummyBtn">WHACK</button>
+        <button class="btn btn-ghost btn-reset-dummy" id="respawnDummyBtn" title="Reset Dummy">RESET</button>
       </div>
 
       <div class="arena-decision-row">
@@ -402,8 +399,7 @@
 
     <!-- Phase B: Quirky Customer Counter -->
     <div id="phaseSell" style="display:none;">
-      <div class="badge-row">
-        <span class="badge badge-star">SHOP COUNTER</span>
+      <div class="badge-row sell-top-row">
         <span class="badge badge-mix" id="custCountBadge">BUYER 1 OF 3</span>
       </div>
 
@@ -438,7 +434,6 @@
         <div class="speech" id="cQuote">"By my shiny boots, what IS this contraption?!"</div>
         <div class="offer-banner">
           <div class="offer-left">
-            <div class="offer-for">BUYER OFFER</div>
             <div class="offer-note" id="cNote">Fair offer</div>
             <div class="offer-sat-tag" id="cSatTag" style="display:none;"></div>
             <div class="profit-line" id="cProfitLine">Craft fee: 0 | Net: +40</div>
@@ -461,61 +456,86 @@
 <!-- MODAL: INTERACTIVE BATTLE CLASH ARENA -->
 <div class="modal-backdrop" id="battleModal">
   <div class="modal battle-modal-box">
-    <div class="badge-row">
-      <span class="badge badge-star" id="bModalTitle">VS RIVAL</span>
-      <span class="badge match-badge-neutral" id="bMatchupBadge">1.0x NEUTRAL</span>
+    <div class="badge-row battle-top-row">
+      <div class="badge-group">
+        <span class="badge badge-star" id="bModalTitle">VS RIVAL</span>
+        <span class="badge match-badge-neutral" id="bMatchupBadge">1.0x NEUTRAL</span>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-inline b-forfeit-btn" id="forfeitBattleBtn">EXIT</button>
     </div>
 
     <div class="battle-hp-row">
-      <div class="b-side">
-        <div class="b-name-line">
-          <span class="b-name" id="bPlayerName">Weapon</span>
-          <span class="btype-pill btype-HEAVY" id="bPlayerType">HEAVY</span>
+      <div class="b-side b-side-with-avatar">
+        <button class="b-weapon-icon-btn" id="bPlayerWeaponBtn" type="button" title="Inspect your weapon" aria-label="Inspect your weapon">
+          <img class="b-hud-portrait hd-portrait" id="bPlayerPortrait" alt="You" />
+        </button>
+        <div class="b-side-bars">
+          <div class="b-name-line">
+            <span class="b-name" id="bPlayerName">Weapon</span>
+            <span class="btype-pill btype-HEAVY" id="bPlayerType">HEAVY</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill bar-eff" id="bPlayerHpBar" style="width:100%"></div></div>
+          <div class="atb-track"><div class="atb-fill" id="bPlayerAtbBar" style="width:0%"></div></div>
+          <div class="b-hp-txt" id="bPlayerHpTxt">100/100</div>
         </div>
-        <div class="bar-track"><div class="bar-fill bar-eff" id="bPlayerHpBar" style="width:100%"></div></div>
-        <div class="atb-track"><div class="atb-fill" id="bPlayerAtbBar" style="width:0%"></div></div>
-        <div class="b-hp-txt" id="bPlayerHpTxt">100/100</div>
       </div>
-      <div class="b-side right">
-        <div class="b-name-line">
-          <span class="btype-pill btype-HEAVY" id="bRivalType">HEAVY</span>
-          <span class="b-name" id="bRivalName">Rival</span>
+      <div class="b-side right b-side-with-avatar">
+        <div class="b-side-bars">
+          <div class="b-name-line">
+            <span class="btype-pill btype-HEAVY" id="bRivalType">HEAVY</span>
+            <span class="b-name" id="bRivalName">Rival</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill bar-rival" id="bRivalHpBar" style="width:100%"></div></div>
+          <div class="atb-track"><div class="atb-fill atb-fill-rival" id="bRivalAtbBar" style="width:0%"></div></div>
+          <div class="b-hp-txt" id="bRivalHpTxt">100/100</div>
         </div>
-        <div class="bar-track"><div class="bar-fill bar-rival" id="bRivalHpBar" style="width:100%"></div></div>
-        <div class="atb-track"><div class="atb-fill atb-fill-rival" id="bRivalAtbBar" style="width:0%"></div></div>
-        <div class="b-hp-txt" id="bRivalHpTxt">100/100</div>
+        <button class="b-weapon-icon-btn" id="bRivalWeaponBtn" type="button" title="Inspect rival weapon" aria-label="Inspect rival weapon">
+          <img class="b-hud-portrait hd-portrait" id="bRivalPortrait" alt="Rival" />
+        </button>
       </div>
     </div>
 
     <div class="arena-wrap battle-canvas-wrap">
-      <canvas id="battleCanvas" width="320" height="170"></canvas>
+      <canvas id="battleCanvas" width="360" height="220"></canvas>
     </div>
 
-    <div class="battle-log-line" id="battleLogLine">Tap STRIKE!</div>
+    <div class="battle-log-line" id="battleLogLine">Tap STRIKE</div>
 
     <div class="crit-bar-section" id="critBarSection">
-      <div class="crit-window-hint" id="critWindowHint">GOLD = 1.6x CRIT &bull; GREEN = 1.1x GOOD</div>
+      <div class="crit-window-hint" id="critWindowHint">GOLD CRIT &middot; GREEN HIT</div>
       <div class="crit-bar-track" id="critBarTrack">
         <div class="crit-zone-green" id="critGreenZone"></div>
         <div class="crit-zone-gold" id="critGoldZone"></div>
         <div class="crit-marker" id="critBarMarker"></div>
       </div>
       <div class="battle-action-row">
-        <button class="btn btn-gold btn-cta" id="strikeBtn">STRIKE!</button>
+        <button class="btn btn-gold btn-cta" id="strikeBtn">STRIKE</button>
         <button class="btn mut-blast-btn" id="mutBlastBtn" style="display:none;">MUTATION</button>
       </div>
-      <button class="btn btn-ghost btn-sm b-forfeit-btn" id="forfeitBattleBtn">EXIT BATTLE</button>
     </div>
 
     <div class="qte-deck" id="qteDeck" style="display:none;">
-      <div class="qte-prompt-text" id="qtePromptText">RIVAL WINDS UP!</div>
+      <div class="qte-prompt-text" id="qtePromptText">CHOOSE DEFENSE</div>
       <div class="qte-track">
-        <div class="qte-sweet-zone"></div>
         <div class="qte-fill" id="qteBarFill" style="width:0%"></div>
       </div>
-      <div class="qte-btn-row">
-        <button class="btn qte-dodge-btn" id="qteDodgeBtn">&laquo; DODGE</button>
-        <button class="btn qte-parry-btn" id="qteParryBtn">&#10022; PARRY!</button>
+      <div class="qte-btn-row qte-btn-row-3">
+        <button class="btn qte-brace-btn" id="qteBraceBtn"><span>BRACE</span><small>FREE &middot; -12%</small></button>
+        <button class="btn qte-parry-btn" id="qteParryBtn"><span>PARRY</span><small>PATTERN</small></button>
+        <button class="btn qte-counter-btn" id="qteCounterBtn"><span>COUNTER</span><small>RHYTHM</small></button>
+      </div>
+    </div>
+
+    <div class="minigame-deck" id="minigameDeck" style="display:none;">
+      <div class="minigame-head">
+        <span class="minigame-title" id="minigameTitle">WATCH PATTERN</span>
+        <span class="minigame-sub" id="minigameSub">Remember the order</span>
+      </div>
+      <div class="qte-track minigame-track">
+        <div class="qte-fill" id="minigameTimerFill" style="width:0%"></div>
+      </div>
+      <div class="minigame-canvas-wrap">
+        <canvas id="minigameCanvas" width="220" height="220"></canvas>
       </div>
     </div>
 
@@ -560,26 +580,63 @@
 <!-- MAIN MENU & MULTI-SLOT SAVES -->
 <div class="main-menu-overlay open" id="mainMenuScreen" role="dialog" aria-label="Main Menu">
   <div class="menu-card px-box">
-    <div class="menu-header">
-      <div class="menu-title">SILLY WEAPON FORGE</div>
-      <div class="menu-sub" id="menuBuildTag">v4</div>
+    <div class="menu-left-col">
+      <div class="menu-hero-lockup">
+        <svg class="menu-emblem" viewBox="0 0 280 120" role="img" aria-label="Silly Weapon Forge Emblem">
+          <defs>
+            <radialGradient id="swfHalo" cx="50%" cy="54%" r="48%">
+              <stop offset="0%" stop-color="#ffca3a" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#ffca3a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="swfAnvilTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7681a8"/>
+              <stop offset="100%" stop-color="#485175"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="140" cy="64" rx="116" ry="52" fill="url(#swfHalo)"/>
+          <polygon points="140,8 206,24 222,74 140,112 58,74 74,24" fill="#202436" stroke="#c48e0e" stroke-width="3"/>
+          <polygon points="140,15 198,29 212,71 140,104 68,71 82,29" fill="#171a29" stroke="#3a3f54" stroke-width="1.5"/>
+          <g transform="translate(140 60) rotate(-38)">
+            <rect x="-8" y="-44" width="16" height="84" rx="6" fill="#cfa072" stroke="#0c0d14" stroke-width="3"/>
+            <path d="M-20,-42 C-20,-58 20,-58 20,-42 Z" fill="#ff5964" stroke="#0c0d14" stroke-width="3"/>
+            <rect x="-10" y="-12" width="20" height="8" rx="2" fill="#d8dee9" stroke="#0c0d14" stroke-width="2"/>
+          </g>
+          <g transform="translate(140 60) rotate(38)">
+            <rect x="-6" y="-40" width="12" height="80" rx="5" fill="#4fd1e8" stroke="#0c0d14" stroke-width="3"/>
+            <rect x="-16" y="-56" width="32" height="24" rx="5" fill="#ffca3a" stroke="#0c0d14" stroke-width="3"/>
+            <rect x="-9" y="-51" width="4" height="14" rx="2" fill="#171a29"/>
+            <rect x="-2" y="-51" width="4" height="14" rx="2" fill="#171a29"/>
+            <rect x="5" y="-51" width="4" height="14" rx="2" fill="#171a29"/>
+          </g>
+          <g transform="translate(140 72)">
+            <path d="M-46,-14 L46,-14 L60,-6 L36,2 L26,22 L38,28 L38,34 L-38,34 L-38,28 L-26,22 L-34,2 L-62,-4 Z" fill="#2c3146" stroke="#0c0d14" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M-44,-14 L44,-14 L56,-7 L32,-3 L-32,-3 L-56,-5 Z" fill="url(#swfAnvilTop)" stroke="#0c0d14" stroke-width="2"/>
+            <rect x="-18" y="-10" width="10" height="5" rx="1" fill="#141620"/>
+          </g>
+          <g class="emblem-sparks">
+            <path d="M140,14 L143,23 L152,26 L143,29 L140,38 L137,29 L128,26 L137,23 Z" fill="#ffca3a" stroke="#0c0d14" stroke-width="1.5"/>
+            <circle cx="104" cy="30" r="4" fill="#ff9f43" stroke="#0c0d14" stroke-width="1.5"/>
+            <circle cx="178" cy="32" r="3.5" fill="#fff3a1" stroke="#0c0d14" stroke-width="1.5"/>
+            <circle cx="164" cy="18" r="2.8" fill="#ffca3a"/>
+          </g>
+        </svg>
+        <div class="menu-title-top">SILLY WEAPON</div>
+        <div class="menu-title">FORGE</div>
+      </div>
+
+      <button class="btn btn-gold btn-cta menu-continue-btn" id="menuContinueBtn">
+        NEW GAME
+      </button>
+
+      <div class="menu-util-row">
+        <button class="btn btn-ghost btn-sm" id="menuMusicBtn">BGM: ON</button>
+        <button class="btn btn-ghost btn-sm" id="menuSfxBtn">SFX: ON</button>
+        <button class="btn btn-ghost btn-sm" id="menuMotionBtn">SHAKE: ON</button>
+      </div>
     </div>
 
-    <button class="btn btn-gold btn-cta menu-continue-btn" id="menuContinueBtn" style="display:none;">
-      CONTINUE
-    </button>
-
-    <div class="section-title menu-slots-head">
-      <span>SAVE SLOTS</span>
-      <span class="section-sub">3 local slots</span>
-    </div>
-
-    <div class="menu-slots-grid" id="menuSlotsGrid"></div>
-
-    <div class="menu-util-row">
-      <button class="btn btn-ghost btn-sm" id="menuMusicBtn">BGM: ON</button>
-      <button class="btn btn-ghost btn-sm" id="menuSfxBtn">SFX: ON</button>
-      <button class="btn btn-ghost btn-sm" id="menuMotionBtn">SHAKE: ON</button>
+    <div class="menu-right-col">
+      <div class="menu-slots-grid" id="menuSlotsGrid"></div>
     </div>
   </div>
 </div>
@@ -601,15 +658,47 @@
   </div>
 </div>
 
-<!-- MODAL: ORGANIC FIELD NOTES (DISCOVERED PHYSICS MATCHUPS) -->
-<div class="modal-backdrop" id="fieldNotesModal">
-  <div class="modal field-notes-box">
+<!-- FORGING ANTICIPATION STAGE OVERLAY -->
+<div class="forge-stage-overlay" id="forgeStageOverlay" role="dialog" aria-label="Forging weapon">
+  <div class="forge-stage-card">
+    <canvas id="forgeAnvilCanvas" width="260" height="220"></canvas>
+    <div class="forge-stage-label" id="forgeStageLabel">HEATING INGREDIENTS...</div>
+    <div class="forge-skip-hint" id="forgeSkipHint">Tap to skip</div>
+  </div>
+</div>
+
+<!-- MODAL: UNIVERSAL WEAPON INSPECTOR -->
+<div class="modal-backdrop" id="weaponInspectModal">
+  <div class="modal weapon-inspect-box">
     <div class="modal-head-row">
-      <span class="badge badge-star">FIELD NOTES</span>
-      <button class="btn btn-ghost btn-sm btn-inline" id="closeFieldNotesBtn">CLOSE</button>
+      <div class="badge-group">
+        <span class="badge rarity-common" id="wiRarity">COMMON</span>
+        <span class="badge badge-star-weapon" id="wiStarBadge" style="display:none;">&#9733; STAR</span>
+        <span class="btype-pill btype-NEUTRAL" id="wiTypeBadge">NEUTRAL</span>
+        <span class="btype-pill" id="wiTypeBadge2" style="display:none;"></span>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-inline" id="closeWeaponInspectBtn">CLOSE</button>
     </div>
-    <div class="weapon-desc" style="margin-top:0;">Real-world physics matchups you have witnessed in combat appear below. Unseen pairings stay <strong>???</strong> until discovered!</div>
-    <div class="field-notes-grid" id="fieldNotesGrid"></div>
+    <div class="wi-hero-row">
+      <button class="wi-img-btn" id="wiArtZoomBtn" type="button" title="Zoom weapon art">
+        <img id="wiImg" alt="Weapon" />
+      </button>
+      <div class="wi-meta">
+        <div class="weapon-title" id="wiName">Weapon</div>
+        <div class="weapon-recipe-label" id="wiRecipe">Item A + Item B</div>
+        <div class="traits-row" id="wiTraits"></div>
+      </div>
+    </div>
+    <div class="weapon-stats-strip">
+      <div class="wstat-tile"><span class="wstat-lbl">POWER</span><span class="wstat-val" id="wiPower">42</span></div>
+      <div class="wstat-tile"><span class="wstat-lbl">SPEED</span><span class="wstat-val" id="wiSpeed">MED</span></div>
+      <div class="wstat-tile"><span class="wstat-lbl">CRIT AIM</span><span class="wstat-val" id="wiCrit">NORMAL</span></div>
+      <div class="wstat-tile"><span class="wstat-lbl">SILLY</span><span class="wstat-val" id="wiSilly">50</span></div>
+    </div>
+    <div class="weapon-matchup-line" id="wiMatchup"></div>
+    <div class="wi-extra-line" id="wiExtra" style="display:none;"></div>
+    <div class="weapon-desc" id="wiDesc"></div>
+    <div class="wi-actions" id="wiActions"></div>
   </div>
 </div>
 
