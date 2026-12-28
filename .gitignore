@@ -3,3 +3,9 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+assets/*_qa.png
+playtest/playtest-run-v5/
+playtest/ui-audit-run/
+playtest/ui-audit-after/
+playtest/ui-polish-qa/
+playtest/ui-polish-after/

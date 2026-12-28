@@ -19,7 +19,8 @@ const { chromium } = playwright;
 const GROUPS = [
   { name: 'items',     src: path.join(ROOT, 'assets', 'hd_items_cutout'),     dst: path.join(ROOT, 'assets', 'webp', 'items') },
   { name: 'weapons',   src: path.join(ROOT, 'assets', 'hd_weapons_cutout'),   dst: path.join(ROOT, 'assets', 'webp', 'weapons') },
-  { name: 'customers', src: path.join(ROOT, 'assets', 'hd_customers_cutout'), dst: path.join(ROOT, 'assets', 'webp', 'customers') }
+  { name: 'customers', src: path.join(ROOT, 'assets', 'hd_customers_cutout'), dst: path.join(ROOT, 'assets', 'webp', 'customers') },
+  { name: 'ui',        src: path.join(ROOT, 'assets', 'hd_ui_cutout'),        dst: path.join(ROOT, 'assets', 'webp', 'ui') }
 ];
 
 const QUALITY = 0.88;

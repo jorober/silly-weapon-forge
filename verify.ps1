@@ -181,6 +181,40 @@ if (($recText -match 'MAX_FUSION_GEN\s*=\s*2') -and ($recText -match 'function\s
   Fail "WEAPON FUSION missing MAX_FUSION_GEN or fuseWeapons()"
 }
 
+# 5b2. BESPOKE COMBINATION HUMOR (src/combo_descs.js)
+$comboDescPath = Join-Path $src "combo_descs.js"
+$buildTextForCD = [System.IO.File]::ReadAllText((Join-Path $root "build.ps1"), [System.Text.Encoding]::UTF8)
+if ((Test-Path -LiteralPath $comboDescPath) -and ($buildTextForCD -match '"combo_descs\.js"')) {
+  $cdText = [System.IO.File]::ReadAllText($comboDescPath, [System.Text.Encoding]::UTF8)
+  $cdRx = New-Object System.Text.RegularExpressions.Regex '^\s*"([a-z0-9_]+\+[a-z0-9_]+)"\s*:\s*"((?:\\.|[^"\\])+)"'
+  $cdKeys = New-Object System.Collections.Generic.List[string]
+  $cdKeySet = New-Object 'System.Collections.Generic.HashSet[string]'
+  $badCdKeys = New-Object System.Collections.Generic.List[string]
+  $dupeCdKeys = New-Object System.Collections.Generic.List[string]
+  $overlapCdKeys = New-Object System.Collections.Generic.List[string]
+  foreach ($line in [System.IO.File]::ReadLines($comboDescPath, [System.Text.Encoding]::UTF8)) {
+    $cm = $cdRx.Match($line)
+    if (-not $cm.Success) { continue }
+    $ck = $cm.Groups[1].Value
+    $cdKeys.Add($ck)
+    if (-not $cdKeySet.Add($ck)) { $dupeCdKeys.Add($ck) }
+    $parts = $ck.Split("+")
+    if ($parts.Count -ne 2 -or $uniqueIds -notcontains $parts[0] -or $uniqueIds -notcontains $parts[1] -or [string]::CompareOrdinal($parts[0], $parts[1]) -ge 0) {
+      $badCdKeys.Add($ck)
+    }
+    if ($uniqueRecKeys -contains $ck -or $antiKeys -contains $ck -or $eggKeys -contains $ck) {
+      $overlapCdKeys.Add($ck)
+    }
+  }
+  if ($cdKeySet.Count -ge 1 -and $badCdKeys.Count -eq 0 -and $dupeCdKeys.Count -eq 0 -and $overlapCdKeys.Count -eq 0) {
+    Pass "COMBO_DESCS: $($cdKeySet.Count) valid bespoke combo descriptions (zero dupes, zero overlap)"
+  } else {
+    Fail "COMBO_DESCS issues - count: $($cdKeySet.Count), badKeys: $($badCdKeys -join ','), dupes: $($dupeCdKeys -join ','), overlap: $($overlapCdKeys -join ',')"
+  }
+} else {
+  Fail "src/combo_descs.js missing or not listed in build.ps1!"
+}
+
 # 5c. TARGET DUMMIES (REQ-DUMMY-01)
 $arenaText = [System.IO.File]::ReadAllText((Join-Path $src "arena.js"), [System.Text.Encoding]::UTF8)
 $dummyBlockMatch = [regex]::Match($arenaText, '(?s)const\s+TARGET_DUMMIES\s*=\s*\[(.*?)\];')
@@ -357,7 +391,7 @@ if (-not (Test-Path $outPath)) {
 } else {
   $html = [System.IO.File]::ReadAllText($outPath, [System.Text.Encoding]::UTF8)
   $kb = [Math]::Round((Get-Item $outPath).Length / 1024, 1)
-  if ($kb -gt 150 -and $kb -lt 4500) { Pass "Bundle size OK (WebP diet): $kb KB" } else { Fail "Bundle size out of expected range (150-4500 KB): $kb KB" }
+  if ($kb -gt 150 -and $kb -lt 5500) { Pass "Bundle size OK (WebP diet): $kb KB" } else { Fail "Bundle size out of expected range (150-5500 KB): $kb KB" }
   if ($html -notmatch '/\*__CSS__\*/' -and $html -notmatch '/\*__JS__\*/' -and $html -notmatch '/\*__BUILD_META__\*/') { Pass "No leftover build placeholders" } else { Fail "Leftover build placeholders in index.html!" }
   if ($html -notmatch '<script[^>]+src=' -and $html -notmatch '<link[^>]+href="http' -and $html -notmatch '<img[^>]+src="http') { Pass "Zero external HTTP/CDN dependencies (100% offline!)" } else { Fail "External reference detected in index.html!" }
   if ($html -notmatch 'data:audio/') { Pass "Zero inlined data:audio/ blobs in index.html" } else { Fail "Inlined data:audio/ blob detected in index.html!" }

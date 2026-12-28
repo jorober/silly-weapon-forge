@@ -2,6 +2,7 @@
    SILLY WEAPON FORGE v3 - ADAPTIVE WEB AUDIO SOUNDTRACK ENGINE
    Two-gear late-90s console soundtrack (Forge chill <-> Arena bass-funk).
    Shares the single AudioContext owned by SFX so iOS Safari unlocks cleanly.
+   Smooth dipped perceptual crossfades, ambient dwell debounce, and live rescue.
    ============================================================================ */
 
 const Music = (() => {
@@ -19,6 +20,14 @@ const Music = (() => {
       fusion: "stinger_fusion"
     }
   };
+
+  const AMBIENT_DEBOUNCE_MS = 320;
+  const FADE_CURVE_STEPS = 16;
+  const FADE_EXPONENT = 2.2;
+  const FORGE_FADE_OUT_SEC = 3.2;
+  const FORGE_STAGGER_SEC = 1.2;
+  const FORGE_FADE_IN_SEC = 2.6;
+  const FORGE_PREFETCH_LEAD_SEC = 12.0;
 
   let muted = false;
   let volume = 0.72;
@@ -42,17 +51,23 @@ const Music = (() => {
   let ctx = null;
   let musicVolGain = null;
   let musicDuckGain = null;
+  let volEnv = { startVal: 0.72 * 0.72, endVal: 0.72 * 0.72, startTime: 0, endTime: 0 };
+  let duckEnv = { startVal: 1.0, endVal: 1.0, startTime: 0, endTime: 0 };
+
   let unlocked = false;
   let desiredState = "forge";
-  let activeTrack = null; // { id, state, src, gain, startedAt, startOffset, duration, loop }
+  let activeTrack = null; // { id, state, src, gain, startedAt, startOffset, duration, loop, env, stopTimer }
+  const liveTracks = [];
   let forgeTrackIndex = 0;
   let forgeResumeOffset = 0;
   let forgeResumeTrackId = MANIFEST.forge[0] || null;
+  let shopResumeOffset = 0;
   let transitionSeq = 0;
   let initialized = false;
   let prefetchedSecondary = false;
   let playlistTimer = null;
   let prefetchTimer = null;
+  let stateDebounceTimer = null;
   let duckTimer = null;
   let duckToken = 0;
   let duckCurrentTarget = 1.0;
@@ -60,15 +75,6 @@ const Music = (() => {
 
   const bufferCache = new Map();
   const inFlight = new Map();
-
-  // Equal-power fade curves (32 samples)
-  const FADE_IN_CURVE = new Float32Array(32);
-  const FADE_OUT_CURVE = new Float32Array(32);
-  for (let i = 0; i < 32; i++) {
-    const t = i / 31;
-    FADE_IN_CURVE[i] = Math.sin(t * Math.PI * 0.5);
-    FADE_OUT_CURVE[i] = Math.cos(t * Math.PI * 0.5);
-  }
 
   function isFileProtocol() {
     try {
@@ -78,8 +84,73 @@ const Music = (() => {
     }
   }
 
+  function isAmbientState(s) {
+    return s === "forge" || s === "shop";
+  }
+
   function targetVolLinear() {
     return (muted || volume <= 0) ? 0 : (volume * volume);
+  }
+
+  function evalLinearEnv(env, now) {
+    if (!env) return 1.0;
+    if (now <= env.startTime) return env.startVal;
+    if (now >= env.endTime) return env.endVal;
+    const u = (now - env.startTime) / Math.max(0.0001, env.endTime - env.startTime);
+    return env.startVal + (env.endVal - env.startVal) * u;
+  }
+
+  function getTrackGainAt(env, now) {
+    if (!env) return 1.0;
+    if (now <= env.startTime) return env.startVal;
+    if (now >= env.endTime) return env.endVal;
+    const u = (now - env.startTime) / Math.max(0.0001, env.endTime - env.startTime);
+    const exp = env.exp || FADE_EXPONENT;
+    if (env.endVal >= env.startVal) {
+      return env.startVal + (env.endVal - env.startVal) * Math.pow(u, exp);
+    }
+    return env.endVal + (env.startVal - env.endVal) * Math.pow(1 - u, exp);
+  }
+
+  function schedulePerceptualFade(gainParam, env, now, targetVal, durationSec, delaySec) {
+    if (!gainParam || !env) return;
+    const cur = Math.max(0.0001, Math.min(1.0, getTrackGainAt(env, now)));
+    const target = Math.max(0.0001, Math.min(1.0, targetVal));
+    const d = Math.max(0.02, durationSec || 0.5);
+    const delay = Math.max(0, delaySec || 0);
+    const t0 = now + delay;
+    const t1 = t0 + d;
+    const exp = FADE_EXPONENT;
+    const rising = target >= cur;
+
+    try {
+      gainParam.cancelScheduledValues(now);
+      gainParam.setValueAtTime(cur, now);
+      if (delay > 0) {
+        gainParam.setValueAtTime(cur, t0);
+      }
+      for (let s = 1; s <= FADE_CURVE_STEPS; s++) {
+        const u = s / FADE_CURVE_STEPS;
+        const val = rising
+          ? (cur + (target - cur) * Math.pow(u, exp))
+          : (target + (cur - target) * Math.pow(1 - u, exp));
+        gainParam.linearRampToValueAtTime(Math.max(0.0001, Math.min(1.0, val)), t0 + u * d);
+      }
+    } catch (_) {
+      try {
+        gainParam.cancelScheduledValues(now);
+        gainParam.setValueAtTime(cur, now);
+        gainParam.linearRampToValueAtTime(target, t1);
+      } catch (__) {
+        gainParam.value = target;
+      }
+    }
+
+    env.startVal = cur;
+    env.endVal = target;
+    env.startTime = t0;
+    env.endTime = t1;
+    env.exp = exp;
   }
 
   function ensureGraph() {
@@ -88,13 +159,16 @@ const Music = (() => {
     if (!c) return null;
     if (ctx !== c || !musicVolGain || !musicDuckGain) {
       ctx = c;
+      const vLin = targetVolLinear();
       musicVolGain = ctx.createGain();
-      musicVolGain.gain.value = targetVolLinear();
+      musicVolGain.gain.value = vLin;
+      volEnv = { startVal: vLin, endVal: vLin, startTime: ctx.currentTime, endTime: ctx.currentTime };
       const master = SFX.getMasterBus ? SFX.getMasterBus() : ctx.destination;
       musicVolGain.connect(master || ctx.destination);
 
       musicDuckGain = ctx.createGain();
       musicDuckGain.gain.value = 1.0;
+      duckEnv = { startVal: 1.0, endVal: 1.0, startTime: ctx.currentTime, endTime: ctx.currentTime };
       musicDuckGain.connect(musicVolGain);
     }
     return ctx;
@@ -103,18 +177,20 @@ const Music = (() => {
   function applyMusicVolume(fadeSec) {
     if (!ctx || !musicVolGain) return;
     const now = ctx.currentTime;
+    const cur = Math.max(0, Math.min(1, evalLinearEnv(volEnv, now)));
     const g = targetVolLinear();
+    const d = Math.max(0.02, fadeSec || 0.08);
     try {
       musicVolGain.gain.cancelScheduledValues(now);
-      if (fadeSec && fadeSec > 0) {
-        musicVolGain.gain.setValueAtTime(musicVolGain.gain.value, now);
-        musicVolGain.gain.linearRampToValueAtTime(g, now + fadeSec);
-      } else {
-        musicVolGain.gain.setTargetAtTime(g, now, 0.015);
-      }
+      musicVolGain.gain.setValueAtTime(cur, now);
+      musicVolGain.gain.linearRampToValueAtTime(g, now + d);
     } catch (_) {
       musicVolGain.gain.value = g;
     }
+    volEnv.startVal = cur;
+    volEnv.endVal = g;
+    volEnv.startTime = now;
+    volEnv.endTime = now + d;
   }
 
   function clearPlaylistTimers() {
@@ -128,13 +204,10 @@ const Music = (() => {
     }
   }
 
-  function evictUnusedForgeBuffers(keepIds) {
-    const keep = new Set(keepIds || []);
-    for (let i = 0; i < MANIFEST.forge.length; i++) {
-      const id = MANIFEST.forge[i];
-      if (!keep.has(id) && bufferCache.has(id)) {
-        bufferCache.delete(id);
-      }
+  function clearDebounceTimer() {
+    if (stateDebounceTimer) {
+      clearTimeout(stateDebounceTimer);
+      stateDebounceTimer = null;
     }
   }
 
@@ -183,91 +256,86 @@ const Music = (() => {
     return p;
   }
 
-  function applyFade(gainParam, now, durationSec, isIn) {
-    if (!gainParam) return;
-    const d = Math.max(0.02, durationSec || 0.5);
-    const startVal = isIn ? 0.0001 : Math.max(0.0001, gainParam.value);
-    const endVal = isIn ? 1.0 : 0.0001;
-    try {
-      gainParam.cancelScheduledValues(now);
-      gainParam.setValueAtTime(startVal, now);
-      if (isIn) {
-        gainParam.setValueCurveAtTime(FADE_IN_CURVE, now, d);
-      } else {
-        const scaled = new Float32Array(FADE_OUT_CURVE.length);
-        for (let i = 0; i < scaled.length; i++) {
-          scaled[i] = FADE_OUT_CURVE[i] * startVal;
-        }
-        gainParam.setValueCurveAtTime(scaled, now, d);
-      }
-    } catch (_) {
-      try {
-        gainParam.setValueAtTime(startVal, now);
-        gainParam.linearRampToValueAtTime(endVal, now + d);
-      } catch (__) {
-        gainParam.value = isIn ? 1.0 : 0.0;
-      }
+  function saveTrackClockIfActive(track) {
+    if (!track || !ctx || !(track.duration > 0)) return;
+    const elapsed = Math.max(0, ctx.currentTime - track.startedAt);
+    const pos = (track.startOffset + elapsed) % track.duration;
+    if (track.state === "forge") {
+      forgeResumeOffset = pos;
+      forgeResumeTrackId = track.id;
+    } else if (track.state === "shop") {
+      shopResumeOffset = pos;
     }
   }
 
   function saveForgeClockIfActive() {
-    if (activeTrack && activeTrack.state === "forge" && ctx && activeTrack.duration > 0) {
-      const elapsed = Math.max(0, ctx.currentTime - activeTrack.startedAt);
-      forgeResumeOffset = (activeTrack.startOffset + elapsed) % activeTrack.duration;
-      forgeResumeTrackId = activeTrack.id;
-    }
+    saveTrackClockIfActive(activeTrack);
   }
 
-  function stopTrackNode(track, fadeSec) {
-    if (!track || !ctx) return;
-    const d = Math.max(0.02, fadeSec || 0.08);
-    const now = ctx.currentTime;
-    try {
-      applyFade(track.gain.gain, now, d, false);
-      track.src.stop(now + d + 0.04);
-    } catch (_) {
-      try { track.src.stop(); } catch (__) {}
+  function disposeTrack(track) {
+    if (!track) return;
+    if (track.stopTimer) {
+      clearTimeout(track.stopTimer);
+      track.stopTimer = null;
     }
-    setTimeout(() => {
-      try {
-        track.src.disconnect();
-        track.gain.disconnect();
-      } catch (_) {}
-    }, Math.ceil((d + 0.1) * 1000));
+    const idx = liveTracks.indexOf(track);
+    if (idx !== -1) liveTracks.splice(idx, 1);
+    try { track.src.stop(); } catch (_) {}
+    try { track.src.disconnect(); } catch (_) {}
+    try { track.gain.disconnect(); } catch (_) {}
+    if (activeTrack === track) activeTrack = null;
+  }
+
+  function fadeOutTrack(track, fadeSec) {
+    if (!track || !ctx) return;
+    if (track.stopTimer) {
+      clearTimeout(track.stopTimer);
+      track.stopTimer = null;
+    }
+    const d = Math.max(0.05, fadeSec || 0.8);
+    schedulePerceptualFade(track.gain.gain, track.env, ctx.currentTime, 0.0001, d, 0);
+    track.stopTimer = setTimeout(() => {
+      disposeTrack(track);
+    }, Math.ceil((d + 0.18) * 1000));
   }
 
   function pickNextForgeIndex() {
     const list = MANIFEST.forge;
     if (list.length <= 1) return 0;
-    let next = (forgeTrackIndex + 1) % list.length;
-    if (next === forgeTrackIndex) next = (forgeTrackIndex + 1) % list.length;
-    return next;
+    return (forgeTrackIndex + 1) % list.length;
   }
 
   function scheduleForgePlaylistTimers(track) {
     clearPlaylistTimers();
     if (!track || track.state !== "forge" || MANIFEST.forge.length <= 1) return;
-    const fadeSec = 2.0;
-    const elapsed = (ctx && track.startedAt != null) ? Math.max(0, ctx.currentTime - track.startedAt) : 0;
+    const now = ctx ? ctx.currentTime : 0;
+    const leadWait = Math.max(0, track.startedAt - now);
+    const elapsed = Math.max(0, now - track.startedAt);
     const pos = track.duration > 0 ? ((track.startOffset + elapsed) % track.duration) : 0;
-    const remaining = Math.max(0, track.duration - pos);
+    const remaining = Math.max(0, track.duration - pos) + leadWait;
     const nextIdx = pickNextForgeIndex();
     const nextId = MANIFEST.forge[nextIdx];
 
-    const prefetchMs = Math.max(100, (remaining - 10.0) * 1000);
+    const prefetchMs = Math.max(100, (remaining - FORGE_PREFETCH_LEAD_SEC) * 1000);
     prefetchTimer = setTimeout(() => {
       if (activeTrack === track && desiredState === "forge") {
         loadBuffer(nextId);
       }
     }, prefetchMs);
 
-    const crossfadeMs = Math.max(120, (remaining - fadeSec) * 1000);
+    const crossfadeMs = Math.max(200, (remaining - FORGE_FADE_OUT_SEC) * 1000);
     playlistTimer = setTimeout(() => {
       if (activeTrack === track && desiredState === "forge" && !muted && volume > 0) {
         forgeTrackIndex = nextIdx;
         forgeResumeOffset = 0;
         forgeResumeTrackId = nextId;
-        crossfadeToTrack(nextId, "forge", fadeSec, 0, true);
+        crossfadeToTrack(nextId, "forge", {
+          fadeOutSec: FORGE_FADE_OUT_SEC,
+          fadeInSec: FORGE_FADE_IN_SEC,
+          staggerSec: FORGE_STAGGER_SEC,
+          startOffset: 0,
+          isPlaylistAdvance: true
+        });
       }
     }, crossfadeMs);
   }
@@ -286,7 +354,25 @@ const Music = (() => {
     }, 300);
   }
 
-  function crossfadeToTrack(trackId, targetState, fadeSec, startOffset, isPlaylistAdvance) {
+  function findLiveTrack(trackId, targetState) {
+    for (let i = liveTracks.length - 1; i >= 0; i--) {
+      const t = liveTracks[i];
+      if (t && t.id === trackId && t.state === targetState) return t;
+    }
+    return null;
+  }
+
+  function fadeOutOtherTracks(keepTrack, fadeOutSec) {
+    const snapshot = liveTracks.slice();
+    for (let i = 0; i < snapshot.length; i++) {
+      const t = snapshot[i];
+      if (t && t !== keepTrack) {
+        fadeOutTrack(t, fadeOutSec);
+      }
+    }
+  }
+
+  function crossfadeToTrack(trackId, targetState, opts) {
     if (!trackId || !unlocked || muted || volume <= 0) return Promise.resolve(false);
     const c = ensureGraph();
     if (!c) return Promise.resolve(false);
@@ -294,23 +380,75 @@ const Music = (() => {
       c.resume().catch(() => {});
     }
 
+    const o = opts || {};
+    const fadeOutSec = o.fadeOutSec != null ? o.fadeOutSec : 1.4;
+    const fadeInSec = o.fadeInSec != null ? o.fadeInSec : 1.4;
+    const staggerSec = o.staggerSec != null ? o.staggerSec : 0.3;
+    const startOffset = o.startOffset || 0;
+    const isPlaylistAdvance = !!o.isPlaylistAdvance;
+
     const seq = ++transitionSeq;
+
+    // Mid-fade rescue: if the exact track is already live (e.g. fading out after a rapid flip),
+    // smoothly fade it back up instead of spawning a duplicate node!
+    const existing = findLiveTrack(trackId, targetState);
+    if (existing) {
+      if (activeTrack && activeTrack !== existing && !isPlaylistAdvance) {
+        saveTrackClockIfActive(activeTrack);
+      }
+      clearPlaylistTimers();
+      if (existing.stopTimer) {
+        clearTimeout(existing.stopTimer);
+        existing.stopTimer = null;
+      }
+      activeTrack = existing;
+      schedulePerceptualFade(existing.gain.gain, existing.env, c.currentTime, 1.0, fadeInSec, 0);
+      fadeOutOtherTracks(existing, fadeOutSec);
+      if (targetState === "forge") {
+        scheduleForgePlaylistTimers(existing);
+      }
+      prefetchSecondaryAssets();
+      return Promise.resolve(true);
+    }
+
     return loadBuffer(trackId).then((buf) => {
       if (!buf || seq !== transitionSeq || desiredState !== targetState || muted || volume <= 0) {
         return false;
       }
 
-      const oldTrack = activeTrack;
-      if (oldTrack && oldTrack.state === "forge" && !isPlaylistAdvance) {
-        saveForgeClockIfActive();
+      // Guard again in case a live node exists when decode finishes
+      const lateExisting = findLiveTrack(trackId, targetState);
+      if (lateExisting) {
+        if (activeTrack && activeTrack !== lateExisting && !isPlaylistAdvance) {
+          saveTrackClockIfActive(activeTrack);
+        }
+        clearPlaylistTimers();
+        if (lateExisting.stopTimer) {
+          clearTimeout(lateExisting.stopTimer);
+          lateExisting.stopTimer = null;
+        }
+        activeTrack = lateExisting;
+        schedulePerceptualFade(lateExisting.gain.gain, lateExisting.env, c.currentTime, 1.0, fadeInSec, 0);
+        fadeOutOtherTracks(lateExisting, fadeOutSec);
+        if (targetState === "forge") {
+          scheduleForgePlaylistTimers(lateExisting);
+        }
+        prefetchSecondaryAssets();
+        return true;
+      }
+
+      if (activeTrack && !isPlaylistAdvance) {
+        saveTrackClockIfActive(activeTrack);
       }
       clearPlaylistTimers();
 
       const offset = (startOffset && buf.duration > 0)
         ? (Math.max(0, startOffset) % buf.duration)
         : 0;
-      const shouldLoop = (targetState === "arena") || (targetState === "shop") || (targetState === "forge" && MANIFEST.forge.length <= 1);
+      // Keep Forge tracks looping as a safety net against throttled timers
+      const shouldLoop = (targetState === "arena") || (targetState === "shop") || (targetState === "forge");
       const now = c.currentTime;
+      const startAt = now + Math.max(0, staggerSec);
 
       const src = c.createBufferSource();
       src.buffer = buf;
@@ -321,18 +459,19 @@ const Music = (() => {
       }
 
       const gain = c.createGain();
-      gain.gain.value = fadeSec > 0.03 ? 0.0001 : 1.0;
+      const env = {
+        startVal: 0.0001,
+        endVal: 0.0001,
+        startTime: now,
+        endTime: now,
+        exp: FADE_EXPONENT
+      };
+      gain.gain.value = 0.0001;
       src.connect(gain);
       gain.connect(musicDuckGain);
 
-      if (fadeSec > 0.03) {
-        applyFade(gain.gain, now, fadeSec, true);
-      } else {
-        gain.gain.setValueAtTime(1.0, now);
-      }
-
       try {
-        src.start(now, offset);
+        src.start(startAt, offset);
       } catch (_) {
         try {
           src.disconnect();
@@ -341,30 +480,32 @@ const Music = (() => {
         return false;
       }
 
+      if (fadeInSec > 0.03) {
+        schedulePerceptualFade(gain.gain, env, now, 1.0, fadeInSec, Math.max(0, staggerSec));
+      } else {
+        gain.gain.setValueAtTime(1.0, startAt);
+        env.startVal = 1.0;
+        env.endVal = 1.0;
+        env.startTime = startAt;
+        env.endTime = startAt;
+      }
+
       const nextTrack = {
         id: trackId,
         state: targetState,
         src: src,
         gain: gain,
-        startedAt: now,
+        startedAt: startAt,
         startOffset: offset,
         duration: buf.duration,
-        loop: shouldLoop
+        loop: shouldLoop,
+        env: env,
+        stopTimer: null
       };
+      liveTracks.push(nextTrack);
       activeTrack = nextTrack;
 
-      if (oldTrack) {
-        stopTrackNode(oldTrack, fadeSec);
-        if (targetState === "forge" && oldTrack.state === "forge") {
-          setTimeout(() => {
-            if (activeTrack === nextTrack) {
-              evictUnusedForgeBuffers([trackId]);
-            }
-          }, Math.ceil((Math.max(0.1, fadeSec) + 0.25) * 1000));
-        }
-      } else if (targetState === "forge") {
-        evictUnusedForgeBuffers([trackId]);
-      }
+      fadeOutOtherTracks(nextTrack, fadeOutSec);
 
       if (targetState === "forge") {
         scheduleForgePlaylistTimers(nextTrack);
@@ -375,28 +516,79 @@ const Music = (() => {
     });
   }
 
-  function startDesiredState(fadeSec) {
+  function startDesiredState(fadeInSec) {
     if (!unlocked || muted || volume <= 0) return;
+    const fIn = fadeInSec == null ? 1.2 : fadeInSec;
     if (desiredState === "arena") {
       const id = MANIFEST.arena[0];
       if (!id) return;
       if (activeTrack && activeTrack.id === id && activeTrack.state === "arena") return;
-      crossfadeToTrack(id, "arena", fadeSec == null ? 0.6 : fadeSec, 0, false);
+      crossfadeToTrack(id, "arena", { fadeOutSec: 0.85, fadeInSec: fIn, staggerSec: 0, startOffset: 0 });
     } else if (desiredState === "shop") {
       const id = MANIFEST.shop && MANIFEST.shop[0];
       if (!id) return;
       if (activeTrack && activeTrack.id === id && activeTrack.state === "shop") return;
-      crossfadeToTrack(id, "shop", fadeSec == null ? 0.8 : fadeSec, 0, false);
+      crossfadeToTrack(id, "shop", { fadeOutSec: 1.4, fadeInSec: fIn, staggerSec: 0, startOffset: shopResumeOffset });
     } else if (desiredState === "victory") {
       const id = MANIFEST.victory && MANIFEST.victory[0];
       if (!id) return;
       if (activeTrack && activeTrack.id === id && activeTrack.state === "victory") return;
-      crossfadeToTrack(id, "victory", fadeSec == null ? 0.45 : fadeSec, 0, false);
+      crossfadeToTrack(id, "victory", { fadeOutSec: 1.1, fadeInSec: fIn, staggerSec: 0, startOffset: 0 });
     } else {
       const id = forgeResumeTrackId || MANIFEST.forge[forgeTrackIndex] || MANIFEST.forge[0];
       if (!id) return;
       if (activeTrack && activeTrack.id === id && activeTrack.state === "forge") return;
-      crossfadeToTrack(id, "forge", fadeSec == null ? 0.6 : fadeSec, forgeResumeOffset, false);
+      crossfadeToTrack(id, "forge", { fadeOutSec: 1.4, fadeInSec: fIn, staggerSec: 0, startOffset: forgeResumeOffset });
+    }
+  }
+
+  function applyStateTransition(target, prev) {
+    if (!unlocked || muted || volume <= 0) return;
+    if (target === "arena") {
+      if (MANIFEST.stingers.battle) {
+        playStinger("battle", 0);
+      }
+      const id = MANIFEST.arena[0];
+      if (id) {
+        crossfadeToTrack(id, "arena", {
+          fadeOutSec: 0.85,
+          fadeInSec: 1.1,
+          staggerSec: 0.35,
+          startOffset: 0
+        });
+      }
+    } else if (target === "shop") {
+      const id = MANIFEST.shop && MANIFEST.shop[0];
+      const fromUrgent = prev === "arena" || prev === "victory";
+      if (id) {
+        crossfadeToTrack(id, "shop", {
+          fadeOutSec: 1.4,
+          fadeInSec: fromUrgent ? 1.6 : 1.4,
+          staggerSec: fromUrgent ? 0.35 : 0.30,
+          startOffset: shopResumeOffset
+        });
+      }
+    } else if (target === "victory") {
+      const id = MANIFEST.victory && MANIFEST.victory[0];
+      if (id) {
+        crossfadeToTrack(id, "victory", {
+          fadeOutSec: 1.1,
+          fadeInSec: 0.9,
+          staggerSec: 0.25,
+          startOffset: 0
+        });
+      }
+    } else {
+      const id = forgeResumeTrackId || MANIFEST.forge[forgeTrackIndex] || MANIFEST.forge[0];
+      const fromUrgent = prev === "arena" || prev === "victory";
+      if (id) {
+        crossfadeToTrack(id, "forge", {
+          fadeOutSec: 1.4,
+          fadeInSec: fromUrgent ? 1.6 : 1.4,
+          staggerSec: fromUrgent ? 0.35 : 0.30,
+          startOffset: forgeResumeOffset
+        });
+      }
     }
   }
 
@@ -405,33 +597,32 @@ const Music = (() => {
     if (target === desiredState) return;
     const prev = desiredState;
     desiredState = target;
+    clearDebounceTimer();
 
     if (!unlocked || muted || volume <= 0) return;
 
-    if (target === "arena") {
-      if (MANIFEST.stingers.battle) {
-        playStinger("battle", -4);
+    if (isAmbientState(prev) && isAmbientState(target)) {
+      if (activeTrack && activeTrack.state === target) {
+        return;
       }
-      const id = MANIFEST.arena[0];
-      if (id) crossfadeToTrack(id, "arena", 1.0, 0, false);
-    } else if (target === "shop") {
-      const id = MANIFEST.shop && MANIFEST.shop[0];
-      if (id) crossfadeToTrack(id, "shop", 0.8, 0, false);
-    } else if (target === "victory") {
-      const id = MANIFEST.victory && MANIFEST.victory[0];
-      if (id) crossfadeToTrack(id, "victory", 0.45, 0, false);
-    } else {
-      const id = forgeResumeTrackId || MANIFEST.forge[forgeTrackIndex] || MANIFEST.forge[0];
-      const fadeBack = (prev === "shop") ? 1.2 : 1.5;
-      if (id) crossfadeToTrack(id, "forge", fadeBack, forgeResumeOffset, false);
+      stateDebounceTimer = setTimeout(() => {
+        stateDebounceTimer = null;
+        if (desiredState !== target || !unlocked || muted || volume <= 0) return;
+        if (activeTrack && activeTrack.state === target) return;
+        applyStateTransition(target, activeTrack ? activeTrack.state : prev);
+      }, AMBIENT_DEBOUNCE_MS);
+      return;
     }
+
+    applyStateTransition(target, prev);
   }
 
-  function duck(db, holdMs, releaseMs) {
+  function duck(db, holdMs, releaseMs, attackMs) {
     if (!ctx || !musicDuckGain || muted || volume <= 0) return;
     const dB = db == null ? -6 : db;
+    if (dB >= 0) return;
     const hold = holdMs == null ? 300 : Math.max(40, holdMs);
-    const relSec = Math.max(0.08, (releaseMs == null ? 400 : releaseMs) / 1000);
+    const relSec = Math.max(0.15, (releaseMs == null ? 500 : releaseMs) / 1000);
     const lin = Math.max(0.05, Math.min(1.0, Math.pow(10, dB / 20)));
     const nowMs = Date.now();
     const candidateUntil = nowMs + hold;
@@ -443,13 +634,19 @@ const Music = (() => {
 
     const token = ++duckToken;
     const now = ctx.currentTime;
+    const cur = Math.max(0.05, Math.min(1.0, evalLinearEnv(duckEnv, now)));
+    const atkSec = Math.max(0.006, Math.min(0.12, (attackMs == null ? 15 : attackMs) / 1000));
     try {
       musicDuckGain.gain.cancelScheduledValues(now);
-      musicDuckGain.gain.setValueAtTime(musicDuckGain.gain.value, now);
-      musicDuckGain.gain.linearRampToValueAtTime(duckCurrentTarget, now + 0.025);
+      musicDuckGain.gain.setValueAtTime(cur, now);
+      musicDuckGain.gain.linearRampToValueAtTime(duckCurrentTarget, now + atkSec);
     } catch (_) {
       musicDuckGain.gain.value = duckCurrentTarget;
     }
+    duckEnv.startVal = cur;
+    duckEnv.endVal = duckCurrentTarget;
+    duckEnv.startTime = now;
+    duckEnv.endTime = now + atkSec;
 
     if (duckTimer) clearTimeout(duckTimer);
     const waitMs = Math.max(40, duckUntilMs - Date.now());
@@ -458,13 +655,18 @@ const Music = (() => {
       duckCurrentTarget = 1.0;
       duckUntilMs = 0;
       const t = ctx.currentTime;
+      const curRel = Math.max(0.05, Math.min(1.0, evalLinearEnv(duckEnv, t)));
       try {
         musicDuckGain.gain.cancelScheduledValues(t);
-        musicDuckGain.gain.setValueAtTime(musicDuckGain.gain.value, t);
+        musicDuckGain.gain.setValueAtTime(curRel, t);
         musicDuckGain.gain.linearRampToValueAtTime(1.0, t + relSec);
       } catch (_) {
         musicDuckGain.gain.value = 1.0;
       }
+      duckEnv.startVal = curRel;
+      duckEnv.endVal = 1.0;
+      duckEnv.startTime = t;
+      duckEnv.endTime = t + relSec;
     }, waitMs);
   }
 
@@ -485,8 +687,11 @@ const Music = (() => {
       src.connect(g);
       g.connect(musicVolGain);
 
-      const holdMs = Math.min(2200, Math.max(250, Math.round(buf.duration * 1000)));
-      duck(duckDb == null ? -6 : duckDb, holdMs, 400);
+      const dbVal = duckDb == null ? -6 : duckDb;
+      if (dbVal < 0) {
+        const holdMs = Math.min(2200, Math.max(250, Math.round(buf.duration * 1000)));
+        duck(dbVal, holdMs, 500);
+      }
 
       try {
         src.start(now);
@@ -508,11 +713,11 @@ const Music = (() => {
   }
 
   function unlockAndStart() {
-    const c = (typeof SFX !== "undefined" && SFX.unlock) ? SFX.unlock() : ensureGraph();
+    const c = (typeof SFX !== "undefined" && SFX.unlockAudio) ? SFX.unlockAudio() : ensureGraph();
     if (c) ensureGraph();
     unlocked = true;
     if (!muted && volume > 0 && !activeTrack) {
-      startDesiredState(0.35);
+      startDesiredState(1.2);
     }
   }
 
@@ -524,7 +729,7 @@ const Music = (() => {
       c.resume().catch(() => {});
     }
     if (!activeTrack) {
-      startDesiredState(0.35);
+      startDesiredState(1.2);
     } else if (activeTrack.state === "forge" && MANIFEST.forge.length > 1) {
       scheduleForgePlaylistTimers(activeTrack);
     }
@@ -540,8 +745,8 @@ const Music = (() => {
     }
     ensureGraph();
     applyMusicVolume(0.12);
-    if (!muted && volume > 0 && !activeTrack) {
-      startDesiredState(0.3);
+    if (!muted && volume > 0 && (!activeTrack || activeTrack.state !== desiredState)) {
+      startDesiredState(0.9);
     }
     return muted;
   }
@@ -561,10 +766,22 @@ const Music = (() => {
     }
     ensureGraph();
     applyMusicVolume(0.05);
-    if (unlocked && !muted && volume > 0 && !activeTrack) {
-      startDesiredState(0.3);
+    if (unlocked && !muted && volume > 0 && (!activeTrack || activeTrack.state !== desiredState)) {
+      startDesiredState(0.9);
     }
     return volume;
+  }
+
+  function getDebugStats() {
+    return {
+      desiredState: desiredState,
+      activeTrackId: activeTrack ? activeTrack.id : null,
+      liveTrackCount: liveTracks.length,
+      liveTrackIds: liveTracks.map((t) => t.id),
+      pendingDebounce: !!stateDebounceTimer,
+      forgeResumeOffset: forgeResumeOffset,
+      shopResumeOffset: shopResumeOffset
+    };
   }
 
   function onFirstGesture() {
@@ -586,6 +803,7 @@ const Music = (() => {
       window.addEventListener("pagehide", () => {
         saveForgeClockIfActive();
         clearPlaylistTimers();
+        clearDebounceTimer();
       });
     }
     if (typeof document !== "undefined") {
@@ -593,6 +811,7 @@ const Music = (() => {
         if (document.hidden) {
           saveForgeClockIfActive();
           clearPlaylistTimers();
+          clearDebounceTimer();
         } else {
           onForeground();
         }
@@ -619,6 +838,7 @@ const Music = (() => {
     get manifest() {
       return MANIFEST;
     },
+    getDebugStats,
     init,
     setState,
     playStinger,

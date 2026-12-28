@@ -1,4 +1,4 @@
-const SHELL_CACHE = "swf-shell-v4.20261225211707-5602963";
+const SHELL_CACHE = "swf-shell-v4.20261227194130-ac56a92";
 const ASSET_CACHE = "swf-assets-v1";
 const PRECACHE_URLS = [
   "./",

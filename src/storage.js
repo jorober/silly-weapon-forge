@@ -156,6 +156,18 @@ const SaveManager = (() => {
     if (!Array.isArray(merged.defeatedTierBosses)) {
       merged.defeatedTierBosses = merged.unlockedTiers.filter(t => t > 1);
     }
+    if (!parsed.tierLadderProgress || typeof parsed.tierLadderProgress !== "object" || Array.isArray(parsed.tierLadderProgress)) {
+      merged.tierLadderProgress = {};
+      merged.unlockedTiers.forEach(t => {
+        merged.tierLadderProgress[String(t)] = merged.unlockedTiers.indexOf(t + 1) !== -1 ? 4 : 0;
+      });
+    }
+    if (typeof merged.rookieFarmStreak !== "number" || merged.rookieFarmStreak < 0) {
+      merged.rookieFarmStreak = 0;
+    }
+    if (typeof merged.tierLadderProgress[String(maxTierNow)] !== "number") {
+      merged.tierLadderProgress[String(maxTierNow)] = 0;
+    }
     if (!Array.isArray(merged.unlockedMutations)) {
       merged.unlockedMutations = ["fizzy"];
       if (typeof MUTATIONS !== "undefined") {

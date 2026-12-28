@@ -10,11 +10,40 @@ const SpriteEngine = (function () {
   const itemCanvasCache = {};
   const itemURLCache = {};
   const hdItemImgCache = {};
+  const hdUiImgCache = {};
   const customerCanvasCache = {};
   const customerURLCache = {};
 
   function isDataURI(u) {
     return typeof u === "string" && u.indexOf("data:") === 0;
+  }
+
+  function hasUIArt(key) {
+    return !!(key && typeof HD_UI_ART !== "undefined" && HD_UI_ART && HD_UI_ART[key]);
+  }
+
+  function getUIArtURL(key) {
+    return hasUIArt(key) ? HD_UI_ART[key] : "";
+  }
+
+  function getUIArtImage(key) {
+    if (!hasUIArt(key)) return null;
+    let img = hdUiImgCache[key];
+    if (!img && typeof Image !== "undefined") {
+      img = new Image();
+      img.src = HD_UI_ART[key];
+      hdUiImgCache[key] = img;
+    }
+    return (img && img.complete && img.naturalWidth > 0) ? img : null;
+  }
+
+  if (typeof HD_UI_ART !== "undefined" && HD_UI_ART && typeof Image !== "undefined") {
+    for (const uiKey in HD_UI_ART) {
+      if (!Object.prototype.hasOwnProperty.call(HD_UI_ART, uiKey)) continue;
+      const preUi = new Image();
+      preUi.src = HD_UI_ART[uiKey];
+      hdUiImgCache[uiKey] = preUi;
+    }
   }
 
   function hasHDItem(id) {
@@ -166,6 +195,9 @@ const SpriteEngine = (function () {
 
   return {
     renderGrid: renderGrid,
+    hasUIArt: hasUIArt,
+    getUIArtURL: getUIArtURL,
+    getUIArtImage: getUIArtImage,
     hasHDItem: hasHDItem,
     hasHDCustomer: hasHDCustomer,
     getHDCustomerURL: getHDCustomerURL,

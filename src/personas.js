@@ -397,7 +397,18 @@ const AvatarRenderer = (() => {
     );
   }
 
+  function getUIHumanoidAvatarURL(id, mood) {
+    if (typeof SpriteEngine === "undefined" || !SpriteEngine.hasUIArt) return "";
+    const isDef = (mood === "ko_cry" || mood === "defeat");
+    const defKey = "avatar_" + id + "_defeat";
+    const mainKey = "avatar_" + id;
+    if (isDef && SpriteEngine.hasUIArt(defKey)) return SpriteEngine.getUIArtURL(defKey);
+    if (SpriteEngine.hasUIArt(mainKey)) return SpriteEngine.getUIArtURL(mainKey);
+    return "";
+  }
+
   function hasHDPortraitKey(id, mood) {
+    if (getUIHumanoidAvatarURL(id, mood)) return true;
     if (typeof SpriteEngine === "undefined" || !SpriteEngine.hasHDCustomer) return false;
     if (mood === "ko_cry" || mood === "defeat") {
       return !!(SpriteEngine.hasHDCustomer(id + "_defeat") || SpriteEngine.hasHDCustomer(id));
@@ -578,6 +589,8 @@ const AvatarRenderer = (() => {
   }
 
   function getPortraitURL(id, mood) {
+    const uiAv = getUIHumanoidAvatarURL(id, mood);
+    if (uiAv) return uiAv;
     if (hasHDPortraitKey(id, mood) && typeof SpriteEngine !== "undefined" && SpriteEngine.getCustomerURL) {
       return (mood === "ko_cry" || mood === "defeat")
         ? (SpriteEngine.getCustomerDefeatURL ? SpriteEngine.getCustomerDefeatURL(id) : SpriteEngine.getCustomerURL(id))
@@ -597,6 +610,17 @@ const AvatarRenderer = (() => {
   }
 
   function getPortraitSource(id, mood) {
+    const uiAv = getUIHumanoidAvatarURL(id, mood);
+    if (uiAv && isImageURL(uiAv)) {
+      const ck = "ui_" + id + "@" + ((mood === "ko_cry" || mood === "defeat") ? "defeat" : "main");
+      let img = hdImgCache[ck];
+      if (!img && typeof Image !== "undefined") {
+        img = new Image();
+        img.src = uiAv;
+        hdImgCache[ck] = img;
+      }
+      if (img && img.complete && img.naturalWidth > 0) return img;
+    }
     if (typeof SpriteEngine !== "undefined" && hasHDPortraitKey(id, mood)) {
       const url = (mood === "ko_cry" || mood === "defeat")
         ? (SpriteEngine.getCustomerDefeatURL ? SpriteEngine.getCustomerDefeatURL(id) : SpriteEngine.getCustomerURL(id))
@@ -810,8 +834,19 @@ const AvatarRenderer = (() => {
   }
 
   function preloadPortrait(id) {
-    if (!id || typeof SpriteEngine === "undefined" || !hasHDPortraitKey(id, "main")) return;
+    if (!id || typeof SpriteEngine === "undefined") return;
     ["main", "defeat"].forEach(m => {
+      const uiAv = getUIHumanoidAvatarURL(id, m);
+      if (uiAv && isImageURL(uiAv)) {
+        const ck = "ui_" + id + "@" + m;
+        if (!hdImgCache[ck] && typeof Image !== "undefined") {
+          const img = new Image();
+          img.src = uiAv;
+          hdImgCache[ck] = img;
+        }
+        return;
+      }
+      if (!hasHDPortraitKey(id, m)) return;
       const url = m === "defeat"
         ? (SpriteEngine.getCustomerDefeatURL ? SpriteEngine.getCustomerDefeatURL(id) : SpriteEngine.getCustomerURL(id))
         : SpriteEngine.getCustomerURL(id);
@@ -841,6 +876,30 @@ const AvatarRenderer = (() => {
     if (!imgEl || !id) return;
     imgEl.className = "b-res-portrait hd-portrait";
     const isDef = mood === "ko_cry" || mood === "defeat";
+    const uiAv = getUIHumanoidAvatarURL(id, mood);
+    if (uiAv && isImageURL(uiAv)) {
+      const uck = "ui_" + id + "@" + (isDef ? "defeat" : "main");
+      const ucached = hdImgCache[uck];
+      if (ucached && ucached.complete && ucached.naturalWidth > 0) {
+        imgEl.src = renderReactionPortraitURL(id, mood);
+      } else {
+        imgEl.src = uiAv;
+        if (typeof Image !== "undefined") {
+          const loader = ucached || new Image();
+          if (!ucached) {
+            loader.src = uiAv;
+            hdImgCache[uck] = loader;
+          }
+          loader.addEventListener("load", function () {
+            if (imgEl.dataset && imgEl.dataset.pid === id) {
+              imgEl.src = renderReactionPortraitURL(id, mood);
+            }
+          }, { once: true });
+          if (imgEl.dataset) imgEl.dataset.pid = id;
+        }
+      }
+      return;
+    }
     const ck = id + "@" + (isDef ? "defeat" : "main");
     if (hasHDPortraitKey(id, mood)) {
       const rawUrl = getPortraitURL(id, mood);

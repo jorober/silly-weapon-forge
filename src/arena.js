@@ -341,6 +341,8 @@ const DummyArena = (() => {
   let lightning = null;
   let comet = null;
   let attack = null;     // active attack state machine
+  let dummyFlashCanvas = null;
+  let dummyFlashCtx = null;
 
   function notifyStatus() {
     if (typeof onStatus !== "function") return;
@@ -466,10 +468,22 @@ const DummyArena = (() => {
   }
 
   function spawnFloater(text, x, y, color, scale, life) {
+    let fy = y;
+    let fx = x;
+    for (let i = 0; i < floaters.length; i++) {
+      const o = floaters[i];
+      if (o.life > o.maxLife * 0.55 && Math.abs(o.x - fx) < 48 && Math.abs(o.y - fy) < 15) {
+        fy -= 15;
+        if (fy < 24) {
+          fy = y + 15;
+          fx = clamp(fx - 26, 62, CW - 36);
+        }
+      }
+    }
     floaters.push({
       text: String(text),
-      x: x,
-      y: y,
+      x: fx,
+      y: fy,
       vy: -0.95,
       color: color || col("y"),
       scale: scale || 1,
@@ -1080,8 +1094,13 @@ const DummyArena = (() => {
     addShake(clamp(2 + dmg * 0.05, 2, 7), clamp(6 + Math.floor(dmg * 0.08), 6, 14));
     hitstop = Math.max(hitstop, dmg >= 60 ? 4 : 3);
 
-    if (typeof SFX !== "undefined" && SFX.effect) {
-      SFX.effect(eff);
+    if (typeof SFX !== "undefined") {
+      if (SFX.effect) {
+        SFX.effect(eff, { pitchMult: Math.min(1.26, 1 + Math.min(8, combo - 1) * 0.03), pan: 0.12 });
+      }
+      if (SFX.dummyMaterial) {
+        SFX.dummyMaterial(activeDummy.id, dmg);
+      }
     }
     triggerEffectBurst(eff, ix, iy);
     spawnDummyHitParticles(ix, iy);
@@ -1097,8 +1116,10 @@ const DummyArena = (() => {
     }
 
     if (matchup.cls === "super") {
+      if (typeof SFX !== "undefined" && SFX.matchup) SFX.matchup("super", 0.045);
       spawnFloater(matchup.tag || "SUPER EFFECTIVE!", DUMMY_X, 26, col("L"), 1, 44);
     } else if (matchup.cls === "weak") {
+      if (typeof SFX !== "undefined" && SFX.matchup) SFX.matchup("weak", 0.045);
       spawnFloater("RESISTED!", DUMMY_X, 26, col("s"), 1, 40);
     }
 
@@ -1113,6 +1134,7 @@ const DummyArena = (() => {
       const stPrev = computeStage(prevHp, maxHp);
       const stNow = computeStage(hp, maxHp);
       if (stNow.idx > stPrev.idx) {
+        if (typeof SFX !== "undefined" && SFX.dummyCrack) SFX.dummyCrack(stNow.idx);
         spawnFloater(stNow.idx === 3 ? "CRACK!" : "OUCH!", DUMMY_X, 42, col("r"), 1, 42);
         // Scatter a couple straw tufts
         for (let i = 0; i < 8; i++) {
@@ -1296,6 +1318,7 @@ const DummyArena = (() => {
       }
       if (p >= 1 && !comet.hitDone) {
         comet.hitDone = true;
+        if (typeof SFX !== "undefined" && SFX.cometImpact) SFX.cometImpact();
         spawnRing(comet.tx, comet.ty, 66, col("y"), 5.0, 3);
         spawnRing(comet.tx, comet.ty, 46, col("w"), 3.6, 2);
         addShake(6, 14);
@@ -1417,62 +1440,96 @@ const DummyArena = (() => {
 
   // ---- Drawing: Dojo Background ----
   function drawBackground() {
-    // Upper stone/timber dojo wall
-    px(ctx, 0, 0, CW, FLOOR_Y, "#261f33");
-    // Subtle lighter center wall panel
-    px(ctx, 18, 24, CW - 36, FLOOR_Y - 24, "#302740");
-    // Brick masonry texture rows
-    for (let row = 0; row < 6; row++) {
-      const by = 28 + row * 16;
-      px(ctx, 18, by, CW - 36, 1, "#211a2d");
-      const offset = (row % 2) * 18;
-      for (let bx = 24 + offset; bx < CW - 20; bx += 36) {
-        px(ctx, bx, by, 1, 16, "#211a2d");
+    // Warm Saturday-Morning HD Cartoon Workshop Target Wall (replaces 8-bit dark-purple bricks!)
+    const wallG = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+    wallG.addColorStop(0, "#2c2224");
+    wallG.addColorStop(0.55, "#3d2c28");
+    wallG.addColorStop(1, "#2f211e");
+    ctx.fillStyle = wallG;
+    ctx.fillRect(0, 0, CW, FLOOR_Y);
+
+    // Subtle Warm Recessed Pegboard Panel
+    ctx.fillStyle = "#352622";
+    ctx.strokeStyle = "#181118";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(18, 26, CW - 36, FLOOR_Y - 30, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Soft Pegboard Holes
+    ctx.fillStyle = "rgba(18, 12, 16, 0.42)";
+    for (let py = 36; py < FLOOR_Y - 12; py += 14) {
+      for (let px0 = 28; px0 < CW - 24; px0 += 16) {
+        ctx.beginPath();
+        ctx.arc(px0, py, 1.4, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
-    // Back timber pillars
-    px(ctx, 8, 22, 10, FLOOR_Y - 22, col("n", "#6e3d1c"));
-    px(ctx, 10, 22, 3, FLOOR_Y - 22, col("c", "#8f563b"));
-    px(ctx, CW - 18, 22, 10, FLOOR_Y - 22, col("n", "#6e3d1c"));
-    px(ctx, CW - 16, 22, 3, FLOOR_Y - 22, col("c", "#8f563b"));
 
-    // Cozy hanging dojo banner / weapon rack accent
-    px(ctx, 118, 30, 44, 24, col("k"));
-    px(ctx, 120, 32, 40, 20, col("m"));
-    px(ctx, 122, 34, 36, 16, col("r"));
-    px(ctx, 124, 36, 32, 12, "#3a1625");
-    // Tiny crossed swords icon in banner
-    px(ctx, 134, 39, 12, 2, col("s"));
-    px(ctx, 139, 37, 2, 10, col("y"));
-    px(ctx, 116, 28, 48, 3, col("b"));
-    px(ctx, 116, 28, 48, 1, col("t"));
+    // Warm Timber Side Pillars
+    const pilG = ctx.createLinearGradient(0, 0, 12, 0);
+    pilG.addColorStop(0, "#8f5634");
+    pilG.addColorStop(1, "#57321d");
+    ctx.fillStyle = pilG;
+    ctx.fillRect(6, 22, 11, FLOOR_Y - 22);
+    ctx.fillRect(CW - 17, 22, 11, FLOOR_Y - 22);
+    ctx.strokeStyle = "#161020";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(6, 22, 11, FLOOR_Y - 22);
+    ctx.strokeRect(CW - 17, 22, 11, FLOOR_Y - 22);
 
-    // Subtle left & right hanging paper lanterns
-    const lGlow = Math.sin(tick * 0.08) > 0 ? col("Y") : col("y");
-    px(ctx, 32, 24, 1, 8, col("k"));
-    px(ctx, 27, 32, 11, 11, col("k"));
-    px(ctx, 28, 33, 9, 9, col("o"));
-    px(ctx, 30, 35, 5, 5, lGlow);
-    px(ctx, CW - 33, 24, 1, 8, col("k"));
-    px(ctx, CW - 38, 32, 11, 11, col("k"));
-    px(ctx, CW - 37, 33, 9, 9, col("o"));
-    px(ctx, CW - 35, 35, 5, 5, lGlow);
+    // Hanging Cartoon Workshop Banner Crest
+    ctx.save();
+    ctx.fillStyle = "#c92a3e";
+    ctx.strokeStyle = "#161020";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(114, 28, 52, 24, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffca3a";
+    ctx.beginPath();
+    ctx.moveTo(140, 33); ctx.lineTo(143, 39); ctx.lineTo(149, 40); ctx.lineTo(144.5, 44);
+    ctx.lineTo(146, 50); ctx.lineTo(140, 47); ctx.lineTo(134, 50); ctx.lineTo(135.5, 44);
+    ctx.lineTo(131, 40); ctx.lineTo(137, 39); ctx.closePath();
+    ctx.fill();
+    ctx.restore();
 
-    // Baseboard shadow trim
-    px(ctx, 0, FLOOR_Y - 3, CW, 3, col("k"));
+    // Warm Glowing Cartoon Workshop Lantern Globes
+    const pulse = 0.85 + Math.sin(tick * 0.08) * 0.15;
+    [32, CW - 32].forEach(lx => {
+      const lg = ctx.createRadialGradient(lx, 36, 2, lx, 36, 24);
+      lg.addColorStop(0, "rgba(255, 240, 150, " + (0.55 * pulse).toFixed(2) + ")");
+      lg.addColorStop(1, "rgba(255, 180, 60, 0)");
+      ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.arc(lx, 36, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#161020"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(lx, 22); ctx.lineTo(lx, 31); ctx.stroke();
+      ctx.fillStyle = "#ffca3a";
+      ctx.beginPath(); ctx.arc(lx, 36, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff9cc";
+      ctx.beginPath(); ctx.arc(lx - 1.5, 34.5, 2, 0, Math.PI * 2); ctx.fill();
+    });
 
-    // Wooden dojo floor planks
-    px(ctx, 0, FLOOR_Y, CW, CH - FLOOR_Y, "#4c3224");
-    px(ctx, 0, FLOOR_Y, CW, 2, col("c"));
-    px(ctx, 0, FLOOR_Y + 9, CW, 1, "#332018");
-    px(ctx, 0, FLOOR_Y + 20, CW, 1, "#332018");
-    // Perspective plank lines
+    // Warm Varnished Oak Floorboards
+    const flG = ctx.createLinearGradient(0, FLOOR_Y, 0, CH);
+    flG.addColorStop(0, "#754b32");
+    flG.addColorStop(0.35, "#593825");
+    flG.addColorStop(1, "#362116");
+    ctx.fillStyle = flG;
+    ctx.fillRect(0, FLOOR_Y, CW, CH - FLOOR_Y);
+    ctx.fillStyle = "#161020";
+    ctx.fillRect(0, FLOOR_Y - 2, CW, 3);
+    ctx.fillStyle = "rgba(255, 220, 160, 0.28)";
+    ctx.fillRect(0, FLOOR_Y + 1, CW, 2);
+
+    ctx.strokeStyle = "rgba(28, 16, 12, 0.42)";
+    ctx.lineWidth = 1.2;
     for (let i = -2; i <= 7; i++) {
       const topX = i * 40 + 10;
-      ctx.strokeStyle = "#332018";
-      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(topX, FLOOR_Y);
+      ctx.moveTo(topX, FLOOR_Y + 1);
       ctx.lineTo(topX + (topX - CW / 2) * 0.35, CH);
       ctx.stroke();
     }
@@ -1639,21 +1696,26 @@ const DummyArena = (() => {
 
     const baseX = Math.round(DUMMY_X + dummyPushX + grooveX);
     const baseY = Math.round(DUMMY_BASE_Y + bOffsetY);
+    const skin = activeDummy.id;
+    const hdDummyImg = (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage)
+      ? SpriteEngine.getUIArtImage("dummy_" + skin)
+      : null;
 
-    // Draw wooden stand base un-tilted
-    px(ctx, baseX - 20, DUMMY_BASE_Y - 2, 40, 7, col("k"));
-    px(ctx, baseX - 19, DUMMY_BASE_Y - 1, 38, 5, isXray ? col("D") : col("n"));
-    px(ctx, baseX - 18, DUMMY_BASE_Y - 1, 36, 2, isXray ? col("d") : col("b"));
+    // Draw legacy wooden stand base & snapped pixel arm only for procedural fallback
+    if (!hdDummyImg) {
+      px(ctx, baseX - 20, DUMMY_BASE_Y - 2, 40, 7, col("k"));
+      px(ctx, baseX - 19, DUMMY_BASE_Y - 1, 38, 5, isXray ? col("D") : col("n"));
+      px(ctx, baseX - 18, DUMMY_BASE_Y - 1, 36, 2, isXray ? col("d") : col("b"));
 
-    // Fallen snapped arm on floor for BATTERED & THREAD stages!
-    if (st >= 2) {
-      ctx.save();
-      ctx.translate(baseX + 26, DUMMY_BASE_Y + 2);
-      ctx.rotate(0.18);
-      px(ctx, -9, -3, 18, 6, col("k"));
-      px(ctx, -8, -2, 16, 4, col("b"));
-      px(ctx, -8, -2, 16, 1, col("t"));
-      ctx.restore();
+      if (st >= 2) {
+        ctx.save();
+        ctx.translate(baseX + 26, DUMMY_BASE_Y + 2);
+        ctx.rotate(0.18);
+        px(ctx, -9, -3, 18, 6, col("k"));
+        px(ctx, -8, -2, 16, 4, col("b"));
+        px(ctx, -8, -2, 16, 1, col("t"));
+        ctx.restore();
+      }
     }
 
     // Drop target warning shadow & reticle for "drop" attack before plunge
@@ -1673,8 +1735,74 @@ const DummyArena = (() => {
     ctx.scale(dummySquashX * bScaleX, dummySquashY * bScaleY);
     ctx.rotate(sway + dummyAngle);
 
-    const skin = activeDummy.id;
     const outline = isXray ? col("E") : col("k");
+
+    if (hdDummyImg) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      const dw = 84;
+      const dh = 84;
+      if (isFlash || isXray) {
+        // Offscreen silhouette tint so flash ONLY fills opaque dummy pixels, never the backdrop!
+        if (!dummyFlashCanvas && typeof document !== "undefined") {
+          dummyFlashCanvas = document.createElement("canvas");
+          dummyFlashCanvas.width = 128;
+          dummyFlashCanvas.height = 128;
+          dummyFlashCtx = dummyFlashCanvas.getContext("2d");
+        }
+        if (dummyFlashCtx) {
+          dummyFlashCtx.clearRect(0, 0, 128, 128);
+          dummyFlashCtx.globalCompositeOperation = "source-over";
+          dummyFlashCtx.imageSmoothingEnabled = true;
+          dummyFlashCtx.drawImage(hdDummyImg, 0, 0, 128, 128);
+          dummyFlashCtx.globalCompositeOperation = "source-atop";
+          dummyFlashCtx.fillStyle = isXray ? "rgba(79, 209, 232, 0.78)" : "rgba(255, 255, 255, 0.82)";
+          dummyFlashCtx.fillRect(0, 0, 128, 128);
+          dummyFlashCtx.globalCompositeOperation = "source-over";
+          ctx.drawImage(dummyFlashCanvas, -dw / 2, -dh + 4, dw, dh);
+        } else {
+          ctx.drawImage(hdDummyImg, -dw / 2, -dh + 4, dw, dh);
+        }
+      } else {
+        ctx.drawImage(hdDummyImg, -dw / 2, -dh + 4, dw, dh);
+        // Damage band-aid & scuff progression
+        if (st >= 1) {
+          ctx.fillStyle = "#ffe0a8";
+          ctx.strokeStyle = "#161020";
+          ctx.lineWidth = 1.6;
+          ctx.save(); ctx.translate(10, -56); ctx.rotate(-0.32);
+          ctx.beginPath(); ctx.roundRect(-8, -3.5, 16, 7, 2.5); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        if (st >= 2) {
+          ctx.strokeStyle = "#161020";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-14, -44); ctx.lineTo(-6, -38); ctx.lineTo(-10, -32); ctx.stroke();
+        }
+        if (scorched) {
+          ctx.fillStyle = "rgba(20, 14, 18, 0.32)";
+          ctx.beginPath(); ctx.arc(0, -34, 18, 0, Math.PI * 2); ctx.fill();
+        }
+        if (slimed) {
+          ctx.fillStyle = "rgba(150, 242, 61, 0.55)";
+          ctx.beginPath(); ctx.ellipse(0, -48, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        if (inked) {
+          ctx.fillStyle = "rgba(25, 65, 180, 0.45)";
+          ctx.beginPath(); ctx.arc(-6, -34, 10, 0, Math.PI * 2); ctx.fill();
+        }
+        if (frozen) {
+          ctx.fillStyle = "rgba(168, 249, 255, 0.42)";
+          ctx.strokeStyle = "#e3fdff";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(-34, -80, 68, 82, 10); ctx.fill(); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
 
     if (skin !== "straw") {
       if (skin === "tincan") {
@@ -2531,121 +2659,143 @@ const DummyArena = (() => {
       ctx.restore();
     }
 
-    // Floating combat text popups
+    // Floating Bold Comic Text Popups (SwfDisplay!)
     for (let i = 0; i < floaters.length; i++) {
       const f = floaters[i];
+      const age = f.maxLife - f.life;
+      const pop = age < 5 ? (0.65 + (age / 5) * 0.55) : (age < 10 ? (1.20 - ((age - 5) / 5) * 0.20) : 1.0);
       ctx.save();
       ctx.globalAlpha = clamp(f.life / 12, 0, 1);
-      drawOutlinedText(ctx, f.text, f.x, f.y, f.scale, f.color, col("k"), "center");
+      ctx.translate(Math.round(f.x), Math.round(f.y));
+      ctx.scale(pop, pop);
+      ctx.font = "400 " + Math.round(13 * (f.scale || 1)) + "px 'SwfDisplay', 'Trebuchet MS', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 3.6;
+      ctx.strokeStyle = "#161020";
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, 0, 0);
       ctx.restore();
     }
   }
 
-  // ---- Drawing: Retro Arcade Top HUD & Destruction Banner ----
+  // ---- Drawing: Sleek HD Cartoon Top HUD & Destruction Banner ----
   function drawHUD() {
-    // Top bar translucent dark frame
-    px(ctx, 0, 0, CW, 22, col("k"));
-    px(ctx, 0, 0, CW, 20, col("D"));
-    px(ctx, 0, 20, CW, 1, "#3b4259");
+    // Sleek dark-oak translucent header strip
+    ctx.fillStyle = "rgba(22, 16, 26, 0.88)";
+    ctx.fillRect(0, 0, CW, 24);
+    ctx.fillStyle = "rgba(255, 220, 160, 0.14)";
+    ctx.fillRect(0, 23, CW, 1);
 
-    // HP Bar container
-    const bx = 6;
-    const by = 4;
-    const bw = 136;
-    const bh = 12;
-    px(ctx, bx - 1, by - 1, bw + 2, bh + 2, col("k"));
-    px(ctx, bx, by, bw, bh, "#161224");
+    // Rounded HP Bar container
+    const bx = 6, by = 5, bw = 142, bh = 14;
+    ctx.fillStyle = "#110d17";
+    ctx.strokeStyle = "#08060c";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 7); ctx.fill(); ctx.stroke();
 
-    // Trailing drain ghost bar
-    const ghostW = Math.round((displayHp / maxHp) * bw);
-    if (ghostW > 0) {
-      px(ctx, bx, by, ghostW, bh, col("R"));
+    // Delayed drain trail bar
+    const ghostW = Math.round((displayHp / maxHp) * (bw - 2));
+    if (ghostW > 2) {
+      ctx.fillStyle = "#ffca3a";
+      ctx.beginPath(); ctx.roundRect(bx + 1, by + 1, ghostW, bh - 2, 6); ctx.fill();
     }
 
-    // Actual HP bar fill colored strictly by HP%
+    // Actual HP bar fill colored by HP%
     const pct = (hp / maxHp) * 100;
-    const fillW = Math.round((hp / maxHp) * bw);
-    if (fillW > 0) {
-      let cMain = col("l");
-      let cHi = col("L");
-      let cLo = col("f");
+    const fillW = Math.round((hp / maxHp) * (bw - 2));
+    if (fillW > 2) {
+      const hpG = ctx.createLinearGradient(0, by, 0, by + bh);
       if (pct <= 15) {
-        const blink = (tick >> 2) % 2 === 0;
-        cMain = blink ? col("r") : col("R");
-        cHi = col("w");
-        cLo = col("m");
-      } else if (pct <= 30) {
-        cMain = col("o");
-        cHi = col("y");
-        cLo = col("O");
-      } else if (pct <= 60) {
-        cMain = col("y");
-        cHi = col("Y");
-        cLo = col("G");
+        hpG.addColorStop(0, "#ff858d"); hpG.addColorStop(1, "#d92336");
+      } else if (pct <= 35) {
+        hpG.addColorStop(0, "#ffb866"); hpG.addColorStop(1, "#e66f19");
+      } else if (pct <= 65) {
+        hpG.addColorStop(0, "#ffe885"); hpG.addColorStop(1, "#f0a500");
+      } else {
+        hpG.addColorStop(0, "#76f2a8"); hpG.addColorStop(1, "#26bf64");
       }
-      px(ctx, bx, by, fillW, bh, cMain);
-      px(ctx, bx, by, fillW, 3, cHi);
-      px(ctx, bx, by + bh - 2, fillW, 2, cLo);
+      ctx.fillStyle = hpG;
+      ctx.beginPath(); ctx.roundRect(bx + 1, by + 1, fillW, bh - 2, 6); ctx.fill();
     }
 
-    // HP text centered cleanly inside bar
-    drawOutlinedText(ctx, "HP " + hp + "/" + maxHp, bx + bw / 2, by + 3, 1, col("w"), col("k"), "center");
+    // Crisp Comic HP Text
+    ctx.font = "400 10.5px 'SwfDisplay', 'Trebuchet MS', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = "#140e1a";
+    ctx.strokeText("HP " + hp + "/" + maxHp, bx + bw / 2, by + bh / 2 + 0.5);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("HP " + hp + "/" + maxHp, bx + bw / 2, by + bh / 2 + 0.5);
 
-    // Stage badge pill on right!
+    // Rounded Stage Status Pill on Right
     const st = computeStage(hp, maxHp);
-    const pillX = 148;
-    const pillW = 126;
-    let pBg = col("f");
-    let pFg = col("L");
-    if (st.idx === 1) { pBg = col("G"); pFg = col("Y"); }
-    else if (st.idx === 2) { pBg = col("O"); pFg = col("w"); }
-    else if (st.idx === 3) {
-      pBg = (tick >> 2) % 2 === 0 ? col("m") : col("r");
-      pFg = col("Y");
-    } else if (st.idx === 4) {
-      pBg = (tick >> 3) % 2 === 0 ? col("k") : col("m");
-      pFg = col("y");
-    }
-    px(ctx, pillX, 4, pillW, 12, col("k"));
-    px(ctx, pillX + 1, 5, pillW - 2, 10, pBg);
-    drawOutlinedText(ctx, st.name, pillX + pillW / 2, 7, 1, pFg, col("k"), "center");
+    const pillX = 154, pillW = 120;
+    let pBg = "#277d46";
+    if (st.idx === 1) pBg = "#9e7312";
+    else if (st.idx === 2) pBg = "#c75914";
+    else if (st.idx === 3) pBg = "#c92a3e";
+    else if (st.idx === 4) pBg = "#701730";
+    ctx.fillStyle = pBg;
+    ctx.strokeStyle = "#140e1a";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(pillX, 5, pillW, 14, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fff8dc";
+    ctx.strokeText(st.badge, pillX + pillW / 2, 12.5);
+    ctx.fillText(st.badge, pillX + pillW / 2, 12.5);
 
-    // Compact active dummy & physics type tag below top HUD
+    // Compact Active Dummy Tag Pill
     const dTypeInfo = (typeof TypeSystem !== "undefined" && TypeSystem.getTypeInfo)
       ? TypeSystem.getTypeInfo(activeDummy.physicsType)
-      : { color: col("W") };
-    const dTagTxt = activeDummy.name.toUpperCase() + ": " + activeDummy.physicsType;
-    const dTagW = Math.min(186, measurePixelText(dTagTxt, 1) + 8);
-    px(ctx, 6, 24, dTagW, 11, col("k"));
-    px(ctx, 7, 25, dTagW - 2, 9, "#1c1e2b");
-    drawPixelText(ctx, dTagTxt, 10, 27, 1, dTypeInfo.color || col("W"), null, "left");
+      : { color: "#faf7f0" };
+    const dTagTxt = activeDummy.name + " · " + activeDummy.physicsType;
+    ctx.font = "700 9.5px 'Segoe UI', sans-serif";
+    const dTagW = Math.min(182, Math.ceil(ctx.measureText(dTagTxt).width) + 14);
+    ctx.fillStyle = "rgba(22, 16, 26, 0.82)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(6, 28, dTagW, 15, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = dTypeInfo.color || "#faf7f0";
+    ctx.textAlign = "left";
+    ctx.fillText(dTagTxt, 13, 35.8);
 
-    // Flashing COMBO pill when combo >= 2!
+    // Bouncing COMBO Pill when combo >= 2!
     if (combo >= 2 && !destroyed) {
-      const bounce = comboPop > 0 ? Math.sin(comboPop * 0.5) * 2 : 0;
-      const cx = 200;
-      const cy = 24 + bounce;
-      const cw = 72;
-      const cBg = (tick >> 2) % 2 === 0 ? col("z") : col("v");
-      px(ctx, cx, cy, cw, 12, col("k"));
-      px(ctx, cx + 1, cy + 1, cw - 2, 10, cBg);
-      drawOutlinedText(ctx, combo + "X COMBO!", cx + cw / 2, cy + 3, 1, col("Y"), col("k"), "center");
+      const bounce = comboPop > 0 ? Math.sin(comboPop * 0.55) * 2.5 : 0;
+      const cx = 196, cy = 28 + bounce, cw = 78;
+      ctx.fillStyle = "#ff5964";
+      ctx.strokeStyle = "#161020";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(cx, cy, cw, 16, 8); ctx.fill(); ctx.stroke();
+      ctx.font = "400 10.5px 'SwfDisplay', 'Trebuchet MS', sans-serif";
+      ctx.textAlign = "center";
+      ctx.strokeText(combo + "X COMBO!", cx + cw / 2, cy + 8.5);
+      ctx.fillStyle = "#fff7b2";
+      ctx.fillText(combo + "X COMBO!", cx + cw / 2, cy + 8.5);
     }
 
-    // Flashing Destruction / One-Shot Overkill Banner!
+    // Comic Destruction / Overkill Banner
     if (destroyed) {
-      const blink = (tick >> 3) % 2 === 0;
-      const txt = overkill ? "ONE-SHOT OVERKILL!!" : "DUMMY DESTROYED!";
-      const bY = 38 + Math.sin(tick * 0.14) * 2;
-      const bCol = overkill ? (blink ? col("y") : col("L")) : (blink ? col("r") : col("y"));
-      const bannerW = overkill ? 204 : 178;
+      const txt = overkill ? "ONE-SHOT OVERKILL!!" : "DUMMY SMASHED!";
+      const bY = 48 + Math.sin(tick * 0.14) * 2;
+      const bannerW = overkill ? 206 : 176;
       const bannerX = Math.round(CW / 2 - bannerW / 2);
-      px(ctx, bannerX, bY - 4, bannerW, 20, col("k"));
-      px(ctx, bannerX + 2, bY - 2, bannerW - 4, 16, overkill ? col("V") : col("m"));
-      px(ctx, bannerX + 2, bY - 2, bannerW - 4, 2, blink ? col("Y") : col("w"));
-      drawOutlinedText(ctx, txt, CW / 2, bY + 1, 2, bCol, col("k"), "center");
-      // Sub-prompt hint
-      drawOutlinedText(ctx, "HIT AGAIN FOR NEW DUMMY", CW / 2, bY + 21, 1, col("W"), col("k"), "center");
+      ctx.fillStyle = overkill ? "#7a23b8" : "#c92232";
+      ctx.strokeStyle = "#161020";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(bannerX, bY - 12, bannerW, 24, 10); ctx.fill(); ctx.stroke();
+      ctx.font = "400 14px 'SwfDisplay', 'Trebuchet MS', sans-serif";
+      ctx.textAlign = "center";
+      ctx.strokeText(txt, CW / 2, bY + 0.5);
+      ctx.fillStyle = "#fff7b2";
+      ctx.fillText(txt, CW / 2, bY + 0.5);
+      ctx.font = "700 9.5px 'Segoe UI', sans-serif";
+      ctx.strokeText("Tap to respawn dummy", CW / 2, bY + 21);
+      ctx.fillStyle = "#faf7f0";
+      ctx.fillText("Tap to respawn dummy", CW / 2, bY + 21);
     }
   }
 
@@ -2668,7 +2818,8 @@ const DummyArena = (() => {
   function render() {
     if (!ctx) return;
     syncArenaCanvasDpr();
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.clearRect(0, 0, CW, CH);
 
     const tNorm = shakeTimer > 0 && shakeMax > 0 ? (shakeTimer / shakeMax) : 0;

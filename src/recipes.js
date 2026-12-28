@@ -621,13 +621,86 @@ const AUTO_PREFIXES = [
   "Soggy", "Bonkers", "Zippy", "Deluxe", "Captain", "Mighty"
 ];
 
-const AUTO_FLAVORS = [
-  "Held together with duct tape, hope, and suspicious clicking sounds.",
-  "Tested on a cardboard box and promoted directly to hero gear.",
-  "Guaranteed to confuse monsters, neighbors, and at least one librarian.",
-  "Emits a faint kazoo hum whenever swung dramatically.",
-  "Comes with a handwritten sticky note reading: 'Definitely safe-ish!'"
+const AUTO_EFFECT_OPENERS = {
+  ink: ["Adds a leaky ink hazard to", "Drips blue ink straight off", "Marks up every target using", "Turns clean swings messy with"],
+  poof: ["Pads the impact of", "Muffles every heavy swing from", "Adds a soft cloud of dust to", "Cushions the blow of"],
+  twang: ["Puts a springy recoil on", "Snaps back fast courtesy of", "Launches wild shots off", "Adds a bouncy rebound to"],
+  honk: ["Adds an uninvited honk to", "Announces every swing of", "Turns quiet hits loud with", "Ruins stealth mode via"],
+  boom: ["Adds a smoky pop to", "Gives extra scorch to", "Packs a loud blast into", "Turns mild contact into bangs with"],
+  zap: ["Runs mild voltage through", "Adds a nasty static jolt to", "Sparks on contact thanks to", "Gives a rude buzz to"],
+  slip: ["Makes footing unreliable around", "Turns every lunge slippery with", "Drops a quick trip hazard via", "Adds a cartoon slide to"],
+  glitter: ["Leaves stubborn sparkle dust on", "Scatters shiny flakes from", "Coats the target in shimmer using", "Makes clean-up miserable with"],
+  sticky: ["Leaves everything tacky around", "Snags sleeves and handles via", "Makes cleanup annoying using", "Sticks straight to the target with"],
+  freeze: ["Adds a sharp chill to", "Drops the temperature around", "Frosts over the impact zone of", "Gives a stiff cold snap to"],
+  slime: ["Coats the impact zone using", "Leaves a gooey smear off", "Splatters thick wobble-goo from", "Turns contact slippery and sticky with"],
+  laser: ["Lines up a bright beam with", "Adds crisp glowing aim to", "Marks targets cleanly from", "Focuses a tight flash through"],
+  sonic: ["Adds obnoxious volume to", "Echoes way too far using", "Turns plain hits deafening via", "Broadcasts every thwack of"],
+  void: ["Tugs loose odds and ends into", "Pulls the target slightly off-balance with", "Gives a heavy sinking drag to", "Adds weird inward pull to"],
+  water: ["Soaks the target right off", "Turns every swing damp with", "Splashes a cold rinse from", "Guarantees wet socks via"],
+  whack: ["Adds solid extra heft to", "Packs a plain honest bonk into", "Gives heavier swing force to", "Turns awkward reach into thuds with"]
+};
+
+const AUTO_MOTION_VERBS = {
+  swing: "awkward to swing, harder to ignore",
+  shoot: "hard to aim, easy to regret",
+  spin: "spins fast until it hits your own elbow",
+  beam: "works best when pointed away from yourself",
+  drop: "mostly relies on gravity doing the heavy lifting"
+};
+
+const AUTO_ENDINGS = [
+  "with questionable grip balance.",
+  "and zero regard for warranty terms.",
+  "which nobody asked for, yet here it is.",
+  "and makes cleanup twice as slow.",
+  "for surprisingly decent knockback.",
+  "though aiming takes real optimism.",
+  "with twice the noise it really needs.",
+  "while still feeling strangely top-heavy.",
+  "and a strong chance of bruising your thumb.",
+  "without solving the original design flaw.",
+  "which works way better than it looks.",
+  "even if the instructions would just say no.",
+  "for maximum awkwardness per swing.",
+  "and leaves everyone slightly confused.",
+  "mostly because someone had spare tape.",
+  "until the handle finally gives out.",
+  "and turns a simple tool into a hazard.",
+  "with way more recoil than necessary."
 ];
+
+const BOOSTER_TEMPLATES = [
+  function(b, h) { return "A " + h.name + " hooked straight to a " + b.name + ". Loud, fast, and definitely not subtle."; },
+  function(b, h) { return "Bolts a " + b.name + " onto a " + h.name + ". Great power, terrible indoor manners."; },
+  function(b, h) { return "Gives a plain " + h.name + " way too much power via a " + b.name + "."; },
+  function(b, h) { return "Same " + h.name + ", now driven by a " + b.name + ". Earplugs strongly recommended."; },
+  function(b, h) { return "Straps a " + b.name + " behind a " + h.name + " so every use hits twice as hard."; },
+  function(b, h) { return "Turns a sensible " + h.name + " into a noisy problem using a " + b.name + "."; },
+  function(b, h) { return "Feeds a " + h.name + " extra kick from a " + b.name + " until the bolts start rattling."; },
+  function(b, h) { return "Technically still a " + h.name + ", just pushed way past spec by a " + b.name + "."; }
+];
+
+function buildBoosterDesc(booster, host, spec, seed) {
+  const fn = BOOSTER_TEMPLATES[Math.abs(seed) % BOOSTER_TEMPLATES.length];
+  return fn(booster, host, spec);
+}
+
+function buildAutoDesc(itemA, itemB, effect, motion, seed) {
+  if (itemA.id === itemB.id) {
+    return "Two " + itemA.name + "s taped together for double the weight and half the practicality.";
+  }
+  const openers = AUTO_EFFECT_OPENERS[effect] || AUTO_EFFECT_OPENERS.whack;
+  const opener = openers[Math.abs(seed) % openers.length];
+  const mVerb = AUTO_MOTION_VERBS[motion] || "clumsy to hold, surprisingly effective";
+  const end = AUTO_ENDINGS[Math.abs(Math.floor(seed / 7)) % AUTO_ENDINGS.length];
+  const first = (seed % 2 === 0) ? itemA.name : itemB.name;
+  const second = (seed % 2 === 0) ? itemB.name : itemA.name;
+  const paired = "A " + first + " taped to a " + second + ". " + mVerb.charAt(0).toUpperCase() + mVerb.slice(1) + ".";
+  if (seed % 2 === 0 && paired.length <= 108) return paired;
+  const line = opener + " the " + second + " " + end;
+  if (line.length <= 108) return line;
+  return "A " + first + " strapped to a " + second + ". " + mVerb.charAt(0).toUpperCase() + mVerb.slice(1) + ".";
+}
 
 const AUTO_POPUPS = {
   ink: "SPLAT!",
@@ -767,7 +840,8 @@ function craftWeapon(idA, idB, mutationId, opts) {
     baseValue = baseCraftCost === 0
       ? Math.round(10 + eff * 0.14 + silly * 0.08)
       : Math.max(14, Math.round(baseCraftCost * 1.25 + boostTier * 14));
-    desc = "Overclocked " + host.name + " supercharged by a " + booster.name + "! (+" + Math.round(spec.effPct * 100) + "% power)";
+    const bespokeBoostDesc = (typeof COMBO_DESCS !== "undefined" && COMBO_DESCS[key]) ? COMBO_DESCS[key] : null;
+    desc = bespokeBoostDesc || buildBoosterDesc(booster, host, spec, seed);
   } else {
     // Deterministic hilarious Auto-Mixer for non-Star pairs
     const pickAdj = (seed % 2 === 0) ? itemA : itemB;
@@ -813,12 +887,8 @@ function craftWeapon(idA, idB, mutationId, opts) {
       baseValue = Math.round((costInfo.feeA + costInfo.feeB + (costInfo.crossGap || 0)) * mult);
     }
 
-    const flavorEnd = AUTO_FLAVORS[seed % AUTO_FLAVORS.length];
-    if (itemA.id === itemB.id) {
-      desc = "Two " + itemA.name + "s strapped together for twice the questionable brilliance. " + flavorEnd;
-    } else {
-      desc = "Blends " + itemA.name + " with " + itemB.name + ". " + flavorEnd;
-    }
+    const bespokeAutoDesc = (typeof COMBO_DESCS !== "undefined" && COMBO_DESCS[key]) ? COMBO_DESCS[key] : null;
+    desc = bespokeAutoDesc || buildAutoDesc(itemA, itemB, effect, motion, seed);
   }
 
   const rawEff = eff;

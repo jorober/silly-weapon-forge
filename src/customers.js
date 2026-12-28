@@ -6,7 +6,7 @@ const CUSTOMERS = [
   {
     id: "knight",
     name: "Sir Clank",
-    trait: "Loves STRONG weapons (up to +35% for power, +22% for whack/boom/zap!). Dislikes fluffy duds.",
+    trait: "Loves high-power bruisers. Dislikes fluffy duds.",
     calcMult: function (w) {
       let m = 0.85 + (w.eff / 100) * 0.50;
       if (w.effect === "whack" || w.effect === "boom" || w.effect === "zap") m += 0.22;
@@ -28,7 +28,7 @@ const CUSTOMERS = [
   {
     id: "clown",
     name: "Bobo the Clown",
-    trait: "Obsessed with SILLY gear (+45% at high silly, HUGE bonus for honk/poof/slip/glitter!).",
+    trait: "Loves silly prank gear, honks, slips & blunders.",
     calcMult: function (w) {
       let m = 0.78 + (w.silly / 100) * 0.62;
       if (w.effect === "honk" || w.effect === "poof" || w.effect === "slip" || w.effect === "glitter") m += 0.25;
@@ -50,7 +50,7 @@ const CUSTOMERS = [
   {
     id: "ninja",
     name: "Ninja Kev",
-    trait: "Values stealthy spin/shoot moves, ink/twang/void/laser, and hates loud honks.",
+    trait: "Prefers stealthy spin & ranged weapons. Hates loud honks.",
     calcMult: function (w) {
       let m = 0.90 + (w.eff / 100) * 0.30;
       if (w.motion === "spin" || w.motion === "shoot") m += 0.22;
@@ -72,7 +72,7 @@ const CUSTOMERS = [
   {
     id: "grandma",
     name: "Grandma Betty",
-    trait: "Adores kitchen & household crafts (wood/soft/sticky/water). Pays extra for cozy Star Recipes!",
+    trait: "Loves cozy kitchen & household crafts.",
     calcMult: function (w) {
       let m = 0.92;
       const kitchenIds = [
@@ -102,7 +102,7 @@ const CUSTOMERS = [
   {
     id: "alien",
     name: "Zorp from Mars",
-    trait: "Thrilled by lasers, slime, void, cosmic & high-tier tech! Confused by plain wooden sticks.",
+    trait: "Loves lasers, slime & high-tier tech. Baffled by plain wood.",
     calcMult: function (w) {
       let m = 0.85 + (w.maxTier * 0.08);
       if (w.effect === "laser" || w.effect === "void" || w.effect === "slime" || w.effect === "zap") m += 0.28;
@@ -123,7 +123,7 @@ const CUSTOMERS = [
   {
     id: "collector",
     name: "Collector Carl",
-    trait: "Pays huge bonuses (+45%) for any STAR RECIPE and any Elemental Mutation!",
+    trait: "Pays top coin for Star Recipes, Secrets & Mutations.",
     calcMult: function (w) {
       let m = 0.82;
       if (w.isStar) m += 0.45;
@@ -146,7 +146,7 @@ const CUSTOMERS = [
   {
     id: "scientist",
     name: "Dr. Fizz",
-    trait: "Crazy for mutations (+32%), fizz/slime/freeze/zap/laser, and T4+ mad-science contraptions!",
+    trait: "Loves Mutations, mad science & high-tier gear.",
     calcMult: function (w) {
       let m = 0.88;
       if (w.mutation) m += 0.32;
@@ -167,7 +167,7 @@ const CUSTOMERS = [
   {
     id: "dj",
     name: "DJ Sparkles",
-    trait: "Drops big tips for sonic/honk/glitter effects, disco mutations, and party-starting Star gear!",
+    trait: "Loves loud party gear, glitter & Disco mutations.",
     calcMult: function (w) {
       let m = 0.86;
       if (w.effect === "sonic" || w.effect === "glitter" || w.effect === "honk") m += 0.34;
@@ -188,7 +188,7 @@ const CUSTOMERS = [
   {
     id: "pirate",
     name: "Capt. Crunchbeard",
-    trait: "Treasures booms, water/slap, gold/crown/kraken gear, and heavy high-power plunder!",
+    trait: "Loves booming, splashy & golden plunder.",
     calcMult: function (w) {
       let m = 0.88 + (w.eff / 100) * 0.25;
       if (w.effect === "boom" || w.effect === "water" || w.effect === "whack") m += 0.22;
@@ -208,7 +208,7 @@ const CUSTOMERS = [
   {
     id: "principal",
     name: "Principal Strict",
-    trait: "Confiscates school & prank gear (+24% for 1 item, +42% for 2 — pens, rulers, glue, horns, socks & more)!",
+    trait: "Pays extra to confiscate school & prank contraband.",
     calcMult: function (w) {
       let m = 0.86;
       const prankIds = [

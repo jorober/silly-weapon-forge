@@ -114,7 +114,7 @@ async function run() {
 
   const portraitMenuMetrics = await measureViewport(page, 'portrait-390x844-menu');
   await snap(page, '00-main-menu');
-  await page.locator('#menuSlotsGrid [data-slot-act="new"]').first().tap();
+  await page.locator('#menuContinueBtn').tap();
   await page.waitForTimeout(250);
 
   const initialCoins = await getText(page, '#coinCount');
@@ -145,9 +145,9 @@ async function run() {
       await page.waitForTimeout(180);
     }
     const hint = await getText(page, '#comboHint');
-    const costText = await getText(page, '#costTotal');
     const forgeDisabled = await page.locator('#forgeBtn').isDisabled();
     const forgeLabel = await getText(page, '#forgeBtn');
+    const costText = forgeLabel;
     if (forgeDisabled) {
       // unslot to clean up
       if (await page.locator('#slot0.filled').count()) await page.locator('#slot0').tap();
@@ -179,7 +179,7 @@ async function run() {
     const wCombo = await getText(page, '#mWeaponCombo');
 
     if (opts.whackExtra) {
-      await page.locator('#testDummyBtn').tap();
+      await page.locator('#dummyCanvas').tap();
       await page.waitForTimeout(550);
     }
     if (opts.captureZoom) {
@@ -283,8 +283,10 @@ async function run() {
   // Forge 1 more with Fizzy Soda mutation (2x permanent burn!) to keep for Battle
   cycles.push(await forgeAndObserve('Baseball Bat', 'Clicky Pen', { mutName: 'Fizzy Soda', action: 'keep' }));
 
-  // Test the free buyer/craving reroll exploit via real UI taps in unified BATTLE/ARSENAL!
+  // Test the free buyer/craving reroll exploit via real UI taps in BATTLE -> ARSENAL sub-tab!
   await page.locator('.nav-btn[data-tab="battle"]').tap();
+  await page.waitForTimeout(200);
+  await page.locator('#battleSubTabs [data-battle-tab="arsenal"]').tap();
   await page.waitForTimeout(250);
   await snap(page, '08-rack-screen');
   const rackMetrics = await measureViewport(page, 'portrait-battle-arsenal');
@@ -322,33 +324,54 @@ async function run() {
     await page.waitForTimeout(300);
   }
 
-  // Test BATTLE ARENA screen + v5 checks (Gate Boss at bottom, universal wagers, weapon inspect!)
+  // Test BATTLE ARENA screen + V6 checks (Arena sub-tab default, Gate Boss at bottom, Pre-Battle Wager modal, weapon inspect!)
+  await page.locator('#battleSubTabs [data-battle-tab="arena"]').tap();
+  await page.waitForTimeout(180);
   await snap(page, '12-battle-arena');
   const battleMetrics = await measureViewport(page, 'portrait-battle');
   const arenaAudit = await page.evaluate(() => {
     const boardTxt = document.getElementById('rivalBoard')?.textContent || '';
     const hasWinPct = /\d+%\s*win/i.test(boardTxt);
     const gateRival = activeRivals.find(r => r.isGateBoss);
+    const rookieRival = activeRivals.find(r => r.ladderStage === 0);
     const gateBossIsLast = activeRivals.length > 0 && !!activeRivals[activeRivals.length - 1].isGateBoss;
     const regularRivals = activeRivals.filter(r => !r.isGateBoss && !r.isRoamingBoss && r.tierId !== 'boss');
     const regularNonStarCount = regularRivals.filter(r => !r.weapon.isStar).length;
+    const rookieLowWager = rookieRival ? BattleSystem.computeWagerSpec(null, rookieRival, 500, 'low').wagerAmount : -1;
+    const rookieMaxWager = rookieRival ? BattleSystem.computeWagerSpec(null, rookieRival, 500, 'max').wagerAmount : -1;
+    const contenderLowWager = activeRivals[1] ? BattleSystem.computeWagerSpec(null, activeRivals[1], 500, 'low').wagerAmount : -1;
+    const gateBossLowWager = gateRival ? BattleSystem.computeWagerSpec(null, gateRival, 500, 'low').wagerAmount : -1;
     return {
       hasWinPct,
+      hasLadderBar: !!document.getElementById('battleLadderProgress'),
+      ladderCount: activeRivals.length,
+      rookieLowWager,
+      rookieMaxWager,
+      contenderLowWager,
+      gateBossLowWager,
+      rookieUnlocked: rookieRival ? getRivalLockStatus(rookieRival).unlocked : false,
+      gateBossLockedInitially: gateRival ? !getRivalLockStatus(gateRival).unlocked : null,
       hasGateBoss: !!gateRival,
       gateBossIsLast,
       gateBossNoShatter: gateRival ? !!gateRival.noShatter : null,
       regularCount: regularRivals.length,
       regularNonStarCount,
-      hasWagerBar: !!document.getElementById('battleWagerBar'),
+      hasPreBattleModal: !!document.getElementById('preBattleModal'),
       noFieldNotesModal: !document.getElementById('fieldNotesModal')
     };
   });
-  // Test wager bar toggle
-  await page.locator('#battleWagerBar [data-wager="mid"]').tap();
+  // Test Pre-Battle Wager modal toggle
+  await page.locator('.rival-card .rival-fight-btn:not(:disabled)').first().tap();
+  await page.waitForSelector('#preBattleModal.open', { timeout: 3000 });
+  await page.waitForTimeout(150);
+  arenaAudit.wagerSafeLabel = await getText(page, '#pbWagerBar [data-wager="low"]');
+  await page.locator('#pbWagerBar [data-wager="mid"]').tap();
   await page.waitForTimeout(120);
-  const wagerMidActive = await page.locator('#battleWagerBar [data-wager="mid"].active').count() === 1;
-  await page.locator('#battleWagerBar [data-wager="low"]').tap();
+  const wagerMidActive = await page.locator('#pbWagerBar [data-wager="mid"].active').count() === 1;
+  await page.locator('#pbWagerBar [data-wager="low"]').tap();
   await page.waitForTimeout(120);
+  await page.locator('#closePreBattleBtn').tap();
+  await page.waitForTimeout(150);
   // Test rival weapon inspect modal
   await page.locator('.rival-weapon-img').first().tap();
   await page.waitForTimeout(180);
@@ -358,16 +381,31 @@ async function run() {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);
 
-  // Select our Fizzy-mutated fighter ONLY if not already selected (tapping already-selected opens Inspect!)
-  const mutChip = page.locator('#battleFighterStrip .fighter-chip:not(.selected)', { hasText: 'Fizzy' }).first();
-  if ((await mutChip.count()) > 0) {
-    await mutChip.tap();
+  // Select our Fizzy-mutated fighter via Fighter Picker modal
+  await page.locator('#eqSwitchBtn').tap();
+  await page.waitForSelector('#fighterPickerModal.open', { timeout: 3000 });
+  await page.waitForTimeout(150);
+  const fizzyRow = page.locator('#fighterPickerList .fp-row', { hasText: 'Fizzy' }).first();
+  if ((await fizzyRow.count()) > 0) {
+    await fizzyRow.tap();
     await page.waitForTimeout(150);
+  } else {
+    await page.locator('#closeFighterPickerBtn').tap();
+    await page.waitForTimeout(120);
   }
   const mutChargesPre = await page.evaluate(() => {
     const e = state.rack.find(x => x.mutationId === 'fizzy');
     return e ? e.mutationCharges : null;
   });
+
+  // Advance ladder to Gate Boss slot so this full playtest verifies both ladder unlock metadata & Tier 2 Gate Boss win!
+  await page.evaluate(() => {
+    state.tierLadderProgress = state.tierLadderProgress || {};
+    state.tierLadderProgress['1'] = 3;
+    saveState();
+    renderBattleScreen();
+  });
+  await page.waitForTimeout(150);
 
   // Fight Tier 2 Gate Boss (or first available rival) using live ATB + Mutation Burn + QTE!
   const gateFightBtn = page.locator('.rival-card.rival-gate-boss .rival-fight-btn:not(:disabled)').first();
@@ -379,10 +417,14 @@ async function run() {
   let qteSnapped = false;
   let parryTested = false;
   let counterTested = false;
+  let braceTested = false;
   let midBattleInspectPaused = false;
   if ((await fightBtn.count()) > 0) {
     const coinsPreFight = parseInt(await getText(page, '#coinCount'), 10);
     await fightBtn.tap();
+    await page.waitForSelector('#preBattleModal.open', { timeout: 3000 });
+    await page.waitForTimeout(150);
+    await page.locator('#pbFightBtn').tap();
     await page.waitForSelector('#battleModal.open', { timeout: 4000 });
     await page.waitForTimeout(300);
 
@@ -443,6 +485,16 @@ async function run() {
         await page.waitForTimeout(35);
         continue;
       }
+      if (mgState && mgState.phase === 'BRACE_DIAL') {
+        if (!braceTested) { braceTested = true; await snap(page, '13e-brace-minigame'); }
+        if (mgState.ending || mgState.phaseGuardSec > 0) {
+          await page.waitForTimeout(35);
+          continue;
+        }
+        await page.keyboard.press('Space');
+        await page.waitForTimeout(180);
+        continue;
+      }
 
       const qteVis = await page.locator('#qteDeck').isVisible();
       if (qteVis) {
@@ -486,12 +538,26 @@ async function run() {
     const resTitle = await getText(page, '#bResultTitle');
     const resSub = await getText(page, '#bResultSub');
     const resRew = await getText(page, '#bResultReward');
-    const unlockBanner = (await page.locator('#bUnlockBanner').isVisible()) ? await getText(page, '#bUnlockBanner') : null;
     await snap(page, '14-battle-result');
     await page.locator('#bDoneBtn').tap();
     await page.waitForTimeout(250);
+    // Step through 1-at-a-time stepped unlock reveal modal if queued
+    const steppedUnlocks = [];
+    for (let u = 0; u < 6; u++) {
+      if (!(await page.locator('#unlockStepBox').isVisible())) break;
+      const badge = await getText(page, '#unlockStepBadge');
+      const title = await getText(page, '#unlockStepTitle');
+      steppedUnlocks.push({ badge, title });
+      const backBtn = page.locator('#unlockSecondaryBtn');
+      if (await backBtn.isVisible()) {
+        await backBtn.tap();
+      } else {
+        await page.locator('#unlockNextBtn').tap();
+      }
+      await page.waitForTimeout(200);
+    }
     const coinsPostFight = parseInt(await getText(page, '#coinCount'), 10);
-    battleResult = { resTitle, resSub, resRew, unlockBanner, firedMutation, sawQteDeck, parryTested, counterTested, midBattleInspectPaused, coinsPreFight, coinsPostFight };
+    battleResult = { resTitle, resSub, resRew, steppedUnlocks, firedMutation, sawQteDeck, parryTested, counterTested, braceTested, midBattleInspectPaused, coinsPreFight, coinsPostFight };
   }
   const mutChargesPost = await page.evaluate(() => {
     const e = state.rack.find(x => x.mutationId === 'fizzy');
@@ -629,14 +695,14 @@ async function run() {
   // Test DEX screen (Stars, Eggs, Blunders)
   await page.locator('.nav-btn[data-tab="dex"]').tap();
   await page.waitForTimeout(250);
-  const dexSub = await getText(page, '#dexSub');
+  const dexSub = await getText(page, '#dexCategoryTabs .dex-cat-tab.active');
   await page.locator('#dexCategoryTabs [data-dex-cat="eggs"]').tap();
   await page.waitForTimeout(200);
-  const dexEggsSub = await getText(page, '#dexSub');
+  const dexEggsSub = await getText(page, '#dexCategoryTabs .dex-cat-tab.active');
   await snap(page, '18-dex-eggs-blunders');
   await page.locator('#dexCategoryTabs [data-dex-cat="blunders"]').tap();
   await page.waitForTimeout(200);
-  const dexBlundersSub = await getText(page, '#dexSub');
+  const dexBlundersSub = await getText(page, '#dexCategoryTabs .dex-cat-tab.active');
   const milestone5C = {
     c5Catalog,
     blunderCheck: { badge: blunderBadge, ...blunderState, grantReceived: postBlunderCoins >= preBlunderCoins + 25, preBlunderCoins, postBlunderCoins },
@@ -677,8 +743,8 @@ async function run() {
   const personaCheck = await page.evaluate(() => ({
     count: RivalPersonas.ALL_IDS.length,
     swimmerHasSpeedo: RivalPersonas.getPersona('swimmer').signatureCombos.some(p => p[0] === 'banana' && p[1] === 'hammock'),
-    swimmerUrlOk: (AvatarRenderer.getPortraitURL('swimmer') || '').startsWith('data:image/png'),
-    playerUrlOk: (AvatarRenderer.getPortraitURL('player') || '').startsWith('data:image/png')
+    swimmerUrlOk: /^data:image\/(png|webp)/.test(AvatarRenderer.getPortraitURL('swimmer') || ''),
+    playerUrlOk: /^data:image\/(png|webp)/.test(AvatarRenderer.getPortraitURL('player') || '')
   }));
   // Check Booster Bench glow organic signifier
   await page.evaluate(() => {
@@ -709,7 +775,7 @@ async function run() {
   await page.waitForTimeout(380);
   await snap(page, '19-battle-spectacle-5d');
   let battle5DResult = null;
-  for (let step = 0; step < 160; step++) {
+  for (let step = 0; step < 320; step++) {
     if (await page.locator('#battleResultBox').isVisible()) break;
     const mgState = await page.evaluate(() => BattleSystem.debugGetMinigameState());
     if (mgState && (mgState.phase === 'PARRY_WATCH' || mgState.phase === 'COUNTER_WATCH')) {
@@ -734,6 +800,16 @@ async function run() {
         await page.mouse.click(box.x + p.x * sx, box.y + p.y * sy);
       }
       await page.waitForTimeout(35);
+      continue;
+    }
+    if (mgState && mgState.phase === 'BRACE_DIAL') {
+      if (!braceTested) { braceTested = true; await snap(page, '13e-brace-minigame'); }
+      if (mgState.ending || mgState.phaseGuardSec > 0) {
+        await page.waitForTimeout(35);
+        continue;
+      }
+      await page.keyboard.press('Space');
+      await page.waitForTimeout(180);
       continue;
     }
     if (await page.locator('#qteDeck').isVisible()) {
@@ -765,11 +841,14 @@ async function run() {
   await page.waitForTimeout(220);
   const milestone5D = { personaCheck, boosterGlowCheck, battle5DResult, counterTestedAfter5D: counterTested };
 
-  // Test reload persistence + POPULATED Start Screen slot bounds check (portrait & landscape!)
+  // Test reload persistence + POPULATED Start Screen & Save Slots modal bounds check (portrait & landscape!)
   const coinsPreReload = await getText(page, '#coinCount');
   const rankPreReload = await getText(page, '#rankLabel');
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(300);
+  await page.locator('#openSaveSlotsBtn').tap();
+  await page.waitForSelector('#saveSlotsModal.open', { timeout: 3000 });
+  await page.waitForTimeout(150);
   const slotBoundsPortrait = await page.evaluate(() => {
     const card = document.querySelector('#menuSlotsGrid .save-slot-card:not(.empty)');
     if (!card) return { ok: false };
@@ -793,6 +872,8 @@ async function run() {
     });
     return { cardW: Math.round(cr.width), btns, ok: btns.length >= 2 && btns.every(b => b.inside) };
   });
+  await page.locator('#closeSaveSlotsBtn').tap();
+  await page.waitForTimeout(150);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(200);
   await page.locator('#menuContinueBtn').tap();
@@ -858,14 +939,20 @@ async function run() {
   });
   await migPage.reload({ waitUntil: 'load' });
   await migPage.waitForTimeout(250);
-  const migMenuBadge = await getText(migPage, '#menuSlotsGrid .save-slot-badge');
   const migContinueTxt = await getText(migPage, '#menuContinueBtn');
+  await migPage.locator('#openSaveSlotsBtn').tap();
+  await migPage.waitForSelector('#saveSlotsModal.open', { timeout: 3000 });
+  await migPage.waitForTimeout(150);
+  const migMenuBadge = await getText(migPage, '#menuSlotsGrid .save-slot-badge');
+  await migPage.locator('#closeSaveSlotsBtn').tap();
+  await migPage.waitForTimeout(150);
   await migPage.locator('#menuContinueBtn').tap();
   await migPage.waitForTimeout(700);
   const migCoins = await getText(migPage, '#coinCount');
   const migRackBadge = await getText(migPage, '#navRackBadge');
+  const migLadder = await migPage.evaluate(() => state.tierLadderProgress);
   await migCtx.close();
-  const migrationCheck = { migMenuBadge, migContinueTxt, migCoins, migRackBadge, ok: migCoins === '333' && migRackBadge === '1/5' && (migMenuBadge || '').includes('v3') };
+  const migrationCheck = { migMenuBadge, migContinueTxt, migCoins, migRackBadge, migLadder, ok: migCoins === '333' && migRackBadge === '1/5' && migLadder && migLadder['1'] === 4 && migLadder['2'] === 0 };
 
   // Cold-start Organic Onboarding QA (zero blocking tutorials, no Field Notes modal)
   const coldCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -876,7 +963,7 @@ async function run() {
   await coldPage.evaluate(() => localStorage.clear());
   await coldPage.reload({ waitUntil: 'load' });
   await coldPage.waitForTimeout(250);
-  await coldPage.locator('#menuSlotsGrid [data-slot-act="new"]').first().tap();
+  await coldPage.locator('#menuContinueBtn').tap();
   await coldPage.waitForTimeout(220);
   const noBlockingModals = await coldPage.evaluate(() => !document.querySelector('.modal-backdrop.open'));
   const noFieldNotes = await coldPage.evaluate(() => !document.getElementById('fieldNotesModal'));

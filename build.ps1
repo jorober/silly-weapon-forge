@@ -9,6 +9,7 @@ $jsOrder = @(
   "types.js",
   "items.js",
   "mutations.js",
+  "combo_descs.js",
   "recipes.js",
   "customers.js",
   "sprites_items_1.js",
@@ -17,6 +18,7 @@ $jsOrder = @(
   "hd_weapons.js",
   "hd_items.js",
   "hd_customers.js",
+  "hd_ui.js",
   "fusion_renderer.js",
   "sfx.js",
   "music.js",
@@ -45,13 +47,21 @@ $buildMetaJs = 'window.__SWF_BUILD__ = { version: "' + $buildVersion + '", schem
 
 $template = [System.IO.File]::ReadAllText((Join-Path $src "template.html"), [System.Text.Encoding]::UTF8)
 $css      = [System.IO.File]::ReadAllText((Join-Path $src "styles.css"), [System.Text.Encoding]::UTF8)
+$fontPath = Join-Path $root "assets\fonts\lilita-one-latin.woff2"
+if (Test-Path $fontPath) {
+  $fontB64 = [System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes($fontPath))
+  $fontFace = "@font-face { font-family: 'SwfDisplay'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('data:font/woff2;base64," + $fontB64 + "') format('woff2'); }"
+  $css = $fontFace + "`n" + $css
+}
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 $webpSrc = Join-Path $root "assets\webp"
 $webpItemsDir = Join-Path $webpSrc "items"
 $webpWeaponsDir = Join-Path $webpSrc "weapons"
 $webpCustDir = Join-Path $webpSrc "customers"
+$webpUiDir = Join-Path $webpSrc "ui"
 $hasWebp = (Test-Path $webpItemsDir) -and (Test-Path $webpWeaponsDir) -and (Test-Path $webpCustDir)
+$hasWebpUi = Test-Path $webpUiDir
 
 function New-WebpMapJs([string]$ConstName, [string]$DirPath, [string]$RelPrefix) {
   $wFiles = Get-ChildItem -Path $DirPath -Filter "*.webp" | Sort-Object Name
@@ -82,6 +92,9 @@ if ($hasWebp) {
     "hd_items.js"     = (New-EmbeddedWebpMapJs "HD_ITEM_ART"     $webpItemsDir)
     "hd_weapons.js"   = (New-EmbeddedWebpMapJs "HD_WEAPON_ART"   $webpWeaponsDir)
     "hd_customers.js" = (New-EmbeddedWebpMapJs "HD_CUSTOMER_ART" $webpCustDir)
+  }
+  if ($hasWebpUi) {
+    $embeddedWebpMaps["hd_ui.js"] = (New-EmbeddedWebpMapJs "HD_UI_ART" $webpUiDir)
   }
 }
 
@@ -116,6 +129,9 @@ if ($hasWebp) {
     "hd_items.js"     = (New-WebpMapJs "HD_ITEM_ART"     $webpItemsDir   "./assets/webp/items/")
     "hd_weapons.js"   = (New-WebpMapJs "HD_WEAPON_ART"   $webpWeaponsDir "./assets/webp/weapons/")
     "hd_customers.js" = (New-WebpMapJs "HD_CUSTOMER_ART" $webpCustDir    "./assets/webp/customers/")
+  }
+  if ($hasWebpUi) {
+    $webpMaps["hd_ui.js"] = (New-WebpMapJs "HD_UI_ART" $webpUiDir "./assets/webp/ui/")
   }
 
   $distJsParts = New-Object System.Collections.Generic.List[string]
