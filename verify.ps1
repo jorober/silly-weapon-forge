@@ -391,7 +391,7 @@ if (-not (Test-Path $outPath)) {
 } else {
   $html = [System.IO.File]::ReadAllText($outPath, [System.Text.Encoding]::UTF8)
   $kb = [Math]::Round((Get-Item $outPath).Length / 1024, 1)
-  if ($kb -gt 150 -and $kb -lt 7500) { Pass "Bundle size OK (WebP diet + animated BGs): $kb KB" } else { Fail "Bundle size out of expected range (150-7500 KB): $kb KB" }
+  if ($kb -gt 150 -and $kb -lt 15000) { Pass "Bundle size OK (WebP diet + HD animated BGs): $kb KB" } else { Fail "Bundle size out of expected range (150-15000 KB): $kb KB" }
   if ($html -notmatch '/\*__CSS__\*/' -and $html -notmatch '/\*__JS__\*/' -and $html -notmatch '/\*__BUILD_META__\*/') { Pass "No leftover build placeholders" } else { Fail "Leftover build placeholders in index.html!" }
   if ($html -notmatch '<script[^>]+src=' -and $html -notmatch '<link[^>]+href="http' -and $html -notmatch '<img[^>]+src="http') { Pass "Zero external HTTP/CDN dependencies (100% offline!)" } else { Fail "External reference detected in index.html!" }
   if ($html -notmatch 'data:audio/') { Pass "Zero inlined data:audio/ blobs in index.html" } else { Fail "Inlined data:audio/ blob detected in index.html!" }

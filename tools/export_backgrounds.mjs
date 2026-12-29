@@ -38,6 +38,9 @@ const { chromium } = playwright;
 const QA_DIR = process.argv.includes('--qa-dir')
   ? process.argv[process.argv.indexOf('--qa-dir') + 1]
   : '';
+const ONLY_KEY = process.argv.includes('--only')
+  ? process.argv[process.argv.indexOf('--only') + 1]
+  : '';
 
 const SCENES = [
   {
@@ -55,16 +58,19 @@ const SCENES = [
   },
   {
     key: 'forge',
-    src: path.join(ROOT, 'assets', 'forge.gif'),
+    src: fs.existsSync(path.join(ROOT, 'assets', 'forge_video.mp4'))
+      ? path.join(ROOT, 'assets', 'forge_video.mp4')
+      : path.join(ROOT, 'assets', 'forge.gif'),
     mode: 'overlap',
+    startSec: 1.0,
     baseStart: 0,
     loopLen: 21,
     overlap: 9,
     frameMs: 100,
-    qBase: 0.78,
-    qDelta: 0.72,
-    diffThresh: 9,
-    lockThresh: 20
+    qBase: 0.86,
+    qDelta: 0.82,
+    diffThresh: 8,
+    lockThresh: 18
   },
   {
     key: 'battle',
@@ -518,26 +524,67 @@ async function processCreamProp(page, srcName, outName, maxDim, quality = 0.88) 
 async function processScene(page, cfg) {
   const rawBuf = fs.readFileSync(cfg.src);
   const b64 = rawBuf.toString('base64');
+  const isVideo = /\.(mp4|webm|mov)$/i.test(cfg.src);
 
-  const result = await page.evaluate(async ({ b64Str, cfg, wantQa }) => {
+  const result = await page.evaluate(async ({ b64Str, cfg, wantQa, isVideo }) => {
     const bin = Uint8Array.from(atob(b64Str), c => c.charCodeAt(0));
-    const dec = new ImageDecoder({ data: bin, type: 'image/gif' });
-    await dec.tracks.ready;
-    const n = dec.tracks.selectedTrack.frameCount;
-
     const srcFrames = [];
     let w = 0, h = 0;
     const c = document.createElement('canvas');
     const ctx = c.getContext('2d', { willReadFrequently: true });
-    for (let i = 0; i < n; i++) {
-      const { image } = await dec.decode({ frameIndex: i });
-      if (i === 0) { w = image.displayWidth; h = image.displayHeight; c.width = w; c.height = h; }
-      ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(image, 0, 0);
-      srcFrames.push(new Uint8ClampedArray(ctx.getImageData(0, 0, w, h).data));
-      image.close();
+
+    if (isVideo) {
+      const mime = /\.webm$/i.test(cfg.src) ? 'video/webm' : 'video/mp4';
+      const url = URL.createObjectURL(new Blob([bin], { type: mime }));
+      const v = document.createElement('video');
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = 'auto';
+      v.src = url;
+      await new Promise((res, rej) => {
+        v.onloadeddata = res;
+        v.onerror = () => rej(new Error('Video load failed: ' + (v.error?.message || v.error?.code)));
+      });
+      const scale = cfg.targetW && v.videoWidth > cfg.targetW ? (cfg.targetW / v.videoWidth) : 1;
+      w = Math.round(v.videoWidth * scale) & ~1;
+      h = Math.round(v.videoHeight * scale) & ~1;
+      c.width = w; c.height = h;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      const stepSec = (cfg.frameMs || 100) / 1000;
+      const startSec = Math.max(0, Math.min(cfg.startSec || 0, Math.max(0, v.duration - 0.5)));
+      const needCount = (cfg.baseStart || 0) + (cfg.loopLen || 21) + (cfg.overlap || 9);
+      const maxCount = Math.max(2, Math.floor((v.duration - startSec) / stepSec));
+      const frameCount = Math.min(needCount, maxCount);
+
+      for (let i = 0; i < frameCount; i++) {
+        const t = Math.min(v.duration - 0.02, startSec + i * stepSec);
+        await new Promise((res) => {
+          const onSeeked = () => { v.removeEventListener('seeked', onSeeked); res(); };
+          v.addEventListener('seeked', onSeeked);
+          v.currentTime = t;
+        });
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(v, 0, 0, w, h);
+        srcFrames.push(new Uint8ClampedArray(ctx.getImageData(0, 0, w, h).data));
+      }
+      URL.revokeObjectURL(url);
+    } else {
+      const dec = new ImageDecoder({ data: bin, type: 'image/gif' });
+      await dec.tracks.ready;
+      const n = dec.tracks.selectedTrack.frameCount;
+      for (let i = 0; i < n; i++) {
+        const { image } = await dec.decode({ frameIndex: i });
+        if (i === 0) { w = image.displayWidth; h = image.displayHeight; c.width = w; c.height = h; }
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(image, 0, 0);
+        srcFrames.push(new Uint8ClampedArray(ctx.getImageData(0, 0, w, h).data));
+        image.close();
+      }
+      dec.close();
     }
-    dec.close();
+    const n = srcFrames.length;
 
     function frameMae(a, b) {
       let s = 0;
@@ -905,7 +952,7 @@ async function processScene(page, cfg) {
       encodedFrames,
       qaStripB64
     };
-  }, { b64Str: b64, cfg, wantQa: !!QA_DIR });
+  }, { b64Str: b64, cfg, wantQa: !!QA_DIR, isVideo });
 
   // Write static poster WebP (Frame 0)
   const stillBuf = Buffer.from(result.encodedFrames[0].b64, 'base64');
@@ -975,7 +1022,8 @@ async function main() {
       return;
     }
     let totRaw = 0, totAnim = 0, totStill = 0;
-    for (const cfg of SCENES) {
+    const scenesToRun = ONLY_KEY ? SCENES.filter(s => s.key === ONLY_KEY) : SCENES;
+    for (const cfg of scenesToRun) {
       const r = await processScene(page, cfg);
       totRaw += r.rawBytes;
       totAnim += r.animBytes;
