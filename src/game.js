@@ -475,6 +475,7 @@ function enterGameWithSlot(slotId) {
   if (ds) ds.value = "";
   const mm = document.getElementById("mainMenuScreen");
   if (mm) mm.classList.remove("open");
+  if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
   if (SFX.open) SFX.open(); else SFX.tap();
   syncSettingsUI();
   setForgeMode("items");
@@ -516,6 +517,7 @@ function returnToMainMenu() {
   if (mm) mm.classList.add("open");
   renderMainMenu();
   syncModalBodyClass();
+  if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
 }
 
 function getMaxUnlockedTier() {
@@ -588,6 +590,7 @@ function clearToast() {
 function syncModalBodyClass() {
   if (typeof document === "undefined" || !document.body) return;
   document.body.classList.toggle("modal-open", !!document.querySelector(".modal-backdrop.open"));
+  if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
 }
 
 function isSteppedRevealShowing() {
@@ -728,6 +731,141 @@ function popElement(el, cls) {
 function isReducedMotionNow() {
   return !!(typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion());
 }
+
+const BackgroundStage = (() => {
+  const SCENE_IDS = {
+    forge: "bgSceneForge",
+    battle: "bgSceneBattle",
+    shop: "bgSceneShop",
+    dex: "bgSceneDex"
+  };
+  const VALID_SCENES = ["forge", "battle", "shop", "dex"];
+  const PROP_CACHE = {};
+  let _releaseTimer = null;
+  let _inited = false;
+
+  function getArtUrl(key) {
+    return (typeof HD_BG_ART !== "undefined" && HD_BG_ART && HD_BG_ART[key]) ? HD_BG_ART[key] : "";
+  }
+  function getPropImage(key) {
+    if (PROP_CACHE[key]) return PROP_CACHE[key];
+    const url = getArtUrl(key);
+    if (!url || typeof Image === "undefined") return null;
+    const im = new Image();
+    im.src = url;
+    PROP_CACHE[key] = im;
+    return im;
+  }
+  function getSceneUrl(sceneKey, animated) {
+    if (animated) {
+      const a = getArtUrl(sceneKey + "_anim");
+      if (a) return a;
+    }
+    return getArtUrl(sceneKey + "_still") || getArtUrl(sceneKey + "_anim") || "";
+  }
+  function setImgUrl(img, url) {
+    if (!img || !url) return;
+    if (img.dataset.bgSrc !== url) {
+      img.dataset.bgSrc = url;
+      img.src = url;
+    }
+  }
+  function resolveActiveTabScene() {
+    const raw = (currentTab === "info") ? (prevMainTab || "forge") : (currentTab || "forge");
+    return VALID_SCENES.indexOf(raw) !== -1 ? raw : "forge";
+  }
+
+  function init() {
+    if (_inited) return;
+    _inited = true;
+    const logoImg = document.getElementById("menuLogoImg");
+    const logoUrl = getArtUrl("logo");
+    if (logoImg && logoUrl) setImgUrl(logoImg, logoUrl);
+
+    const bleedMenu = document.getElementById("menuBgBleedImg");
+    if (bleedMenu) setImgUrl(bleedMenu, getSceneUrl("landing", false));
+
+    // Preload lightweight painted forge props (anvil & hammer) so first forge is instant
+    getPropImage("anvil");
+    getPropImage("hammer");
+
+    // Pre-populate active forge still immediately; warm other tiny stills gently on idle
+    const forgeImg = document.getElementById(SCENE_IDS.forge);
+    if (forgeImg) setImgUrl(forgeImg, getSceneUrl("forge", false));
+
+    const warmStills = () => {
+      VALID_SCENES.forEach(k => {
+        const el = document.getElementById(SCENE_IDS[k]);
+        if (el && !el.dataset.bgSrc) setImgUrl(el, getSceneUrl(k, false));
+      });
+    };
+    if (typeof window !== "undefined") {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(warmStills, { timeout: 1200 });
+      } else {
+        setTimeout(warmStills, 550);
+      }
+    }
+    sync();
+  }
+
+  function sync() {
+    if (typeof document === "undefined") return;
+    const reduced = isReducedMotionNow();
+    const hidden = !!document.hidden;
+    const mm = document.getElementById("mainMenuScreen");
+    const menuOpen = !!(mm && mm.classList.contains("open"));
+    const bm = document.getElementById("battleModal");
+    const battleModalOpen = !!(bm && bm.classList.contains("open"));
+
+    // 1. Main Menu Landing Scene (animates ONLY while menu is open & motion allowed)
+    const menuImg = document.getElementById("menuBgImg");
+    const menuBleed = document.getElementById("menuBgBleedImg");
+    if (menuBleed) setImgUrl(menuBleed, getSceneUrl("landing", false));
+    if (menuImg) {
+      const wantMenuAnim = menuOpen && !reduced && !hidden;
+      setImgUrl(menuImg, getSceneUrl("landing", wantMenuAnim));
+    }
+
+    // 2. Active Game Tab Scene (crossfades cleanly; at most ONE animated WebP decodes!)
+    const activeScene = resolveActiveTabScene();
+    const atmoBleed = document.getElementById("atmoBleedImg");
+    if (atmoBleed) setImgUrl(atmoBleed, getSceneUrl(activeScene, false));
+
+    const canAnimateTab = !menuOpen && !reduced && !hidden && !battleModalOpen && currentTab !== "info";
+    const activeImg = document.getElementById(SCENE_IDS[activeScene]);
+    if (activeImg) setImgUrl(activeImg, getSceneUrl(activeScene, canAnimateTab));
+
+    const atmoEl = document.getElementById("appAtmosphere");
+    if (atmoEl) {
+      atmoEl.setAttribute("data-bg-active", activeScene);
+      atmoEl.classList.toggle("atmo-dimmed", currentTab === "info");
+      atmoEl.querySelectorAll(".atmo-scene").forEach(layer => {
+        layer.classList.toggle("active", layer.getAttribute("data-bg-scene") === activeScene);
+      });
+    }
+
+    // Release inactive scenes back to lightweight frame-0 stills after crossfade completes
+    if (_releaseTimer) {
+      clearTimeout(_releaseTimer);
+      _releaseTimer = null;
+    }
+    const releaseInactive = () => {
+      VALID_SCENES.forEach(k => {
+        if (k === activeScene) return;
+        const el = document.getElementById(SCENE_IDS[k]);
+        if (el) setImgUrl(el, getSceneUrl(k, false));
+      });
+    };
+    if (reduced || menuOpen || hidden || battleModalOpen) {
+      releaseInactive();
+    } else {
+      _releaseTimer = setTimeout(releaseInactive, 320);
+    }
+  }
+
+  return { init, sync, getPropImage };
+})();
 
 function closeModalEl(elOrId) {
   const el = typeof elOrId === "string" ? document.getElementById(elOrId) : elOrId;
@@ -972,6 +1110,7 @@ function switchTab(tab) {
     applyStagger(document.getElementById("dexList"), ".dex-row", 8);
   }
   if (nextTab === "info") syncSettingsUI();
+  if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
   syncAmbientMusicState();
 }
 
@@ -3732,7 +3871,7 @@ function playForgeAnimation(opts, onDone) {
 
   const ctx = canvas.getContext("2d");
   const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
-  const LW = 260, LH = 220;
+  const LW = 280, LH = 220;
   canvas.width = Math.round(LW * dpr);
   canvas.height = Math.round(LH * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3805,45 +3944,88 @@ function playForgeAnimation(opts, onDone) {
   overlay.addEventListener("click", onSkip);
   window.addEventListener("keydown", onKey);
 
-  function drawCartoonHammer(x, y, rot, sx, sy) {
+  const anvilPropImg = (typeof BackgroundStage !== "undefined" && BackgroundStage.getPropImage) ? BackgroundStage.getPropImage("anvil") : null;
+  const hammerPropImg = (typeof BackgroundStage !== "undefined" && BackgroundStage.getPropImage) ? BackgroundStage.getPropImage("hammer") : null;
+
+  function drawCartoonHammer(x, y, rot, sx, sy, swingBlur) {
     ctx.save();
     ctx.translate(x, y);
+    if (swingBlur > 0.05) {
+      // Sweeping golden speed-smear arc trailing the mallet head on downswing
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 224, 130, " + (swingBlur * 0.42).toFixed(2) + ")";
+      ctx.lineWidth = 18;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(0, 0, 74, rot - Math.PI / 2, rot - Math.PI / 2 + 0.72, false);
+      ctx.stroke();
+      ctx.restore();
+    }
     ctx.rotate(rot);
     ctx.scale(sx || 1, sy || 1);
-    // Warm wooden hickory handle
+    if (hammerPropImg && hammerPropImg.complete && hammerPropImg.naturalWidth > 0) {
+      const hh = 104;
+      const hw = hh * (hammerPropImg.naturalWidth / hammerPropImg.naturalHeight);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.48)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      ctx.drawImage(hammerPropImg, -hw * 0.5, -hh * 0.84, hw, hh);
+      ctx.shadowColor = "transparent";
+      ctx.restore();
+      return;
+    }
+    // Fallback procedural hammer if asset not yet decoded
     ctx.fillStyle = "#d9924c";
     ctx.strokeStyle = "#161020";
     ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.roundRect(-6.5, -56, 13, 72, 5); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#ff5964";
     ctx.beginPath(); ctx.roundRect(-7.5, -8, 15, 24, 5); ctx.fill(); ctx.stroke();
-    // Chunky cel-shaded steel mallet head
     const hg = ctx.createLinearGradient(-28, -72, 28, -44);
     hg.addColorStop(0, "#eef4ff");
     hg.addColorStop(0.55, "#92a0c2");
     hg.addColorStop(1, "#4e5878");
     ctx.fillStyle = hg;
     ctx.beginPath(); ctx.roundRect(-28, -72, 56, 28, 7); ctx.fill(); ctx.stroke();
-    // Glossy specular top highlight on hammer
-    ctx.strokeStyle = "rgba(255,255,255,0.75)";
-    ctx.lineWidth = 3;
-    ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(-20, -66); ctx.lineTo(18, -66); ctx.stroke();
     ctx.restore();
   }
 
   function drawCartoonAnvil(squashY, hotGlow) {
     ctx.save();
-    ctx.translate(130, 170);
-    ctx.scale(1 + (1 - squashY) * 0.45, squashY);
-    // Warm hearth floor glow
-    const fg = ctx.createRadialGradient(0, 20, 8, 0, 12, 86);
-    fg.addColorStop(0, "rgba(255, 160, 48, " + (0.28 + hotGlow * 0.42).toFixed(2) + ")");
-    fg.addColorStop(1, "rgba(255, 100, 20, 0)");
+    ctx.translate(140, 198);
+    // Warm hearth floor shadow & bounce glow grounded cleanly inside canvas
+    const fg = ctx.createRadialGradient(0, -4, 8, 0, -2, 92);
+    fg.addColorStop(0, "rgba(255, 162, 48, " + (0.30 + hotGlow * 0.44).toFixed(2) + ")");
+    fg.addColorStop(0.65, "rgba(255, 100, 24, " + (0.10 + hotGlow * 0.16).toFixed(2) + ")");
+    fg.addColorStop(1, "rgba(255, 90, 20, 0)");
     ctx.fillStyle = fg;
-    ctx.beginPath(); ctx.ellipse(0, 28, 86, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, -2, 92, 18, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Heavy Cel-Shaded Cartoon Anvil
+    ctx.scale(1 + (1 - squashY) * 0.42, squashY);
+    if (anvilPropImg && anvilPropImg.complete && anvilPropImg.naturalWidth > 0) {
+      const aw = 160;
+      const ah = aw * (anvilPropImg.naturalHeight / anvilPropImg.naturalWidth);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.58)";
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 6;
+      ctx.drawImage(anvilPropImg, -aw * 0.50, -ah * 0.94, aw, ah);
+      ctx.shadowColor = "transparent";
+      // Subtle additive furnace heat bounce on the striking top face during windup/slam
+      if (hotGlow > 0.25) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const topGlow = ctx.createRadialGradient(4, -ah * 0.68, 4, 4, -ah * 0.68, 56);
+        topGlow.addColorStop(0, "rgba(255, 212, 110, " + ((hotGlow - 0.25) * 0.52).toFixed(2) + ")");
+        topGlow.addColorStop(1, "rgba(255, 130, 36, 0)");
+        ctx.fillStyle = topGlow;
+        ctx.beginPath(); ctx.ellipse(4, -ah * 0.68, 56, 20, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+      return;
+    }
+    // Fallback procedural anvil
+    ctx.translate(0, -36);
     const ag = ctx.createLinearGradient(0, -16, 0, 34);
     ag.addColorStop(0, "#4f587a");
     ag.addColorStop(0.45, "#2d334a");
@@ -3859,9 +4041,6 @@ function playForgeAnimation(opts, onDone) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Bright top bevel rim + furnace heat bounce
-    ctx.fillStyle = hotGlow > 0.4 ? "#ffd970" : "#8793b8";
-    ctx.fillRect(-46, -13, 92, 5.5);
     ctx.restore();
   }
 
@@ -3880,7 +4059,7 @@ function playForgeAnimation(opts, onDone) {
       ctx.globalAlpha = Math.min(1, p * 1.45);
       if (resultImg.complete && resultImg.naturalWidth > 0) {
         const s = 114 + p * 14;
-        ctx.drawImage(resultImg, 130 - s / 2, 110 - s / 2, s, s);
+        ctx.drawImage(resultImg, 140 - s / 2, 108 - s / 2, s, s);
       }
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(frame);
@@ -3911,7 +4090,7 @@ function playForgeAnimation(opts, onDone) {
     ctx.translate(shakeX, shakeY);
 
     // Warm Furnace Backdrop Glow
-    const glow = ctx.createRadialGradient(130, 122, 10, 130, 122, 118);
+    const glow = ctx.createRadialGradient(140, 118, 10, 140, 118, 122);
     glow.addColorStop(0, "rgba(255, 198, 66, " + (0.16 + hotGlow * 0.36).toFixed(2) + ")");
     glow.addColorStop(0.55, "rgba(255, 112, 42, " + (0.08 + hotGlow * 0.18).toFixed(2) + ")");
     glow.addColorStop(1, "rgba(24, 16, 26, 0)");
@@ -3925,63 +4104,65 @@ function playForgeAnimation(opts, onDone) {
       const k = elapsed / 310;
       const e = 1 - Math.pow(1 - k, 3);
       const arcY = -Math.sin(k * Math.PI) * 42;
-      const lx = 38 + e * 88;
-      const rx = 222 - e * 88;
+      const lx = 44 + e * 92;
+      const rx = 236 - e * 92;
       const sz = 66 - e * 16;
       if (leftImg.complete && leftImg.naturalWidth > 0) {
-        ctx.save(); ctx.translate(lx, 118 + arcY); ctx.rotate(e * 0.45);
+        ctx.save(); ctx.translate(lx, 114 + arcY); ctx.rotate(e * 0.45);
         ctx.drawImage(leftImg, -sz / 2, -sz / 2, sz, sz); ctx.restore();
       }
       if (rightImg.complete && rightImg.naturalWidth > 0) {
-        ctx.save(); ctx.translate(rx, 118 + arcY); ctx.rotate(-e * 0.45);
+        ctx.save(); ctx.translate(rx, 114 + arcY); ctx.rotate(-e * 0.45);
         ctx.drawImage(rightImg, -sz / 2, -sz / 2, sz, sz); ctx.restore();
       }
     } else if (elapsed < revealT) {
-      // ACT 2: Molten core + Hammer anticipation wind-up & slam(s)
-      const pulseR = 20 + Math.sin(elapsed * 0.04) * 5 + (isSpecial ? 6 : 0);
-      ctx.fillStyle = accent;
-      ctx.beginPath(); ctx.arc(130, 136, pulseR, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#fff9d9";
-      ctx.beginPath(); ctx.arc(130, 136, pulseR * 0.56, 0, Math.PI * 2); ctx.fill();
+      // ACT 2: Molten core on anvil face + Hammer anticipation wind-up & slam(s)
+      const pulseR = 18 + Math.sin(elapsed * 0.04) * 4 + (isSpecial ? 5 : 0);
+      const coreG = ctx.createRadialGradient(140, 120, 3, 140, 120, pulseR * 1.45);
+      coreG.addColorStop(0, "#fffbe0");
+      coreG.addColorStop(0.45, accent);
+      coreG.addColorStop(1, "rgba(255, 130, 36, 0)");
+      ctx.fillStyle = coreG;
+      ctx.beginPath(); ctx.arc(140, 120, pulseR * 1.45, 0, Math.PI * 2); ctx.fill();
 
       if (isSpecial && elapsed < 590) {
         if (elapsed < 480) {
           const wk = (elapsed - 310) / 170;
-          drawCartoonHammer(190, 92, 0.35 + wk * 0.72, 1 + wk * 0.06, 1 - wk * 0.06);
+          drawCartoonHammer(186, 128, 0.16 + wk * 0.66, 1 + wk * 0.05, 1 - wk * 0.05, 0);
         } else {
           if (!slam1Played) {
             triggerForgeSlam(false);
             if (labelEl) labelEl.textContent = "CLANG!!";
           }
           const sk = Math.min(1, (elapsed - 480) / 50);
-          drawCartoonHammer(184, 122, 1.07 - sk * 2.15, 1.08, 0.92);
+          drawCartoonHammer(196, 144, 0.82 - sk * 1.94, 1.08, 0.92, sk < 0.85 ? (1 - sk) : 0);
           const r1 = 16 + ((elapsed - 480) / 110) * 76;
           ctx.strokeStyle = "#fff7b2"; ctx.lineWidth = 4;
           ctx.globalAlpha = Math.max(0, 1 - (elapsed - 480) / 110);
-          ctx.beginPath(); ctx.arc(130, 140, r1, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(140, 120, r1, 0, Math.PI * 2); ctx.stroke();
           ctx.globalAlpha = 1;
         }
       } else if (elapsed < slamT) {
         const wStart = isSpecial ? 590 : 310;
         const wk = (elapsed - wStart) / Math.max(1, slamT - wStart);
         if (isSpecial && labelEl) labelEl.textContent = "SUPERCHARGING...";
-        drawCartoonHammer(192, 86, 0.4 + wk * 0.85, 1 + wk * 0.1, 1 - wk * 0.08);
+        drawCartoonHammer(184, 126, 0.20 + wk * 0.72, 1 + wk * 0.08, 1 - wk * 0.06, 0);
       } else {
         if (!slam2Played) {
           triggerForgeSlam(true);
           if (labelEl) labelEl.textContent = isFuse ? "CHIMERA FUSED!" : (isSpecial ? "STAR FORGED!" : "CLANG!");
         }
-        // Fast swing + crisp 55ms hit-stop hold
+        // Fast swing + crisp 55ms hit-stop hold squarely onto anvil face (140, 120)
         const sk = Math.min(1, (elapsed - slamT) / 48);
-        drawCartoonHammer(184, 122, 1.25 - sk * 2.35, 1.12, 0.88);
+        drawCartoonHammer(196, 144, 0.92 - sk * 2.06, 1.10, 0.90, sk < 0.85 ? (1 - sk) : 0);
         const rp = Math.min(1, (elapsed - slamT) / (revealT - slamT));
         ctx.strokeStyle = accent; ctx.lineWidth = 5 * (1 - rp * 0.5);
         ctx.globalAlpha = Math.max(0, 1 - rp);
-        ctx.beginPath(); ctx.arc(130, 138, 16 + rp * 98, 0, Math.PI * 2); ctx.stroke();
-        // Crisp comic impact flash ring
+        ctx.beginPath(); ctx.arc(140, 120, 16 + rp * 98, 0, Math.PI * 2); ctx.stroke();
+        // Crisp warm impact flash burst
         if (rp < 0.35) {
           ctx.fillStyle = "rgba(255, 250, 210, " + ((1 - rp / 0.35) * 0.52).toFixed(2) + ")";
-          ctx.beginPath(); ctx.arc(130, 132, 72, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(140, 118, 72, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
       }
@@ -3995,8 +4176,8 @@ function playForgeAnimation(opts, onDone) {
       // Tapered glowing ember streaks with gravity arc
       const dtSpark = (elapsed - slamT) * 0.042;
       sparks.forEach(sp => {
-        const px = 130 + Math.cos(sp.ang) * sp.spd * dtSpark;
-        const py = 132 + Math.sin(sp.ang) * sp.spd * dtSpark + 0.14 * dtSpark * dtSpark;
+        const px = 140 + Math.cos(sp.ang) * sp.spd * dtSpark;
+        const py = 122 + Math.sin(sp.ang) * sp.spd * dtSpark + 0.14 * dtSpark * dtSpark;
         ctx.globalAlpha = Math.max(0, 1 - k * 1.15);
         ctx.strokeStyle = sp.col;
         ctx.lineWidth = sp.w;
@@ -4010,19 +4191,36 @@ function playForgeAnimation(opts, onDone) {
 
       // Spinning sunburst rays behind weapon
       ctx.save();
-      ctx.translate(130, 104);
+      ctx.translate(140, 98);
       ctx.rotate(k * (isSpecial ? 2.2 : 1.1));
       const rayCount = isSpecial ? 14 : 8;
       for (let ri = 0; ri < rayCount; ri++) {
         ctx.rotate((Math.PI * 2) / rayCount);
         ctx.fillStyle = isSpecial ? "rgba(255, 218, 102, 0.30)" : "rgba(255, 218, 102, 0.14)";
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-10, -98); ctx.lineTo(10, -98); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-10, -96); ctx.lineTo(10, -96); ctx.closePath(); ctx.fill();
       }
       ctx.restore();
 
       if (resultImg.complete && resultImg.naturalWidth > 0) {
-        const s = 128 * pop;
-        ctx.drawImage(resultImg, 130 - s / 2, 104 - s / 2, s, s);
+        const s = 118 * pop;
+        const rx = 140 - s / 2;
+        const ry = 98 - s / 2;
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 5;
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, s, s, 14);
+        ctx.clip();
+        ctx.drawImage(resultImg, rx, ry, s, s);
+        ctx.restore();
+        ctx.save();
+        ctx.strokeStyle = isSpecial ? "#ffca3a" : "rgba(255, 226, 150, 0.72)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, s, s, 14);
+        ctx.stroke();
+        ctx.restore();
       }
     }
 
@@ -4608,9 +4806,12 @@ function syncSettingsUI() {
     const anyOn = !SFX.muted || (typeof Music !== "undefined" && !Music.muted);
     mmSound.textContent = "SOUND: " + (anyOn ? "ON" : "OFF");
   }
-  if (typeof document !== "undefined" && document.documentElement) {
-    document.documentElement.classList.toggle("reduce-motion", !!(SFX.isReducedMotion && SFX.isReducedMotion()));
+  if (typeof document !== "undefined") {
+    const isRm = !!(SFX.isReducedMotion && SFX.isReducedMotion());
+    if (document.documentElement) document.documentElement.classList.toggle("reduce-motion", isRm);
+    if (document.body) document.body.classList.toggle("reduce-motion", isRm);
   }
+  if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
 }
 
 document.getElementById("settingMusicBtn").addEventListener("click", () => {
@@ -4866,6 +5067,7 @@ document.addEventListener("visibilitychange", () => {
   } else if (document.getElementById("weaponModal").classList.contains("open")) {
     startWeaponPreviewLoop();
   }
+  if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
 });
 window.addEventListener("pagehide", () => {
   saveState();
@@ -4873,11 +5075,7 @@ window.addEventListener("pagehide", () => {
 });
 
 // Boot!
-const menuWsBg = document.getElementById("menuWorkshopBg");
-if (menuWsBg && typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtURL) {
-  const wsUrl = SpriteEngine.getUIArtURL("scene_menu_workshop");
-  if (wsUrl) menuWsBg.style.backgroundImage = 'url("' + wsUrl + '")';
-}
+BackgroundStage.init();
 
 // Delegated tactile button rebound + CTA micro-sparkles
 document.addEventListener("pointerup", (e) => {

@@ -4716,9 +4716,9 @@ html.reduce-motion *::after {
    V7 VISUAL CRAFT: LIVING BACKGROUNDS, LIGHTING, TACTILE BUTTONS, MOTION & JUICE
    ============================================================================ */
 
-/* ----- 1. LIVING PER-SCREEN ATMOSPHERE (RETIRING THE FLAT PURPLE/SLATE VOID) ----- */
+/* ----- 1. LIVING ANIMATED 9:16 SCENE ATMOSPHERE (CINEMA-FRAMED + PER-SCREEN SCRIMS) ----- */
 html, body {
-  background: #171315;
+  background: #120e14;
 }
 .app {
   z-index: 1;
@@ -4733,203 +4733,306 @@ html, body {
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-  transition: background 320ms ease;
-  background: linear-gradient(180deg, #1d1616 0%, #271d1b 52%, #191315 100%);
+  background: #141016;
 }
-.app[data-active-tab="forge"] .app-atmosphere {
-  background: radial-gradient(circle at 50% 88%, rgba(255, 140, 48, 0.26) 0%, rgba(168, 62, 24, 0.12) 38%, transparent 72%),
-              linear-gradient(180deg, #1d1616 0%, #281d1a 55%, #1a1314 100%);
+.atmo-bleed-layer {
+  position: absolute;
+  inset: -24px;
+  z-index: 0;
+  display: none;
+  overflow: hidden;
 }
-.app[data-active-tab="battle"] .app-atmosphere {
-  background: radial-gradient(circle at 20% 18%, rgba(79, 209, 232, 0.16) 0%, transparent 48%),
-              radial-gradient(circle at 82% 22%, rgba(255, 89, 100, 0.18) 0%, transparent 50%),
-              linear-gradient(180deg, #12182c 0%, #1b2242 52%, #111526 100%);
+.atmo-bleed-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  filter: blur(28px) brightness(0.32) saturate(1.15);
+  transform: scale(1.12);
+  opacity: 0.95;
 }
-.app[data-active-tab="shop"] .app-atmosphere {
-  background: radial-gradient(circle at 50% 12%, rgba(255, 202, 58, 0.18) 0%, transparent 52%),
-              linear-gradient(180deg, #211820 0%, #2c1e24 55%, #191218 100%);
+.atmo-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  transition: filter 260ms ease, opacity 260ms ease;
 }
-.app[data-active-tab="dex"] .app-atmosphere {
-  background: radial-gradient(circle at 50% 24%, rgba(79, 209, 232, 0.15) 0%, transparent 56%),
-              linear-gradient(180deg, #101e29 0%, #162b3a 55%, #0e1821 100%);
+.app-atmosphere.atmo-dimmed .atmo-stage {
+  filter: blur(5px) brightness(0.62) saturate(0.85);
 }
-.app[data-active-tab="info"] .app-atmosphere {
-  background: linear-gradient(180deg, #171a26 0%, #202436 58%, #141620 100%);
+.atmo-scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+  will-change: opacity;
+}
+.atmo-scene.active {
+  opacity: 1;
+}
+.atmo-scene-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center center;
+}
+/* Shop shelf scene is visually rich: gentle optical softening keeps buyable cards razor-sharp */
+#bgSceneShop {
+  filter: blur(0.9px) brightness(0.78) saturate(0.92);
+  transform: scale(1.02);
 }
 
-.atmo-pattern {
+/* Desktop / Wide Viewport Cinema Framing: preserve 9:16 proportion inside centered portrait column */
+@media (min-width: 561px) {
+  .atmo-bleed-layer {
+    display: block;
+  }
+  .atmo-stage {
+    left: 50%;
+    right: auto;
+    width: min(100vw, max(540px, calc(100dvh * 0.62)));
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  }
+}
+/* Mobile Landscape: let the stage span the wider 960px shell cleanly */
+@media (orientation: landscape) and (max-height: 520px) {
+  .atmo-bleed-layer {
+    display: block;
+  }
+  .atmo-stage {
+    left: 50%;
+    right: auto;
+    width: min(100vw, 960px);
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  }
+}
+
+/* Per-Screen Readability Scrims (Calibrated to each scene's brightness & detail density) */
+.atmo-scrim {
   position: absolute;
-  inset: -48px;
-  opacity: 0.45;
-  transition: opacity 260ms ease;
+  inset: 0;
+  z-index: 2;
+  transition: background 280ms ease;
+  background: linear-gradient(180deg, rgba(16, 11, 12, 0.54) 0%, rgba(16, 11, 12, 0.24) 48%, rgba(14, 10, 12, 0.58) 100%);
 }
-.app[data-active-tab="forge"] .atmo-pattern {
-  background-image: radial-gradient(rgba(255, 204, 145, 0.13) 1.5px, transparent 1.5px);
-  background-size: 22px 22px;
-  opacity: 0.55;
+.app[data-active-tab="forge"] .atmo-scrim {
+  background: linear-gradient(180deg, rgba(18, 11, 11, 0.52) 0%, rgba(18, 11, 10, 0.16) 46%, rgba(16, 10, 11, 0.58) 100%);
 }
-.app[data-active-tab="battle"] .atmo-pattern {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 255, 255, 0.045) 0 18px,
-    transparent 18px 42px
-  );
-  background-size: 60px 60px;
-  animation: arenaStripeDrift 26s linear infinite;
-  opacity: 0.85;
+.app[data-active-tab="battle"] .atmo-scrim {
+  background: linear-gradient(180deg, rgba(10, 14, 28, 0.54) 0%, rgba(12, 16, 30, 0.34) 48%, rgba(10, 12, 24, 0.60) 100%);
 }
-@keyframes arenaStripeDrift {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(42px, 42px, 0); }
+.app[data-active-tab="shop"] .atmo-scrim {
+  background: linear-gradient(180deg, rgba(18, 12, 16, 0.62) 0%, rgba(20, 13, 18, 0.48) 50%, rgba(16, 10, 15, 0.66) 100%);
 }
-.app[data-active-tab="shop"] .atmo-pattern {
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(255, 198, 92, 0.08) 0 28px,
-    rgba(255, 89, 100, 0.05) 28px 56px
-  );
-  background-size: 56px 100%;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 32%);
-  mask-image: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 32%);
-  opacity: 0.9;
+.app[data-active-tab="dex"] .atmo-scrim {
+  background: linear-gradient(180deg, rgba(14, 11, 15, 0.54) 0%, rgba(16, 13, 15, 0.36) 50%, rgba(12, 10, 14, 0.62) 100%);
 }
-.app[data-active-tab="dex"] .atmo-pattern {
-  background-image:
-    linear-gradient(rgba(79, 209, 232, 0.075) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(79, 209, 232, 0.075) 1px, transparent 1px);
-  background-size: 24px 24px;
-  opacity: 0.9;
+.app[data-active-tab="info"] .atmo-scrim {
+  background: rgba(13, 14, 22, 0.72);
 }
 
 .atmo-glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 45%, transparent 40%, rgba(9, 7, 14, 0.52) 100%);
-}
-.atmo-motes {
-  position: absolute;
-  inset: 0;
-}
-.atmo-mote {
-  position: absolute;
-  left: var(--mx, 50%);
-  bottom: -14px;
-  width: var(--ms, 4px);
-  height: var(--ms, 4px);
-  border-radius: 999px;
-  background: #ffca3a;
-  box-shadow: 0 0 8px rgba(255, 190, 60, 0.75);
-  opacity: 0;
-  animation: moteRise var(--md, 8s) linear var(--dl, 0s) infinite;
-}
-.app[data-active-tab="battle"] .atmo-mote {
-  background: #5ce1e6;
-  box-shadow: 0 0 8px rgba(92, 225, 230, 0.7);
-}
-.app[data-active-tab="dex"] .atmo-mote {
-  background: #7ae8ff;
-  box-shadow: 0 0 6px rgba(122, 232, 255, 0.65);
-}
-@keyframes moteRise {
-  0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.6); }
-  18%  { opacity: 0.65; }
-  75%  { opacity: 0.42; }
-  100% { opacity: 0; transform: translate3d(14px, -92vh, 0) scale(1.1); }
+  z-index: 3;
+  background: radial-gradient(circle at 50% 46%, transparent 46%, rgba(7, 5, 11, 0.52) 100%);
 }
 
-/* ----- 2. MAIN MENU ILLUSTRATED WORKSHOP SCENE ----- */
+/* ----- 2. MAIN MENU OPEN-WINDOW TITLE SCREEN (ANIMATED COTTAGE + FLOATING LOGO + DOCK) ----- */
 .main-menu-overlay {
-  background: #1a1216;
+  background: #120d16;
   overflow: hidden;
+  padding: 0;
 }
-.menu-workshop-bg {
+.menu-bg-stage {
   position: absolute;
   inset: 0;
-  background-position: center center;
-  background-size: cover;
-  background-repeat: no-repeat;
   z-index: 0;
-  transform: scale(1.02);
-  filter: saturate(1.06);
-}
-.menu-workshop-bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 62%, rgba(255, 174, 66, 0.24) 0%, transparent 45%),
-              linear-gradient(180deg, rgba(16, 11, 18, 0.36) 0%, rgba(16, 11, 18, 0.16) 50%, rgba(14, 10, 14, 0.56) 100%);
-  animation: hearthBreathe 4.2s ease-in-out infinite;
-}
-@keyframes hearthBreathe {
-  0%, 100% { opacity: 0.86; }
-  50%      { opacity: 1; }
-}
-.menu-embers {
-  position: absolute;
-  inset: 0;
+  overflow: hidden;
   pointer-events: none;
-  z-index: 1;
+}
+.menu-bg-bleed {
+  display: none;
+  position: absolute;
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  object-fit: cover;
+  object-position: center center;
+  filter: blur(30px) brightness(0.32) saturate(1.18);
+  transform: scale(1.1);
+}
+.menu-bg-frame {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
 }
-.menu-ember {
+.menu-bg-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center center;
+}
+.menu-bg-scrim {
   position: absolute;
-  left: var(--ex, 50%);
-  bottom: 14%;
-  width: var(--es, 5px);
-  height: var(--es, 5px);
-  border-radius: 999px;
-  background: #ffd966;
-  box-shadow: 0 0 10px rgba(255, 168, 48, 0.9);
-  opacity: 0;
-  animation: menuEmberRise var(--ed, 5.2s) ease-out var(--dl, 0s) infinite;
+  inset: 0;
+  background:
+    linear-gradient(180deg,
+      rgba(10, 11, 24, 0.42) 0%,
+      rgba(10, 11, 24, 0.06) 24%,
+      rgba(10, 11, 24, 0.00) 48%,
+      rgba(14, 10, 16, 0.24) 72%,
+      rgba(12, 9, 14, 0.72) 100%),
+    radial-gradient(circle at 50% 52%, transparent 52%, rgba(8, 6, 14, 0.46) 100%);
 }
-@keyframes menuEmberRise {
-  0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.5); }
-  15%  { opacity: 0.92; }
-  80%  { opacity: 0.45; }
-  100% { opacity: 0; transform: translate3d(-16px, -68vh, 0) scale(0.95); }
+@media (min-width: 561px) {
+  .menu-bg-bleed {
+    display: block;
+  }
+  .menu-bg-frame {
+    left: 50%;
+    right: auto;
+    width: min(100vw, max(480px, calc(100dvh * 0.58)));
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  }
 }
-.px-box.menu-card {
+
+.menu-shell {
   position: relative;
   z-index: 2;
-  background: linear-gradient(180deg, rgba(44, 34, 42, 0.90) 0%, rgba(28, 22, 30, 0.94) 100%);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 2.5px solid #d99b1e;
-  border-radius: 20px;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 232, 160, 0.32),
-    inset 0 -4px 0 rgba(10, 7, 14, 0.65),
-    0 12px 36px rgba(0, 0, 0, 0.65),
-    0 0 42px rgba(255, 166, 48, 0.18);
-  animation: menuCardIn 380ms var(--ease-spring) both;
+  width: 100%;
+  max-width: 430px;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
 }
-@keyframes menuCardIn {
-  from { opacity: 0; transform: translateY(18px) scale(0.93); }
+.menu-logo-zone {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.menu-logo-img {
+  width: min(82vw, 310px);
+  max-height: 29dvh;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 26px rgba(255, 196, 72, 0.22));
+  animation: menuLogoIn 420ms var(--ease-spring) both;
+}
+@keyframes menuLogoIn {
+  from { opacity: 0; transform: translateY(-12px) scale(0.92); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
-.menu-title-top {
-  font-size: 17px;
-  letter-spacing: 2.4px;
-  color: #fff3d6;
-  text-shadow: 0 2px 0 #120d1d, 0 3px 8px rgba(0, 0, 0, 0.55);
+.menu-window-spacer {
+  flex: 1 1 auto;
+  min-height: 16dvh;
+  pointer-events: none;
 }
-.menu-title {
-  font-size: 42px;
-  font-weight: 400;
-  letter-spacing: 2.2px;
-  background: linear-gradient(180deg, #fff9c4 0%, #ffca3a 52%, #ff8f1f 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  text-shadow: none;
-  filter: drop-shadow(0 3.5px 0 #161020) drop-shadow(0 7px 16px rgba(255, 164, 48, 0.42));
+.px-box.menu-dock {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 376px;
+  padding: 14px 14px 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  background: linear-gradient(180deg, rgba(34, 24, 34, 0.80) 0%, rgba(20, 15, 24, 0.88) 100%);
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+  border: 2px solid rgba(226, 168, 42, 0.78);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 232, 160, 0.30),
+    inset 0 -3px 0 rgba(10, 7, 14, 0.65),
+    0 12px 32px rgba(0, 0, 0, 0.65),
+    0 0 32px rgba(255, 166, 48, 0.16);
+  animation: menuCardIn 380ms var(--ease-spring) 60ms both;
+}
+@keyframes menuCardIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 .menu-active-summary {
-  background: rgba(18, 13, 22, 0.72);
-  border: 1.5px solid rgba(255, 202, 58, 0.4);
-  color: #f3e8d2;
+  background: rgba(16, 11, 20, 0.76);
+  border: 1.5px solid rgba(255, 202, 58, 0.42);
+  color: #f6ebd4;
+  padding: 5px 12px;
+  font-size: 12.5px;
+}
+
+/* Short portrait phones (e.g. iPhone SE 375x667) keep generous cottage window */
+@media (max-height: 700px) and (orientation: portrait) {
+  .menu-shell {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .menu-logo-img {
+    width: min(74vw, 252px);
+    max-height: 27dvh;
+  }
+  .px-box.menu-dock {
+    padding: 11px 12px 10px;
+    gap: 8px;
+  }
+  .menu-continue-btn {
+    min-height: 48px;
+  }
+}
+
+/* Mobile Landscape Title Screen: balanced 2-column split with zero clipping */
+@media (orientation: landscape) and (max-height: 520px) {
+  .menu-bg-bleed {
+    display: block;
+  }
+  .menu-bg-frame {
+    left: 50%;
+    right: auto;
+    width: min(100vw, 560px);
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  }
+  .menu-shell {
+    max-width: 720px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+    align-items: center;
+    gap: 18px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 20px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .menu-window-spacer {
+    display: none;
+  }
+  .menu-logo-img {
+    width: min(44vw, 310px);
+    max-height: 74dvh;
+  }
+  .px-box.menu-dock {
+    max-width: 320px;
+    padding: 12px 13px;
+    gap: 8px;
+  }
+  .menu-continue-btn {
+    min-height: 46px;
+  }
 }
 
 /* ----- 3. TOP HUD & BOTTOM NAV CRAFT + OVERLAP FIXES ----- */
@@ -5079,33 +5182,83 @@ html, body {
   background: linear-gradient(180deg, #ff6b74 0%, #c92232 100%);
 }
 
-/* ----- 4. UNIFIED TOP-LEFT DIRECTIONAL LIGHTING & CARD DEPTH ----- */
+/* ----- 4. UNIFIED TOP-LEFT DIRECTIONAL LIGHTING & FROSTED SCENE-HARMONIZED CARDS ----- */
+.section-title {
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.section-sub {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
 .px-box {
-  background: linear-gradient(180deg, #2b293a 0%, #201f2d 100%);
+  background: linear-gradient(180deg, rgba(38, 35, 50, 0.88) 0%, rgba(26, 24, 36, 0.92) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   border: 2px solid #44455c;
   border-radius: var(--radius);
   box-shadow: var(--surface-rim), var(--surface-lip), var(--card-shadow);
 }
 .app[data-active-tab="forge"] .px-box {
-  background: linear-gradient(180deg, #302728 0%, #241d1f 100%);
-  border-color: #544442;
+  background: linear-gradient(180deg, rgba(46, 35, 36, 0.87) 0%, rgba(30, 23, 25, 0.91) 100%);
+  border-color: #5e4b47;
 }
 .app[data-active-tab="battle"] .px-box {
-  background: linear-gradient(180deg, #252b47 0%, #1b2038 100%);
-  border-color: #424c78;
+  background: linear-gradient(180deg, rgba(33, 39, 66, 0.87) 0%, rgba(22, 27, 48, 0.91) 100%);
+  border-color: #465282;
 }
 .app[data-active-tab="shop"] .px-box {
-  background: linear-gradient(180deg, #322530 0%, #241b25 100%);
-  border-color: #574152;
+  background: linear-gradient(180deg, rgba(46, 33, 44, 0.91) 0%, rgba(30, 22, 31, 0.94) 100%);
+  border-color: #5f4759;
 }
 .app[data-active-tab="dex"] .px-box {
-  background: linear-gradient(180deg, #1d2f3f 0%, #162330 100%);
-  border-color: #385870;
+  background: linear-gradient(180deg, rgba(36, 31, 40, 0.88) 0%, rgba(24, 21, 30, 0.92) 100%);
+  border-color: #5d4f43;
+}
+.app[data-active-tab="dex"] .dex-row {
+  background: linear-gradient(180deg, rgba(35, 30, 39, 0.88) 0%, rgba(23, 20, 29, 0.92) 100%);
+  border-color: #564a40;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.app[data-active-tab="dex"] .dex-row.locked {
+  opacity: 0.84;
+  background: linear-gradient(180deg, rgba(24, 21, 28, 0.84) 0%, rgba(18, 15, 22, 0.88) 100%);
+  border-color: #3d3530;
+}
+.app[data-active-tab="dex"] .record-box {
+  background: linear-gradient(180deg, rgba(34, 29, 38, 0.88) 0%, rgba(22, 19, 28, 0.92) 100%);
+  border-color: #55483d;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.app[data-active-tab="dex"] .search-input {
+  background: rgba(20, 17, 25, 0.88);
+  border-color: #574a3f;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.app[data-active-tab="battle"] .rival-card {
+  background: linear-gradient(180deg, rgba(33, 39, 66, 0.87) 0%, rgba(22, 27, 48, 0.91) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.app[data-active-tab="shop"] .supply-card {
+  background: linear-gradient(180deg, rgba(44, 32, 42, 0.91) 0%, rgba(29, 21, 30, 0.94) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.mode-tab:not(.active),
+.tier-pill:not(.active),
+.dex-cat-tab:not(.active) {
+  background: rgba(24, 22, 34, 0.86);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .item-card {
-  background: linear-gradient(180deg, #362c2d 0%, #261f22 100%);
-  border: 2px solid #574746;
+  background: linear-gradient(180deg, rgba(50, 39, 41, 0.86) 0%, rgba(33, 25, 29, 0.90) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 2px solid #604d4b;
   border-radius: 11px;
   box-shadow: var(--surface-rim), inset 0 -3px 0 rgba(10, 7, 12, 0.55), var(--card-shadow-sm);
   transition: transform var(--dur-tap) var(--ease-spring), border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
@@ -5116,7 +5269,7 @@ html, body {
 }
 .item-card.selected {
   border-color: #ffe066;
-  background: linear-gradient(180deg, #4b3d28 0%, #332719 100%);
+  background: linear-gradient(180deg, rgba(75, 61, 40, 0.93) 0%, rgba(51, 39, 25, 0.95) 100%);
   box-shadow: inset 0 1.5px 0 rgba(255, 240, 170, 0.45), 0 0 0 2px rgba(255, 202, 58, 0.35), 0 4px 12px rgba(255, 174, 48, 0.25);
   transform: translateY(-2px);
 }
@@ -5130,8 +5283,10 @@ html, body {
 
 /* Forge Anvil Dock Hearth Glow & Tactile Slots */
 #screen-forge .bench-dock {
-  background: linear-gradient(180deg, #352928 0%, #221a1c 100%);
-  border: 2px solid #6b5449;
+  background: linear-gradient(180deg, rgba(48, 35, 35, 0.91) 0%, rgba(28, 20, 23, 0.95) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 2px solid #755b4e;
   box-shadow:
     inset 0 2px 0 rgba(255, 214, 150, 0.2),
     inset 0 -4px 0 rgba(10, 7, 12, 0.65),
@@ -5757,31 +5912,45 @@ html, body {
 
 /* Forge Stage Card Warm Hearth Frame */
 .forge-stage-card {
-  background: linear-gradient(180deg, #322629 0%, #1e171b 100%);
+  background: linear-gradient(180deg, rgba(46, 33, 36, 0.90) 0%, rgba(24, 18, 22, 0.94) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 2.5px solid #ffca3a;
   border-radius: 18px;
   box-shadow: inset 0 2px 0 rgba(255, 232, 160, 0.3), 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 36px rgba(255, 159, 67, 0.25);
 }
 
 /* Full Accessibility Respect (Reduce Shake & Flash / Prefers Reduced Motion) */
-body.reduce-motion .atmo-pattern,
-body.reduce-motion .atmo-mote,
-body.reduce-motion .menu-ember,
-body.reduce-motion .menu-workshop-bg::after,
+html.reduce-motion .atmo-scene,
+body.reduce-motion .atmo-scene,
+html.reduce-motion .atmo-scrim,
+body.reduce-motion .atmo-scrim,
+html.reduce-motion .menu-logo-img,
+body.reduce-motion .menu-logo-img,
+html.reduce-motion .px-box.menu-dock,
+body.reduce-motion .px-box.menu-dock,
+html.reduce-motion .btn::after,
 body.reduce-motion .btn::after,
+html.reduce-motion .weapon-hero-showcase::after,
 body.reduce-motion .weapon-hero-showcase::after,
+html.reduce-motion .rival-gate-boss::after,
 body.reduce-motion .rival-gate-boss::after,
+html.reduce-motion .b-res-sunburst,
 body.reduce-motion .b-res-sunburst,
+html.reduce-motion .unlock-step-sunburst,
 body.reduce-motion .unlock-step-sunburst,
+html.reduce-motion .unlock-mut-vial-wrap,
 body.reduce-motion .unlock-mut-vial-wrap,
+html.reduce-motion .stagger-in,
 body.reduce-motion .stagger-in {
   animation: none !important;
+  transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .atmo-pattern,
-  .atmo-mote,
-  .menu-ember,
-  .menu-workshop-bg::after,
+  .atmo-scene,
+  .atmo-scrim,
+  .menu-logo-img,
+  .px-box.menu-dock,
   .btn::after,
   .weapon-hero-showcase::after,
   .rival-gate-boss::after,
@@ -5790,5 +5959,6 @@ body.reduce-motion .stagger-in {
   .unlock-mut-vial-wrap,
   .stagger-in {
     animation: none !important;
+    transition: none !important;
   }
 }

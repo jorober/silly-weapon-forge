@@ -19,6 +19,7 @@ $jsOrder = @(
   "hd_items.js",
   "hd_customers.js",
   "hd_ui.js",
+  "hd_bg.js",
   "fusion_renderer.js",
   "sfx.js",
   "music.js",
@@ -60,8 +61,10 @@ $webpItemsDir = Join-Path $webpSrc "items"
 $webpWeaponsDir = Join-Path $webpSrc "weapons"
 $webpCustDir = Join-Path $webpSrc "customers"
 $webpUiDir = Join-Path $webpSrc "ui"
+$webpBgDir = Join-Path $webpSrc "bg"
 $hasWebp = (Test-Path $webpItemsDir) -and (Test-Path $webpWeaponsDir) -and (Test-Path $webpCustDir)
 $hasWebpUi = Test-Path $webpUiDir
+$hasWebpBg = Test-Path $webpBgDir
 
 function New-WebpMapJs([string]$ConstName, [string]$DirPath, [string]$RelPrefix) {
   $wFiles = Get-ChildItem -Path $DirPath -Filter "*.webp" | Sort-Object Name
@@ -95,6 +98,9 @@ if ($hasWebp) {
   }
   if ($hasWebpUi) {
     $embeddedWebpMaps["hd_ui.js"] = (New-EmbeddedWebpMapJs "HD_UI_ART" $webpUiDir)
+  }
+  if ($hasWebpBg) {
+    $embeddedWebpMaps["hd_bg.js"] = (New-EmbeddedWebpMapJs "HD_BG_ART" $webpBgDir)
   }
 }
 
@@ -132,6 +138,9 @@ if ($hasWebp) {
   }
   if ($hasWebpUi) {
     $webpMaps["hd_ui.js"] = (New-WebpMapJs "HD_UI_ART" $webpUiDir "./assets/webp/ui/")
+  }
+  if ($hasWebpBg) {
+    $webpMaps["hd_bg.js"] = (New-WebpMapJs "HD_BG_ART" $webpBgDir "./assets/webp/bg/")
   }
 
   $distJsParts = New-Object System.Collections.Generic.List[string]

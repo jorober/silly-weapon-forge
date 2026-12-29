@@ -391,7 +391,7 @@ if (-not (Test-Path $outPath)) {
 } else {
   $html = [System.IO.File]::ReadAllText($outPath, [System.Text.Encoding]::UTF8)
   $kb = [Math]::Round((Get-Item $outPath).Length / 1024, 1)
-  if ($kb -gt 150 -and $kb -lt 5500) { Pass "Bundle size OK (WebP diet): $kb KB" } else { Fail "Bundle size out of expected range (150-5500 KB): $kb KB" }
+  if ($kb -gt 150 -and $kb -lt 7500) { Pass "Bundle size OK (WebP diet + animated BGs): $kb KB" } else { Fail "Bundle size out of expected range (150-7500 KB): $kb KB" }
   if ($html -notmatch '/\*__CSS__\*/' -and $html -notmatch '/\*__JS__\*/' -and $html -notmatch '/\*__BUILD_META__\*/') { Pass "No leftover build placeholders" } else { Fail "Leftover build placeholders in index.html!" }
   if ($html -notmatch '<script[^>]+src=' -and $html -notmatch '<link[^>]+href="http' -and $html -notmatch '<img[^>]+src="http') { Pass "Zero external HTTP/CDN dependencies (100% offline!)" } else { Fail "External reference detected in index.html!" }
   if ($html -notmatch 'data:audio/') { Pass "Zero inlined data:audio/ blobs in index.html" } else { Fail "Inlined data:audio/ blob detected in index.html!" }
@@ -447,6 +447,29 @@ if ((Test-Path -LiteralPath $musicPath) -and ($buildText -match '"music\.js"')) 
   }
 } else {
   Fail "MUSIC: src/music.js missing or not listed in build.ps1"
+}
+
+# 8d. ANIMATED SCENE BACKGROUNDS & LOGO CHECK
+$reqBgFiles = @(
+  "logo.webp",
+  "anvil.webp", "hammer.webp",
+  "landing_anim.webp", "landing_still.webp",
+  "forge_anim.webp",   "forge_still.webp",
+  "battle_anim.webp",  "battle_still.webp",
+  "shop_anim.webp",    "shop_still.webp",
+  "dex_anim.webp",     "dex_still.webp"
+)
+$missingBg = @()
+foreach ($bf in $reqBgFiles) {
+  $sBg = Join-Path $root ("assets\webp\bg\" + $bf)
+  $dBg = Join-Path $root ("dist\assets\webp\bg\" + $bf)
+  if (-not (Test-Path -LiteralPath $sBg) -or (Get-Item $sBg).Length -le 0) { $missingBg += ("assets/webp/bg/" + $bf) }
+  if (-not (Test-Path -LiteralPath $dBg) -or (Get-Item $dBg).Length -le 0) { $missingBg += ("dist/assets/webp/bg/" + $bf) }
+}
+if ($missingBg.Count -eq 0 -and ($buildText -match '"hd_bg\.js"')) {
+  Pass "ANIMATED BACKGROUNDS: all $($reqBgFiles.Count) WebP scene/logo assets present in assets/webp/bg & dist/assets/webp/bg"
+} else {
+  Fail "ANIMATED BACKGROUNDS issues - missing: $($missingBg -join ', ')"
 }
 
 # 9. FAST BRACE/PAREN BALANCE CHECK ON ALL JS FILES

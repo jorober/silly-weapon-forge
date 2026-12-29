@@ -19,18 +19,27 @@
 <body>
 
 <div class="app" data-active-tab="forge">
-  <!-- LIVING SCREEN ATMOSPHERE LAYER -->
+  <!-- LIVING ANIMATED SCENE ATMOSPHERE LAYER -->
   <div class="app-atmosphere" id="appAtmosphere" aria-hidden="true">
-    <div class="atmo-pattern"></div>
-    <div class="atmo-glow"></div>
-    <div class="atmo-motes">
-      <span class="atmo-mote" style="--mx:12%;--md:7.2s;--dl:-1.2s;--ms:4px;"></span>
-      <span class="atmo-mote" style="--mx:28%;--md:9.1s;--dl:-4.5s;--ms:3px;"></span>
-      <span class="atmo-mote" style="--mx:46%;--md:6.8s;--dl:-2.8s;--ms:5px;"></span>
-      <span class="atmo-mote" style="--mx:64%;--md:8.4s;--dl:-6.1s;--ms:3.5px;"></span>
-      <span class="atmo-mote" style="--mx:78%;--md:7.6s;--dl:-0.9s;--ms:4.5px;"></span>
-      <span class="atmo-mote" style="--mx:90%;--md:9.6s;--dl:-3.4s;--ms:3px;"></span>
+    <div class="atmo-bleed-layer">
+      <img class="atmo-bleed-img" id="atmoBleedImg" alt="" decoding="async" />
     </div>
+    <div class="atmo-stage">
+      <div class="atmo-scene active" data-bg-scene="forge">
+        <img class="atmo-scene-img" id="bgSceneForge" alt="" decoding="async" />
+      </div>
+      <div class="atmo-scene" data-bg-scene="battle">
+        <img class="atmo-scene-img" id="bgSceneBattle" alt="" decoding="async" />
+      </div>
+      <div class="atmo-scene" data-bg-scene="shop">
+        <img class="atmo-scene-img" id="bgSceneShop" alt="" decoding="async" />
+      </div>
+      <div class="atmo-scene" data-bg-scene="dex">
+        <img class="atmo-scene-img" id="bgSceneDex" alt="" decoding="async" />
+      </div>
+    </div>
+    <div class="atmo-scrim"></div>
+    <div class="atmo-glow"></div>
   </div>
   <!-- TOP HUD -->
   <header class="hud">
@@ -709,63 +718,24 @@
   </div>
 </div>
 
-<!-- MAIN MENU (ILLUSTRATED WORKSHOP SCENE + SINGLE PRIMARY CTA) -->
+<!-- MAIN MENU (ANIMATED COTTAGE SCENE + FLOATING LOGO + FROSTED ACTION DOCK) -->
 <div class="main-menu-overlay open" id="mainMenuScreen" role="dialog" aria-label="Main Menu">
-  <div class="menu-workshop-bg" id="menuWorkshopBg" aria-hidden="true"></div>
-  <div class="menu-embers" aria-hidden="true">
-    <span class="menu-ember" style="--ex:18%;--ed:4.8s;--dl:-0.5s;--es:5px;"></span>
-    <span class="menu-ember" style="--ex:34%;--ed:6.2s;--dl:-2.1s;--es:4px;"></span>
-    <span class="menu-ember" style="--ex:49%;--ed:5.1s;--dl:-3.4s;--es:6px;"></span>
-    <span class="menu-ember" style="--ex:63%;--ed:5.8s;--dl:-1.3s;--es:4.5px;"></span>
-    <span class="menu-ember" style="--ex:79%;--ed:4.5s;--dl:-2.8s;--es:5px;"></span>
-    <span class="menu-ember" style="--ex:26%;--ed:6.9s;--dl:-4.2s;--es:3.5px;"></span>
-    <span class="menu-ember" style="--ex:71%;--ed:6.4s;--dl:-0.9s;--es:4px;"></span>
+  <div class="menu-bg-stage" id="menuWorkshopBg" aria-hidden="true">
+    <img class="menu-bg-bleed" id="menuBgBleedImg" alt="" decoding="async" />
+    <div class="menu-bg-frame">
+      <img class="menu-bg-img" id="menuBgImg" alt="" decoding="async" />
+    </div>
+    <div class="menu-bg-scrim"></div>
   </div>
-  <div class="menu-card px-box">
-    <div class="menu-left-col">
-      <div class="menu-hero-lockup">
-        <svg class="menu-emblem" viewBox="0 0 280 120" role="img" aria-label="Silly Weapon Forge Emblem">
-          <defs>
-            <radialGradient id="swfHalo" cx="50%" cy="54%" r="48%">
-              <stop offset="0%" stop-color="#ffca3a" stop-opacity="0.28"/>
-              <stop offset="100%" stop-color="#ffca3a" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="swfAnvilTop" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#7681a8"/>
-              <stop offset="100%" stop-color="#485175"/>
-            </linearGradient>
-          </defs>
-          <ellipse cx="140" cy="64" rx="116" ry="52" fill="url(#swfHalo)"/>
-          <polygon points="140,8 206,24 222,74 140,112 58,74 74,24" fill="#202436" stroke="#c48e0e" stroke-width="3"/>
-          <polygon points="140,15 198,29 212,71 140,104 68,71 82,29" fill="#171a29" stroke="#3a3f54" stroke-width="1.5"/>
-          <g transform="translate(140 60) rotate(-38)">
-            <rect x="-8" y="-44" width="16" height="84" rx="6" fill="#cfa072" stroke="#0c0d14" stroke-width="3"/>
-            <path d="M-20,-42 C-20,-58 20,-58 20,-42 Z" fill="#ff5964" stroke="#0c0d14" stroke-width="3"/>
-            <rect x="-10" y="-12" width="20" height="8" rx="2" fill="#d8dee9" stroke="#0c0d14" stroke-width="2"/>
-          </g>
-          <g transform="translate(140 60) rotate(38)">
-            <rect x="-6" y="-40" width="12" height="80" rx="5" fill="#4fd1e8" stroke="#0c0d14" stroke-width="3"/>
-            <rect x="-16" y="-56" width="32" height="24" rx="5" fill="#ffca3a" stroke="#0c0d14" stroke-width="3"/>
-            <rect x="-9" y="-51" width="4" height="14" rx="2" fill="#171a29"/>
-            <rect x="-2" y="-51" width="4" height="14" rx="2" fill="#171a29"/>
-            <rect x="5" y="-51" width="4" height="14" rx="2" fill="#171a29"/>
-          </g>
-          <g transform="translate(140 72)">
-            <path d="M-46,-14 L46,-14 L60,-6 L36,2 L26,22 L38,28 L38,34 L-38,34 L-38,28 L-26,22 L-34,2 L-62,-4 Z" fill="#2c3146" stroke="#0c0d14" stroke-width="3.5" stroke-linejoin="round"/>
-            <path d="M-44,-14 L44,-14 L56,-7 L32,-3 L-32,-3 L-56,-5 Z" fill="url(#swfAnvilTop)" stroke="#0c0d14" stroke-width="2"/>
-            <rect x="-18" y="-10" width="10" height="5" rx="1" fill="#141620"/>
-          </g>
-          <g class="emblem-sparks">
-            <path d="M140,14 L143,23 L152,26 L143,29 L140,38 L137,29 L128,26 L137,23 Z" fill="#ffca3a" stroke="#0c0d14" stroke-width="1.5"/>
-            <circle cx="104" cy="30" r="4" fill="#ff9f43" stroke="#0c0d14" stroke-width="1.5"/>
-            <circle cx="178" cy="32" r="3.5" fill="#fff3a1" stroke="#0c0d14" stroke-width="1.5"/>
-            <circle cx="164" cy="18" r="2.8" fill="#ffca3a"/>
-          </g>
-        </svg>
-        <div class="menu-title-top">SILLY WEAPON</div>
-        <div class="menu-title">FORGE</div>
-      </div>
 
+  <div class="menu-shell">
+    <div class="menu-logo-zone">
+      <img class="menu-logo-img" id="menuLogoImg" alt="Crazy Weapon Forge" decoding="async" />
+    </div>
+
+    <div class="menu-window-spacer" aria-hidden="true"></div>
+
+    <div class="menu-dock px-box">
       <div class="menu-active-summary" id="menuActiveSummary" style="display:none;"></div>
 
       <button class="btn btn-gold btn-cta menu-continue-btn" id="menuContinueBtn">
@@ -810,7 +780,7 @@
 <!-- FORGING ANTICIPATION STAGE OVERLAY -->
 <div class="forge-stage-overlay" id="forgeStageOverlay" role="dialog" aria-label="Forging weapon">
   <div class="forge-stage-card">
-    <canvas id="forgeAnvilCanvas" width="260" height="220"></canvas>
+    <canvas id="forgeAnvilCanvas" width="280" height="220"></canvas>
     <div class="forge-stage-label" id="forgeStageLabel">HEATING INGREDIENTS...</div>
     <div class="forge-skip-hint" id="forgeSkipHint">Tap to skip</div>
   </div>
