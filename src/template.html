@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-<title>Silly Weapon Forge v5</title>
+<title>Silly Weapon Forge v6</title>
 <style>
 /*__CSS__*/
 </style>
@@ -85,7 +85,7 @@
 
       <div class="forge-mode-toggle" id="forgeModeToggle" role="tablist" aria-label="Forge mode">
         <button class="mode-tab active" id="modeItemsBtn" role="tab" aria-selected="true">ITEMS</button>
-        <button class="mode-tab" id="modeFuseBtn" role="tab" aria-selected="false">FUSE WEAPONS</button>
+        <button class="mode-tab" id="modeFuseBtn" role="tab" aria-selected="false">&#128274; FUSE &middot; T14</button>
       </div>
 
       <div class="filter-bar" id="invFilterBar">
@@ -127,9 +127,10 @@
       </div>
 
       <div class="rack-full-notice" id="rackFullNotice" style="display:none;">
-        <span id="rackFullText">Arsenal full (5/5). Free a slot to craft more.</span>
+        <span id="rackFullText">Arsenal full (1/1). Free a slot to craft more.</span>
         <div class="rack-full-btns">
-          <button class="btn btn-cyan btn-sm" id="noticeGoFuseBtn">FUSE 2 WEAPONS</button>
+          <button class="btn btn-gold btn-sm" id="noticeBuySlotBtn">+1 SLOT</button>
+          <button class="btn btn-cyan btn-sm" id="noticeGoFuseBtn">SCRAP STARTER</button>
           <button class="btn btn-red btn-sm" id="noticeGoBattleBtn">OPEN ARSENAL</button>
         </div>
       </div>
@@ -370,6 +371,7 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
+<div class="trait-popover" id="traitPopover" role="status" style="display:none;"></div>
 
 <!-- MODAL: MUTATION PICKER -->
 <div class="modal-backdrop" id="mutModal">
@@ -487,11 +489,14 @@
             </div>
           </div>
 
-          <div class="weapon-key-stats-row">
-            <div class="wstat-tile wstat-key"><span class="wstat-lbl">POWER</span><span class="wstat-val" id="mPowerNum">42</span></div>
-            <div class="wstat-tile wstat-key"><span class="wstat-lbl">SILLY</span><span class="wstat-val" id="mSillyNum">78</span></div>
-            <button class="btn btn-ghost btn-sm wstat-info-btn" id="mInspectStatsBtn" type="button" aria-label="View full weapon stats">STATS &rsaquo;</button>
+          <div class="weapon-key-stats-row weapon-stats-strip weapon-stats-4">
+            <div class="wstat-tile wstat-key"><span class="wstat-lbl">PWR</span><span class="wstat-val" id="mPowerNum">42</span></div>
+            <div class="wstat-tile wstat-key"><span class="wstat-lbl">DEF (HP)</span><span class="wstat-val" id="mDefNum">50</span></div>
+            <div class="wstat-tile wstat-key"><span class="wstat-lbl">SPD</span><span class="wstat-val" id="mSpdNum">MED</span></div>
+            <div class="wstat-tile wstat-key"><span class="wstat-lbl">CRIT</span><span class="wstat-val" id="mCritNum">NORM</span></div>
           </div>
+          <div class="traits-row m-trait-row" id="mTraitRow"></div>
+          <button class="btn btn-ghost btn-sm wstat-info-btn" id="mInspectStatsBtn" type="button" aria-label="View full weapon stats">FULL STATS &rsaquo;</button>
         </div>
 
         <div class="phase-test-arena-col">
@@ -593,7 +598,6 @@
               <span class="b-name" id="bPlayerName">Weapon</span>
             </div>
             <div class="bar-track"><div class="bar-trail" id="bPlayerHpTrail" style="width:100%"></div><div class="bar-fill bar-eff" id="bPlayerHpBar" style="width:100%"></div></div>
-            <div class="atb-track"><div class="atb-fill" id="bPlayerAtbBar" style="width:0%"></div></div>
             <div class="b-hp-txt" id="bPlayerHpTxt">100/100</div>
           </div>
         </div>
@@ -603,7 +607,6 @@
               <span class="b-name" id="bRivalName">Rival</span>
             </div>
             <div class="bar-track"><div class="bar-trail" id="bRivalHpTrail" style="width:100%"></div><div class="bar-fill bar-rival" id="bRivalHpBar" style="width:100%"></div></div>
-            <div class="atb-track"><div class="atb-fill atb-fill-rival" id="bRivalAtbBar" style="width:0%"></div></div>
             <div class="b-hp-txt" id="bRivalHpTxt">100/100</div>
           </div>
           <div class="b-avatar-stack">
@@ -615,6 +618,10 @@
         </div>
       </div>
 
+      <div class="turn-race-wrap" id="turnRaceWrap">
+        <canvas class="turn-race-canvas" id="turnRaceCanvas" width="360" height="30" aria-label="Turn Order Race Track"></canvas>
+      </div>
+
       <div class="arena-wrap battle-canvas-wrap">
         <canvas id="battleCanvas" width="360" height="220"></canvas>
       </div>
@@ -624,11 +631,7 @@
 
     <div class="crit-bar-section" id="critBarSection">
       <div class="crit-window-hint" id="critWindowHint">GOLD CRIT &middot; GREEN HIT</div>
-      <div class="crit-bar-track" id="critBarTrack">
-        <div class="crit-zone-green" id="critGreenZone"></div>
-        <div class="crit-zone-gold" id="critGoldZone"></div>
-        <div class="crit-marker" id="critBarMarker"></div>
-      </div>
+      <canvas class="crit-gauge-canvas" id="critGaugeCanvas" width="360" height="52" aria-label="Strike Timing Gauge"></canvas>
       <div class="battle-action-row">
         <button class="btn btn-gold btn-cta" id="strikeBtn">STRIKE</button>
         <button class="btn mut-blast-btn" id="mutBlastBtn" style="display:none;">MUTATION</button>
@@ -641,10 +644,11 @@
         <div class="qte-fill" id="qteBarFill" style="width:0%"></div>
       </div>
       <div class="qte-btn-row qte-btn-row-3">
-        <button class="btn qte-brace-btn" id="qteBraceBtn"><span>BRACE</span><small>FREE &middot; -20%</small></button>
+        <button class="btn qte-brace-btn" id="qteBraceBtn"><span>BRACE</span><small>&times;3 &middot; -40%+</small></button>
         <button class="btn qte-parry-btn" id="qteParryBtn"><span>PARRY</span><small>2 LEFT</small></button>
         <button class="btn qte-counter-btn" id="qteCounterBtn"><span>COUNTER</span><small>1 LEFT</small></button>
       </div>
+      <button class="btn btn-ghost btn-sm qte-take-hit-btn" id="qteTakeHitBtn" type="button" style="display:none;">TAKE HIT (SAVE KITS)</button>
     </div>
 
     <div class="minigame-deck" id="minigameDeck" style="display:none;">
@@ -673,6 +677,7 @@
       </div>
       <div class="b-res-quote" id="bResultQuote">"No fair, my duct tape slipped!"</div>
       <div class="b-res-reward" id="bResultReward">+100 COINS</div>
+      <div class="b-res-upsells" id="bResUpsellStrip" style="display:none;"></div>
       <div class="b-res-btns" id="bResBtns">
         <button class="btn btn-gold btn-cta" id="bDoneBtn">CONTINUE</button>
         <button class="btn btn-ghost" id="bSellAfterWinBtn" style="display:none;">SELL WEAPON</button>
@@ -809,10 +814,10 @@
       </div>
     </div>
     <div class="weapon-stats-strip">
-      <div class="wstat-tile"><span class="wstat-lbl">POWER</span><span class="wstat-val" id="wiPower">42</span></div>
-      <div class="wstat-tile"><span class="wstat-lbl">SPEED</span><span class="wstat-val" id="wiSpeed">MED</span></div>
-      <div class="wstat-tile"><span class="wstat-lbl">CRIT AIM</span><span class="wstat-val" id="wiCrit">NORMAL</span></div>
-      <div class="wstat-tile"><span class="wstat-lbl">SILLY</span><span class="wstat-val" id="wiSilly">50</span></div>
+      <div class="wstat-tile"><span class="wstat-lbl">PWR</span><span class="wstat-val" id="wiPower">42</span></div>
+      <div class="wstat-tile"><span class="wstat-lbl">DEF (HP)</span><span class="wstat-val" id="wiDef">50</span></div>
+      <div class="wstat-tile"><span class="wstat-lbl">SPD</span><span class="wstat-val" id="wiSpeed">MED</span></div>
+      <div class="wstat-tile"><span class="wstat-lbl">CRIT</span><span class="wstat-val" id="wiCrit">NORMAL</span></div>
     </div>
     <div class="weapon-matchup-line" id="wiMatchup"></div>
     <div class="wi-extra-line" id="wiExtra" style="display:none;"></div>

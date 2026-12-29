@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silly Weapon Forge v6 — Interactive UI Mockups</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Game-phone internal surface tokens (isolated inside .phone-screen) */
+    .phone-frame {
+      width: 390px;
+      max-width: 100%;
+      border-radius: 34px;
+      padding: 10px;
+      background: linear-gradient(160deg, #2a2738, #14121d);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+    .phone-screen {
+      position: relative;
+      height: 760px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #14101c;
+      color: #faf7f0;
+      display: flex;
+      flex-direction: column;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    /* Animated living backdrop simulation */
+    .living-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .living-orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(42px);
+      opacity: 0.75;
+      animation: driftOrb 9s ease-in-out infinite alternate;
+    }
+    @keyframes driftOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, -28px) scale(1.16); }
+    }
+    .living-grid {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255,220,140,0.16) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      opacity: 0.45;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(30,27,46,var(--g-a, 0.62)), rgba(18,16,30,var(--g-b, 0.72)));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255,255,255,0.16);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 6px 18px rgba(0,0,0,0.38);
+    }
+    .glass-well {
+      background: rgba(14,12,24,var(--g-w, 0.52));
+      border: 1.5px solid rgba(255,255,255,0.14);
+    }
+    .game-btn-gold {
+      background: linear-gradient(180deg, #ffe066 0%, #ffbe26 62%, #eb9908 100%);
+      color: #1f1300;
+      border: 2px solid #140e1a;
+      box-shadow: inset 0 2px 0 rgba(255,252,224,0.7), inset 0 -3px 0 #b87304, 0 3px 0 #120d1a;
+      font-weight: 800;
+    }
+    .game-btn-red {
+      background: linear-gradient(180deg, #ff7880 0%, #ff4757 62%, #d92638 100%);
+      color: #ffffff;
+      border: 2px solid #140e1a;
+      box-shadow: inset 0 2px 0 rgba(255,210,214,0.45), inset 0 -3px 0 #991924, 0 3px 0 #120d1a;
+      font-weight: 800;
+    }
+    .game-btn-cyan {
+      background: linear-gradient(180deg, #76ecff 0%, #33c5e0 62%, #19a3bf 100%);
+      color: #05222a;
+      border: 2px solid #140e1a;
+      box-shadow: inset 0 2px 0 rgba(220,252,255,0.7), inset 0 -3px 0 #106f85, 0 3px 0 #120d1a;
+      font-weight: 800;
+    }
+    .game-btn-ghost {
+      background: rgba(42,40,62,0.72);
+      color: #f4f1ea;
+      border: 1.5px solid rgba(255,255,255,0.22);
+      font-weight: 700;
+    }
+    .game-btn-gold:active, .game-btn-red:active, .game-btn-cyan:active, .game-btn-ghost:active {
+      transform: translateY(2px) scale(0.98);
+    }
+    @keyframes spinSun {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .sunburst {
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255,202,58,0.28) 0deg 14deg,
+        rgba(255,202,58,0.0) 14deg 28deg
+      );
+      animation: spinSun 18s linear infinite;
+    }
+    @keyframes cutInSlide {
+      0% { transform: translateX(-110%) skewX(-12deg); opacity: 0; }
+      18% { transform: translateX(0%) skewX(-12deg); opacity: 1; }
+      82% { transform: translateX(2%) skewX(-12deg); opacity: 1; }
+      100% { transform: translateX(115%) skewX(-12deg); opacity: 0; }
+    }
+    .cutin-anim {
+      animation: cutInSlide 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+    <!-- TOP HEADER -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight text-[var(--foreground)]">Silly Weapon Forge v6 — Interactive UI Mockup Lab</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">Click directly inside the mobile phone preview (`390px`) to compare Arena concepts, test Tap-to-Inspect vs Switch, try the Forge Output Preview, and preview the enlarged Victory &amp; Cut-In screens.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="toggleGlassBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90">
+          Glass: Frosted (New)
+        </button>
+        <button id="resetDemoBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          Reset Sandbox
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN 2-COLUMN WORKBENCH -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- LEFT: CONTROLS & REVIEW NOTES -->
+      <div class="lg:col-span-5 space-y-4">
+        <!-- SCREEN / MODE SELECTOR -->
+        <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">1. Choose Mockup Area</div>
+          <div class="grid grid-cols-3 gap-2" id="areaTabs">
+            <button data-area="arena" class="area-btn px-3 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">Arena (3 Layouts)</button>
+            <button data-area="forge" class="area-btn px-3 py-2 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Forge &amp; 5-Nav</button>
+            <button data-area="victory" class="area-btn px-3 py-2 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Victory &amp; Cut-In</button>
+          </div>
+        </div>
+
+        <!-- CONTEXTUAL CONTROLS CARD -->
+        <div id="controlsPanel" class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3"></div>
+
+        <!-- WHAT TO TEST CHECKLIST -->
+        <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Try These Interactive Flows Inside the Phone</div>
+          <ul id="tryChecklist" class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4"></ul>
+        </div>
+      </div>
+
+      <!-- RIGHT: INTERACTIVE 390px MOBILE PHONE BEZEL -->
+      <div class="lg:col-span-7 flex flex-col items-center">
+        <div class="phone-frame">
+          <div class="phone-screen" id="phoneScreen">
+            <!-- Living Animated Scene Layer -->
+            <div class="living-bg" id="livingBg">
+              <div class="living-orb" id="orb1" style="width:220px;height:220px;top:40px;left:-40px;background:#3a56d4;"></div>
+              <div class="living-orb" id="orb2" style="width:240px;height:240px;bottom:80px;right:-50px;background:#b83280;animation-delay:-3s;"></div>
+              <div class="living-orb" id="orb3" style="width:180px;height:180px;top:310px;left:110px;background:#f59e0b;opacity:0.42;animation-delay:-5s;"></div>
+              <div class="living-grid"></div>
+            </div>
+
+            <!-- TOP HUD (54px) -->
+            <header class="relative z-10 flex items-center justify-between px-3 py-2.5 border-b border-white/15" style="background:rgba(20,18,32,0.74);backdrop-filter:blur(10px);">
+              <div class="flex items-center gap-2">
+                <button id="hudAvatarBtn" title="Custom Player Avatar (Plan 5)" class="w-9 h-9 rounded-xl border-2 border-amber-400 flex items-center justify-center text-lg shadow-md" style="background:radial-gradient(circle,#3b2d58,#1a1428);">🧑‍🔧</button>
+                <div class="leading-tight">
+                  <div class="text-xs font-extrabold tracking-wide text-amber-300">RANK 3</div>
+                  <div class="text-xs font-semibold text-slate-300">BACKYARD SMITH</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="px-3 py-1 rounded-full border-2 border-amber-500 text-xs font-extrabold text-amber-300 flex items-center gap-1" style="background:rgba(20,16,30,0.85);">
+                  <span>★</span><span id="hudCoins">420</span>
+                </div>
+                <div class="w-8 h-8 rounded-lg border border-white/15 flex items-center justify-center text-sm bg-white/10">⚙</div>
+              </div>
+            </header>
+
+            <!-- DYNAMIC SCREEN BODY -->
+            <main id="phoneBody" class="relative z-10 flex-1 overflow-y-auto no-scrollbar px-3 py-2.5 space-y-2.5"></main>
+
+            <!-- 5-TAB BOTTOM NAV (Item #14: FORGE | ARENA | ARSENAL | SHOP | DEX) -->
+            <nav id="phoneNav" class="relative z-10 grid grid-cols-5 border-t border-white/15" style="background:rgba(18,16,28,0.78);backdrop-filter:blur(12px);">
+              <button data-nav="forge" class="pnav-btn py-2 flex flex-col items-center gap-0.5 text-xs font-bold text-slate-300">
+                <span class="text-base leading-none">⚒</span><span style="font-size:11px;">FORGE</span>
+              </button>
+              <button data-nav="arena" class="pnav-btn py-2 flex flex-col items-center gap-0.5 text-xs font-bold text-amber-300 border-t-2 border-amber-400 bg-amber-400/10">
+                <span class="text-base leading-none">⚔</span><span style="font-size:11px;">ARENA</span>
+              </button>
+              <button data-nav="arsenal" class="pnav-btn relative py-2 flex flex-col items-center gap-0.5 text-xs font-bold text-slate-300">
+                <span class="text-base leading-none">🛡</span><span style="font-size:11px;">ARSENAL</span>
+                <span id="navRackPill" class="absolute top-1 right-1.5 px-1.5 rounded-full text-slate-950 font-extrabold" style="font-size:10px;background:#38bdf8;">2/2</span>
+              </button>
+              <button data-nav="shop" class="pnav-btn py-2 flex flex-col items-center gap-0.5 text-xs font-bold text-slate-300">
+                <span class="text-base leading-none">🏪</span><span style="font-size:11px;">SHOP</span>
+              </button>
+              <button data-nav="dex" class="pnav-btn py-2 flex flex-col items-center gap-0.5 text-xs font-bold text-slate-300">
+                <span class="text-base leading-none">📖</span><span style="font-size:11px;">DEX</span>
+              </button>
+            </nav>
+
+            <!-- OVERLAY MODAL CONTAINER (Inspect / Switcher / Cut-In / Toast) -->
+            <div id="phoneModalOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center p-3" style="background:rgba(8,6,14,0.72);backdrop-filter:blur(6px);"></div>
+            <div id="phoneToast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-full text-xs font-extrabold text-slate-950 shadow-lg whitespace-nowrap" style="background:linear-gradient(180deg,#ffe375,#ffbe26);border:2px solid #161020;"></div>
+          </div>
+        </div>
+        <div class="mt-2 text-xs text-[var(--muted-foreground)] text-center">Simulated iPhone 14 viewport (`390px` wide) — zero scroll needed above the fold on all 3 Arena concepts.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ELEMENTS = {
+      WATER:    { icon: "💧", label: "WATER",    color: "#4fd1e8", dark: "#0a2f36", beats: "FIRE",     weakTo: "ELECTRIC" },
+      FIRE:     { icon: "🔥", label: "FIRE",     color: "#ff6b4a", dark: "#3b140d", beats: "METAL",    weakTo: "WATER" },
+      METAL:    { icon: "▲",  label: "METAL",    color: "#ff9f43", dark: "#3b1f05", beats: "WOOD",     weakTo: "FIRE" },
+      WOOD:     { icon: "🪵", label: "WOOD",     color: "#8ce84b", dark: "#163008", beats: "ELECTRIC", weakTo: "METAL" },
+      ELECTRIC: { icon: "⚡", label: "ELECTRIC", color: "#b388ff", dark: "#22143d", beats: "WATER",    weakTo: "WOOD" },
+      NEUTRAL:  { icon: "★",  label: "NEUTRAL",  color: "#cfa072", dark: "#2e2012", beats: null,       weakTo: null }
+    };
+
+    const TIERS = [
+      { id: 1, name: "Classroom Chaos", boss: { name: "Principal Strict", emoji: "👨‍🏫", el: "WOOD", weapon: "Detention Ruler", wEmoji: "📏", prize: 44, reward: "T2" } },
+      { id: 2, name: "Recess Locker",   boss: { name: "Coach Whistle",    emoji: "🏃‍♂️", el: "WATER", weapon: "Hydro Dodgeball", wEmoji: "🏐", prize: 55, reward: "T3" } },
+      { id: 3, name: "Garage Band",     boss: { name: "Bobo the Clown",   emoji: "🤡", el: "NEUTRAL", weapon: "Honk-O-Tron 3000", wEmoji: "🎺", prize: 68, reward: "T4 + Slime" } },
+      { id: 4, name: "Breakfast Brawl", boss: { name: "Chef Sizzle",      emoji: "👨‍🍳", el: "FIRE", weapon: "Blazing Toast-Flail", wEmoji: "🍞🔥", prize: 86, reward: "T5" } }
+    ];
+
+    const ARENA_RUNGS = {
+      4: [
+        { idx: 0, rank: "ROOKIE",    cleared: true,  name: "Bobo the Clown",    emoji: "🤡", el: "WOOD",  weapon: "Cushion Nunchucks", wEmoji: "🛋", pwr: 48, def: 62, prize: 38, wager: 0 },
+        { idx: 1, rank: "CONTENDER", cleared: false, name: "Capt. Crunchbeard", emoji: "🏴‍☠️", el: "FIRE",  weapon: "Scorching Skillet", wEmoji: "🍳🔥", pwr: 64, def: 74, prize: 62, wager: 12 },
+        { idx: 2, rank: "T4 BOSS",   cleared: false, isBoss: true, name: "Chef Sizzle", emoji: "👨‍🍳", el: "FIRE", weapon: "Blazing Toast-Flail", wEmoji: "🍞🔥", pwr: 76, def: 68, prize: 86, wager: 0, unlock: "T5 + Pool Patio" }
+      ],
+      3: [
+        { idx: 0, rank: "ROOKIE",    cleared: true, name: "Sir Clank",   emoji: "🛡", el: "METAL",   weapon: "Tin Kazoo Club", wEmoji: "🎺", pwr: 38, def: 78, prize: 28, wager: 0 },
+        { idx: 1, rank: "CONTENDER", cleared: true, name: "Ninja Kev",   emoji: "🥷", el: "WOOD",    weapon: "Bubble-Wrap Whip", wEmoji: "🫧", pwr: 48, def: 46, prize: 44, wager: 8 },
+        { idx: 2, rank: "T3 BOSS",   cleared: true, isBoss: true, name: "Bobo the Clown", emoji: "🤡", el: "NEUTRAL", weapon: "Honk-O-Tron 3000", wEmoji: "🎺", pwr: 56, def: 52, prize: 68, wager: 0, unlock: "Cleared ✓" }
+      ],
+      2: [
+        { idx: 0, rank: "ROOKIE",    cleared: true, name: "Grandma Betty", emoji: "👵", el: "WOOD",  weapon: "Yo-Yo Whisk", wEmoji: "🪀", pwr: 30, def: 52, prize: 24, wager: 0 },
+        { idx: 1, rank: "CONTENDER", cleared: true, name: "Collector Carl", emoji: "🧐", el: "NEUTRAL", weapon: "Marble Slingshot", wEmoji: "🔮", pwr: 36, def: 44, prize: 36, wager: 6 },
+        { idx: 2, rank: "T2 BOSS",   cleared: true, isBoss: true, name: "Coach Whistle", emoji: "🏃‍♂️", el: "WATER", weapon: "Hydro Dodgeball", wEmoji: "🏐", pwr: 44, def: 58, prize: 55, wager: 0, unlock: "Cleared ✓" }
+      ],
+      1: [
+        { idx: 0, rank: "ROOKIE",    cleared: true, name: "Bobo the Clown", emoji: "🤡", el: "NEUTRAL", weapon: "Whoopee Bat", wEmoji: "🎈", pwr: 24, def: 40, prize: 20, wager: 0 },
+        { idx: 1, rank: "CONTENDER", cleared: true, name: "Sir Clank",      emoji: "🛡", el: "METAL",   weapon: "Screwdriver Mace", wEmoji: "🪛", pwr: 30, def: 64, prize: 36, wager: 5 },
+        { idx: 2, rank: "T1 BOSS",   cleared: true, isBoss: true, name: "Principal Strict", emoji: "👨‍🏫", el: "WOOD", weapon: "Detention Ruler", wEmoji: "📏", pwr: 36, def: 54, prize: 44, wager: 0, unlock: "Cleared ✓" }
+      ]
+    };
+
+    const TRAIT_HELP = {
+      "2ND BOING":  "BOUNCY: Gold Crits & every 3rd hit bounce for a +35% bonus hit!",
+      "GOO SLOW":   "STICKY: Coats rival's race-track icon in pink goo (-7% speed/stack, up to -21%).",
+      "TRIP SLIDE": "SLIPPY: Every 2nd enemy attack trips for -30% dmg & -15% track knockback.",
+      "HORN BLAST": "LOUD: Blasts your icon +22% ahead & rival -18% back at clash start (+25% 1st hit).",
+      "STINK DOT":  "STINKY: Applies a green stink cloud dealing 2.5%–5% rival Max HP every 4.5s."
+    };
+
+    const WEAPONS = [
+      { uid: "w1", name: "Ink-Slugger Bat", emoji: "🏏🖊", el: "WOOD", pwr: 58, def: 58, hp: 294, spd: "⚡⚡ 2.0s", crit: "WIDE", wins: 2, tier: 0, craftCost: 0, sellable: false, traits: [{ ico: "🏀", txt: "2ND BOING" }], recipe: "Baseball Bat + Clicky Pen", desc: "Free T0 starter weapon — cannot be sold (Scrap Free)." },
+      { uid: "w2", name: "Splashy Sponge-Mace", emoji: "🧽🪨", el: "WATER", pwr: 66, def: 74, hp: 342, spd: "⚡ 2.6s STUN", crit: "STD", wins: 1, tier: 2, craftCost: 14, sellable: true, traits: [{ ico: "🩷", txt: "GOO SLOW" }], recipe: "Soaky Sponge + Pocket Rocks", desc: "Paid T2 weapon — salvageable up to 50% (★7 max)." }
+    ];
+
+    const FORGE_ITEMS = [
+      { id: "bat",      name: "Baseball Bat",   emoji: "🏏", tier: 0, el: "WOOD",     fee: 0,  def: 58 },
+      { id: "rocks",    name: "Pocket Rocks",   emoji: "🪨", tier: 0, el: "METAL",    fee: 0,  def: 62 },
+      { id: "sponge",   name: "Soaky Sponge",   emoji: "🧽", tier: 0, el: "WATER",    fee: 0,  def: 46 },
+      { id: "torch",    name: "Camp Torch",     emoji: "🔦", tier: 0, el: "FIRE",     fee: 0,  def: 30 },
+      { id: "battery",  name: "Mega Battery",   emoji: "🔋", tier: 0, el: "ELECTRIC", fee: 0,  def: 44 },
+      { id: "pen",      name: "Clicky Pen",     emoji: "🖊", tier: 0, el: "NEUTRAL",  fee: 0,  def: 22 },
+      { id: "cushion",  name: "Couch Cushion",  emoji: "🛋", tier: 1, el: "WOOD",     fee: 5,  def: 78 },
+      { id: "toaster",  name: "Pop-Up Toaster", emoji: "🍞", tier: 4, el: "FIRE",     fee: 10, def: 52 }
+    ];
+
+    const KNOWN_COMBOS = {
+      "bat+pen": { name: "Ink-Slugger Bat", emoji: "🏏🖊", star: true, pwr: 58, def: 58, hp: 294, spd: "⚡⚡ 2.0s", crit: "WIDE", silly: 78, traits: [{ ico: "🏀", txt: "2ND BOING" }] },
+      "battery+torch": { name: "Mega Searchlight", emoji: "🔋🔦", star: true, pwr: 62, def: 38, hp: 266, spd: "⚡⚡⚡ 1.5s", crit: "WIDE", silly: 74, traits: [{ ico: "📢", txt: "HORN BLAST" }] },
+      "cushion+rocks": { name: "Boulder Pillow", emoji: "🛋🪨", star: true, pwr: 68, def: 82, hp: 368, spd: "⚡ 2.6s STUN", crit: "STD", silly: 84, traits: [{ ico: "🏀", txt: "2ND BOING" }] },
+      "sponge+toaster": { name: "Soggy Burnt Toast", emoji: "🧽🍞", star: false, pwr: 22, def: 48, hp: 280, spd: "⚡⚡ 2.1s", crit: "TIGHT", silly: 95, traits: [{ ico: "☁️", txt: "STINK DOT" }] }
+    };
+
+    const state = {
+      area: "arena",       // arena | forge | victory
+      arenaConcept: "A",   // LOCKED Layout A (with B/C kept for comparison)
+      navTab: "arena",     // forge | arena | arsenal | shop | dex
+      tier: 4,
+      focusedRung: 1,      // 0, 1, 2
+      equippedUid: "w1",   // starts on WOOD (non-counter vs FIRE) so user can test [EQUIP 💧] / [FORGE 💧]!
+      frostedGlass: true,
+      coins: 420,
+      forgeSlots: ["bat", "pen"],
+      forgeElFilter: "ALL",
+      victoryFrame: "float", // LOCKED pure floating cutout
+      upsellCounts: { shield: 0, brace: 0, parry: 0 },
+      rackCap: 2,
+      slotNextCost: 750
+    };
+
+    function getMatchup(atkEl, defEl) {
+      const a = ELEMENTS[atkEl] || ELEMENTS.NEUTRAL;
+      if (a.beats === defEl) return { mult: 1.5, tag: "▲ 1.5x SUPER", bg: "#14532d", bd: "#4ade80", txt: "#bbf7d0" };
+      if (a.weakTo === defEl) return { mult: 0.75, tag: "▼ 0.75x WEAK", bg: "#7f1d1d", bd: "#f87171", txt: "#fecaca" };
+      return { mult: 1.0, tag: "1.0x EVEN", bg: "rgba(51,65,85,0.7)", bd: "rgba(148,163,184,0.45)", txt: "#e2e8f0" };
+    }
+
+    function elPill(elId, compact) {
+      const e = ELEMENTS[elId] || ELEMENTS.NEUTRAL;
+      return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-extrabold" style="font-size:11px;background:${e.dark};color:${e.color};border:1px solid ${e.color}88;">${e.icon}${compact ? "" : " " + e.label}</span>`;
+    }
+
+    function getEquipped() {
+      return WEAPONS.find(w => w.uid === state.equippedUid) || WEAPONS[0];
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("phoneToast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => t.classList.add("hidden"), 1900);
+    }
+
+    function closeModal() {
+      document.getElementById("phoneModalOverlay").classList.add("hidden");
+      document.getElementById("phoneModalOverlay").innerHTML = "";
+    }
+
+    function openWeaponInspector(w, subtitle) {
+      const ov = document.getElementById("phoneModalOverlay");
+      const e = ELEMENTS[w.el] || ELEMENTS.NEUTRAL;
+      const singleTrait = (w.traits || []).slice(0, 1);
+      const traitsHtml = singleTrait.map(tr =>
+        `<button type="button" onclick="showToast(TRAIT_HELP['${tr.txt}'] || '${tr.txt}')" class="px-2 py-0.5 rounded-full text-xs font-bold bg-white/15 border border-amber-300/45 hover:bg-white/25">${tr.ico} ${tr.txt} ⓘ</button>`
+      ).join("");
+      ov.innerHTML = `
+        <div class="w-full max-w-[332px] rounded-2xl p-4 space-y-3 border-2 border-amber-400/70 shadow-2xl" style="background:rgba(24,20,38,0.92);backdrop-filter:blur(14px);">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              ${elPill(w.el)}
+              ${w.tier !== undefined ? `<span class="px-2 py-0.5 rounded text-xs font-extrabold bg-white/10 text-slate-200">${w.tier === 0 ? "FREE T0" : "T" + w.tier}</span>` : ""}
+            </div>
+            <button onclick="closeModal()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20">✕</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl border border-white/20" style="background:radial-gradient(circle,${e.color}33,transparent 72%);">${w.emoji || "⚔"}</div>
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold text-amber-300 truncate">${w.name}</div>
+              <div class="text-xs text-slate-300">${subtitle || w.recipe || "Rival Loadout"}</div>
+              <div class="flex flex-wrap gap-1 mt-1.5">${traitsHtml || '<span class="text-xs text-slate-400">No traits</span>'}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            <div class="glass-well rounded-lg p-1.5"><div style="font-size:10px;" class="text-slate-400 font-bold">PWR</div><div class="text-xs font-extrabold text-amber-300">${w.pwr}</div></div>
+            <div class="glass-well rounded-lg p-1.5"><div style="font-size:10px;" class="text-slate-400 font-bold">DEF·HP</div><div class="text-xs font-extrabold text-emerald-300">${w.def}·${w.hp || 280}</div></div>
+            <div class="glass-well rounded-lg p-1.5"><div style="font-size:10px;" class="text-slate-400 font-bold">SPD</div><div class="text-xs font-extrabold text-cyan-300">${w.spd || "⚡⚡ 2s"}</div></div>
+            <div class="glass-well rounded-lg p-1.5"><div style="font-size:10px;" class="text-slate-400 font-bold">CRIT</div><div class="text-xs font-extrabold text-pink-300">${w.crit || "STD"}</div></div>
+          </div>
+          <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10">
+            <span>${e.beats ? "▲ " + elPill(e.beats, true) : "— Balanced"}</span>
+            <span>${e.weakTo ? "▼ " + elPill(e.weakTo, true) : ""}</span>
+          </div>
+          ${w.desc ? `<div class="text-xs text-slate-300">${w.desc}</div>` : ""}
+        </div>`;
+      ov.classList.remove("hidden");
+    }
+
+    function openFighterPicker() {
+      const ov = document.getElementById("phoneModalOverlay");
+      const rows = WEAPONS.map(w => {
+        const active = w.uid === state.equippedUid;
+        return `
+          <div class="flex items-center gap-2 p-2 rounded-xl border ${active ? "border-amber-400 bg-amber-400/15" : "border-white/15 bg-white/5"}">
+            <button onclick="openWeaponInspector(WEAPONS.find(x=>x.uid==='${w.uid}'))" title="Tap icon to INSPECT (Item #15!)" class="relative w-12 h-12 rounded-xl flex items-center justify-center text-2xl border border-white/20 shrink-0" style="background:rgba(15,12,26,0.45);">
+              ${w.emoji}
+              <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-slate-900 border border-amber-400 flex items-center justify-center" style="font-size:9px;">🔍</span>
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-extrabold truncate">${w.name}</div>
+              <div class="flex items-center gap-1.5 mt-0.5">${elPill(w.el, true)} <span class="text-xs text-amber-300 font-bold">PWR ${w.pwr}</span> <span class="text-xs text-emerald-300">HP ${w.hp}</span></div>
+            </div>
+            <button onclick="equipWeapon('${w.uid}')" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold ${active ? "bg-emerald-500/30 text-emerald-200 border border-emerald-400" : "game-btn-gold"}">
+              ${active ? "✓" : "EQUIP"}
+            </button>
+          </div>`;
+      }).join("");
+      ov.innerHTML = `
+        <div class="w-full max-w-[332px] rounded-2xl p-4 space-y-2.5 border-2 border-cyan-400/60 shadow-2xl" style="background:rgba(22,19,36,0.92);backdrop-filter:blur(14px);">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold tracking-wide text-cyan-300">CHOOSE WEAPON (Tap icon = Inspect!)</span>
+            <button onclick="closeModal()" class="px-2 py-1 rounded-lg text-xs font-bold bg-white/10">✕</button>
+          </div>
+          <div class="space-y-2">${rows}</div>
+        </div>`;
+      ov.classList.remove("hidden");
+    }
+
+    function equipWeapon(uid) {
+      state.equippedUid = uid;
+      closeModal();
+      showToast("Equipped " + getEquipped().name + "!");
+      render();
+    }
+
+    function jumpToForgeCounter(el) {
+      state.area = "forge";
+      state.navTab = "forge";
+      state.forgeElFilter = el;
+      showToast("Forge filtered to " + ELEMENTS[el].icon + " " + el + "!");
+      render();
+    }
+
+    function triggerCutInOverlay() {
+      const ov = document.getElementById("phoneModalOverlay");
+      ov.innerHTML = `
+        <div class="w-full overflow-hidden py-8 pointer-events-none">
+          <div class="cutin-anim relative mx-auto w-[340px] py-4 px-5 border-y-4 border-amber-300 shadow-2xl flex items-center justify-between" style="background:linear-gradient(110deg,#1e1136 0%,#7c2d12 52%,#f59e0b 100%);">
+            <div>
+              <div class="text-xs font-black tracking-widest text-amber-200">🔥 MUTATION / BOSS / KO CUT-IN</div>
+              <div class="text-lg font-black italic text-white drop-shadow">DRAGON SCORCH!!</div>
+              <div class="text-xs font-bold text-amber-100 mt-0.5">Custom Avatar + Held Weapon</div>
+            </div>
+            <div class="text-5xl drop-shadow-lg">🧑‍🔧🏏</div>
+          </div>
+        </div>`;
+      ov.classList.remove("hidden");
+      setTimeout(() => closeModal(), 1400);
+    }
+
+    function renderCounterAction(rivalEl) {
+      const weakEl = ELEMENTS[rivalEl]?.weakTo;
+      if (!weakEl) return `<span class="text-xs text-slate-300 font-semibold">Balanced Neutral Match</span>`;
+      const eq = getEquipped();
+      const counterOwned = WEAPONS.find(w => w.el === weakEl);
+      let actionBtn = "";
+      if (eq.el === weakEl) {
+        actionBtn = `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-900/70 text-emerald-200 border border-emerald-400">✓ COUNTER READY</span>`;
+      } else if (counterOwned) {
+        actionBtn = `<button onclick="equipWeapon('${counterOwned.uid}')" class="game-btn-cyan px-2.5 py-1 rounded-lg text-xs">EQUIP ${ELEMENTS[weakEl].icon}</button>`;
+      } else {
+        actionBtn = `<button onclick="jumpToForgeCounter('${weakEl}')" class="game-btn-gold px-2.5 py-1 rounded-lg text-xs">FORGE ${ELEMENTS[weakEl].icon}</button>`;
+      }
+      return `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl glass-well">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-slate-200">
+            <span>WEAK TO</span> ${elPill(weakEl)}
+          </div>
+          ${actionBtn}
+        </div>`;
+    }
+
+    function renderTierStepper() {
+      const t = TIERS.find(x => x.id === state.tier) || TIERS[3];
+      return `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1 glass-card rounded-xl px-1.5 py-1 flex-1 justify-between">
+            <button onclick="stepTier(-1)" class="w-8 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-extrabold ${state.tier <= 1 ? "opacity-35" : ""}">◀</button>
+            <div class="text-xs font-extrabold tracking-wide text-amber-300 truncate">T${t.id} · ${t.name.toUpperCase()}</div>
+            <button onclick="stepTier(1)" class="w-8 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-extrabold ${state.tier >= 4 ? "opacity-35" : ""}">▶</button>
+          </div>
+          <button onclick="showToast('Rerolled non-boss rivals (-★20)')" class="glass-card px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-200">↻ ★20</button>
+        </div>`;
+    }
+
+    function renderEquippedStrip(rival) {
+      const eq = getEquipped();
+      const mu = getMatchup(eq.el, rival.el);
+      return `
+        <div class="glass-card rounded-2xl px-2.5 py-2 flex items-center justify-between gap-2">
+          <button onclick="openWeaponInspector(getEquipped())" class="flex items-center gap-2.5 min-w-0 text-left">
+            <div class="relative w-11 h-11 rounded-xl flex items-center justify-center text-2xl border border-amber-400/50 shrink-0" style="background:rgba(15,12,26,0.38);">
+              ${eq.emoji}
+              <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-slate-900 border border-amber-400 flex items-center justify-center" style="font-size:9px;">🔍</span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold truncate">${eq.name}</div>
+              <div class="flex items-center gap-1.5 mt-0.5">${elPill(eq.el, true)} <span class="text-xs font-bold text-amber-300">PWR ${eq.pwr}</span> <span class="px-1.5 py-0.5 rounded font-extrabold" style="font-size:10px;background:${mu.bg};color:${mu.txt};border:1px solid ${mu.bd};">${mu.tag}</span></div>
+            </div>
+          </button>
+          <button onclick="openFighterPicker()" class="game-btn-ghost px-2.5 py-2 rounded-xl text-xs shrink-0">SWITCH</button>
+        </div>`;
+    }
+
+    function stepTier(d) {
+      const next = Math.max(1, Math.min(4, state.tier + d));
+      if (next !== state.tier) {
+        state.tier = next;
+        state.focusedRung = next === 4 ? 1 : 0;
+        render();
+      }
+    }
+
+    function focusRung(idx) {
+      state.focusedRung = idx;
+      render();
+    }
+
+    function renderArena() {
+      const rungs = ARENA_RUNGS[state.tier];
+      const rv = rungs[state.focusedRung] || rungs[0];
+      const boss = rungs[2];
+      const eq = getEquipped();
+      const mu = getMatchup(eq.el, rv.el);
+
+      if (state.arenaConcept === "A") {
+        // CONCEPT A (LOCKED): Swipeable Duel Stage Carousel + Synchronized Scrollable Bottom Rung Carousel
+        const allCarouselNodes = [
+          ...rungs,
+          { idx: 3, rank: "ROAMING", cleared: false, isRoaming: true, name: "Splashy Stan", emoji: "🏊", el: "WATER", weapon: "Swimmer's Speedo", wEmoji: "🩲🍌", pwr: 72, def: 60, prize: 78, wager: 15, unlock: "Bonus Rival" }
+        ];
+        const activeNode = allCarouselNodes[state.focusedRung] || allCarouselNodes[0];
+        return `
+          ${renderTierStepper()}
+          ${renderEquippedStrip(activeNode)}
+          <div id="heroSwipeZone" class="relative flex items-center gap-1.5 select-none touch-pan-y">
+            <button onclick="focusRung(Math.max(0, state.focusedRung-1))" class="w-7 h-20 rounded-xl glass-card text-sm font-black ${state.focusedRung===0?'opacity-25':''}">‹</button>
+            <div class="flex-1 glass-card rounded-2xl p-3 space-y-2.5 border ${activeNode.isBoss ? 'border-amber-400/75' : 'border-white/20'} cursor-grab active:cursor-grabbing">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${activeNode.isBoss ? 'bg-amber-400 text-slate-950' : (activeNode.isRoaming ? 'bg-purple-500/35 text-purple-200 border border-purple-400/40' : 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40')}">${activeNode.isBoss ? '👑 ' : ''}${activeNode.rank}</span>
+                <span class="text-xs font-extrabold text-amber-300">+★${activeNode.prize}</span>
+              </div>
+              <div class="flex flex-col items-center text-center pt-1">
+                <div class="w-24 h-24 rounded-full flex items-center justify-center text-6xl drop-shadow-lg" style="background:radial-gradient(circle,rgba(255,202,58,0.22),transparent 72%);">${activeNode.emoji}</div>
+                <div class="text-base font-black tracking-tight mt-1">${activeNode.name}</div>
+                <button onclick="openWeaponInspector({name:'${activeNode.weapon}',emoji:'${activeNode.wEmoji}',el:'${activeNode.el}',pwr:${activeNode.pwr},def:${activeNode.def},hp:310,spd:'⚡⚡ 2.0s',crit:'STD',silly:72})" class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl glass-well text-xs font-bold">
+                  <span>${activeNode.wEmoji}</span><span>${activeNode.weapon}</span>${elPill(activeNode.el, true)}<span class="text-amber-300">🔍</span>
+                </button>
+              </div>
+              ${renderCounterAction(activeNode.el)}
+              <button onclick="showToast('Entering Pre-Battle vs ${activeNode.name}!')" class="game-btn-red w-full py-3 rounded-xl text-sm tracking-wide">FIGHT! ${activeNode.wager > 0 ? '· ★' + activeNode.wager + '+' : '· FREE'}</button>
+            </div>
+            <button onclick="focusRung(Math.min(${allCarouselNodes.length - 1}, state.focusedRung+1))" class="w-7 h-20 rounded-xl glass-card text-sm font-black ${state.focusedRung===allCarouselNodes.length-1?'opacity-25':''}">›</button>
+          </div>
+          <!-- SYNCHRONIZED SWIPEABLE / SCROLLABLE BOTTOM RUNG CAROUSEL -->
+          <div id="bottomRungCarousel" class="flex gap-2 overflow-x-auto no-scrollbar pb-1" style="scroll-snap-type:x mandatory;">
+            ${allCarouselNodes.map((r, i) => `
+              <button data-rung-pill="${i}" onclick="focusRung(${i})" style="min-width:118px;scroll-snap-align:center;" class="shrink-0 glass-card rounded-xl p-2 text-left transition ${state.focusedRung===i ? 'ring-2 ring-amber-400 bg-amber-400/15' : 'opacity-75'}">
+                <div class="flex items-center justify-between text-xs font-extrabold">
+                  <span>${r.isBoss ? '👑 BOSS' : (r.isRoaming ? '✦ BONUS' : (r.cleared ? '✓ R' + (i+1) : '◉ R' + (i+1)))}</span>
+                  ${elPill(r.el, true)}
+                </div>
+                <div class="text-xs font-bold truncate mt-1">${r.emoji} ${r.name.split(' ')[0]}</div>
+                <div style="font-size:10px;" class="text-slate-300 mt-0.5 truncate">${r.isBoss ? '🔓 ' + r.unlock : (r.isRoaming ? 'Roamer' : (r.cleared ? 'Rematch' : 'Next Up'))}</div>
+              </button>
+            `).join("")}
+          </div>`;
+      }
+
+      if (state.arenaConcept === "B") {
+        // CONCEPT B: Next-Up Spotlight + Always-Visible Boss Ribbon
+        return `
+          ${renderTierStepper()}
+          ${renderEquippedStrip(rv)}
+          <div class="grid grid-cols-3 gap-1.5">
+            ${rungs.map((r, i) => `
+              <button onclick="focusRung(${i})" class="py-1.5 px-2 rounded-xl text-xs font-extrabold border transition ${state.focusedRung===i ? 'bg-amber-400 text-slate-950 border-amber-200' : (r.cleared ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40' : 'glass-well text-slate-300')}">
+                ${r.isBoss ? '👑 BOSS' : (r.cleared ? '✓ RUNG ' + (i+1) : '◉ RUNG ' + (i+1))}
+              </button>
+            `).join("")}
+          </div>
+          <div class="glass-card rounded-2xl p-3 space-y-2.5 border ${rv.isBoss ? 'border-amber-400/80' : 'border-white/20'}">
+            <div class="flex items-center gap-3">
+              <div class="w-24 h-24 rounded-2xl flex items-center justify-center text-6xl shrink-0" style="background:radial-gradient(circle,rgba(255,202,58,0.22),transparent 74%);">${rv.emoji}</div>
+              <div class="flex-1 min-w-0 space-y-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${rv.isBoss ? 'bg-amber-400 text-slate-950' : 'bg-cyan-500/25 text-cyan-200'}">${rv.rank}</span>
+                  <span class="text-xs font-extrabold text-amber-300">+★${rv.prize}</span>
+                </div>
+                <div class="text-base font-black truncate">${rv.name}</div>
+                <button onclick="openWeaponInspector({name:'${rv.weapon}',emoji:'${rv.wEmoji}',el:'${rv.el}',pwr:${rv.pwr},def:${rv.def},hp:310,spd:'⚡⚡ 2.0s',crit:'STD',silly:72})" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg glass-well text-xs font-bold max-w-full">
+                  <span>${rv.wEmoji}</span><span class="truncate">${rv.weapon}</span>${elPill(rv.el, true)}<span>🔍</span>
+                </button>
+              </div>
+            </div>
+            ${renderCounterAction(rv.el)}
+            <button onclick="showToast('Entering Pre-Battle vs ${rv.name}!')" class="game-btn-red w-full py-3 rounded-xl text-sm tracking-wide">FIGHT! ${rv.wager > 0 ? '· ★' + rv.wager + '+' : '· FREE'}</button>
+          </div>
+          <!-- ALWAYS-VISIBLE TIER BOSS PEEK RIBBON -->
+          <div onclick="focusRung(2)" role="button" class="glass-card rounded-2xl p-2.5 border border-amber-400/60 flex items-center justify-between gap-2.5 cursor-pointer hover:border-amber-300">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-12 h-12 rounded-xl flex items-center justify-center text-3xl shrink-0" style="background:radial-gradient(circle,rgba(255,190,38,0.28),transparent 74%);">${boss.emoji}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-black text-amber-300">👑 TIER BOSS</span>
+                  <span class="text-xs font-bold text-slate-200 truncate">${boss.name}</span>
+                </div>
+                <div class="flex items-center gap-1.5 mt-1 text-xs">
+                  ${elPill(boss.el, true)}
+                  <span class="text-slate-300">Weak ${ELEMENTS[boss.el].weakTo ? elPill(ELEMENTS[boss.el].weakTo, true) : "—"}</span>
+                  <span class="text-emerald-300 font-bold truncate">🔓 ${boss.unlock}</span>
+                </div>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-amber-300 shrink-0">PEEK ›</span>
+          </div>`;
+      }
+
+      // CONCEPT C: VS Matchup Deck (Unified Side-by-Side Face-Off!)
+      return `
+        ${renderTierStepper()}
+        <div class="flex items-center justify-between gap-1.5">
+          ${rungs.map((r, i) => `
+            <button onclick="focusRung(${i})" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold border transition ${state.focusedRung===i ? 'bg-amber-400 text-slate-950 border-amber-200' : (r.cleared ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40' : 'glass-well text-slate-300')}">
+              ${r.isBoss ? '👑 BOSS' : (r.cleared ? '✓ R' + (i+1) : '◉ R' + (i+1))}
+            </button>
+          `).join("")}
+        </div>
+        <div class="glass-card rounded-2xl p-3 space-y-3 border ${rv.isBoss ? 'border-amber-400/80' : 'border-white/20'}">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${rv.isBoss ? 'bg-amber-400 text-slate-950' : 'bg-cyan-500/25 text-cyan-200'}">${rv.rank}</span>
+            <span class="text-xs font-extrabold text-amber-300">WIN +★${rv.prize}</span>
+          </div>
+          <!-- SIDE-BY-SIDE FACE-OFF -->
+          <div class="grid grid-cols-11 items-center gap-1 text-center">
+            <div class="col-span-4 space-y-1.5">
+              <div style="font-size:10px;" class="font-bold text-slate-400">YOU</div>
+              <button onclick="openWeaponInspector(getEquipped())" class="relative mx-auto w-16 h-16 rounded-2xl flex items-center justify-center text-3xl border border-amber-400/60" style="background:rgba(15,12,26,0.42);">
+                ${eq.emoji}
+                <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-slate-900 border border-amber-400 flex items-center justify-center" style="font-size:9px;">🔍</span>
+              </button>
+              <div class="text-xs font-extrabold truncate">${eq.name}</div>
+              <div>${elPill(eq.el, true)} <span class="text-xs font-bold text-amber-300">${eq.pwr}</span></div>
+              <button onclick="openFighterPicker()" class="game-btn-ghost w-full py-1 rounded-lg text-xs">SWITCH</button>
+            </div>
+            <div class="col-span-3 flex flex-col items-center gap-1.5">
+              <div class="text-sm font-black text-amber-300 italic">VS</div>
+              <div class="px-2 py-1 rounded-lg font-extrabold text-center leading-tight" style="font-size:11px;background:${mu.bg};color:${mu.txt};border:1px solid ${mu.bd};">${mu.tag}</div>
+            </div>
+            <div class="col-span-4 space-y-1.5">
+              <div style="font-size:10px;" class="font-bold text-slate-400 truncate">${rv.name}</div>
+              <button onclick="openWeaponInspector({name:'${rv.weapon}',emoji:'${rv.wEmoji}',el:'${rv.el}',pwr:${rv.pwr},def:${rv.def},hp:310,spd:'⚡⚡ 2.0s',crit:'STD',silly:72})" class="relative mx-auto w-16 h-16 rounded-2xl flex items-center justify-center text-4xl border border-white/20" style="background:radial-gradient(circle,rgba(255,107,74,0.22),transparent 74%);">
+                ${rv.emoji}
+                <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-slate-900 border border-white/50 flex items-center justify-center" style="font-size:9px;">🔍</span>
+              </button>
+              <div class="text-xs font-extrabold truncate">${rv.weapon}</div>
+              <div>${elPill(rv.el, true)} <span class="text-xs font-bold text-rose-300">${rv.pwr}</span></div>
+              <div style="font-size:10px;" class="text-slate-400 font-bold">HP 310</div>
+            </div>
+          </div>
+          ${renderCounterAction(rv.el)}
+          <button onclick="showToast('Entering Pre-Battle vs ${rv.name}!')" class="game-btn-red w-full py-3 rounded-xl text-sm tracking-wide">FIGHT! ${rv.wager > 0 ? '· ★' + rv.wager + '+' : '· FREE'}</button>
+        </div>
+        <!-- COMPACT BOSS INTEL BAR -->
+        <div onclick="focusRung(2)" role="button" class="glass-card rounded-xl px-3 py-2 border border-amber-400/55 flex items-center justify-between text-xs cursor-pointer">
+          <span class="font-extrabold text-amber-300">👑 ${boss.name} ${elPill(boss.el, true)}</span>
+          <span class="text-slate-200">Weak ${ELEMENTS[boss.el].weakTo ? elPill(ELEMENTS[boss.el].weakTo, true) : "—"} · <strong class="text-emerald-300">🔓 ${boss.unlock}</strong></span>
+        </div>`;
+    }
+
+    function predictElement(idA, idB) {
+      const a = FORGE_ITEMS.find(x => x.id === idA);
+      const b = FORGE_ITEMS.find(x => x.id === idB);
+      if (a && a.el !== "NEUTRAL") return a.el;
+      if (b && b.el !== "NEUTRAL") return b.el;
+      return "NEUTRAL";
+    }
+
+    function toggleForgeItem(id) {
+      const idx = state.forgeSlots.indexOf(id);
+      if (idx !== -1) {
+        state.forgeSlots.splice(idx, 1);
+      } else if (state.forgeSlots.length < 2) {
+        state.forgeSlots.push(id);
+      } else {
+        state.forgeSlots[1] = id;
+      }
+      render();
+    }
+
+    function swapForgeSlots() {
+      if (state.forgeSlots.length === 2) {
+        state.forgeSlots = [state.forgeSlots[1], state.forgeSlots[0]];
+        showToast("Swapped Slot 1 priority!");
+        render();
+      }
+    }
+
+    function renderForge() {
+      const filtered = state.forgeElFilter === "ALL"
+        ? FORGE_ITEMS
+        : FORGE_ITEMS.filter(i => i.el === state.forgeElFilter);
+      const s0 = FORGE_ITEMS.find(x => x.id === state.forgeSlots[0]);
+      const s1 = FORGE_ITEMS.find(x => x.id === state.forgeSlots[1]);
+      const predEl = predictElement(state.forgeSlots[0], state.forgeSlots[1]);
+      const key = s0 && s1 ? [s0.id, s1.id].sort().join("+") : null;
+      const known = key ? KNOWN_COMBOS[key] : null;
+      const fee = (s0 ? s0.fee : 0) + (s1 ? s1.fee : 0);
+      const canSwap = s0 && s1 && s0.el !== "NEUTRAL" && s1.el !== "NEUTRAL" && s0.el !== s1.el;
+
+      const elButtons = ["ALL", "WATER", "FIRE", "ELECTRIC", "METAL", "WOOD", "NEUTRAL"].map(el => {
+        const active = state.forgeElFilter === el;
+        const lbl = el === "ALL" ? "ALL" : ELEMENTS[el].icon;
+        return `<button onclick="state.forgeElFilter='${el}';render();" class="px-2.5 py-1 rounded-lg text-xs font-extrabold border shrink-0 ${active ? 'bg-amber-400 text-slate-950 border-amber-200' : 'glass-well text-slate-200'}">${lbl}</button>`;
+      }).join("");
+
+      let previewInner = `<div class="text-xs text-slate-400 font-bold">OUTPUT</div>`;
+      let previewClick = "";
+      if (s0 && s1 && known) {
+        previewInner = `
+          <div class="text-3xl leading-none">${known.emoji}</div>
+          <div class="mt-1">${elPill(predEl, true)}</div>
+          <span class="absolute top-1 right-1 text-amber-300" style="font-size:10px;">${known.star ? "★" : "🔍"}</span>`;
+        previewClick = `onclick="openWeaponInspector({...KNOWN_COMBOS['${key}'], el:'${predEl}', recipe:'${s0.name} + ${s1.name}'}, 'Known Combo Preview')"`;
+      } else if (s0 && s1) {
+        previewInner = `
+          <div class="text-xl font-black tracking-tight" style="color:${ELEMENTS[predEl].color};">???</div>
+          <div class="mt-1">${elPill(predEl, true)}</div>`;
+        previewClick = `onclick="showToast('Undiscovered combo! Forge to reveal!')"`;
+      } else if (s0) {
+        previewInner = `<div class="text-lg font-black text-slate-400">?</div><div class="mt-1">${elPill(predEl, true)}</div>`;
+      }
+
+      return `
+        <div class="flex items-center justify-between">
+          <div class="flex gap-1.5">
+            <button class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-400 text-slate-950">ITEMS</button>
+            <button onclick="showToast('🔒 Unlock Fusion License in Shop at Tier 14 (★8,500)')" class="px-2.5 py-1 rounded-lg text-xs font-bold glass-well text-slate-400">🔒 FUSE · T14</button>
+          </div>
+          <span class="text-xs font-bold text-slate-300">21 Tiers · Scroll</span>
+        </div>
+        <!-- SCROLLABLE TIER + ELEMENT FILTER -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-400 text-slate-950 shrink-0">ALL</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold glass-well text-emerald-300 shrink-0">FREE</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold glass-well shrink-0">T1</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold glass-well shrink-0">T2</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold glass-well shrink-0">T3</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold glass-well shrink-0">T4</span>
+        </div>
+        <div class="flex gap-1 overflow-x-auto no-scrollbar">${elButtons}</div>
+        <!-- ITEM GRID WITH ELEMENT BADGES (Item #22) -->
+        <div class="grid grid-cols-4 gap-2">
+          ${filtered.map(it => {
+            const sel = state.forgeSlots.includes(it.id);
+            const e = ELEMENTS[it.el];
+            return `
+              <button onclick="toggleForgeItem('${it.id}')" class="relative glass-card rounded-xl p-2 flex flex-col items-center text-center transition ${sel ? 'ring-2 ring-amber-400 bg-amber-500/20' : ''}">
+                <span class="absolute top-1 left-1 px-1 rounded font-extrabold" style="font-size:9px;background:${it.tier===0?'#14532d':'rgba(30,41,59,0.85)'};color:${it.tier===0?'#86efac':'#cbd5e1'};">${it.tier===0?'FREE':'T'+it.tier}</span>
+                ${it.fee>0 ? `<span class="absolute top-1 right-1 text-amber-300 font-bold" style="font-size:9px;">★${it.fee}</span>` : ''}
+                <div class="relative my-2 text-3xl leading-none">
+                  ${it.emoji}
+                  <span class="absolute -bottom-1 -right-2 w-4 h-4 rounded-full flex items-center justify-center border border-black" style="font-size:9px;background:${e.dark};color:${e.color};">${e.icon}</span>
+                </div>
+                <div class="font-bold leading-tight truncate w-full" style="font-size:11px;">${it.name}</div>
+              </button>`;
+          }).join("")}
+        </div>
+        <!-- NEW ANVIL BENCH: [Slot 1] + [Slot 2] = [Visual Output Preview] (Item #23) -->
+        <div class="glass-card rounded-2xl p-3 space-y-2.5 border ${s0 && s1 ? 'border-amber-400' : 'border-white/20'}">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-extrabold tracking-wide text-amber-300">ANVIL</span>
+            <span class="text-slate-300 font-semibold">${s0 && s1 ? (known ? 'Known — Tap preview to inspect' : 'Undiscovered Combo!') : 'Pick 2 items'}</span>
+          </div>
+          <div class="grid grid-cols-11 items-center gap-1">
+            <div onclick="${s0 ? `toggleForgeItem('${s0.id}')` : ''}" class="col-span-3 relative glass-well rounded-xl h-20 flex flex-col items-center justify-center p-1 cursor-pointer ${s0 ? 'border-cyan-400/70' : ''}">
+              ${s0 ? `<span class="absolute top-1 left-1 px-1 rounded bg-amber-400 text-slate-950 font-black" style="font-size:9px;">1°</span><div class="text-2xl">${s0.emoji}</div><div style="font-size:10px;" class="font-bold truncate w-full text-center mt-0.5">${s0.name}</div>` : '<span class="text-xs text-slate-400 font-bold">SLOT 1</span>'}
+            </div>
+            <div class="col-span-1 flex justify-center">
+              ${canSwap ? `<button onclick="swapForgeSlots()" title="Flip Slot 1 element priority" class="w-7 h-7 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 text-xs font-black">⇄</button>` : '<span class="text-sm font-black text-slate-400">+</span>'}
+            </div>
+            <div onclick="${s1 ? `toggleForgeItem('${s1.id}')` : ''}" class="col-span-3 relative glass-well rounded-xl h-20 flex flex-col items-center justify-center p-1 cursor-pointer ${s1 ? 'border-cyan-400/70' : ''}">
+              ${s1 ? `<div class="text-2xl">${s1.emoji}</div><div style="font-size:10px;" class="font-bold truncate w-full text-center mt-0.5">${s1.name}</div>` : '<span class="text-xs text-slate-400 font-bold">SLOT 2</span>'}
+            </div>
+            <div class="col-span-1 text-center text-sm font-black text-amber-300">=</div>
+            <div ${previewClick} class="col-span-3 relative rounded-xl h-20 flex flex-col items-center justify-center p-1 cursor-pointer border-2" style="background:radial-gradient(circle,${ELEMENTS[predEl].color}25,rgba(14,12,24,0.65));border-color:${s0&&s1?ELEMENTS[predEl].color:'rgba(255,255,255,0.18)'};">
+              ${previewInner}
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="showToast(state.forgeSlots.length===2 ? 'Forging (2.15s cinematic hammer sequence!)' : 'Pick 2 items first!')" class="game-btn-gold flex-1 py-2.5 rounded-xl text-xs tracking-wide">
+              FORGE ${fee > 0 ? '· ★' + fee : '· FREE (T0)'}
+            </button>
+            <button onclick="state.forgeSlots=['cushion','rocks'];render();" class="game-btn-ghost px-3 rounded-xl text-xs">🎲</button>
+          </div>
+        </div>`;
+    }
+
+    function renderArsenal() {
+      return `
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-extrabold tracking-wide text-amber-300">YOUR ARSENAL · ${WEAPONS.length}/${state.rackCap}</div>
+          <div class="flex gap-1.5 text-xs font-bold">
+            <span class="px-2 py-0.5 rounded-lg glass-well">🛡 1</span>
+            <span class="px-2 py-0.5 rounded-lg glass-well">✦ 2</span>
+            <span class="px-2 py-0.5 rounded-lg glass-well">⚡ 1</span>
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          ${WEAPONS.map(w => {
+            const active = w.uid === state.equippedUid;
+            return `
+              <div class="glass-card rounded-2xl p-3 space-y-2 border ${active ? 'border-amber-400' : 'border-white/15'}">
+                <div class="flex items-center gap-3">
+                  <button onclick="openWeaponInspector(WEAPONS.find(x=>x.uid==='${w.uid}'))" class="relative w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shrink-0" style="background:radial-gradient(circle,${ELEMENTS[w.el].color}30,transparent 74%);">
+                    ${w.emoji}
+                    <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-slate-900 border border-amber-400 flex items-center justify-center" style="font-size:9px;">🔍</span>
+                  </button>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm font-extrabold truncate">${w.name}</span>
+                      ${active ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black" style="font-size:10px;">EQUIPPED</span>' : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                      ${elPill(w.el, true)}
+                      <span class="text-xs font-bold text-amber-300">PWR ${w.pwr}</span>
+                      <span class="text-xs font-bold text-emerald-300">HP ${w.hp}</span>
+                      ${w.traits.slice(0,1).map(tr => `<button type="button" onclick="showToast(TRAIT_HELP['${tr.txt}'] || '${tr.txt}')" class="px-1.5 py-0.5 rounded bg-white/15 border border-white/20" style="font-size:10px;">${tr.ico} ${tr.txt} ⓘ</button>`).join("")}
+                    </div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  ${active
+                    ? `<button onclick="showToast('🧪 Opens Mutation Picker (Option A)!')" class="game-btn-cyan py-1.5 rounded-xl text-xs">🧪 MUTATE</button>`
+                    : `<button onclick="equipWeapon('${w.uid}')" class="game-btn-gold py-1.5 rounded-xl text-xs">EQUIP</button>`}
+                  <button onclick="openWeaponInspector(WEAPONS.find(x=>x.uid==='${w.uid}'))" class="game-btn-ghost py-1.5 rounded-xl text-xs">INSPECT</button>
+                  ${w.sellable
+                    ? `<button onclick="showToast('Salvage Counter: max 50% (★${Math.floor(w.craftCost*0.5)})')" class="game-btn-ghost py-1.5 rounded-xl text-xs text-amber-300">SELL ≤★${Math.floor(w.craftCost*0.5)}</button>`
+                    : `<button onclick="showToast('Free T0 weapon scrapped (★0) — slot freed!')" class="game-btn-ghost py-1.5 rounded-xl text-xs text-rose-300">SCRAP (★0)</button>`}
+                </div>
+              </div>`;
+          }).join("")}
+          <!-- LOCKED NEXT SLOT TEASER (Item #16) -->
+          <button onclick="showToast('Unlock Slot #${state.rackCap+1} in Shop for ★${state.slotNextCost}!')" class="w-full glass-well rounded-2xl p-3 border-2 border-dashed border-amber-400/40 flex items-center justify-between text-xs">
+            <span class="font-extrabold text-amber-300">🔒 UNLOCK ARSENAL SLOT #${state.rackCap + 1}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 font-black">★${state.slotNextCost}</span>
+          </button>
+        </div>`;
+    }
+
+    function buyUpsell(kind, cost, label) {
+      if (state.coins < cost) return showToast("Not enough coins!");
+      state.coins -= cost;
+      state.upsellCounts[kind] = (state.upsellCounts[kind] || 0) + 1;
+      showToast("+1 " + label + " bought (×" + state.upsellCounts[kind] + ") · victory_01 keeps playing 🎵");
+      render();
+    }
+
+    function renderVictory() {
+      const portraitFrame = `" style="width:176px;height:176px;filter:drop-shadow(0 12px 16px rgba(0,0,0,0.65));`;
+      return `
+        <div class="glass-card rounded-2xl p-3.5 text-center space-y-3 border-2 border-amber-400/80 relative overflow-hidden">
+          <div class="flex items-center justify-between text-xs">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 font-extrabold">🎵 victory_01 looping</span>
+            <button onclick="triggerCutInOverlay()" class="px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-400 text-amber-300 font-extrabold">▶ Preview Cut-In</button>
+          </div>
+          <div class="text-2xl font-black tracking-wide text-amber-300 drop-shadow">VICTORY!</div>
+          <!-- LOCKED: PURE FLOATING 176px TRANSPARENT DEFEAT PORTRAIT (Item #7) -->
+          <div class="relative mx-auto flex items-center justify-center" style="width:200px;height:186px;">
+            <div class="sunburst absolute inset-0 rounded-full"></div>
+            <div class="relative z-10 flex flex-col items-center justify-center ${portraitFrame}">
+              <div style="font-size:108px;line-height:1;">😭</div>
+              <span class="absolute -top-1 -right-1 px-2 py-0.5 rounded-lg bg-rose-500 text-white font-black text-xs border-2 border-slate-950 rotate-6">KO!</span>
+            </div>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-amber-50 text-slate-900 text-xs font-extrabold italic shadow">
+            "My soufflé!! Rematch after I find my oven mitts!"
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <span class="text-xl font-black text-amber-300">+★86</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-xs font-extrabold text-amber-200">🏆 3W Streak</span>
+          </div>
+          <!-- LOCKED: SINGLE-USE 1-TAP SUPPLY UPSELL STRIP (3 taps = 3 kits) -->
+          <div class="glass-well rounded-xl p-2 space-y-1.5 text-left">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-extrabold text-cyan-300">RESTOCK SINGLES (1 TAP = +1)</span>
+              <span class="text-slate-400" style="font-size:11px;">No Packs</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="buyUpsell('shield',45,'Shield')" class="py-1.5 px-1 rounded-lg text-xs font-extrabold border game-btn-ghost border-amber-400/45">
+                🛡 ★45 ${state.upsellCounts.shield ? '(+'+state.upsellCounts.shield+')' : ''}
+              </button>
+              <button onclick="buyUpsell('brace',17,'Brace Kit')" class="py-1.5 px-1 rounded-lg text-xs font-extrabold border game-btn-ghost border-cyan-400/45">
+                🛡 ★17 ${state.upsellCounts.brace ? '(+'+state.upsellCounts.brace+')' : ''}
+              </button>
+              <button onclick="buyUpsell('parry',26,'Parry Kit')" class="py-1.5 px-1 rounded-lg text-xs font-extrabold border game-btn-ghost border-purple-400/45">
+                ✦ ★26 ${state.upsellCounts.parry ? '(+'+state.upsellCounts.parry+')' : ''}
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="showToast('Jumping to Sell — victory_01 keeps playing! 🎵')" class="game-btn-ghost py-3 rounded-xl text-xs">SELL</button>
+            <button onclick="showToast('Victory → Next Unlock / Arena')" class="game-btn-gold col-span-2 py-3 rounded-xl text-sm">CONTINUE</button>
+          </div>
+        </div>`;
+    }
+
+    function renderLeftControls() {
+      const panel = document.getElementById("controlsPanel");
+      const list = document.getElementById("tryChecklist");
+      if (state.area === "arena") {
+        panel.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">2. Arena Redesign — Layout A LOCKED (Item #26)</div>
+          <div class="space-y-2">
+            ${[
+              ["A", "✅ Concept A — Duel Stage Carousel (LOCKED)", "Drag/swipe hero poster + synchronized scrollable/swipeable bottom rung carousel!"],
+              ["B", "Concept B — Next-Up + Boss Ribbon (Alt)", "Archived comparison option."],
+              ["C", "Concept C — VS Matchup Deck (Alt)", "Archived comparison option."]
+            ].map(([id, title, sub]) => `
+              <button onclick="state.arenaConcept='${id}';state.navTab='arena';render();" class="w-full text-left p-2.5 rounded-lg border transition ${state.arenaConcept===id ? 'border-[var(--primary)] bg-[var(--accent)]/20' : 'border-[var(--border)] bg-[var(--background)]'}">
+                <div class="text-xs font-bold text-[var(--foreground)]">${title}</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${sub}</div>
+              </button>
+            `).join("")}
+          </div>`;
+        list.innerHTML = `
+          <li><strong>Drag/swipe left or right</strong> on the main Fight Poster AND scroll/swipe the <strong>bottom rung carousel</strong> — both stay synced!</li>
+          <li>Tap <strong>◀ / ▶</strong> in the Tier Bar to test <strong>Previous-Tier Access (Item #24)</strong>.</li>
+          <li>Tap the <strong>weapon thumbnail (🔍)</strong> on your bar OR enemy card to test <strong>Tap-to-Inspect (Item #15)</strong>.</li>
+          <li>Tap <strong>SWITCH</strong>, then tap a weapon's icon inside the picker to inspect without equipping!</li>
+          <li>Tap <strong>EQUIP 💧</strong> or <strong>FORGE 💧</strong> to test the 1-tap Counter Shortcut.</li>`;
+      } else if (state.area === "forge") {
+        panel.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">2. Forge &amp; 5-Tab Controls (Items #14, #22, #23)</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="state.navTab='forge';render();" class="px-3 py-2 rounded-lg text-xs font-bold ${state.navTab==='forge'?'bg-[var(--primary)] text-[var(--primary-foreground)]':'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">Show Forge Anvil</button>
+            <button onclick="state.navTab='arsenal';render();" class="px-3 py-2 rounded-lg text-xs font-bold ${state.navTab==='arsenal'?'bg-[var(--primary)] text-[var(--primary-foreground)]':'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">Show Arsenal Tab</button>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] pt-1">
+            <strong>LOCKED Lean T0:</strong> Only 6 Free Starters (1 per element = 15 free combos!). Known test pairs: <code>Bat + Pen</code> (Star), <code>Battery + Torch</code> (Egg), <code>Cushion + Rocks</code> (T1 Star), <code>Sponge + Toaster</code> (Blunder).
+          </div>`;
+        list.innerHTML = `
+          <li>Check crisp <strong>Element Badges (💧🔥⚡▲🪵★)</strong> on every Forge item card (Item #22).</li>
+          <li>Slot two different elements (e.g. <strong>Soaky Sponge + Camp Torch</strong>) and tap <strong>⇄</strong> to flip Slot 1 output element priority!</li>
+          <li>Tap the <strong>3rd Output Preview slot</strong> when a known weapon appears to inspect its stats before forging (Item #23).</li>
+          <li>Switch to the dedicated <strong>ARSENAL</strong> tab to see <strong>SCRAP (★0)</strong> on free T0 weapons vs <strong>SELL ≤50%</strong> on paid weapons + the locked Slot #3 teaser!</li>`;
+      } else {
+        panel.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">2. Victory &amp; Cut-In — LOCKED Settings (#7, #8, #25)</div>
+          <div class="text-xs text-[var(--muted-foreground)] space-y-1">
+            <div>✅ <strong>Pure Floating Transparent Cutout</strong> (176px over golden sunburst)</div>
+            <div>✅ <strong>Singles-Only Upsell</strong> (3 taps = 3 kits, no discounted packs)</div>
+            <div>✅ <strong>Cut-Ins:</strong> Mutations, Boss Specials, Non-Boss Crits &amp; KOs</div>
+            <div>✅ <strong>Victory Music:</strong> Keeps playing if tapping Sell!</div>
+          </div>
+          <button onclick="triggerCutInOverlay()" class="w-full px-3 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">▶ Trigger Lightly Animated Battle Cut-In</button>`;
+        list.innerHTML = `
+          <li>Inspect the <strong>176px Pure Floating Defeat Portrait</strong> over the spinning sunburst (Item #7).</li>
+          <li>Tap any <strong>Single-Use Supply pill</strong> multiple times (3 taps = 3 kits!) while <code>victory_01</code> keeps looping (Items #1, #10, #25).</li>
+          <li>Tap <strong>SELL</strong> to verify victory music carry-over, or <strong>▶ Trigger Cut-In</strong> to preview the Persona-style overlay (Items #8, #21).</li>`;
+      }
+    }
+
+    function render() {
+      // Glass toggle tokens
+      const scr = document.getElementById("phoneScreen");
+      scr.style.setProperty("--g-a", state.frostedGlass ? "0.60" : "0.93");
+      scr.style.setProperty("--g-b", state.frostedGlass ? "0.70" : "0.97");
+      scr.style.setProperty("--g-w", state.frostedGlass ? "0.50" : "0.95");
+      document.getElementById("toggleGlassBtn").textContent = state.frostedGlass ? "Glass: Frosted (New #5)" : "Glass: Opaque (Old v5)";
+      document.getElementById("hudCoins").textContent = state.coins;
+      document.getElementById("navRackPill").textContent = WEAPONS.length + "/" + state.rackCap;
+
+      // Sync area button highlights
+      document.querySelectorAll(".area-btn").forEach(b => {
+        const active = b.dataset.area === state.area;
+        b.className = "area-btn px-3 py-2 rounded-lg text-xs font-bold " + (active ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "bg-[var(--secondary)] text-[var(--secondary-foreground)]");
+      });
+
+      // Sync bottom nav highlights
+      document.querySelectorAll(".pnav-btn").forEach(b => {
+        const active = b.dataset.nav === state.navTab;
+        b.className = "pnav-btn relative py-2 flex flex-col items-center gap-0.5 text-xs font-bold " + (active ? "text-amber-300 border-t-2 border-amber-400 bg-amber-400/10" : "text-slate-300");
+      });
+
+      // Living BG tint per tab
+      const o1 = document.getElementById("orb1"), o2 = document.getElementById("orb2");
+      if (state.navTab === "forge") { o1.style.background = "#d97706"; o2.style.background = "#dc2626"; }
+      else if (state.navTab === "arsenal") { o1.style.background = "#0284c7"; o2.style.background = "#4f46e5"; }
+      else { o1.style.background = "#3a56d4"; o2.style.background = "#b83280"; }
+
+      const body = document.getElementById("phoneBody");
+      if (state.area === "victory") body.innerHTML = renderVictory();
+      else if (state.navTab === "forge") body.innerHTML = renderForge();
+      else if (state.navTab === "arsenal") body.innerHTML = renderArsenal();
+      else if (state.navTab === "shop") body.innerHTML = `<div class="glass-card rounded-2xl p-4 space-y-2 text-xs"><div class="text-sm font-black text-amber-300">SHOP · 3 CLEAN TABS</div><div class="grid grid-cols-3 gap-1.5 text-center font-extrabold"><div class="py-1.5 rounded-lg bg-amber-400 text-slate-950">SUPPLIES</div><div class="py-1.5 rounded-lg glass-well">GEAR</div><div class="py-1.5 rounded-lg glass-well">WARDROBE</div></div><p class="text-slate-300 pt-1">• Supplies: Tier Stepper (T1–T20, 5 items/tier)<br>• Gear: Brace/Parry/Counter/Shield, Slots #2–#8, T14 Fusion License (★8,500), 6 HD Dummies<br>• Wardrobe: 24 Avatar Cosmetics (Hats, Eyewear, Outfits, Auras)</p></div>`;
+      else if (state.navTab === "dex") body.innerHTML = `<div class="glass-card rounded-2xl p-4 space-y-2 text-xs"><div class="text-sm font-black text-amber-300">DEX · NEW OPPONENTS TAB!</div><div class="grid grid-cols-3 gap-1.5 text-center font-extrabold"><div class="py-1.5 rounded-lg glass-well">RECIPES</div><div class="py-1.5 rounded-lg bg-amber-400 text-slate-950">OPPONENTS</div><div class="py-1.5 rounded-lg glass-well">RECORDS</div></div><div class="grid grid-cols-3 gap-2 pt-1 text-center">${["👨‍🏫 Strict","🏃‍♂️ Coach","🤡 Bobo","👨‍🍳 Sizzle","🏊 Stan","👵 Betty"].map(c=>`<div class="glass-well rounded-xl p-2"><div class="text-2xl">${c.split(" ")[0]}</div><div class="font-bold mt-1">${c.split(" ")[1]}</div><div style="font-size:10px;" class="text-amber-300">KO'd ✓</div></div>`).join("")}</div></div>`;
+      else body.innerHTML = renderArena();
+
+      renderLeftControls();
+      // Wire horizontal pointer swipe on Layout A Hero Fight Poster + center active pill in bottom carousel
+      const swipeZone = document.getElementById("heroSwipeZone");
+      if (swipeZone) {
+        let startX = null;
+        swipeZone.onpointerdown = e => { if (!e.target.closest("button")) startX = e.clientX; };
+        swipeZone.onpointerup = e => {
+          if (startX === null) return;
+          const dx = e.clientX - startX;
+          startX = null;
+          if (Math.abs(dx) > 36) {
+            const maxIdx = 3;
+            focusRung(Math.max(0, Math.min(maxIdx, state.focusedRung + (dx < 0 ? 1 : -1))));
+          }
+        };
+      }
+      const activePill = document.querySelector(`[data-rung-pill="${state.focusedRung}"]`);
+      if (activePill) activePill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+
+    // Wire outer controls
+    document.querySelectorAll(".area-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.area = btn.dataset.area;
+        state.navTab = state.area === "forge" ? "forge" : "arena";
+        render();
+      });
+    });
+    document.querySelectorAll(".pnav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.navTab = btn.dataset.nav;
+        state.area = (state.navTab === "forge" || state.navTab === "arsenal") ? "forge" : "arena";
+        render();
+      });
+    });
+    document.getElementById("toggleGlassBtn").addEventListener("click", () => {
+      state.frostedGlass = !state.frostedGlass;
+      render();
+    });
+    document.getElementById("hudAvatarBtn").addEventListener("click", () => {
+      showToast("Opens Player Avatar Creator & Shop Wardrobe (Item #21)!");
+    });
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      state.area = "arena"; state.arenaConcept = "A"; state.navTab = "arena"; state.tier = 4; state.focusedRung = 1;
+      state.equippedUid = "w1"; state.frostedGlass = true; state.coins = 420;
+      state.forgeSlots = ["bat", "pen"]; state.forgeElFilter = "ALL";
+      state.upsellCounts = { shield: 0, brace: 0, parry: 0 };
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

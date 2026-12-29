@@ -60,32 +60,32 @@ const TypeSystem = (() => {
 
   const PHYSICAL_TRAITS = {
     SLIPPY: {
-      id: "SLIPPY", label: "SLIPPY", color: "#5ce1e6", ink: "#052226",
-      desc: "Slick! -8% incoming rival damage."
+      id: "SLIPPY", label: "SLIPPY", icon: "🍌", chip: "TRIP SLIDE", color: "#5ce1e6", ink: "#052226",
+      desc: "Every 2nd rival attack trips: -30% dmg & -15% recovery."
     },
     STINKY: {
-      id: "STINKY", label: "STINKY", color: "#a3e635", ink: "#142402",
-      desc: "Rancid! +10% quirky buyer tip."
+      id: "STINKY", label: "STINKY", icon: "☁️", chip: "STINK DOT", color: "#a3e635", ink: "#142402",
+      desc: "Applies Stink (max 2x, 9s): 2.5% max HP dmg every 4.5s."
     },
     STICKY: {
-      id: "STICKY", label: "STICKY", color: "#f472b6", ink: "#2b081b",
-      desc: "Gooey! -8% rival ATB speed."
+      id: "STICKY", label: "STICKY", icon: "🩷", chip: "GOO SLOW", color: "#f472b6", ink: "#2b081b",
+      desc: "Hits apply Goo (max 3x, 6s): -7% rival speed per stack."
     },
     LOUD: {
-      id: "LOUD", label: "LOUD", color: "#facc15", ink: "#2b2000",
-      desc: "Booming! +10 opening ATB."
+      id: "LOUD", label: "LOUD", icon: "📢", chip: "HORN BLAST", color: "#facc15", ink: "#2b2000",
+      desc: "Start of fight: +22% your bar, -18% theirs, +25% 1st hit."
     },
     BOUNCY: {
-      id: "BOUNCY", label: "BOUNCY", color: "#38bdf8", ink: "#042230",
-      desc: "Springy! +10% Gold Crit dmg."
+      id: "BOUNCY", label: "BOUNCY", icon: "🏀", chip: "2ND BOING", color: "#38bdf8", ink: "#042230",
+      desc: "Gold Crits & every 3rd hit bounce for +35% bonus dmg."
     },
     COSMIC: {
-      id: "COSMIC", label: "COSMIC", color: "#c084fc", ink: "#210a38",
-      desc: "Warpy! +6% combat power."
+      id: "COSMIC", label: "COSMIC", icon: "🌌", chip: "WARP PIERCE", color: "#c084fc", ink: "#210a38",
+      desc: "Ignores 0.75x weakness, +10% Void dmg, +12% Crit width."
     },
     ROYAL: {
-      id: "ROYAL", label: "ROYAL", color: "#fbbf24", ink: "#291800",
-      desc: "Fancy! +10% royal buyer tip."
+      id: "ROYAL", label: "ROYAL", icon: "👑", chip: "GOLD BOUNTY", color: "#fbbf24", ink: "#291800",
+      desc: "Start w/ 10% shield HP. Gold Crits drop +8% bonus coins."
     }
   };
 
@@ -136,6 +136,13 @@ const TypeSystem = (() => {
       res.mult = Math.min(1.75, Math.round((res.mult + bonus) * 100) / 100);
       res.tag = res.isHybridHit ? "OVERDRIVE HYBRID!" : "OVERDRIVE SUPER!";
     }
+    if (weapon && Array.isArray(weapon.traits) && weapon.traits.indexOf("COSMIC") !== -1 && res.mult < 1.0) {
+      res.mult = 1.0;
+      res.cls = "neutral";
+      res.tag = "WARP PIERCE!";
+      res.verb = "warps past resistance!";
+      res.cosmicPierced = true;
+    }
     return res;
   }
 
@@ -175,8 +182,7 @@ const TypeSystem = (() => {
   }
 
   function deriveWeaponTraits(itemA, itemB) {
-    const seen = {};
-    const out = [];
+    // Hard 0-1 trait cap with Slot 1 priority
     const lists = [
       (itemA && Array.isArray(itemA.traits)) ? itemA.traits : [],
       (itemB && Array.isArray(itemB.traits)) ? itemB.traits : []
@@ -184,14 +190,12 @@ const TypeSystem = (() => {
     for (let l = 0; l < lists.length; l++) {
       for (let i = 0; i < lists[l].length; i++) {
         const id = lists[l][i];
-        if (id && PHYSICAL_TRAITS[id] && !seen[id]) {
-          seen[id] = true;
-          out.push(id);
-          if (out.length >= 3) return out;
+        if (id && PHYSICAL_TRAITS[id]) {
+          return [id];
         }
       }
     }
-    return out;
+    return [];
   }
 
   function getDirectMatchupSummary(typeId, secondaryType) {

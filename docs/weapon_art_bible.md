@@ -1,4 +1,8 @@
-# Silly Weapon Forge — Weapon Art Bible (Phase 2)
+# Silly Weapon Forge — Weapon Art Bible (Phase 2 Legacy Appendix)
+
+> [!WARNING]
+> **Superseded for Style & Pipeline:** The canonical art bible for Silly Weapon Forge v6 is now **[docs/art_bible.md](file:///c:/Users/Josh/.gemini/antigravity/scratch/silly-weapon-forge/docs/art_bible.md)**.
+> **Section 1 below (the 64-bit pixel-art prompt template) is RETIRED & FORBIDDEN** — do not use it for any generation call. Use this file **only** as the legacy §3–§4 sight-gag appendix for the original 90 Star Recipes.
 
 **Locked Visual Style:** **Saturday-Morning HD Cartoon (Bold Ink & Cel-Shaded)** — matching Sheet 1 (`Ink-Slugger Bat`, `Pebble Popper Slingshot`, `Potassium Grand-Slam`, `Suspiciously Heavy Pillow`) and Style 1 (*Cuphead* / *Brawl Stars* 2D comedy icon craft: crisp tapered dark ink outlines, vibrant two-tone cel-shading, glossy specular pops, and exaggerated slapstick sight gags).
 

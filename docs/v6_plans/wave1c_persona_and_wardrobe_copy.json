@@ -1,0 +1,497 @@
+{
+  "version": "v6-wave1c",
+  "newPersonas": {
+    "coach": {
+      "id": "coach",
+      "name": "Coach Whistle",
+      "title": "GYM TYRANT",
+      "tier": 2,
+      "element": "WATER",
+      "signatureCombos": [["waterballoon", "yoyo"]],
+      "preTaunts": [
+        "Drop and give me 20 dodges, rookie!",
+        "No walking in my gym! Start swinging!",
+        "Laps around the bleachers till you drop!"
+      ],
+      "hurtLines": [
+        "Walk it off! Pain is just sweat!",
+        "Ow! Hey, watch the clipboard!",
+        "My whistle lanyard just snapped!"
+      ],
+      "bigHitLines": [
+        "HUSTLE! FEEL THAT YO-YO SPLASH!",
+        "FULL-COURT WATER BALLOON!"
+      ],
+      "winLines": [
+        "Hit the showers, kid! You're cut from varsity!",
+        "Zero hustle! Come back after 500 jumping jacks!"
+      ],
+      "loseLines": [
+        "Okay, fine... extra water break for everybody.",
+        "Cramp! My calf cramped! That one didn't count!"
+      ],
+      "dexBio": "Loudmouthed gym coach spinning a tangled yo-yo loaded with water balloons. Blows his whistle so hard he forgets to duck."
+    },
+    "chef": {
+      "id": "chef",
+      "name": "Chef Sizzle",
+      "title": "PANIC CHEF",
+      "tier": 4,
+      "element": "FIRE",
+      "signatureCombos": [["toaster", "woodenspoon"]],
+      "preTaunts": [
+        "ORDER UP! Extra crispy knuckles comin' hot!",
+        "Get outta my kitchen before dinner rush!",
+        "My toast pops at 450 degrees, pal!"
+      ],
+      "hurtLines": [
+        "HEY! You singed my good toque!",
+        "Ow! Hot crumbs in my apron!",
+        "Stop bumping the prep counter!"
+      ],
+      "bigHitLines": [
+        "BAM! PAN-SEARED TO PERFECTION!",
+        "TOASTER POP-UP UPPERCUT!"
+      ],
+      "winLines": [
+        "Check please! You just got burned and plated!",
+        "Table four wants their dignity well-done!"
+      ],
+      "loseLines": [
+        "Eight-six the chef! My mustache is smoking!",
+        "Ugh... burned the toast AND lost the rush."
+      ],
+      "dexBio": "Frazzled diner line cook dual-wielding a pop-up toaster and wooden spoon. Treats every backyard duel like a slammed Friday dinner rush."
+    },
+    "hank": {
+      "id": "hank",
+      "name": "Hank the Wrench",
+      "title": "TORQUE FOREMAN",
+      "tier": 8,
+      "element": "FIRE",
+      "signatureCombos": [["waffleiron", "plunger"]],
+      "preTaunts": [
+        "Needs more torque -- and probably more fire!",
+        "Built this plunger-iron in ten minutes flat.",
+        "Let's tighten them loose bolts in your gear!"
+      ],
+      "hurtLines": [
+        "Whoa! Knocked my hard hat sideways!",
+        "That ain't up to garage code!",
+        "Ow! Right on my good welding thumb!"
+      ],
+      "bigHitLines": [
+        "WAFFLE-PRESSED AND PLUNGED!",
+        "CRANKED TO 90 FOOT-POUNDS!"
+      ],
+      "winLines": [
+        "Job's done! Left you waffled and unclogged.",
+        "Grab a manual and come back with real bolts!"
+      ],
+      "loseLines": [
+        "Welp, stripped a thread on that last swing.",
+        "Alright, alright -- you win the workshop key."
+      ],
+      "dexBio": "Overconfident garage foreman who bolted a scorching waffle iron onto a rubber plunger. Solves every plumbing leak with extra heat."
+    },
+    "zeke": {
+      "id": "zeke",
+      "name": "Skater Zeke",
+      "title": "DRIVEWAY DAREDEVIL",
+      "tier": 9,
+      "element": "ELECTRIC",
+      "signatureCombos": [["vacuum", "skateboard"]],
+      "preTaunts": [
+        "Watch this kickflip straight into your HP bar!",
+        "Powered my board with a shop vac, dude!",
+        "Zero helmets, max volts, total gnar!"
+      ],
+      "hurtLines": [
+        "Bailed! My shades flew off!",
+        "Whoa! Hit a gravel pebble!",
+        "Dude, you tangled my extension cord!"
+      ],
+      "bigHitLines": [
+        "360 VACUUM TURBO SHRED!",
+        "OLLIE OVER YOUR GUARD!"
+      ],
+      "winLines": [
+        "Stuck the landing! Tell the driveway I rule!",
+        "Total wipeout, bro! Try training wheels!"
+      ],
+      "loseLines": [
+        "Oof... ate pure asphalt on that landing.",
+        "My shop vac sucked up my own shoelace, man!"
+      ],
+      "dexBio": "90s driveway daredevil riding a skateboard jury-rigged to a roaring shop vacuum. Never learned how to brake without hitting a hedge."
+    },
+    "penny": {
+      "id": "penny",
+      "name": "Arcade Ace Penny",
+      "title": "TOKEN QUEEN",
+      "tier": 11,
+      "element": "METAL",
+      "signatureCombos": [["bowlingball", "pinballbumper"]],
+      "preTaunts": [
+        "Insert coin to keep losing, chump!",
+        "My high score has stood since 1989!",
+        "Ready for a multi-ball beatdown?"
+      ],
+      "hurtLines": [
+        "HEY! That tilted my machine!",
+        "Oof! Popped my bubblegum!",
+        "Ow! Watch the chrome bomber!"
+      ],
+      "bigHitLines": [
+        "JACKPOT BUMPER RICOCHET!",
+        "STRIKE! ALL TEN PINS DOWN!"
+      ],
+      "winLines": [
+        "GAME OVER! Enter three letters for second place!",
+        "Out of tokens already? Too slow on the flippers!"
+      ],
+      "loseLines": [
+        "TILT! Who unplugged my cabinet?!",
+        "Fine, you took the crown -- now beat my score!"
+      ],
+      "dexBio": "Unbeaten arcade champion welding a bowling ball straight onto a live pinball bumper. Hates cheaters and anyone who bumps the glass."
+    },
+    "goop": {
+      "id": "goop",
+      "name": "Professor Goop",
+      "title": "LUNCH ALCHEMIST",
+      "tier": 13,
+      "element": "WATER",
+      "signatureCombos": [["freezegun", "slimevat"]],
+      "preTaunts": [
+        "Mystery meat was only Phase One!",
+        "Today's lunch special: sub-zero slime!",
+        "Hold still, this only stains permanently!"
+      ],
+      "hurtLines": [
+        "Ack! Slime sloshed in my goggles!",
+        "My pudding formula is destabilizing!",
+        "Careful! That vat was bubbling nicely!"
+      ],
+      "bigHitLines": [
+        "CRYO-JELLO FREEZE BLAST!",
+        "DOUBLE PORTION OF GOO!"
+      ],
+      "winLines": [
+        "Grade A+! You're officially encased in gelatin!",
+        "Science fair ribbon is mine, soggy lab rat!"
+      ],
+      "loseLines": [
+        "Nooo! My dish gloves are glued together!",
+        "Back to the cafeteria sink... again."
+      ],
+      "dexBio": "Giddy cafeteria chemist pairing a cryo freeze gun with a bubbling vat of green slime. Proudly serves every failed recipe to challengers."
+    },
+    "ronnie": {
+      "id": "ronnie",
+      "name": "Rocket Ronnie",
+      "title": "STUNT MANIAC",
+      "tier": 15,
+      "element": "FIRE",
+      "signatureCombos": [["jetpack", "nitrocan"]],
+      "preTaunts": [
+        "Brakes are just extra weight, baby!",
+        "Signed zero safety waivers for today!",
+        "Strapped nitro to my spare jetpack -- WOO!"
+      ],
+      "hurtLines": [
+        "Whoa! Singed my lucky scarf!",
+        "Ow! Cracked my racing visor!",
+        "Hey, that knocked a thruster loose!"
+      ],
+      "bigHitLines": [
+        "NITRO AFTERBURNER SLAM!",
+        "FULL THROTTLE, NO PARACHUTE!"
+      ],
+      "winLines": [
+        "Checkered flag! Ate my exhaust fumes, pal!",
+        "Stunt cleared! Somebody call the trophy truck!"
+      ],
+      "loseLines": [
+        "Eject! Wait -- I forgot to install an eject!",
+        "Okay, maybe one small brake pad next time..."
+      ],
+      "dexBio": "Reckless stunt driver who duct-taped a nitro bottle directly onto a spare jetpack. Thinks parachutes are an unnecessary luxury."
+    },
+    "butterscotch": {
+      "id": "butterscotch",
+      "name": "Queen Butterscotch",
+      "title": "SNACK MONARCH",
+      "tier": 18,
+      "element": "FIRE",
+      "signatureCombos": [["dragonchili", "spooncrown"]],
+      "preTaunts": [
+        "Off with their lunchbox!",
+        "Bow before the Crown of Spoons, peasant!",
+        "My dragon chili burns hotter than your forge!"
+      ],
+      "hurtLines": [
+        "Guards! They smudged my caramel crown!",
+        "How dare you bonk royalty?!",
+        "Ow! My royal cape is ruffled!"
+      ],
+      "bigHitLines": [
+        "ROYAL DRAGON CHILI DECREE!",
+        "KNEEL TO THE SPOON SCEPTER!"
+      ],
+      "winLines": [
+        "Banished to the kids' table! Bring me pudding!",
+        "A flawless victory -- now peel my grapes!"
+      ],
+      "loseLines": [
+        "Treason! My crown fell over my left eye!",
+        "Take the title... I'm still keeping the dessert!"
+      ],
+      "dexBio": "Pompous snack monarch brandishing a dragon chili pepper and a crown of spoons. Rules the dessert shelf with a sticky, spicy fist."
+    },
+    "wobble": {
+      "id": "wobble",
+      "name": "Archmage Wobble",
+      "title": "STORM WIZARD",
+      "tier": 19,
+      "element": "METAL",
+      "signatureCombos": [["lightninghammer", "meteorchunk"]],
+      "preTaunts": [
+        "I cast -- oops -- BIG BONK!",
+        "Forgot my spellbook, brought a meteor instead!",
+        "Stand back! This hammer sparks at random!"
+      ],
+      "hurtLines": [
+        "My pointy hat slipped over my eyes!",
+        "Ow! Static zapped my beard straight!",
+        "Wait -- that wasn't the shield spell!"
+      ],
+      "bigHitLines": [
+        "THUNDER METEOR SMASH!",
+        "IMPROVISED ARCANE WALLOP!"
+      ],
+      "winLines": [
+        "Totally meant to do that! Pure wizard mastery!",
+        "Boom! Another textbook spell -- mostly!"
+      ],
+      "loseLines": [
+        "Whoops, read that scroll upside down again...",
+        "My glasses flew off! Somebody grab my meteor!"
+      ],
+      "dexBio": "Absent-minded storm wizard swinging a lightning hammer welded to a warm meteor chunk. Improvises half his spells and trips on his own robe."
+    }
+  },
+  "existingPersonaDexBios": {
+    "knight": "A self-appointed cul-de-sac knight armored in aluminum foil and a trash can lid. His wooden rolling pin hits hard once his knees unlock.",
+    "clown": "Banned from three birthday parties for weaponizing a brass kazoo and whoopee cushion. Still slips on his own size-22 shoes mid-swing.",
+    "ninja": "Hallway stealth prodigy who packs backyard nunchucks and a folded beach hammock. Almost invisible until his sneakers squeak on linoleum.",
+    "grandma": "Retired bake-sale champion swinging a cast-iron spaghetti pot and wooden spoon. Never loses a duel without offering butterscotch afterward.",
+    "alien": "Intergalactic tourist obsessed with Earth's golden rubber ducks and slime vats. His raygun is scary until local gravity bends his knees.",
+    "collector": "Obsessive yard-sale appraiser guarding a fossil sabre-tooth and pocket torch. Flinches harder at scuffed paint than an actual hit.",
+    "scientist": "Basement tinkerer who wired a sonic screwdriver to a spiky plush hedgehog. Considers eyebrows an acceptable cost for good lab data.",
+    "dj": "Block-party disc jockey spinning a disco ball strapped to bottle rockets. Refuses to lower the bass even when his own speakers catch fire.",
+    "pirate": "Suburban driveway buccaneer armed with a rubber plunger and a wet tentacle. Sails a cardboard dinghy and yells at dry garden hoses.",
+    "principal": "Relentless hall monitor confiscating backyard bat-and-pen contraptions on sight. Has never smiled once outside a fire drill.",
+    "swimmer": "Spent twelve summers confiscating foam noodles from the deep end. Still refuses to dry off or take off his oiled goggles before a match."
+  },
+  "wardrobeFlavorTags": {
+    "hat_bucket": {
+      "name": "Backyard Bucket Helm",
+      "slot": "hat",
+      "source": "shop",
+      "tier": 3,
+      "tag": "Dented tin bucket upgraded with one piece of red tape."
+    },
+    "hat_tricorne": {
+      "name": "Pirate Tricorne",
+      "slot": "hat",
+      "source": "shop",
+      "tier": 8,
+      "tag": "Bargain felt captain hat with a slightly bent feather."
+    },
+    "hat_knight_plume": {
+      "name": "Knight Plume Helm",
+      "slot": "hat",
+      "source": "shop",
+      "tier": 12,
+      "tag": "Plastic toy helm with a flip-up visor and puffy crest."
+    },
+    "hat_wizard_star": {
+      "name": "Wizard Starry Hat",
+      "slot": "hat",
+      "source": "shop",
+      "tier": 16,
+      "tag": "Velvet cone hat decorated with peel-and-stick gold stars."
+    },
+    "eye_googly": {
+      "name": "Googly Prank Glasses",
+      "slot": "eyewear",
+      "source": "shop",
+      "tier": 1,
+      "tag": "Novelty frames with giant plastic eyes that wobble nonstop."
+    },
+    "eye_pixel": {
+      "name": "Pixel Shades",
+      "slot": "eyewear",
+      "source": "shop",
+      "tier": 4,
+      "tag": "Blocky 8-bit sunglasses bought off an arcade prize shelf."
+    },
+    "eye_pool_goggles": {
+      "name": "Pool Champ Goggles",
+      "slot": "eyewear",
+      "source": "shop",
+      "tier": 7,
+      "tag": "Tight rubber swim goggles that leave rings around your eyes."
+    },
+    "eye_monocle": {
+      "name": "Appraiser's Monocle",
+      "slot": "eyewear",
+      "source": "shop",
+      "tier": 11,
+      "tag": "Shiny brass magnifying lens for inspecting yard-sale junk."
+    },
+    "eye_cyber_visor": {
+      "name": "X-Ray Cyber Visor",
+      "slot": "eyewear",
+      "source": "shop",
+      "tier": 15,
+      "tag": "Neon wraparound visor that flashes cool useless readouts."
+    },
+    "out_duct_jacket": {
+      "name": "Duct-Tape Jacket",
+      "slot": "outfit",
+      "source": "shop",
+      "tier": 2,
+      "tag": "Tailored entirely from three rolls of silver hardware tape."
+    },
+    "out_battle_sweater": {
+      "name": "Grandma's Battle Sweater",
+      "slot": "outfit",
+      "source": "shop",
+      "tier": 5,
+      "tag": "Itchy hand-knit pullover stitched with big yarn hearts."
+    },
+    "out_pirate_coat": {
+      "name": "Pirate Galley Coat",
+      "slot": "outfit",
+      "source": "shop",
+      "tier": 9,
+      "tag": "Thrift-rack navy coat with oversized brass soup-can buttons."
+    },
+    "out_ninja_gi": {
+      "name": "Ninja Stealth Gi",
+      "slot": "outfit",
+      "source": "shop",
+      "tier": 12,
+      "tag": "Crisp black dojo wrap folded neatly from leftover bedsheets."
+    },
+    "out_hazmat_coat": {
+      "name": "Hazmat Lab Coat",
+      "slot": "outfit",
+      "source": "shop",
+      "tier": 16,
+      "tag": "Bright yellow lab coat with extra pockets for stray screws."
+    },
+    "aura_towel_cape": {
+      "name": "Towel Cape",
+      "slot": "aura",
+      "source": "shop",
+      "tier": 3,
+      "tag": "Striped beach towel clipped tightly with a wooden clothespin."
+    },
+    "aura_bubble_stream": {
+      "name": "Bubble Stream Aura",
+      "slot": "aura",
+      "source": "shop",
+      "tier": 7,
+      "tag": "A pocket soap wand tucked behind your collar for dramatic flair."
+    },
+    "aura_disco_halo": {
+      "name": "Disco Sparkle Halo",
+      "slot": "aura",
+      "source": "shop",
+      "tier": 11,
+      "tag": "Tiny mirror tiles glued to a wire coat hanger above your head."
+    },
+    "aura_void_mantle": {
+      "name": "Void Nebula Mantle",
+      "slot": "aura",
+      "source": "shop",
+      "tier": 17,
+      "tag": "Glitter-sprayed velvet cloak shimmering like a planetarium."
+    },
+    "hat_cardboard_crown": {
+      "name": "Cardboard Crown",
+      "slot": "hat",
+      "source": "trophy",
+      "milestone": "boss_t1_principal",
+      "tag": "Won straight off Principal Strict's desk. Still slightly bent."
+    },
+    "hat_chef_toque": {
+      "name": "Chef's Flame Toque",
+      "slot": "hat",
+      "source": "trophy",
+      "milestone": "boss_t4_chef",
+      "tag": "Claimed from Chef Sizzle's kitchen. Smells faintly of toast."
+    },
+    "hat_arcade_phones": {
+      "name": "Arcade Neon Headphones",
+      "slot": "hat",
+      "source": "trophy",
+      "milestone": "boss_t10_dj_or_dex10",
+      "tag": "Dropped by DJ Sparkles. Still thumping at max volume."
+    },
+    "hat_tesla_crown": {
+      "name": "Tesla Coil Crown",
+      "slot": "hat",
+      "source": "trophy",
+      "milestone": "boss_t14_scientist",
+      "tag": "Awarded by Dr. Fizz. Makes your hair stand straight up."
+    },
+    "set_golden_monarch": {
+      "name": "Golden Duck Monarch Set",
+      "slot": "hat_outfit",
+      "source": "trophy",
+      "milestone": "boss_t18_butterscotch_or_dex18",
+      "tag": "Royal regalia from Queen Butterscotch's own snack vault."
+    },
+    "aura_supernova_wings": {
+      "name": "Supernova Wings",
+      "slot": "aura",
+      "source": "trophy",
+      "milestone": "boss_t20_alien",
+      "tag": "Cosmic trophy won from Zorp after beating the Omega Vault."
+    }
+  },
+  "traitTooltips": {
+    "BOUNCY": {
+      "chip": "2ND BOING",
+      "text": "Gold Crits & every 3rd hit bounce for +35% bonus dmg."
+    },
+    "STICKY": {
+      "chip": "GOO SLOW",
+      "text": "Hits apply Goo (max 3x, 6s): -7% rival speed per stack."
+    },
+    "SLIPPY": {
+      "chip": "TRIP SLIDE",
+      "text": "Every 2nd rival attack trips: -30% dmg & -15% recovery."
+    },
+    "LOUD": {
+      "chip": "HORN BLAST",
+      "text": "Start of fight: +22% your bar, -18% theirs, +25% 1st hit."
+    },
+    "STINKY": {
+      "chip": "STINK DOT",
+      "text": "Applies Stink (max 2x, 9s): 2.5% max HP dmg every 4.5s."
+    },
+    "COSMIC": {
+      "chip": "WARP PIERCE",
+      "text": "Ignores 0.75x weakness, +10% Void dmg, +12% Crit width."
+    },
+    "ROYAL": {
+      "chip": "GOLD BOUNTY",
+      "text": "Start w/ 10% shield HP. Gold Crits drop +8% bonus coins."
+    }
+  }
+}

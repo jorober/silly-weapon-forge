@@ -162,6 +162,10 @@ const DummyArena = (() => {
 
   function getWeaponDamage(w) {
     if (!w) return 25;
+    if (typeof BattleSystem !== "undefined" && BattleSystem && typeof BattleSystem.getWeaponCombatPower === "function") {
+      const pwr = BattleSystem.getWeaponCombatPower(w);
+      if (typeof pwr === "number" && !isNaN(pwr) && pwr > 0) return Math.max(0, Math.round(pwr * 0.55));
+    }
     if (typeof w.damage === "number" && !isNaN(w.damage)) return Math.max(0, Math.round(w.damage));
     if (typeof w.eff === "number" && !isNaN(w.eff)) return Math.max(0, Math.round(w.eff));
     return 25;
@@ -261,14 +265,14 @@ const DummyArena = (() => {
     return { name: "HANGING BY A THREAD", badge: "BY A THREAD", idx: 3 };
   }
 
-  // ---- 6 Purchasable & Swappable Typed Target Dummies (REQ-DUMMY-01) ----
+  // ---- 6 Purchasable & Swappable Typed Target Dummies (Plan 3 v6 Sinks: ★13,590 total) ----
   const TARGET_DUMMIES = [
-    { id: "straw", name: "Straw Scarecrow", cost: 0, maxHp: 100, physicsType: "WOOD", desc: "Classic burlap target. Weak to METAL." },
-    { id: "tincan", name: "Tin Can Knight", cost: 120, maxHp: 140, physicsType: "METAL", desc: "Clangs loudly. Weak to FIRE." },
-    { id: "splash", name: "Splash Barrel", cost: 240, maxHp: 120, physicsType: "WATER", desc: "Sloshes on impact. Weak to ELECTRIC." },
-    { id: "bbq", name: "Backyard BBQ", cost: 420, maxHp: 160, physicsType: "FIRE", desc: "Sizzles hot coals. Weak to WATER." },
-    { id: "toasterbot", name: "Toaster-Bot 5000", cost: 750, maxHp: 200, physicsType: "ELECTRIC", desc: "Sparks wildly. Weak to WOOD." },
-    { id: "goldtrophy", name: "Solid Gold Trophy", cost: 1500, maxHp: 300, physicsType: "NEUTRAL", desc: "Luxury flex. +10% sale tip on KO." }
+    { id: "straw", name: "Straw Scarecrow", cost: 0, maxHp: 220, physicsType: "WOOD", desc: "Classic burlap target. Weak to METAL." },
+    { id: "tincan", name: "Tin Can Knight", cost: 160, maxHp: 320, physicsType: "METAL", desc: "Clangs loudly. Weak to FIRE." },
+    { id: "splash", name: "Splash Barrel", cost: 480, maxHp: 480, physicsType: "WATER", desc: "Sloshes on impact. Weak to ELECTRIC." },
+    { id: "bbq", name: "Backyard BBQ", cost: 1150, maxHp: 720, physicsType: "FIRE", desc: "Sizzles hot coals. Weak to WATER." },
+    { id: "toasterbot", name: "Toaster-Bot 5000", cost: 3300, maxHp: 1100, physicsType: "ELECTRIC", desc: "Sparks wildly. Weak to WOOD." },
+    { id: "goldtrophy", name: "Solid Gold Trophy", cost: 8500, maxHp: 1800, physicsType: "NEUTRAL", desc: "Luxury flex. +4% salvage tip on KO." }
   ];
 
   function getDummy(id) {
@@ -484,11 +488,11 @@ const DummyArena = (() => {
       text: String(text),
       x: fx,
       y: fy,
-      vy: -0.95,
+      vy: -0.78,
       color: color || col("y"),
       scale: scale || 1,
-      life: life || 42,
-      maxLife: life || 42
+      life: life || 69,
+      maxLife: life || 69
     });
   }
 
@@ -530,9 +534,9 @@ const DummyArena = (() => {
     frozen = false;
     if (typeof SFX !== "undefined" && SFX.shatter) SFX.shatter();
     spawnRing(DUMMY_X, 82, 44, col("E"), 4.2, 2);
-    spawnFloater("SHATTER!", DUMMY_X, 44, col("E"), 1, 44);
+    spawnFloater("SHATTER!", DUMMY_X, 44, col("E"), 1, 69);
     addShake(4, 10);
-    hitstop = Math.max(hitstop, 4);
+    hitstop = Math.max(hitstop, 5);
     for (let i = 0; i < 20; i++) {
       const a = rand(0, Math.PI * 2);
       const spd = rand(1.6, 5.2);
@@ -558,7 +562,7 @@ const DummyArena = (() => {
     overkill = !!isOverkill;
     destroyFlash = 14;
     addShake(isOverkill ? 8 : 6, isOverkill ? 24 : 16);
-    hitstop = Math.max(hitstop, isOverkill ? 7 : 5);
+    hitstop = Math.max(hitstop, isOverkill ? 9 : 7);
 
     if (typeof SFX !== "undefined") {
       if (isOverkill && SFX.overkill) SFX.overkill();
@@ -1092,7 +1096,7 @@ const DummyArena = (() => {
     dummySquashX = 0.84;
     dummySquashY = 1.15;
     addShake(clamp(2 + dmg * 0.05, 2, 7), clamp(6 + Math.floor(dmg * 0.08), 6, 14));
-    hitstop = Math.max(hitstop, dmg >= 60 ? 4 : 3);
+    hitstop = Math.max(hitstop, dmg >= 60 ? 7 : 5);
 
     if (typeof SFX !== "undefined") {
       if (SFX.effect) {
@@ -1117,14 +1121,14 @@ const DummyArena = (() => {
 
     if (matchup.cls === "super") {
       if (typeof SFX !== "undefined" && SFX.matchup) SFX.matchup("super", 0.045);
-      spawnFloater(matchup.tag || "SUPER EFFECTIVE!", DUMMY_X, 26, col("L"), 1, 44);
+      spawnFloater(matchup.tag || "SUPER EFFECTIVE!", DUMMY_X, 26, col("L"), 1, 70);
     } else if (matchup.cls === "weak") {
       if (typeof SFX !== "undefined" && SFX.matchup) SFX.matchup("weak", 0.045);
-      spawnFloater("RESISTED!", DUMMY_X, 26, col("s"), 1, 40);
+      spawnFloater("RESISTED!", DUMMY_X, 26, col("s"), 1, 66);
     }
 
     const dmgColor = dmg >= 80 ? col("y") : dmg >= 40 ? col("o") : col("w");
-    spawnFloater("-" + dmg + (dmg >= 100 ? "!" : ""), DUMMY_X + rand(-8, 8), 58, dmgColor, dmg >= 70 ? 2 : 1, 46);
+    spawnFloater("-" + dmg + (dmg >= 100 ? "!" : ""), DUMMY_X + rand(-8, 8), 58, dmgColor, dmg >= 70 ? 2 : 1, 69);
 
     if (prevHp > 0 && hp === 0) {
       const isOverkill = (hits === 1 && lastDmg >= maxHp);
@@ -1175,7 +1179,7 @@ const DummyArena = (() => {
       type: type,
       weapon: weapon,
       t: 0,
-      dur: type === "beam" ? 36 : type === "drop" ? 36 : type === "spin" ? 34 : type === "shoot" ? 26 : 26,
+      dur: type === "beam" ? 48 : type === "drop" ? 48 : type === "spin" ? 46 : type === "shoot" ? 38 : 38,
       impacted: false,
       projX: WEAP_HOME_X + 20,
       projY: WEAP_HOME_Y - 2,
@@ -1336,14 +1340,14 @@ const DummyArena = (() => {
       }
     }
 
-    // Active attack choreography
+    // Active attack choreography (633-800ms at 60Hz)
     if (attack) {
       attack.t++;
       if (attack.type === "swing") {
-        if (attack.t === 13) resolveImpact(attack);
+        if (attack.t === 18) resolveImpact(attack);
       } else if (attack.type === "shoot") {
-        if (attack.t >= 6 && attack.t <= 15) {
-          const p = (attack.t - 6) / 9;
+        if (attack.t >= 7 && attack.t <= 21) {
+          const p = (attack.t - 7) / 14;
           attack.projX = (WEAP_HOME_X + 18) + (DUMMY_X - 10 - (WEAP_HOME_X + 18)) * p;
           attack.projY = (WEAP_HOME_Y - 2) + Math.sin(p * Math.PI) * (attack.projKind === "banana" || attack.projKind === "rock" ? -16 : -3);
           if (attack.t % 2 === 0) {
@@ -1351,16 +1355,16 @@ const DummyArena = (() => {
               x: attack.projX - 4, y: attack.projY,
               vx: rand(-0.6, 0.2), vy: rand(-0.5, 0.5),
               size: 2, color: attack.projKind === "laser" ? col("z") : attack.projKind === "slime" ? col("l") : col("W"),
-              life: 10, gravity: 0, shape: "square"
+              life: 12, gravity: 0, shape: "square"
             });
           }
         }
-        if (attack.t === 15) resolveImpact(attack);
+        if (attack.t === 21) resolveImpact(attack);
       } else if (attack.type === "spin") {
-        if (attack.t === 18) resolveImpact(attack);
+        if (attack.t === 26) resolveImpact(attack);
       } else if (attack.type === "beam") {
-        if (attack.t === 10) resolveImpact(attack);
-        if (attack.t >= 10 && attack.t <= 26) {
+        if (attack.t === 14) resolveImpact(attack);
+        if (attack.t >= 14 && attack.t <= 36) {
           // Sustained beam keeps pushing & vibrating the dummy!
           dummyPushX = Math.max(dummyPushX, 8 + Math.sin(attack.t * 1.9) * 3);
           dummyAngle = Math.max(dummyAngle, 0.14 + Math.sin(attack.t * 2.4) * 0.05);
@@ -1370,17 +1374,17 @@ const DummyArena = (() => {
               x: DUMMY_X - 8, y: 80 + rand(-10, 10),
               vx: rand(-2.5, 3.2), vy: rand(-2.6, 2.2),
               size: rand(2, 4), color: pick(bCols),
-              life: rand(10, 18), gravity: 0.06, shape: "square"
+              life: rand(12, 20), gravity: 0.06, shape: "square"
             });
           }
         }
       } else if (attack.type === "drop") {
-        if (attack.t >= 11 && attack.t <= 20) {
-          const p = (attack.t - 11) / 9;
+        if (attack.t >= 15 && attack.t <= 28) {
+          const p = (attack.t - 15) / 13;
           const eased = p * p;
           attack.payloadY = -36 + (96 + 36) * eased;
         }
-        if (attack.t === 20) {
+        if (attack.t === 28) {
           resolveImpact(attack);
           dummySquashX = 1.24;
           dummySquashY = 0.72;
@@ -2414,17 +2418,17 @@ const DummyArena = (() => {
 
     const t = attack.t;
     if (attack.type === "swing") {
-      if (t <= 7) {
+      if (t <= 10) {
         // Cock back anticipation
-        const p = t / 7;
+        const p = t / 10;
         wx = WEAP_HOME_X - 18 * p;
         wy = WEAP_HOME_Y - 12 * p;
         rot = -1.15 * p;
         sx = 1 + p * 0.08;
         sy = 1 - p * 0.06;
-      } else if (t <= 13) {
+      } else if (t <= 18) {
         // Explosive swing forward into dummy!
-        const p = (t - 7) / 6;
+        const p = (t - 10) / 8;
         wx = (WEAP_HOME_X - 18) + (DUMMY_X - 30 - (WEAP_HOME_X - 18)) * p;
         wy = (WEAP_HOME_Y - 12) + 12 * p - Math.sin(p * Math.PI) * 14;
         rot = -1.15 + 2.1 * p;
@@ -2443,7 +2447,7 @@ const DummyArena = (() => {
         ctx.restore();
       } else {
         // Snappy rebound back home
-        const p = (t - 13) / (attack.dur - 13);
+        const p = (t - 18) / (attack.dur - 18);
         const eased = 1 - Math.pow(1 - p, 2);
         wx = (DUMMY_X - 30) + (WEAP_HOME_X - (DUMMY_X - 30)) * eased;
         wy = WEAP_HOME_Y - Math.sin(p * Math.PI) * 20;
@@ -2452,13 +2456,13 @@ const DummyArena = (() => {
       drawEllipse(ctx, wx, DUMMY_BASE_Y + 2, 14, 3, "rgba(18,13,29,0.4)");
       drawWeaponSprite(weapon, wx, wy, WEAP_SIZE, rot, sx, sy);
     } else if (attack.type === "shoot") {
-      if (t <= 5) {
-        rot = -0.08 * (t / 5);
-      } else if (t <= 14) {
-        const rec = 1 - (t - 6) / 9;
+      if (t <= 6) {
+        rot = -0.08 * (t / 6);
+      } else if (t <= 20) {
+        const rec = 1 - (t - 7) / 14;
         wx = WEAP_HOME_X - 12 * Math.max(0, rec);
         rot = -0.25 * Math.max(0, rec);
-        if (t <= 8) {
+        if (t <= 10) {
           // Muzzle flash burst!
           drawEllipse(ctx, wx + 22, wy - 2, 10, 7, col("Y"));
           drawEllipse(ctx, wx + 24, wy - 2, 6, 4, col("w"));
@@ -2466,18 +2470,18 @@ const DummyArena = (() => {
       }
       drawEllipse(ctx, wx, DUMMY_BASE_Y + 2, 14, 3, "rgba(18,13,29,0.4)");
       drawWeaponSprite(weapon, wx, wy, WEAP_SIZE, rot, sx, sy);
-      if (t >= 6 && t <= 15) {
+      if (t >= 7 && t <= 21) {
         drawProjectile(attack.projKind, attack.projX, attack.projY, t);
       }
     } else if (attack.type === "spin") {
-      if (t <= 5) {
-        const p = t / 5;
+      if (t <= 7) {
+        const p = t / 7;
         wx = WEAP_HOME_X - 10 * p;
         wy = WEAP_HOME_Y + 6 * p;
         rot = -0.5 * p;
-      } else if (t <= 18) {
+      } else if (t <= 26) {
         // Outbound spinning launch!
-        const p = (t - 5) / 13;
+        const p = (t - 7) / 19;
         wx = (WEAP_HOME_X - 10) + (DUMMY_X - 14 - (WEAP_HOME_X - 10)) * p;
         wy = WEAP_HOME_Y - Math.sin(p * Math.PI) * 18;
         rot = p * Math.PI * 6;
@@ -2489,7 +2493,7 @@ const DummyArena = (() => {
         ctx.stroke();
       } else {
         // Boomerang return arc!
-        const p = (t - 18) / (attack.dur - 18);
+        const p = (t - 26) / (attack.dur - 26);
         wx = (DUMMY_X - 14) + (WEAP_HOME_X - (DUMMY_X - 14)) * p;
         wy = WEAP_HOME_Y - Math.sin(p * Math.PI) * 36;
         rot = (1 - p) * Math.PI * 5;
@@ -2498,15 +2502,15 @@ const DummyArena = (() => {
       drawWeaponSprite(weapon, wx, wy, WEAP_SIZE, rot, sx, sy);
     } else if (attack.type === "beam") {
       const bCols = getBeamColors(getEffectKind(weapon), getMutId(weapon));
-      if (t <= 7) {
+      if (t <= 10) {
         // Charge trembling!
-        const p = t / 7;
+        const p = t / 10;
         wx = WEAP_HOME_X - 6 * p + (Math.random() - 0.5) * 2;
         wy = WEAP_HOME_Y + (Math.random() - 0.5) * 2;
         drawEllipse(ctx, wx + 22, wy - 2, 3 + p * 8, 3 + p * 8, bCols[1]);
         drawEllipse(ctx, wx + 22, wy - 2, 1 + p * 4, 1 + p * 4, col("w"));
-      } else if (t <= 26) {
-        // Sustained continuous ray stream (~19 frames)!
+      } else if (t <= 36) {
+        // Sustained continuous ray stream!
         wx = WEAP_HOME_X - 5 + (Math.random() - 0.5) * 2;
         wy = WEAP_HOME_Y + (Math.random() - 0.5) * 2;
         const bx0 = wx + 20;
@@ -2528,7 +2532,7 @@ const DummyArena = (() => {
         drawEllipse(ctx, bx1, by, 6, 8, col("w"));
       } else {
         // Beam fade out
-        const p = 1 - (t - 26) / (attack.dur - 26);
+        const p = 1 - (t - 36) / (attack.dur - 36);
         const bx0 = WEAP_HOME_X + 20;
         const bw = Math.max(8, DUMMY_X - bx0);
         px(ctx, bx0, WEAP_HOME_Y - 2 - p * 4, bw, Math.max(1, p * 8), bCols[1]);
@@ -2537,10 +2541,10 @@ const DummyArena = (() => {
       drawWeaponSprite(weapon, wx, wy, WEAP_SIZE, rot, sx, sy);
     } else if (attack.type === "drop") {
       // Weapon flashes brightly on left pointing skyward!
-      if (t <= 12) {
+      if (t <= 15) {
         const pulse = (t % 3 === 0) ? 1.12 : 1.0;
         wx = WEAP_HOME_X;
-        wy = WEAP_HOME_Y - 6 * Math.sin((t / 12) * Math.PI);
+        wy = WEAP_HOME_Y - 6 * Math.sin((t / 15) * Math.PI);
         rot = -0.35;
         sx = pulse;
         sy = pulse;
@@ -2550,16 +2554,16 @@ const DummyArena = (() => {
       drawWeaponSprite(weapon, wx, wy, WEAP_SIZE, rot, sx, sy);
 
       // Massive falling payload plunging straight onto the dummy!
-      if (t >= 11 && t <= 20) {
+      if (t >= 15 && t <= 28) {
         // Vertical speed lines
         for (let i = 0; i < 4; i++) {
           const lx = DUMMY_X - 18 + i * 12;
           px(ctx, lx, Math.max(24, attack.payloadY - 48), 2, 40, col("W"));
         }
         drawPayload(attack.payloadKind, DUMMY_X, attack.payloadY, t);
-      } else if (t > 20 && t <= 30) {
+      } else if (t > 28 && t <= 40) {
         // Brief bounce/fade after impact
-        const bp = (t - 20) / 10;
+        const bp = (t - 28) / 12;
         ctx.save();
         ctx.globalAlpha = 1 - bp;
         drawPayload(attack.payloadKind, DUMMY_X, 96 - Math.sin(bp * Math.PI) * 14, t);
@@ -2911,7 +2915,7 @@ const DummyArena = (() => {
     if (!canvas) init("dummyCanvas", onStatus);
     weapon = nextWeapon || weapon;
     const o = opts || {};
-    const delayMs = typeof o.delayAutoHitMs === "number" ? Math.max(120, o.delayAutoHitMs) : 240;
+    const delayMs = typeof o.delayAutoHitMs === "number" ? Math.max(120, o.delayAutoHitMs) : 560;
     clearTimers();
     resetDummyState(false, false);
     respawnBounce = 0.55;

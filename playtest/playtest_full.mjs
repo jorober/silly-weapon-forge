@@ -534,7 +534,7 @@ async function run() {
       await page.waitForTimeout(160);
     }
 
-    await page.waitForTimeout(280);
+    await page.waitForTimeout(900);
     const resTitle = await getText(page, '#bResultTitle');
     const resSub = await getText(page, '#bResultSub');
     const resRew = await getText(page, '#bResultReward');
@@ -830,7 +830,7 @@ async function run() {
     }
     await page.waitForTimeout(140);
   }
-  await page.waitForTimeout(260);
+  await page.waitForTimeout(900);
   await snap(page, '20-battle-result-5d');
   battle5DResult = await page.evaluate(() => ({
     title: document.getElementById('bResultTitle')?.textContent?.trim(),

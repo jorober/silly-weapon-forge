@@ -585,11 +585,11 @@ const EASTER_EGG_RECIPES = {
 };
 
 const MAX_FUSION_GEN = 2;
-const FUSION_FEES = [0, 20, 48, 105, 230, 460];
 
 function getTierInfo(tierNum) {
+  const target = (typeof tierNum === "number" && !isNaN(tierNum)) ? Math.floor(tierNum) : 0;
   for (let i = 0; i < TIERS.length; i++) {
-    if (TIERS[i].tier === tierNum) return TIERS[i];
+    if (TIERS[i].tier === target) return TIERS[i];
   }
   return TIERS[0];
 }
@@ -597,22 +597,29 @@ function getTierInfo(tierNum) {
 function getWeaponCraftCost(idA, idB, mutationId) {
   const itemA = getItem(idA);
   const itemB = getItem(idB);
+  const isBoostA = !!(itemA && itemA.isBooster);
+  const isBoostB = !!(itemB && itemB.isBooster);
   const tierA = itemA ? getTierInfo(itemA.tier) : TIERS[0];
   const tierB = itemB ? getTierInfo(itemB.tier) : TIERS[0];
   const mut = getMutation(mutationId);
-  const feeA = tierA.craftFee;
-  const feeB = tierB.craftFee;
+  const feeA = isBoostA ? 0 : tierA.craftFee;
+  const feeB = isBoostB ? 0 : tierB.craftFee;
   const mutFee = mut ? mut.craftCost : 0;
-  // Close cross-tier fee arbitrage (e.g. T5 + T1 free pays surcharge)
-  const crossGap = (Math.max(feeA, feeB) > 0 && feeA !== feeB)
+  // Close cross-tier fee arbitrage for two non-booster items with differing fees
+  const crossGap = (!isBoostA && !isBoostB && Math.max(feeA, feeB) > 0 && feeA !== feeB)
     ? Math.round((Math.max(feeA, feeB) - Math.min(feeA, feeB)) * 0.35)
     : 0;
+  const boosterSunkCost = (isBoostA ? (itemA.cost || 0) : 0) + (isBoostB ? (itemB.cost || 0) : 0);
+  const anvilTotal = feeA + feeB + crossGap + mutFee;
   return {
     feeA: feeA,
     feeB: feeB,
     crossGap: crossGap,
     mutFee: mutFee,
-    total: feeA + feeB + crossGap + mutFee
+    anvilTotal: anvilTotal,
+    boosterSunkCost: boosterSunkCost,
+    paidCraftCost: anvilTotal + boosterSunkCost,
+    total: anvilTotal
   };
 }
 
@@ -723,19 +730,20 @@ const AUTO_POPUPS = {
 
 function computeDamage(eff, maxTier, isStar, mut, rawEff, isAntiSynergy) {
   if (isAntiSynergy) {
-    return Math.max(4, Math.min(14, Math.round(eff * 0.9) + (mut ? 4 : 0)));
+    const tAnti = Math.max(0, Math.min(20, maxTier || 0));
+    return Math.max(6, Math.round(210 * Math.pow(1.105, tAnti) * 0.065) + (mut ? 6 : 0));
   }
   if (rawEff <= 12 && !mut) return 0;
-  const baseByTier = [0, 8, 24, 40, 58, 80][maxTier] || 8;
-  const effScale = [0, 0.24, 0.38, 0.46, 0.58, 0.74][maxTier] || 0.24;
-  let dmg = Math.round(baseByTier + eff * effScale);
+  const t = Math.max(0, Math.min(20, maxTier || 0));
+  const hpRef = 210 * Math.pow(1.105, t);
+  let dmg = Math.round(hpRef * 0.14 * (0.60 + (eff || 20) / 100));
   if (mut) {
-    dmg = Math.round(dmg * (1.12 + mut.tier * 0.08) + mut.effBonus * 0.45);
+    dmg = Math.round(dmg * 1.15 + (mut.effBonus || 0));
   }
   if (isStar) {
-    dmg = Math.round(dmg * 1.12);
+    dmg = Math.round(dmg * 1.10);
   }
-  return dmg;
+  return Math.max(6, dmg);
 }
 
 function craftWeapon(idA, idB, mutationId, opts) {
@@ -747,7 +755,7 @@ function craftWeapon(idA, idB, mutationId, opts) {
   const seed = hashString(key + (mutationId ? "@" + mutationId : ""));
   const mut = getMutation(mutationId);
   const costInfo = getWeaponCraftCost(idA, idB, mutationId);
-  const maxTier = Math.max(itemA.tier, itemB.tier);
+  const maxTier = Math.max(0, Math.min(20, Math.max(itemA.tier || 0, itemB.tier || 0)));
   const baseCraftCost = costInfo.feeA + costInfo.feeB + (costInfo.crossGap || 0);
   const star = STAR_RECIPES[key] || null;
   const egg = !star ? (EASTER_EGG_RECIPES[key] || null) : null;
@@ -774,6 +782,7 @@ function craftWeapon(idA, idB, mutationId, opts) {
   let overrideType = null;
   let precisionOverride = null;
   let speedOverride = null;
+  let defenseOverride = null;
 
   if (star) {
     isStar = true;
@@ -836,10 +845,11 @@ function craftWeapon(idA, idB, mutationId, opts) {
     overrideType = host.physicsType || "NEUTRAL";
     precisionOverride = Math.max(15, Math.min(100, (host.precision || 50) + (spec.precDelta || 0)));
     speedOverride = Math.max(15, Math.min(100, (host.speed || 50) + (spec.speedDelta || 0)));
+    defenseOverride = Math.max(10, Math.min(100, Math.round((host.defense || 50) + (spec.defDelta || 0))));
     popup = (booster.boostPrefix || "TURBO").toUpperCase() + "! " + (AUTO_POPUPS[effect] || "BONK!");
-    baseValue = baseCraftCost === 0
-      ? Math.round(10 + eff * 0.14 + silly * 0.08)
-      : Math.max(14, Math.round(baseCraftCost * 1.25 + boostTier * 14));
+    baseValue = costInfo.paidCraftCost === 0
+      ? 0
+      : Math.max(1, Math.floor(costInfo.paidCraftCost * 0.50));
     const bespokeBoostDesc = (typeof COMBO_DESCS !== "undefined" && COMBO_DESCS[key]) ? COMBO_DESCS[key] : null;
     desc = bespokeBoostDesc || buildBoosterDesc(booster, host, spec, seed);
   } else {
@@ -941,6 +951,18 @@ function craftWeapon(idA, idB, mutationId, opts) {
   const speed = speedOverride != null
     ? speedOverride
     : Math.max(15, Math.min(100, Math.round((sA + sB) / 2 + ((isStar || isEasterEgg) ? 3 : 0))));
+  const dA = typeof itemA.defense === "number" ? itemA.defense : 50;
+  const dB = typeof itemB.defense === "number" ? itemB.defense : 50;
+  const defense = defenseOverride != null
+    ? defenseOverride
+    : (isAntiSynergy
+        ? Math.max(10, Math.min(100, Math.round(0.45 * (dA + dB) - 8)))
+        : Math.max(10, Math.min(100, Math.round(0.60 * Math.max(dA, dB) + 0.40 * Math.min(dA, dB) + ((isStar || isEasterEgg) ? 4 : 0)))));
+  const resolvedPaidCost = (opts && typeof opts.paidCraftCost === "number" && opts.paidCraftCost >= 0)
+    ? Math.floor(opts.paidCraftCost)
+    : costInfo.paidCraftCost;
+  const isSellable = resolvedPaidCost > 0;
+  baseValue = isSellable ? Math.max(1, Math.floor(resolvedPaidCost * 0.50)) : 0;
 
   return {
     kind: "base",
@@ -962,6 +984,7 @@ function craftWeapon(idA, idB, mutationId, opts) {
     hostId: hostId,
     name: name,
     eff: eff,
+    defense: defense,
     silly: silly,
     effect: effect,
     baseEffect: baseEffect,
@@ -980,16 +1003,22 @@ function craftWeapon(idA, idB, mutationId, opts) {
     mutationMaxCharges: maxCharges,
     mutationDepleted: mutationDepleted,
     craftCost: costInfo.total,
+    boosterSunkCost: costInfo.boosterSunkCost,
+    paidCraftCost: resolvedPaidCost,
+    isSellable: isSellable,
     damage: damage
   };
 }
 
 function getWeaponFusionCost(wA, wB, mutationId) {
-  const mtA = (wA && wA.maxTier) || 1;
-  const mtB = (wB && wB.maxTier) || 1;
-  const maxTier = Math.max(1, Math.min(5, Math.max(mtA, mtB)));
+  const mtA = (wA && typeof wA.maxTier === "number") ? wA.maxTier : 1;
+  const mtB = (wB && typeof wB.maxTier === "number") ? wB.maxTier : 1;
+  const maxTier = Math.max(0, Math.min(20, Math.max(mtA, mtB)));
   const mut = getMutation(mutationId);
-  const baseFee = (FUSION_FEES[maxTier] || 20) + Math.round((((wA && wA.craftCost) || 0) + ((wB && wB.craftCost) || 0)) * 0.25);
+  const tierBaseFee = maxTier <= 0 ? 10 : Math.round(12 * Math.pow(1.24, maxTier - 1));
+  const pCostA = (wA && typeof wA.paidCraftCost === "number") ? wA.paidCraftCost : ((wA && wA.craftCost) || 0);
+  const pCostB = (wB && typeof wB.paidCraftCost === "number") ? wB.paidCraftCost : ((wB && wB.craftCost) || 0);
+  const baseFee = tierBaseFee + Math.round((pCostA + pCostB) * 0.18);
   const mutFee = mut ? mut.craftCost : 0;
   return { baseFee: baseFee, mutFee: mutFee, total: baseFee + mutFee };
 }
@@ -1011,14 +1040,16 @@ function serializeWeaponSpec(w) {
       parents: w.parents.slice(0, 2),
       mutationId: w.mutation ? w.mutation.id : null,
       mutationCharges: w.mutation ? (w.mutationCharges != null ? w.mutationCharges : 0) : 0,
-      veteranRank: w.veteranRank || 0
+      veteranRank: w.veteranRank || 0,
+      paidCraftCost: typeof w.paidCraftCost === "number" ? w.paidCraftCost : undefined
     };
   }
   return {
     kind: "base",
     items: Array.isArray(w.items) ? w.items.slice(0, 2) : [],
     mutationId: w.mutation ? w.mutation.id : null,
-    mutationCharges: w.mutation ? (w.mutationCharges != null ? w.mutationCharges : 0) : 0
+    mutationCharges: w.mutation ? (w.mutationCharges != null ? w.mutationCharges : 0) : 0,
+    paidCraftCost: typeof w.paidCraftCost === "number" ? w.paidCraftCost : undefined
   };
 }
 
@@ -1030,12 +1061,14 @@ function hydrateWeaponSpec(spec) {
     if (!pA || !pB) return null;
     return fuseWeapons(pA, pB, spec.mutationId || null, {
       mutationCharges: spec.mutationCharges,
-      veteranRankOverride: spec.veteranRank
+      veteranRankOverride: spec.veteranRank,
+      paidCraftCost: typeof spec.paidCraftCost === "number" ? spec.paidCraftCost : undefined
     });
   }
   if (Array.isArray(spec.items) && spec.items.length >= 2) {
     return craftWeapon(spec.items[0], spec.items[1], spec.mutationId || null, {
-      mutationCharges: spec.mutationCharges
+      mutationCharges: spec.mutationCharges,
+      paidCraftCost: typeof spec.paidCraftCost === "number" ? spec.paidCraftCost : undefined
     });
   }
   return null;
@@ -1048,7 +1081,7 @@ function fuseWeapons(wA, wB, mutationId, opts) {
 
   const mut = getMutation(mutationId);
   const costInfo = getWeaponFusionCost(wA, wB, mutationId);
-  const maxTier = Math.max(1, Math.min(5, Math.max(wA.maxTier || 1, wB.maxTier || 1)));
+  const maxTier = Math.max(0, Math.min(20, Math.max(wA.maxTier || 0, wB.maxTier || 0)));
 
   const cleanA = stripMutPrefix(wA.name, wA.mutation);
   const cleanB = stripMutPrefix(wB.name, wB.mutation);
@@ -1073,6 +1106,9 @@ function fuseWeapons(wA, wB, mutationId, opts) {
   const sA = typeof wA.speed === "number" ? wA.speed : 50;
   const sB = typeof wB.speed === "number" ? wB.speed : 50;
   const speed = Math.max(15, Math.min(100, Math.round((sA + sB) / 2 + 2)));
+  const dA = typeof wA.defense === "number" ? wA.defense : 50;
+  const dB = typeof wB.defense === "number" ? wB.defense : 50;
+  const defense = Math.max(10, Math.min(100, Math.round(0.62 * Math.max(dA, dB) + 0.38 * Math.min(dA, dB) + (gen >= 2 ? 6 : 4))));
 
   const veteranRank = (opts && typeof opts.veteranRankOverride === "number")
     ? opts.veteranRankOverride
@@ -1084,16 +1120,10 @@ function fuseWeapons(wA, wB, mutationId, opts) {
   else if (wA.secondaryType && wA.secondaryType !== primaryType) secondaryType = wA.secondaryType;
   else if (wB.secondaryType && wB.secondaryType !== primaryType) secondaryType = wB.secondaryType;
 
-  const traitSeen = {};
-  const traits = [];
-  [(wA.traits || []), (wB.traits || [])].forEach(arr => {
-    arr.forEach(tr => {
-      if (tr && !traitSeen[tr] && traits.length < 3) {
-        traitSeen[tr] = true;
-        traits.push(tr);
-      }
-    });
-  });
+  // Hard 0-1 trait cap: Slot 1 weapon wins ties
+  const traits = (Array.isArray(wA.traits) && wA.traits[0])
+    ? [wA.traits[0]]
+    : ((Array.isArray(wB.traits) && wB.traits[0]) ? [wB.traits[0]] : []);
 
   const flatItems = [];
   [(wA.items || []), (wB.items || [])].forEach(arr => {
@@ -1138,6 +1168,14 @@ function fuseWeapons(wA, wB, mutationId, opts) {
   const isStarAny = !!(wA.isStar || wB.isStar);
   const damage = Math.round(computeDamage(eff, maxTier, isStarAny, (mut && !mutationDepleted) ? mut : null, eff, false) * (gen >= 2 ? 1.18 : 1.08));
 
+  const pCostA = typeof wA.paidCraftCost === "number" ? wA.paidCraftCost : (wA.craftCost || 0);
+  const pCostB = typeof wB.paidCraftCost === "number" ? wB.paidCraftCost : (wB.craftCost || 0);
+  const resolvedPaidCost = (opts && typeof opts.paidCraftCost === "number" && opts.paidCraftCost >= 0)
+    ? Math.floor(opts.paidCraftCost)
+    : (pCostA + pCostB + costInfo.total);
+  const isSellable = resolvedPaidCost > 0;
+  baseValue = isSellable ? Math.max(1, Math.floor(resolvedPaidCost * 0.50)) : 0;
+
   return {
     kind: "fused",
     fusionDepth: gen,
@@ -1154,6 +1192,7 @@ function fuseWeapons(wA, wB, mutationId, opts) {
     boostSuperBonus: Math.max(wA.boostSuperBonus || 0, wB.boostSuperBonus || 0),
     name: baseName,
     eff: eff,
+    defense: defense,
     silly: silly,
     effect: effect,
     baseEffect: baseEffect,
@@ -1174,6 +1213,8 @@ function fuseWeapons(wA, wB, mutationId, opts) {
     mutationMaxCharges: maxCharges,
     mutationDepleted: mutationDepleted,
     craftCost: costInfo.total,
+    paidCraftCost: resolvedPaidCost,
+    isSellable: isSellable,
     damage: damage
   };
 }
@@ -1189,17 +1230,19 @@ const WEAPON_RARITIES = {
 
 function getWeaponRarity(weapon) {
   if (!weapon) return WEAPON_RARITIES.common;
-  const mt = Math.max(1, Math.min(5, weapon.maxTier || 1));
-  const tierScore = [0, 10, 28, 48, 70, 92][mt] || 10;
-  const statScore = Math.round((weapon.eff || 0) * 0.40 + (weapon.silly || 0) * 0.12);
-  const bonus = (weapon.isStar ? 10 : 0) + (weapon.mutation ? (8 + weapon.mutation.tier * 4) : 0);
+  const mt = Math.max(0, Math.min(20, typeof weapon.maxTier === "number" ? weapon.maxTier : 1));
+  const tierScore = Math.round((mt / 20) * 92);
+  const statScore = Math.round((weapon.eff || 0) * 0.36 + (weapon.defense || 45) * 0.10);
+  const mutBonus = weapon.mutation ? (8 + Math.round((weapon.mutation.tier || 0) * 0.8)) : 0;
+  const fusionBonus = weapon.fusionDepth >= 2 ? 12 : (weapon.fusionDepth === 1 ? 6 : 0);
+  const bonus = (weapon.isStar ? 10 : 0) + (weapon.isEasterEgg ? 12 : 0) + mutBonus + fusionBonus;
   const score = tierScore + statScore + bonus;
 
-  if (score >= 136 || (mt === 5 && weapon.isStar && (weapon.eff || 0) >= 82)) return WEAPON_RARITIES.mythic;
-  if (score >= 105) return WEAPON_RARITIES.legendary;
-  if (score >= 78)  return WEAPON_RARITIES.epic;
+  if (score >= 134 || (mt >= 18 && weapon.isStar && (weapon.eff || 0) >= 82)) return WEAPON_RARITIES.mythic;
+  if (score >= 104) return WEAPON_RARITIES.legendary;
+  if (score >= 76)  return WEAPON_RARITIES.epic;
   if (score >= 52)  return WEAPON_RARITIES.rare;
-  if (score >= 34)  return WEAPON_RARITIES.uncommon;
+  if (score >= 30)  return WEAPON_RARITIES.uncommon;
   return WEAPON_RARITIES.common;
 }
 

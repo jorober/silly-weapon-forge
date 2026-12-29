@@ -51,27 +51,31 @@ function Check-SpriteBlock($filePath, $objName, $expectedDim, $label) {
   return @{ Keys = $foundKeys; DimErrs = $dimErrs; CharErrs = $charErrs }
 }
 
-# 1. ITEMS
+# 1. ITEMS (v6: 6 free T0 + 20x5 Supplies + 2 Precision Tools + 3 Consumable Boosters = 111)
 $itemsText = [System.IO.File]::ReadAllText((Join-Path $src "items.js"), [System.Text.Encoding]::UTF8)
 $itemMatches = [regex]::Matches($itemsText, 'id:\s*"([a-z0-9_]+)"[^}]*?tier:\s*(\d+)[^}]*?cost:\s*(\d+)')
 $itemIds = @()
-$tierCounts = @{ 1=0; 2=0; 3=0; 4=0; 5=0 }
+$t0Count = 0
+$supplyCount = 0
+$toolCount = 0
 $starterCount = 0
 foreach ($m in $itemMatches) {
   $id = $m.Groups[1].Value
   $t = [int]$m.Groups[2].Value
   $cost = [int]$m.Groups[3].Value
   $itemIds += $id
-  if ($tierCounts.ContainsKey($t)) { $tierCounts[$t]++ }
+  if ($t -eq 0) { $t0Count++ }
   if ($cost -eq 0) { $starterCount++ }
 }
+$toolCount = [regex]::Matches($itemsText, 'isWorkshopTool:\s*true').Count
+$supplyCount = $itemIds.Count - $t0Count - $toolCount
+$defCount = [regex]::Matches($itemsText, 'defense:\s*(?:1[0-9]|[2-8][0-9]|9[0-5])\b').Count
 $uniqueIds = $itemIds | Sort-Object -Unique
-if ($uniqueIds.Count -ge 110 -and $itemIds.Count -eq $uniqueIds.Count) { Pass "ITEMS: $($uniqueIds.Count) unique items" } else { Fail "ITEMS: expected >= 110 unique with no dupes, got $($uniqueIds.Count) (total $($itemIds.Count))" }
-foreach ($t in 1..5) {
-  if ($tierCounts[$t] -ge 20) { Pass "Tier $t count: $($tierCounts[$t])" } else { Fail "Tier $t count: expected >= 20, got $($tierCounts[$t])" }
-}
-if ($starterCount -eq 8) { Pass "Starters with cost 0: 8" } else { Fail "Starters with cost 0: expected 8, got $starterCount" }
-if ($itemsText -match 'tier:\s*1,\s*name:\s*"Junk Drawer",\s*craftFee:\s*0') { Pass "Anti-softlock: Tier 1 craftFee is 0" } else { Fail "Tier 1 craftFee is NOT 0 or format unexpected" }
+if ($uniqueIds.Count -eq 111 -and $itemIds.Count -eq 111) { Pass "ITEMS: 111 unique items" } else { Fail "ITEMS: expected 111 unique with no dupes, got $($uniqueIds.Count) (total $($itemIds.Count))" }
+if ($t0Count -eq 6 -and $starterCount -eq 6) { Pass "T0 free starters: 6 (cost 0)" } else { Fail "T0 free starters: expected 6 with cost 0, got t0=$t0Count free=$starterCount" }
+if ($toolCount -eq 5 -and $supplyCount -eq 100) { Pass "Catalog split: 100 supplies (20x5) + 5 workshop tools + 6 T0 = 111" } else { Fail "Catalog split mismatch: supplies=$supplyCount tools=$toolCount t0=$t0Count" }
+if ($defCount -eq 111) { Pass "DEFENSE: all 111 items have defense in [10..95]" } else { Fail "DEFENSE: expected 111 items with defense 10..95, got $defCount" }
+if ($itemsText -match 'tier:\s*0,\s*name:\s*"Junk Drawer Basics",\s*craftFee:\s*0') { Pass "Anti-softlock: Tier 0 craftFee is 0" } else { Fail "Tier 0 craftFee is NOT 0 or format unexpected" }
 
 $v1Ids = @("bat","pen","cushion","nunchucks","hairbobble","rocks","ducttape","banana","chicken","toaster","glue","duster","pan","bubblegum","plunger","hotsauce","magnet","leafblower","discoball","firework")
 $missingV1 = $v1Ids | Where-Object { $uniqueIds -notcontains $_ }
@@ -345,34 +349,43 @@ if (Test-Path -LiteralPath $battlePath) {
   $battleText = [System.IO.File]::ReadAllText($battlePath, [System.Text.Encoding]::UTF8)
   $slotMatch = [regex]::Match($battleText, 'RACK_SLOT_COSTS\s*=\s*\[([^\]]+)\]')
   $slotCosts = if ($slotMatch.Success) { $slotMatch.Groups[1].Value.Split(",") | ForEach-Object { [int]$_.Trim() } } else { @() }
-  $slotAsc = ($slotCosts.Count -eq 5)
+  $slotAsc = ($slotCosts.Count -eq 9)
   for ($i = 1; $i -lt $slotCosts.Count; $i++) { if ($slotCosts[$i] -le $slotCosts[$i-1]) { $slotAsc = $false } }
-  if ($slotAsc -and ($battleText -match 'computeCritWindow') -and ($battleText -match 'isActive:') -and ($battleText -match 'TIER_GATE_BOSSES') -and ($battleText -match 'triggerMutation') -and ($battleText -match 'triggerQte')) {
-    Pass "BATTLE: ATB/QTE, finite mutations, gate bosses, precision crit window & ascending slot costs ($($slotCosts -join ' < '))"
+  $bossCount = [regex]::Matches($battleText, 'id:\s*"gate_t\d+"').Count
+  if ($slotAsc -and ($bossCount -eq 20) -and ($battleText -match 'computeCritWindow') -and ($battleText -match 'isActive:') -and ($battleText -match 'TIER_GATE_BOSSES') -and ($battleText -match 'triggerMutation') -and ($battleText -match 'triggerQte') -and ($battleText -match 'braceCharges|localBraceStock')) {
+    Pass "BATTLE: ATB/RaceTrack/QTE, 20 Gate Bosses, Brace Kit, & 9 ascending slot costs ($($slotCosts -join ' < '))"
   } else {
-    Fail "BATTLE issues - slotAsc: $slotAsc, slotCosts: $($slotCosts -join ',')"
+    Fail "BATTLE issues - slotAsc: $slotAsc, bossCount: $bossCount, slotCosts: $($slotCosts -join ',')"
   }
 } else {
   Fail "src/battle.js does not exist!"
 }
 
-# 6c. PERSONAS & HYBRID AVATAR RENDERER (Milestone 5D)
+# 6c. PERSONAS & HYBRID AVATAR RENDERER (20 v6 Personas)
 $personasPath = Join-Path $src "personas.js"
 $buildTextForP = [System.IO.File]::ReadAllText((Join-Path $root "build.ps1"), [System.Text.Encoding]::UTF8)
 if ((Test-Path -LiteralPath $personasPath) -and ($buildTextForP -match '"personas\.js"')) {
   $pText = [System.IO.File]::ReadAllText($personasPath, [System.Text.Encoding]::UTF8)
-  $reqPersonas = @("knight","clown","ninja","grandma","alien","collector","scientist","dj","pirate","principal","swimmer")
+  $reqPersonas = @("knight","clown","ninja","grandma","alien","collector","scientist","dj","pirate","principal","swimmer","coach","chef","hank","zeke","penny","goop","ronnie","butterscotch","wobble")
   $missingP = @($reqPersonas | Where-Object { $pText -notmatch ('\b' + $_ + ':\s*\{') })
   $hasBanter = ($pText -match 'preTaunts') -and ($pText -match 'hurtLines') -and ($pText -match 'winLines') -and ($pText -match 'loseLines') -and ($pText -match 'signatureCombos')
   $hasSwimmerSpeedo = ($pText -match '\["banana",\s*"hammock"\]')
   $hasAvatarApi = ($pText -match 'const\s+AvatarRenderer') -and ($pText -match 'drawBattleAvatar') -and ($pText -match 'renderReactionPortraitURL')
   if ($missingP.Count -eq 0 -and $hasBanter -and $hasSwimmerSpeedo -and $hasAvatarApi) {
-    Pass "PERSONAS & AVATARS: 11 rival personas (incl. Swimmer Speedo), banter buckets & AvatarRenderer ready"
+    Pass "PERSONAS & AVATARS: 20 rival personas (incl. 9 new v6 procedural portraits), banter buckets & AvatarRenderer ready"
   } else {
     Fail "PERSONAS issues - missing: $($missingP -join ','), banter: $hasBanter, swimmerSpeedo: $hasSwimmerSpeedo, avatarApi: $hasAvatarApi"
   }
 } else {
   Fail "src/personas.js missing or not listed in build.ps1!"
+}
+
+# 6d. v6 SCHEMA & SILLY UI RETIREMENT CHECK
+$tplCheck = [System.IO.File]::ReadAllText((Join-Path $src "template.html"), [System.Text.Encoding]::UTF8)
+if (($buildTextForP -match '\$schemaVersion\s*=\s*6') -and ($tplCheck -notmatch 'id="mSillyNum"') -and ($tplCheck -notmatch 'id="wiSilly"') -and ($tplCheck -match 'id="turnRaceCanvas"') -and ($tplCheck -match 'id="qteTakeHitBtn"') -and ($tplCheck -match 'id="bResUpsellStrip"') -and ($tplCheck -match 'id="traitPopover"')) {
+  Pass "v6 UI & SCHEMA: schemaVersion=6, SILLY retired from template.html, race track + Brace skip + upsell + popover wired"
+} else {
+  Fail "v6 UI & SCHEMA mismatch in build.ps1 / template.html"
 }
 
 # 7. DOM REFERENCE CHECK (template.html + ALL src/*.js)
@@ -406,10 +419,11 @@ if ((Test-Path -LiteralPath $verJsonPath) -and (Test-Path -LiteralPath $distSwPa
   $distSwText = [System.IO.File]::ReadAllText($distSwPath, [System.Text.Encoding]::UTF8)
   $distIndexText = [System.IO.File]::ReadAllText($distIndexPath, [System.Text.Encoding]::UTF8)
   $vStr = $verObj.version
-  if ($vStr -and ($distSwText -match [regex]::Escape("swf-shell-" + $vStr)) -and ($distIndexText -match [regex]::Escape($vStr)) -and ($distSwText -notmatch "__BUILD_VERSION__")) {
-    Pass "PWA UPDATE STAMP: version.json, dist/sw.js & dist/index.html match ($vStr)"
+  $aHash = $verObj.assetHash
+  if ($vStr -and $aHash -and ($distSwText -match [regex]::Escape("swf-shell-" + $vStr)) -and ($distSwText -match [regex]::Escape("swf-assets-" + $aHash)) -and ($distIndexText -match [regex]::Escape($vStr)) -and ($distSwText -notmatch "__BUILD_VERSION__") -and ($distSwText -notmatch "__ASSET_HASH__")) {
+    Pass "PWA UPDATE STAMP: version.json, dist/sw.js & dist/index.html match ($vStr, assets=$aHash)"
   } else {
-    Fail "PWA UPDATE STAMP mismatch! version.json=$vStr"
+    Fail "PWA UPDATE STAMP mismatch! version.json=$vStr assetHash=$aHash"
   }
 } else {
   Fail "Missing dist/version.json, dist/sw.js, or dist/index.html"
@@ -488,6 +502,51 @@ foreach ($f in $jsFiles) {
   }
 }
 Pass "Delimiter balance check ran across $($jsFiles.Count) JS modules"
+
+# 10. TRANSPARENCY & CUTOUT PIXEL AUDIT (tools/verify_transparency.mjs)
+$vtPath = Join-Path $root "tools\verify_transparency.mjs"
+$nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+if (-not (Test-Path -LiteralPath $vtPath)) {
+  Fail "TRANSPARENCY: tools/verify_transparency.mjs is missing"
+} elseif (-not $nodeCmd) {
+  Fail "TRANSPARENCY: node executable not found on PATH"
+} else {
+  $prevEap = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  $vtOut = & $nodeCmd.Source $vtPath 2>&1
+  $vtExit = $LASTEXITCODE
+  $ErrorActionPreference = $prevEap
+  foreach ($line in $vtOut) {
+    Write-Output ("  " + $line.ToString())
+  }
+  if ($vtExit -eq 0) {
+    Pass "TRANSPARENCY: tools/verify_transparency.mjs passed"
+  } else {
+    Fail "TRANSPARENCY: tools/verify_transparency.mjs exited with code $vtExit"
+  }
+}
+
+# 11. HEADLESS v6 COMBAT, SALVAGE & MIGRATION HARNESS (tools/sim_combat.mjs)
+$simPath = Join-Path $root "tools\sim_combat.mjs"
+if (-not (Test-Path -LiteralPath $simPath)) {
+  Fail "SIM_COMBAT: tools/sim_combat.mjs is missing"
+} elseif (-not $nodeCmd) {
+  Fail "SIM_COMBAT: node executable not found on PATH"
+} else {
+  $prevEap = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  $simOut = & $nodeCmd.Source $simPath 2>&1
+  $simExit = $LASTEXITCODE
+  $ErrorActionPreference = $prevEap
+  foreach ($line in $simOut) {
+    Write-Output ("  " + $line.ToString())
+  }
+  if ($simExit -eq 0) {
+    Pass "SIM_COMBAT: tools/sim_combat.mjs passed"
+  } else {
+    Fail "SIM_COMBAT: tools/sim_combat.mjs exited with code $simExit"
+  }
+}
 
 Write-Output ""
 if ($failures.Count -eq 0) {

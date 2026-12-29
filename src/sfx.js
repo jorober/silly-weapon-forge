@@ -74,6 +74,9 @@ const SFX = (() => {
   if (typeof document !== "undefined") {
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
+        if (typeof Music !== "undefined" && Music.onBackground) {
+          Music.onBackground();
+        }
         if (ctx && ctx.state === "running") {
           ctx.suspend().catch(() => {});
         }
@@ -84,6 +87,9 @@ const SFX = (() => {
   }
   if (typeof window !== "undefined") {
     window.addEventListener("pagehide", () => {
+      if (typeof Music !== "undefined" && Music.onBackground) {
+        Music.onBackground();
+      }
       if (ctx && ctx.state === "running") {
         ctx.suspend().catch(() => {});
       }
@@ -121,11 +127,11 @@ const SFX = (() => {
 
         if (typeof ctx.createDynamicsCompressor === "function") {
           masterLimiter = ctx.createDynamicsCompressor();
-          masterLimiter.threshold.value = -3;
-          masterLimiter.knee.value = 4;
-          masterLimiter.ratio.value = 12;
+          masterLimiter.threshold.value = -1.5;
+          masterLimiter.knee.value = 0;
+          masterLimiter.ratio.value = 20;
           masterLimiter.attack.value = 0.002;
-          masterLimiter.release.value = 0.08;
+          masterLimiter.release.value = 0.080;
           masterGain.connect(masterLimiter);
           masterLimiter.connect(ctx.destination);
         } else {
@@ -138,15 +144,15 @@ const SFX = (() => {
         sfxGain.connect(masterGain);
 
         sfxPreGain = ctx.createGain();
-        sfxPreGain.gain.value = 1.15;
+        sfxPreGain.gain.value = Math.pow(10, 1.0 / 20); // +1.0 dB
 
         if (typeof ctx.createDynamicsCompressor === "function") {
           sfxComp = ctx.createDynamicsCompressor();
           sfxComp.threshold.value = -14;
-          sfxComp.knee.value = 10;
+          sfxComp.knee.value = 6;
           sfxComp.ratio.value = 4;
-          sfxComp.attack.value = 0.003;
-          sfxComp.release.value = 0.11;
+          sfxComp.attack.value = 0.004;
+          sfxComp.release.value = 0.140;
           sfxPreGain.connect(sfxComp);
           sfxComp.connect(sfxGain);
         } else {
@@ -528,10 +534,47 @@ const SFX = (() => {
     tone("sawtooth", 145, 110, 0.09, 0.09, 0.065, "exp", { filterFreq: 1300 });
   }
 
+  let forgeWindupHandles = [];
+
+  function registerForgeHandle(src, gain) {
+    forgeWindupHandles.push({ src: src, gain: gain });
+    try {
+      src.onended = () => {
+        forgeWindupHandles = forgeWindupHandles.filter((h) => h.src !== src);
+        try { src.disconnect(); } catch (_) {}
+        try { gain.disconnect(); } catch (_) {}
+      };
+    } catch (_) {}
+  }
+
+  function stopForgeWindup() {
+    if (!ctx || forgeWindupHandles.length === 0) {
+      forgeWindupHandles = [];
+      return;
+    }
+    const now = ctx.currentTime;
+    const snap = forgeWindupHandles.slice();
+    forgeWindupHandles = [];
+    for (let i = 0; i < snap.length; i++) {
+      const h = snap[i];
+      try {
+        if (typeof h.gain.gain.cancelAndHoldAtTime === "function") {
+          h.gain.gain.cancelAndHoldAtTime(now);
+        } else {
+          h.gain.gain.cancelScheduledValues(now);
+          h.gain.gain.setValueAtTime(h.gain.gain.value, now);
+        }
+        h.gain.gain.linearRampToValueAtTime(0.0001, now + 0.04);
+        h.src.stop(now + 0.05);
+      } catch (_) {}
+    }
+  }
+
   function coinTick(progress01) {
     const p = Math.max(0, Math.min(1, progress01 == null ? 0 : progress01));
-    const rise = 1 + p * 0.34;
-    tone("sine", vary(1319 * rise, 0.02), vary(1568 * rise, 0.02), 0.032, 0.055, 0);
+    const rise = 1 + p * 0.42;
+    tone("sine", vary(1174.66 * rise, 0.015), vary(1479.98 * rise, 0.015), 0.042, 0.045, 0, "exp", { pan: (p - 0.5) * 0.24 });
+    fmBell(vary(1567.98 * rise, 0.015), 2.0, 0.9, 0.065, 0.032, 0.008, (p - 0.5) * 0.24);
   }
 
   function mutate() {
@@ -540,14 +583,71 @@ const SFX = (() => {
     tone("triangle", 196, 587, 0.22, 0.11, 0.01);
   }
 
-  function forgeWindup(isFuse) {
-    // Rising metallic furnace anticipation swell
-    tone("triangle", isFuse ? 180 : 150, isFuse ? 520 : 340, 0.28, 0.10, 0);
-    tone("sine", isFuse ? 260 : 220, isFuse ? 680 : 440, 0.26, 0.07, 0.03);
-    noise(0.28, 900, 1.4, "bandpass", 0.06, 0, isFuse ? 3800 : 2600);
+  function forgeWindup(isFuse, durationSec) {
+    stopForgeWindup();
+    const c = ensureContext();
+    if (!c) return;
+    const t0 = c.currentTime;
+    const dur = Math.max(0.45, durationSec || (isFuse ? 0.96 : 0.78));
+
+    const spawnTrackedTone = (type, f0, f1, d, vol, delay, opts) => {
+      const o = opts || {};
+      const st = t0 + (delay || 0);
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f0, st);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), st + d);
+      gain.gain.setValueAtTime(0.0001, st);
+      gain.gain.linearRampToValueAtTime(vol, st + Math.min(0.08, d * 0.18));
+      gain.gain.setValueAtTime(vol, st + Math.max(0.09, d * 0.84));
+      gain.gain.exponentialRampToValueAtTime(0.0001, st + d);
+      if (o.filterFreq && typeof c.createBiquadFilter === "function") {
+        const flt = c.createBiquadFilter();
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(o.filterFreq, st);
+        if (o.filterEnd) flt.frequency.exponentialRampToValueAtTime(o.filterEnd, st + d);
+        osc.connect(flt);
+        flt.connect(gain);
+      } else {
+        osc.connect(gain);
+      }
+      connectOut(c, gain, o.pan);
+      registerForgeHandle(osc, gain);
+      osc.start(st);
+      osc.stop(st + d + 0.02);
+    };
+
+    const spawnTrackedNoise = (d, f0, f1, vol, delay) => {
+      const st = t0 + (delay || 0);
+      const buf = getNoiseBuffer(c);
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const flt = c.createBiquadFilter();
+      flt.type = "bandpass";
+      flt.Q.value = 1.4;
+      flt.frequency.setValueAtTime(f0, st);
+      flt.frequency.exponentialRampToValueAtTime(f1, st + d);
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(0.0001, st);
+      gain.gain.linearRampToValueAtTime(vol, st + Math.min(0.09, d * 0.2));
+      gain.gain.exponentialRampToValueAtTime(0.0001, st + d);
+      src.connect(flt);
+      flt.connect(gain);
+      connectOut(c, gain, 0);
+      registerForgeHandle(src, gain);
+      const maxStart = Math.max(0.01, buf.duration - d - 0.05);
+      src.start(st, Math.random() * maxStart, d + 0.02);
+      src.stop(st + d + 0.025);
+    };
+
+    // Rising metallic furnace anticipation swell paced to 2150ms / 2750ms forge ceremony
+    spawnTrackedTone("triangle", isFuse ? 165 : 145, isFuse ? 540 : 370, dur, 0.095, 0);
+    spawnTrackedTone("sine", isFuse ? 245 : 210, isFuse ? 720 : 490, dur * 0.94, 0.068, 0.04);
+    spawnTrackedNoise(dur * 0.95, 760, isFuse ? 3800 : 2700, 0.055, 0.02);
     if (isFuse) {
-      tone("sawtooth", 196, 784, 0.32, 0.08, 0.02, "exp", { filterFreq: 700, filterEnd: 3200, pan: -0.18 });
-      tone("sawtooth", 784, 392, 0.28, 0.06, 0.06, "exp", { filterFreq: 2600, filterEnd: 1100, pan: 0.18 });
+      spawnTrackedTone("sawtooth", 196, 784, dur * 0.92, 0.072, 0.04, { filterFreq: 680, filterEnd: 3200, pan: -0.18 });
+      spawnTrackedTone("sawtooth", 680, 392, dur * 0.80, 0.054, 0.12, { filterFreq: 2600, filterEnd: 1100, pan: 0.18 });
     }
   }
 
@@ -1157,7 +1257,7 @@ const SFX = (() => {
   }
 
   function victoryFanfare(isUnderdog) {
-    duckMusic(-6, 540, 460, 12);
+    duckMusic(-3, 380, 320, 12);
     const notes = isUnderdog
       ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0]
       : [523.25, 659.25, 783.99, 1046.5];
@@ -1419,6 +1519,7 @@ const SFX = (() => {
     vibrate,
     mutate,
     forgeWindup,
+    stopForgeWindup,
     forge,
     fusionReveal,
     star,

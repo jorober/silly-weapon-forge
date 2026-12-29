@@ -1853,25 +1853,23 @@ const FusionRenderer = (function () {
       else { glowA = "#464d63"; glowB = "#a86432"; }
     }
 
-    // Smooth dark-slate pedestal matching the Forge hero preview (no checkerboard)
+    // Transparent canvas with only a soft translucent radial rarity aura fading cleanly to alpha 0 before edges
     const cx = dim / 2;
     const cy = dim / 2;
-    const baseGrad = ctx.createRadialGradient(cx, cy, dim * 0.08, cx, cy, dim * 0.72);
-    baseGrad.addColorStop(0, "#272c42");
-    baseGrad.addColorStop(0.55, "#1a1d2b");
-    baseGrad.addColorStop(1, "#131622");
-    ctx.fillStyle = baseGrad;
-    ctx.fillRect(0, 0, dim, dim);
+    ctx.clearRect(0, 0, dim, dim);
 
-    // Subtle soft rarity / mutation halo glow
+    // Subtle soft rarity / mutation halo glow (fades cleanly to rgba(0, 0, 0, 0) before canvas edges)
     ctx.save();
     ctx.globalAlpha = (weapon.mutation && weapon.mutation.id) ? 0.28 : (weapon.isStar ? 0.22 : 0.16);
-    const glowGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, dim * 0.48);
+    const glowRadius = dim * 0.44;
+    const glowGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, glowRadius);
     glowGrad.addColorStop(0, glowB);
     glowGrad.addColorStop(0.55, glowA);
-    glowGrad.addColorStop(1, "rgba(19, 22, 34, 0)");
+    glowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = glowGrad;
-    ctx.fillRect(0, 0, dim, dim);
+    ctx.beginPath();
+    ctx.arc(cx, cy, glowRadius, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
     ctx.globalAlpha = 1;
 

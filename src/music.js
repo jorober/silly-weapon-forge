@@ -1,8 +1,8 @@
 /* ============================================================================
-   SILLY WEAPON FORGE v3 - ADAPTIVE WEB AUDIO SOUNDTRACK ENGINE
-   Two-gear late-90s console soundtrack (Forge chill <-> Arena bass-funk).
-   Shares the single AudioContext owned by SFX so iOS Safari unlocks cleanly.
-   Smooth dipped perceptual crossfades, ambient dwell debounce, and live rescue.
+   SILLY WEAPON FORGE v6 - ADAPTIVE WEB AUDIO SOUNDTRACK ENGINE
+   Unified 3-state playlist (ambient / battle / victory), Fisher-Yates bag,
+   128-sample equal-power & warm S-curve mixing, 250ms audio-clock scheduler,
+   boot pre-fetch + autoplay probe, and zero-pop Web Audio clock teardown.
    ============================================================================ */
 
 const Music = (() => {
@@ -10,9 +10,8 @@ const Music = (() => {
   const VOL_KEY = "silly_weapon_forge_music_vol";
   const AUDIO_BASE = "assets/audio/";
   const MANIFEST = {
-    forge: ["forge_01", "forge_02", "forge_03"],
-    shop: ["shop_01"],
-    arena: ["arena_01"],
+    ambient: ["forge_01", "forge_02", "forge_03", "shop_01"],
+    battle: ["arena_01"],
     victory: ["victory_01"],
     stingers: {
       battle: "stinger_battle",
@@ -21,13 +20,24 @@ const Music = (() => {
     }
   };
 
-  const AMBIENT_DEBOUNCE_MS = 320;
-  const FADE_CURVE_STEPS = 16;
-  const FADE_EXPONENT = 2.2;
-  const FORGE_FADE_OUT_SEC = 3.2;
-  const FORGE_STAGGER_SEC = 1.2;
-  const FORGE_FADE_IN_SEC = 2.6;
-  const FORGE_PREFETCH_LEAD_SEC = 12.0;
+  const CURVE_SAMPLES = 128;
+  const UNIT_EQ_IN = new Float32Array(CURVE_SAMPLES);
+  const UNIT_EQ_OUT = new Float32Array(CURVE_SAMPLES);
+  const UNIT_WARM_IN = new Float32Array(CURVE_SAMPLES);
+  const UNIT_WARM_OUT = new Float32Array(CURVE_SAMPLES);
+  for (let i = 0; i < CURVE_SAMPLES; i++) {
+    const u = i / (CURVE_SAMPLES - 1);
+    UNIT_EQ_IN[i] = Math.sin(u * Math.PI * 0.5);
+    UNIT_EQ_OUT[i] = Math.cos(u * Math.PI * 0.5);
+    UNIT_WARM_IN[i] = Math.pow(u, 1.25);
+    UNIT_WARM_OUT[i] = Math.pow(1 - u, 1.25);
+  }
+
+  const SCHEDULER_INTERVAL_MS = 250;
+  const PREDECODE_LEAD_SEC = 12.0;
+  const AMBIENT_CROSSFADE_SEC = 3.6;
+  const MAX_CROSSFADE_LEAD_SEC = 3.75;
+  const RESUME_MIN_REMAINING_SEC = 8.0;
 
   let muted = false;
   let volume = 0.72;
@@ -49,32 +59,44 @@ const Music = (() => {
   }
 
   let ctx = null;
-  let musicVolGain = null;
   let musicDuckGain = null;
-  let volEnv = { startVal: 0.72 * 0.72, endVal: 0.72 * 0.72, startTime: 0, endTime: 0 };
-  let duckEnv = { startVal: 1.0, endVal: 1.0, startTime: 0, endTime: 0 };
+  let musicTrimGain = null;
+  let musicVolGain = null;
+  let stingerBusGain = null;
 
   let unlocked = false;
-  let desiredState = "forge";
-  let activeTrack = null; // { id, state, src, gain, startedAt, startOffset, duration, loop, env, stopTimer }
+  let autoplayBlocked = false;
+  let lastAutoplayUnlockAt = 0;
+  let unlockListenersAttached = false;
+  let autoplayListener = null;
+
+  let desiredState = "ambient";
+  let activeTrack = null; // { id, state, src, gain, startedAt, startOffset, duration, endCtxTime, loop, env, stopping, nextId, crossfadeScheduled }
+  let pendingTrackLoad = null; // { state, trackId, seq, promise }
   const liveTracks = [];
-  let forgeTrackIndex = 0;
-  let forgeResumeOffset = 0;
-  let forgeResumeTrackId = MANIFEST.forge[0] || null;
-  let shopResumeOffset = 0;
+  const activeVoices = new Set();
+
+  const bags = { ambient: [], battle: [], victory: [] };
+  const lastPlayedTrack = { ambient: null, battle: null, victory: null };
+  let bootAmbientTrackId = null;
+  let ambientResume = null; // { trackId, offset, duration }
+
   let transitionSeq = 0;
+  let transitionCount = 0;
   let initialized = false;
   let prefetchedSecondary = false;
-  let playlistTimer = null;
-  let prefetchTimer = null;
-  let stateDebounceTimer = null;
-  let duckTimer = null;
-  let duckToken = 0;
+  let schedulerTimer = null;
+  let duckHoldUntilCtx = 0;
   let duckCurrentTarget = 1.0;
-  let duckUntilMs = 0;
 
+  const rawCache = new Map();
+  const rawInFlight = new Map();
   const bufferCache = new Map();
-  const inFlight = new Map();
+  const decodeInFlight = new Map();
+
+  function dbToGain(db) {
+    return Math.pow(10, db / 20);
+  }
 
   function isFileProtocol() {
     try {
@@ -84,63 +106,91 @@ const Music = (() => {
     }
   }
 
-  function isAmbientState(s) {
-    return s === "forge" || s === "shop";
+  function normalizeState(s) {
+    if (s === "arena" || s === "battle") return "battle";
+    if (s === "victory") return "victory";
+    return "ambient"; // maps "forge", "shop", "ambient", or default
   }
 
   function targetVolLinear() {
     return (muted || volume <= 0) ? 0 : (volume * volume);
   }
 
-  function evalLinearEnv(env, now) {
-    if (!env) return 1.0;
-    if (now <= env.startTime) return env.startVal;
-    if (now >= env.endTime) return env.endVal;
-    const u = (now - env.startTime) / Math.max(0.0001, env.endTime - env.startTime);
-    return env.startVal + (env.endVal - env.startVal) * u;
-  }
-
-  function getTrackGainAt(env, now) {
-    if (!env) return 1.0;
-    if (now <= env.startTime) return env.startVal;
-    if (now >= env.endTime) return env.endVal;
-    const u = (now - env.startTime) / Math.max(0.0001, env.endTime - env.startTime);
-    const exp = env.exp || FADE_EXPONENT;
-    if (env.endVal >= env.startVal) {
-      return env.startVal + (env.endVal - env.startVal) * Math.pow(u, exp);
+  function notifyAutoplayChange() {
+    if (typeof autoplayListener === "function") {
+      try { autoplayListener(autoplayBlocked); } catch (_) {}
     }
-    return env.endVal + (env.startVal - env.endVal) * Math.pow(1 - u, exp);
   }
 
-  function schedulePerceptualFade(gainParam, env, now, targetVal, durationSec, delaySec) {
-    if (!gainParam || !env) return;
-    const cur = Math.max(0.0001, Math.min(1.0, getTrackGainAt(env, now)));
-    const target = Math.max(0.0001, Math.min(1.0, targetVal));
+  function safeCancelAndHold(param, time) {
+    if (!param) return;
+    try {
+      if (typeof param.cancelAndHoldAtTime === "function") {
+        param.cancelAndHoldAtTime(time);
+      } else {
+        param.cancelScheduledValues(time);
+        param.setValueAtTime(param.value, time);
+      }
+    } catch (_) {
+      try {
+        param.cancelScheduledValues(time);
+        param.setValueAtTime(param.value, time);
+      } catch (__) {}
+    }
+  }
+
+  function evalTrackGain(env, t) {
+    if (!env) return 1.0;
+    if (t <= env.startTime) return env.startVal;
+    if (t >= env.endTime) return env.endVal;
+    const u = (t - env.startTime) / Math.max(0.0001, env.endTime - env.startTime);
+    if (env.mode === "warm") {
+      return env.endVal >= env.startVal
+        ? env.startVal + (env.endVal - env.startVal) * Math.pow(u, 1.25)
+        : env.endVal + (env.startVal - env.endVal) * Math.pow(1 - u, 1.25);
+    }
+    // Equal-power sin/cos shape
+    return env.endVal >= env.startVal
+      ? env.startVal + (env.endVal - env.startVal) * Math.sin(u * Math.PI * 0.5)
+      : env.endVal + (env.startVal - env.endVal) * Math.cos(u * Math.PI * 0.5);
+  }
+
+  function buildScaledCurve(startVal, endVal, mode) {
+    const arr = new Float32Array(CURVE_SAMPLES);
+    const rising = endVal >= startVal;
+    const unit = mode === "warm"
+      ? (rising ? UNIT_WARM_IN : UNIT_WARM_OUT)
+      : (rising ? UNIT_EQ_IN : UNIT_EQ_OUT);
+    for (let i = 0; i < CURVE_SAMPLES; i++) {
+      const v = rising
+        ? startVal + (endVal - startVal) * unit[i]
+        : endVal + (startVal - endVal) * unit[i];
+      arr[i] = Math.max(0, Math.min(1, v));
+    }
+    return arr;
+  }
+
+  function scheduleCurveFade(gainParam, env, now, startAt, targetVal, durationSec, mode) {
+    if (!gainParam || !env) return now;
+    const tStart = Math.max(now + 0.001, startAt || now);
+    const cur = Math.max(0, Math.min(1, evalTrackGain(env, now)));
+    const target = Math.max(0, Math.min(1, targetVal));
     const d = Math.max(0.02, durationSec || 0.5);
-    const delay = Math.max(0, delaySec || 0);
-    const t0 = now + delay;
-    const t1 = t0 + d;
-    const exp = FADE_EXPONENT;
-    const rising = target >= cur;
+    const m = mode === "warm" ? "warm" : "equal";
+    const curve = buildScaledCurve(cur, target, m);
 
     try {
-      gainParam.cancelScheduledValues(now);
+      safeCancelAndHold(gainParam, now);
       gainParam.setValueAtTime(cur, now);
-      if (delay > 0) {
-        gainParam.setValueAtTime(cur, t0);
+      if (tStart > now + 0.002) {
+        gainParam.setValueAtTime(cur, tStart);
       }
-      for (let s = 1; s <= FADE_CURVE_STEPS; s++) {
-        const u = s / FADE_CURVE_STEPS;
-        const val = rising
-          ? (cur + (target - cur) * Math.pow(u, exp))
-          : (target + (cur - target) * Math.pow(1 - u, exp));
-        gainParam.linearRampToValueAtTime(Math.max(0.0001, Math.min(1.0, val)), t0 + u * d);
-      }
+      gainParam.setValueCurveAtTime(curve, tStart, d);
     } catch (_) {
       try {
         gainParam.cancelScheduledValues(now);
         gainParam.setValueAtTime(cur, now);
-        gainParam.linearRampToValueAtTime(target, t1);
+        gainParam.linearRampToValueAtTime(target, tStart + d);
       } catch (__) {
         gainParam.value = target;
       }
@@ -148,28 +198,39 @@ const Music = (() => {
 
     env.startVal = cur;
     env.endVal = target;
-    env.startTime = t0;
-    env.endTime = t1;
-    env.exp = exp;
+    env.startTime = tStart;
+    env.endTime = tStart + d;
+    env.mode = m;
+    return tStart + d;
   }
 
   function ensureGraph() {
     if (typeof SFX === "undefined" || !SFX.getContext) return null;
     const c = SFX.getContext();
     if (!c) return null;
-    if (ctx !== c || !musicVolGain || !musicDuckGain) {
+    if (ctx !== c || !musicVolGain || !musicTrimGain || !musicDuckGain || !stingerBusGain) {
       ctx = c;
-      const vLin = targetVolLinear();
-      musicVolGain = ctx.createGain();
-      musicVolGain.gain.value = vLin;
-      volEnv = { startVal: vLin, endVal: vLin, startTime: ctx.currentTime, endTime: ctx.currentTime };
       const master = SFX.getMasterBus ? SFX.getMasterBus() : ctx.destination;
-      musicVolGain.connect(master || ctx.destination);
+      const dest = master || ctx.destination;
+
+      musicVolGain = ctx.createGain();
+      musicVolGain.gain.value = targetVolLinear();
+      musicVolGain.connect(dest);
+
+      musicTrimGain = ctx.createGain();
+      musicTrimGain.gain.value = dbToGain(-2.0); // -2.0 dB music trim
+      musicTrimGain.connect(musicVolGain);
 
       musicDuckGain = ctx.createGain();
       musicDuckGain.gain.value = 1.0;
-      duckEnv = { startVal: 1.0, endVal: 1.0, startTime: ctx.currentTime, endTime: ctx.currentTime };
-      musicDuckGain.connect(musicVolGain);
+      musicDuckGain.connect(musicTrimGain);
+
+      stingerBusGain = ctx.createGain();
+      stingerBusGain.gain.value = dbToGain(-1.5); // -1.5 dB stinger bus (bypasses musicDuckGain)
+      stingerBusGain.connect(dest);
+
+      duckHoldUntilCtx = 0;
+      duckCurrentTarget = 1.0;
     }
     return ctx;
   }
@@ -177,60 +238,82 @@ const Music = (() => {
   function applyMusicVolume(fadeSec) {
     if (!ctx || !musicVolGain) return;
     const now = ctx.currentTime;
-    const cur = Math.max(0, Math.min(1, evalLinearEnv(volEnv, now)));
     const g = targetVolLinear();
-    const d = Math.max(0.02, fadeSec || 0.08);
+    const tau = Math.max(0.015, (fadeSec || 0.08) / 3);
     try {
-      musicVolGain.gain.cancelScheduledValues(now);
-      musicVolGain.gain.setValueAtTime(cur, now);
-      musicVolGain.gain.linearRampToValueAtTime(g, now + d);
+      safeCancelAndHold(musicVolGain.gain, now);
+      musicVolGain.gain.setTargetAtTime(g, now, tau);
     } catch (_) {
       musicVolGain.gain.value = g;
     }
-    volEnv.startVal = cur;
-    volEnv.endVal = g;
-    volEnv.startTime = now;
-    volEnv.endTime = now + d;
   }
 
-  function clearPlaylistTimers() {
-    if (playlistTimer) {
-      clearTimeout(playlistTimer);
-      playlistTimer = null;
+  function refillBag(stateKey) {
+    const pool = (MANIFEST[stateKey] || MANIFEST.ambient).slice();
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = pool[i];
+      pool[i] = pool[j];
+      pool[j] = tmp;
     }
-    if (prefetchTimer) {
-      clearTimeout(prefetchTimer);
-      prefetchTimer = null;
+    if (pool.length > 1 && pool[0] === lastPlayedTrack[stateKey]) {
+      const swapIdx = 1 + Math.floor(Math.random() * (pool.length - 1));
+      const tmp = pool[0];
+      pool[0] = pool[swapIdx];
+      pool[swapIdx] = tmp;
     }
+    bags[stateKey] = pool;
   }
 
-  function clearDebounceTimer() {
-    if (stateDebounceTimer) {
-      clearTimeout(stateDebounceTimer);
-      stateDebounceTimer = null;
+  function drawNextFromBag(stateKey) {
+    const key = normalizeState(stateKey);
+    if (!bags[key] || bags[key].length === 0) {
+      refillBag(key);
     }
+    const id = bags[key].shift();
+    lastPlayedTrack[key] = id;
+    return id;
+  }
+
+  function prefetchRaw(trackId) {
+    if (!trackId || isFileProtocol()) return Promise.resolve(null);
+    if (bufferCache.has(trackId)) return Promise.resolve(null);
+    if (rawCache.has(trackId)) return Promise.resolve(rawCache.get(trackId));
+    if (rawInFlight.has(trackId)) return rawInFlight.get(trackId);
+
+    const url = AUDIO_BASE + trackId + ext;
+    const p = fetch(url)
+      .then((res) => (res && res.ok ? res.arrayBuffer() : null))
+      .then((arr) => {
+        rawInFlight.delete(trackId);
+        if (arr) rawCache.set(trackId, arr);
+        return arr || null;
+      })
+      .catch(() => {
+        rawInFlight.delete(trackId);
+        return null;
+      });
+    rawInFlight.set(trackId, p);
+    return p;
   }
 
   function loadBuffer(trackId) {
     if (!trackId || isFileProtocol()) return Promise.resolve(null);
     if (bufferCache.has(trackId)) return Promise.resolve(bufferCache.get(trackId));
-    if (inFlight.has(trackId)) return inFlight.get(trackId);
+    if (decodeInFlight.has(trackId)) return decodeInFlight.get(trackId);
 
     const c = ensureGraph();
     if (!c) return Promise.resolve(null);
 
-    const url = AUDIO_BASE + trackId + ext;
-    const p = fetch(url)
-      .then((res) => {
-        if (!res || !res.ok) return null;
-        return res.arrayBuffer();
-      })
+    const p = prefetchRaw(trackId)
       .then((arr) => {
         if (!arr) return null;
+        // Slice buffer so cached bytes remain reusable if decode detaches ArrayBuffer
+        const copy = arr.slice(0);
         return new Promise((resolve) => {
           try {
             const ret = c.decodeAudioData(
-              arr,
+              copy,
               (buf) => resolve(buf),
               () => resolve(null)
             );
@@ -243,101 +326,72 @@ const Music = (() => {
         });
       })
       .then((buf) => {
-        inFlight.delete(trackId);
-        if (buf) bufferCache.set(trackId, buf);
+        decodeInFlight.delete(trackId);
+        if (buf) {
+          bufferCache.set(trackId, buf);
+          rawCache.delete(trackId);
+        }
         return buf || null;
       })
       .catch(() => {
-        inFlight.delete(trackId);
+        decodeInFlight.delete(trackId);
         return null;
       });
 
-    inFlight.set(trackId, p);
+    decodeInFlight.set(trackId, p);
     return p;
   }
 
-  function saveTrackClockIfActive(track) {
-    if (!track || !ctx || !(track.duration > 0)) return;
-    const elapsed = Math.max(0, ctx.currentTime - track.startedAt);
-    const pos = (track.startOffset + elapsed) % track.duration;
-    if (track.state === "forge") {
-      forgeResumeOffset = pos;
-      forgeResumeTrackId = track.id;
-    } else if (track.state === "shop") {
-      shopResumeOffset = pos;
-    }
+  function saveAmbientClockIfActive(track) {
+    const tr = track || activeTrack;
+    if (!tr || !ctx || !(tr.duration > 0) || tr.state !== "ambient") return;
+    const elapsed = Math.max(0, ctx.currentTime - tr.startedAt);
+    const pos = Math.min(tr.duration, tr.startOffset + elapsed);
+    ambientResume = {
+      trackId: tr.id,
+      offset: pos,
+      duration: tr.duration
+    };
   }
 
-  function saveForgeClockIfActive() {
-    saveTrackClockIfActive(activeTrack);
-  }
-
-  function disposeTrack(track) {
-    if (!track) return;
-    if (track.stopTimer) {
-      clearTimeout(track.stopTimer);
-      track.stopTimer = null;
-    }
+  function removeLiveTrack(track) {
     const idx = liveTracks.indexOf(track);
     if (idx !== -1) liveTracks.splice(idx, 1);
-    try { track.src.stop(); } catch (_) {}
-    try { track.src.disconnect(); } catch (_) {}
-    try { track.gain.disconnect(); } catch (_) {}
+    activeVoices.delete(track);
     if (activeTrack === track) activeTrack = null;
   }
 
-  function fadeOutTrack(track, fadeSec) {
-    if (!track || !ctx) return;
-    if (track.stopTimer) {
-      clearTimeout(track.stopTimer);
-      track.stopTimer = null;
+  function fadeOutTrack(track, fadeSec, mode) {
+    if (!track || !ctx || track.stopping) return;
+    track.stopping = true;
+    const d = Math.max(0.04, fadeSec || 0.8);
+    const now = ctx.currentTime;
+    const fadeEnd = scheduleCurveFade(track.gain.gain, track.env, now, now, 0.0, d, mode || "equal");
+    try {
+      track.src.stop(fadeEnd + 0.04);
+    } catch (_) {
+      removeLiveTrack(track);
+      try { track.src.disconnect(); } catch (__) {}
+      try { track.gain.disconnect(); } catch (__) {}
     }
-    const d = Math.max(0.05, fadeSec || 0.8);
-    schedulePerceptualFade(track.gain.gain, track.env, ctx.currentTime, 0.0001, d, 0);
-    track.stopTimer = setTimeout(() => {
-      disposeTrack(track);
-    }, Math.ceil((d + 0.18) * 1000));
   }
 
-  function pickNextForgeIndex() {
-    const list = MANIFEST.forge;
-    if (list.length <= 1) return 0;
-    return (forgeTrackIndex + 1) % list.length;
+  function fadeOutOtherTracks(keepTrack, fadeOutSec, mode) {
+    const snapshot = liveTracks.slice();
+    for (let i = 0; i < snapshot.length; i++) {
+      const t = snapshot[i];
+      if (t && t !== keepTrack) {
+        fadeOutTrack(t, fadeOutSec, mode);
+      }
+    }
   }
 
-  function scheduleForgePlaylistTimers(track) {
-    clearPlaylistTimers();
-    if (!track || track.state !== "forge" || MANIFEST.forge.length <= 1) return;
-    const now = ctx ? ctx.currentTime : 0;
-    const leadWait = Math.max(0, track.startedAt - now);
-    const elapsed = Math.max(0, now - track.startedAt);
-    const pos = track.duration > 0 ? ((track.startOffset + elapsed) % track.duration) : 0;
-    const remaining = Math.max(0, track.duration - pos) + leadWait;
-    const nextIdx = pickNextForgeIndex();
-    const nextId = MANIFEST.forge[nextIdx];
-
-    const prefetchMs = Math.max(100, (remaining - FORGE_PREFETCH_LEAD_SEC) * 1000);
-    prefetchTimer = setTimeout(() => {
-      if (activeTrack === track && desiredState === "forge") {
-        loadBuffer(nextId);
-      }
-    }, prefetchMs);
-
-    const crossfadeMs = Math.max(200, (remaining - FORGE_FADE_OUT_SEC) * 1000);
-    playlistTimer = setTimeout(() => {
-      if (activeTrack === track && desiredState === "forge" && !muted && volume > 0) {
-        forgeTrackIndex = nextIdx;
-        forgeResumeOffset = 0;
-        forgeResumeTrackId = nextId;
-        crossfadeToTrack(nextId, "forge", {
-          fadeOutSec: FORGE_FADE_OUT_SEC,
-          fadeInSec: FORGE_FADE_IN_SEC,
-          staggerSec: FORGE_STAGGER_SEC,
-          startOffset: 0,
-          isPlaylistAdvance: true
-        });
-      }
-    }, crossfadeMs);
+  function findLiveTrack(trackId, targetState) {
+    for (let i = liveTracks.length - 1; i >= 0; i--) {
+      const t = liveTracks[i];
+      if (t && !t.stopping && t.id === trackId && t.state === targetState) return t;
+    }
+    return null;
   }
 
   function prefetchSecondaryAssets() {
@@ -345,31 +399,12 @@ const Music = (() => {
     prefetchedSecondary = true;
     setTimeout(() => {
       if (!unlocked || muted || volume <= 0) return;
-      if (MANIFEST.shop && MANIFEST.shop[0]) loadBuffer(MANIFEST.shop[0]);
-      if (MANIFEST.arena[0]) loadBuffer(MANIFEST.arena[0]);
-      if (MANIFEST.victory && MANIFEST.victory[0]) loadBuffer(MANIFEST.victory[0]);
+      if (MANIFEST.battle[0]) loadBuffer(MANIFEST.battle[0]);
+      if (MANIFEST.victory[0]) loadBuffer(MANIFEST.victory[0]);
       Object.keys(MANIFEST.stingers).forEach((k) => {
         if (MANIFEST.stingers[k]) loadBuffer(MANIFEST.stingers[k]);
       });
     }, 300);
-  }
-
-  function findLiveTrack(trackId, targetState) {
-    for (let i = liveTracks.length - 1; i >= 0; i--) {
-      const t = liveTracks[i];
-      if (t && t.id === trackId && t.state === targetState) return t;
-    }
-    return null;
-  }
-
-  function fadeOutOtherTracks(keepTrack, fadeOutSec) {
-    const snapshot = liveTracks.slice();
-    for (let i = 0; i < snapshot.length; i++) {
-      const t = snapshot[i];
-      if (t && t !== keepTrack) {
-        fadeOutTrack(t, fadeOutSec);
-      }
-    }
   }
 
   function crossfadeToTrack(trackId, targetState, opts) {
@@ -381,74 +416,66 @@ const Music = (() => {
     }
 
     const o = opts || {};
-    const fadeOutSec = o.fadeOutSec != null ? o.fadeOutSec : 1.4;
-    const fadeInSec = o.fadeInSec != null ? o.fadeInSec : 1.4;
-    const staggerSec = o.staggerSec != null ? o.staggerSec : 0.3;
+    const fadeOutSec = o.fadeOutSec != null ? o.fadeOutSec : 1.2;
+    const fadeInSec = o.fadeInSec != null ? o.fadeInSec : 1.2;
+    const staggerSec = o.staggerSec != null ? o.staggerSec : 0;
     const startOffset = o.startOffset || 0;
+    const curveMode = o.curveMode || "equal";
+    const blendStartTime = o.blendStartTime || null;
     const isPlaylistAdvance = !!o.isPlaylistAdvance;
 
     const seq = ++transitionSeq;
 
-    // Mid-fade rescue: if the exact track is already live (e.g. fading out after a rapid flip),
-    // smoothly fade it back up instead of spawning a duplicate node!
+    if (!isPlaylistAdvance && pendingTrackLoad && pendingTrackLoad.state === targetState && pendingTrackLoad.trackId === trackId) {
+      return pendingTrackLoad.promise;
+    }
+
     const existing = findLiveTrack(trackId, targetState);
-    if (existing) {
-      if (activeTrack && activeTrack !== existing && !isPlaylistAdvance) {
-        saveTrackClockIfActive(activeTrack);
-      }
-      clearPlaylistTimers();
-      if (existing.stopTimer) {
-        clearTimeout(existing.stopTimer);
-        existing.stopTimer = null;
+    if (existing && !isPlaylistAdvance) {
+      if (activeTrack && activeTrack !== existing) {
+        saveAmbientClockIfActive(activeTrack);
       }
       activeTrack = existing;
-      schedulePerceptualFade(existing.gain.gain, existing.env, c.currentTime, 1.0, fadeInSec, 0);
-      fadeOutOtherTracks(existing, fadeOutSec);
-      if (targetState === "forge") {
-        scheduleForgePlaylistTimers(existing);
-      }
+      scheduleCurveFade(existing.gain.gain, existing.env, c.currentTime, c.currentTime, 1.0, fadeInSec, curveMode);
+      fadeOutOtherTracks(existing, fadeOutSec, curveMode);
       prefetchSecondaryAssets();
       return Promise.resolve(true);
     }
 
-    return loadBuffer(trackId).then((buf) => {
+    const loadPromise = loadBuffer(trackId).then((buf) => {
+      if (pendingTrackLoad && pendingTrackLoad.seq === seq) {
+        pendingTrackLoad = null;
+      }
       if (!buf || seq !== transitionSeq || desiredState !== targetState || muted || volume <= 0) {
         return false;
       }
 
-      // Guard again in case a live node exists when decode finishes
-      const lateExisting = findLiveTrack(trackId, targetState);
-      if (lateExisting) {
-        if (activeTrack && activeTrack !== lateExisting && !isPlaylistAdvance) {
-          saveTrackClockIfActive(activeTrack);
+      if (!isPlaylistAdvance) {
+        const lateExisting = findLiveTrack(trackId, targetState);
+        if (lateExisting) {
+          if (activeTrack && activeTrack !== lateExisting) {
+            saveAmbientClockIfActive(activeTrack);
+          }
+          activeTrack = lateExisting;
+          scheduleCurveFade(lateExisting.gain.gain, lateExisting.env, c.currentTime, c.currentTime, 1.0, fadeInSec, curveMode);
+          fadeOutOtherTracks(lateExisting, fadeOutSec, curveMode);
+          prefetchSecondaryAssets();
+          return true;
         }
-        clearPlaylistTimers();
-        if (lateExisting.stopTimer) {
-          clearTimeout(lateExisting.stopTimer);
-          lateExisting.stopTimer = null;
-        }
-        activeTrack = lateExisting;
-        schedulePerceptualFade(lateExisting.gain.gain, lateExisting.env, c.currentTime, 1.0, fadeInSec, 0);
-        fadeOutOtherTracks(lateExisting, fadeOutSec);
-        if (targetState === "forge") {
-          scheduleForgePlaylistTimers(lateExisting);
-        }
-        prefetchSecondaryAssets();
-        return true;
       }
 
-      if (activeTrack && !isPlaylistAdvance) {
-        saveTrackClockIfActive(activeTrack);
+      if (activeTrack && !isPlaylistAdvance && activeTrack.state === "ambient" && targetState !== "ambient") {
+        saveAmbientClockIfActive(activeTrack);
       }
-      clearPlaylistTimers();
 
       const offset = (startOffset && buf.duration > 0)
         ? (Math.max(0, startOffset) % buf.duration)
         : 0;
-      // Keep Forge tracks looping as a safety net against throttled timers
-      const shouldLoop = (targetState === "arena") || (targetState === "shop") || (targetState === "forge");
+      const shouldLoop = targetState === "battle" || targetState === "victory";
       const now = c.currentTime;
-      const startAt = now + Math.max(0, staggerSec);
+      const startAt = blendStartTime != null
+        ? Math.max(now + 0.01, blendStartTime)
+        : (now + Math.max(0, staggerSec));
 
       const src = c.createBufferSource();
       src.buffer = buf;
@@ -460,37 +487,17 @@ const Music = (() => {
 
       const gain = c.createGain();
       const env = {
-        startVal: 0.0001,
-        endVal: 0.0001,
+        startVal: 0.0,
+        endVal: 0.0,
         startTime: now,
         endTime: now,
-        exp: FADE_EXPONENT
+        mode: curveMode
       };
-      gain.gain.value = 0.0001;
+      gain.gain.setValueAtTime(0.0, now);
       src.connect(gain);
       gain.connect(musicDuckGain);
 
-      try {
-        src.start(startAt, offset);
-      } catch (_) {
-        try {
-          src.disconnect();
-          gain.disconnect();
-        } catch (__) {}
-        return false;
-      }
-
-      if (fadeInSec > 0.03) {
-        schedulePerceptualFade(gain.gain, env, now, 1.0, fadeInSec, Math.max(0, staggerSec));
-      } else {
-        gain.gain.setValueAtTime(1.0, startAt);
-        env.startVal = 1.0;
-        env.endVal = 1.0;
-        env.startTime = startAt;
-        env.endTime = startAt;
-      }
-
-      const nextTrack = {
+      const track = {
         id: trackId,
         state: targetState,
         src: src,
@@ -498,176 +505,259 @@ const Music = (() => {
         startedAt: startAt,
         startOffset: offset,
         duration: buf.duration,
+        endCtxTime: shouldLoop ? Infinity : (startAt + Math.max(0, buf.duration - offset)),
         loop: shouldLoop,
         env: env,
-        stopTimer: null
+        stopping: false,
+        nextId: null,
+        crossfadeScheduled: false
       };
-      liveTracks.push(nextTrack);
-      activeTrack = nextTrack;
 
-      fadeOutOtherTracks(nextTrack, fadeOutSec);
+      src.onended = () => {
+        removeLiveTrack(track);
+        try { src.disconnect(); } catch (_) {}
+        try { gain.disconnect(); } catch (_) {}
+      };
 
-      if (targetState === "forge") {
-        scheduleForgePlaylistTimers(nextTrack);
+      try {
+        src.start(startAt, offset);
+      } catch (_) {
+        try { src.disconnect(); } catch (__) {}
+        try { gain.disconnect(); } catch (__) {}
+        return false;
       }
 
+      const hadPriorTrack = liveTracks.length > 0;
+      liveTracks.push(track);
+      activeVoices.add(track);
+      activeTrack = track;
+
+      scheduleCurveFade(gain.gain, env, now, startAt, 1.0, fadeInSec, curveMode);
+
+      if (isPlaylistAdvance && blendStartTime != null) {
+        // Outgoing ambient tracks fade out starting at exact blendStartTime
+        const snapshot = liveTracks.slice();
+        for (let i = 0; i < snapshot.length; i++) {
+          const ot = snapshot[i];
+          if (ot && ot !== track && !ot.stopping) {
+            ot.stopping = true;
+            const outEnd = scheduleCurveFade(ot.gain.gain, ot.env, now, startAt, 0.0, fadeOutSec, curveMode);
+            try { ot.src.stop(outEnd + 0.04); } catch (_) {}
+          }
+        }
+      } else {
+        fadeOutOtherTracks(track, fadeOutSec, curveMode);
+      }
+
+      if (hadPriorTrack || isPlaylistAdvance) {
+        transitionCount++;
+      }
+
+      startScheduler();
       prefetchSecondaryAssets();
       return true;
     });
+    if (!isPlaylistAdvance) {
+      pendingTrackLoad = { state: targetState, trackId: trackId, seq: seq, promise: loadPromise };
+    }
+    return loadPromise;
   }
 
   function startDesiredState(fadeInSec) {
     if (!unlocked || muted || volume <= 0) return;
-    const fIn = fadeInSec == null ? 1.2 : fadeInSec;
-    if (desiredState === "arena") {
-      const id = MANIFEST.arena[0];
+    if (pendingTrackLoad && pendingTrackLoad.state === desiredState) return;
+    if (desiredState === "battle") {
+      const id = MANIFEST.battle[0];
       if (!id) return;
-      if (activeTrack && activeTrack.id === id && activeTrack.state === "arena") return;
-      crossfadeToTrack(id, "arena", { fadeOutSec: 0.85, fadeInSec: fIn, staggerSec: 0, startOffset: 0 });
-    } else if (desiredState === "shop") {
-      const id = MANIFEST.shop && MANIFEST.shop[0];
-      if (!id) return;
-      if (activeTrack && activeTrack.id === id && activeTrack.state === "shop") return;
-      crossfadeToTrack(id, "shop", { fadeOutSec: 1.4, fadeInSec: fIn, staggerSec: 0, startOffset: shopResumeOffset });
+      if (activeTrack && !activeTrack.stopping && activeTrack.id === id && activeTrack.state === "battle") return;
+      crossfadeToTrack(id, "battle", {
+        fadeOutSec: 1.2,
+        fadeInSec: fadeInSec == null ? 1.4 : fadeInSec,
+        staggerSec: 0,
+        startOffset: 0,
+        curveMode: "warm"
+      });
     } else if (desiredState === "victory") {
-      const id = MANIFEST.victory && MANIFEST.victory[0];
+      const id = MANIFEST.victory[0];
       if (!id) return;
-      if (activeTrack && activeTrack.id === id && activeTrack.state === "victory") return;
-      crossfadeToTrack(id, "victory", { fadeOutSec: 1.1, fadeInSec: fIn, staggerSec: 0, startOffset: 0 });
+      if (activeTrack && !activeTrack.stopping && activeTrack.id === id && activeTrack.state === "victory") return;
+      crossfadeToTrack(id, "victory", {
+        fadeOutSec: 1.1,
+        fadeInSec: fadeInSec == null ? 0.85 : fadeInSec,
+        staggerSec: 0,
+        startOffset: 0,
+        curveMode: "equal"
+      });
     } else {
-      const id = forgeResumeTrackId || MANIFEST.forge[forgeTrackIndex] || MANIFEST.forge[0];
+      let id = null;
+      let offset = 0;
+      if (ambientResume && (ambientResume.duration - ambientResume.offset) >= RESUME_MIN_REMAINING_SEC) {
+        id = ambientResume.trackId;
+        offset = ambientResume.offset;
+        ambientResume = null;
+      } else {
+        ambientResume = null;
+        id = bootAmbientTrackId || drawNextFromBag("ambient");
+        bootAmbientTrackId = null;
+      }
       if (!id) return;
-      if (activeTrack && activeTrack.id === id && activeTrack.state === "forge") return;
-      crossfadeToTrack(id, "forge", { fadeOutSec: 1.4, fadeInSec: fIn, staggerSec: 0, startOffset: forgeResumeOffset });
+      if (activeTrack && !activeTrack.stopping && activeTrack.id === id && activeTrack.state === "ambient") return;
+      crossfadeToTrack(id, "ambient", {
+        fadeOutSec: 2.2,
+        fadeInSec: fadeInSec == null ? 0.9 : fadeInSec,
+        staggerSec: 0,
+        startOffset: offset,
+        curveMode: "equal"
+      });
     }
   }
 
   function applyStateTransition(target, prev) {
     if (!unlocked || muted || volume <= 0) return;
-    if (target === "arena") {
+    if (pendingTrackLoad && pendingTrackLoad.state === target) return;
+    if (target === "battle") {
       if (MANIFEST.stingers.battle) {
-        playStinger("battle", 0);
+        playStinger("battle", -5);
       }
-      const id = MANIFEST.arena[0];
+      const id = MANIFEST.battle[0];
       if (id) {
-        crossfadeToTrack(id, "arena", {
-          fadeOutSec: 0.85,
-          fadeInSec: 1.1,
-          staggerSec: 0.35,
-          startOffset: 0
-        });
-      }
-    } else if (target === "shop") {
-      const id = MANIFEST.shop && MANIFEST.shop[0];
-      const fromUrgent = prev === "arena" || prev === "victory";
-      if (id) {
-        crossfadeToTrack(id, "shop", {
-          fadeOutSec: 1.4,
-          fadeInSec: fromUrgent ? 1.6 : 1.4,
-          staggerSec: fromUrgent ? 0.35 : 0.30,
-          startOffset: shopResumeOffset
+        crossfadeToTrack(id, "battle", {
+          fadeOutSec: 1.2,
+          fadeInSec: 1.4,
+          staggerSec: 0.45,
+          startOffset: 0,
+          curveMode: "warm"
         });
       }
     } else if (target === "victory") {
-      const id = MANIFEST.victory && MANIFEST.victory[0];
+      const id = MANIFEST.victory[0];
       if (id) {
         crossfadeToTrack(id, "victory", {
           fadeOutSec: 1.1,
-          fadeInSec: 0.9,
-          staggerSec: 0.25,
-          startOffset: 0
+          fadeInSec: 0.85,
+          staggerSec: 0.15,
+          startOffset: 0,
+          curveMode: "equal"
         });
       }
     } else {
-      const id = forgeResumeTrackId || MANIFEST.forge[forgeTrackIndex] || MANIFEST.forge[0];
-      const fromUrgent = prev === "arena" || prev === "victory";
+      // Returning to ambient (from battle or victory)
+      let id = null;
+      let offset = 0;
+      if (ambientResume && (ambientResume.duration - ambientResume.offset) >= RESUME_MIN_REMAINING_SEC) {
+        id = ambientResume.trackId;
+        offset = ambientResume.offset;
+        ambientResume = null;
+      } else {
+        ambientResume = null;
+        id = bootAmbientTrackId || drawNextFromBag("ambient");
+        bootAmbientTrackId = null;
+      }
+      const fromVictory = prev === "victory";
       if (id) {
-        crossfadeToTrack(id, "forge", {
-          fadeOutSec: 1.4,
-          fadeInSec: fromUrgent ? 1.6 : 1.4,
-          staggerSec: fromUrgent ? 0.35 : 0.30,
-          startOffset: forgeResumeOffset
+        crossfadeToTrack(id, "ambient", {
+          fadeOutSec: fromVictory ? 2.2 : 1.4,
+          fadeInSec: fromVictory ? 2.4 : 1.6,
+          staggerSec: fromVictory ? 0.30 : 0.35,
+          startOffset: offset,
+          curveMode: "warm"
         });
       }
     }
   }
 
-  function setState(nextState) {
-    const target = (nextState === "arena" || nextState === "victory" || nextState === "shop") ? nextState : "forge";
+  function tickScheduler() {
+    if (!ctx || ctx.state !== "running" || !unlocked || muted || volume <= 0) return;
+    const tr = activeTrack;
+    if (!tr || tr.stopping || tr.loop || tr.state !== "ambient") return;
+
+    const remaining = tr.endCtxTime - ctx.currentTime;
+    if (remaining <= PREDECODE_LEAD_SEC && !tr.nextId) {
+      tr.nextId = drawNextFromBag("ambient");
+      loadBuffer(tr.nextId);
+    }
+
+    const fadeTrigger = Math.min(MAX_CROSSFADE_LEAD_SEC, (tr.duration || 30) * 0.28);
+    if (remaining <= fadeTrigger && !tr.crossfadeScheduled) {
+      tr.crossfadeScheduled = true;
+      const nextId = tr.nextId || drawNextFromBag("ambient");
+      tr.nextId = nextId;
+      const fadeSec = Math.max(0.35, Math.min(AMBIENT_CROSSFADE_SEC, remaining - 0.05));
+      const blendStart = Math.max(ctx.currentTime + 0.02, tr.endCtxTime - fadeSec);
+      ambientResume = null;
+      crossfadeToTrack(nextId, "ambient", {
+        fadeOutSec: fadeSec,
+        fadeInSec: fadeSec,
+        staggerSec: 0,
+        startOffset: 0,
+        curveMode: "equal",
+        blendStartTime: blendStart,
+        isPlaylistAdvance: true
+      });
+    }
+  }
+
+  function startScheduler() {
+    if (schedulerTimer) return;
+    schedulerTimer = setInterval(tickScheduler, SCHEDULER_INTERVAL_MS);
+  }
+
+  function stopScheduler() {
+    if (schedulerTimer) {
+      clearInterval(schedulerTimer);
+      schedulerTimer = null;
+    }
+  }
+
+  function setState(nextState, opts) {
+    const target = normalizeState(nextState);
+    if (opts && opts.keepVictoryMusic && desiredState === "victory" && target === "ambient") {
+      return;
+    }
     if (target === desiredState) return;
     const prev = desiredState;
     desiredState = target;
-    clearDebounceTimer();
 
     if (!unlocked || muted || volume <= 0) return;
-
-    if (isAmbientState(prev) && isAmbientState(target)) {
-      if (activeTrack && activeTrack.state === target) {
-        return;
-      }
-      stateDebounceTimer = setTimeout(() => {
-        stateDebounceTimer = null;
-        if (desiredState !== target || !unlocked || muted || volume <= 0) return;
-        if (activeTrack && activeTrack.state === target) return;
-        applyStateTransition(target, activeTrack ? activeTrack.state : prev);
-      }, AMBIENT_DEBOUNCE_MS);
-      return;
-    }
-
     applyStateTransition(target, prev);
   }
 
-  function duck(db, holdMs, releaseMs, attackMs) {
-    if (!ctx || !musicDuckGain || muted || volume <= 0) return;
+  function prewarmState(stateName) {
+    const key = normalizeState(stateName);
+    if (isFileProtocol()) return Promise.resolve(null);
+    const pool = MANIFEST[key];
+    if (!pool || !pool.length) return Promise.resolve(null);
+    const id = key === "ambient" ? (bootAmbientTrackId || pool[0]) : pool[0];
+    return loadBuffer(id);
+  }
+
+  function duck(db, holdMs, releaseMs) {
+    const c = ensureGraph();
+    if (!c || !musicDuckGain || muted || volume <= 0) return;
     const dB = db == null ? -6 : db;
     if (dB >= 0) return;
-    const hold = holdMs == null ? 300 : Math.max(40, holdMs);
-    const relSec = Math.max(0.15, (releaseMs == null ? 500 : releaseMs) / 1000);
-    const lin = Math.max(0.05, Math.min(1.0, Math.pow(10, dB / 20)));
-    const nowMs = Date.now();
-    const candidateUntil = nowMs + hold;
 
-    if (candidateUntil > duckUntilMs) duckUntilMs = candidateUntil;
-    if (lin < duckCurrentTarget || nowMs >= duckUntilMs - hold) {
-      duckCurrentTarget = Math.min(duckCurrentTarget, lin);
+    const holdSec = Math.max(0.04, (holdMs == null ? 300 : holdMs) / 1000);
+    const relTau = Math.max(0.04, (releaseMs == null ? 240 : releaseMs) / 3000);
+    const targetLin = Math.max(0.05, Math.min(1.0, dbToGain(dB)));
+    const t0 = c.currentTime;
+    const endHold = t0 + holdSec;
+
+    if (t0 >= duckHoldUntilCtx) {
+      duckCurrentTarget = targetLin;
+      duckHoldUntilCtx = endHold;
+    } else {
+      duckCurrentTarget = Math.min(duckCurrentTarget, targetLin);
+      duckHoldUntilCtx = Math.max(duckHoldUntilCtx, endHold);
     }
 
-    const token = ++duckToken;
-    const now = ctx.currentTime;
-    const cur = Math.max(0.05, Math.min(1.0, evalLinearEnv(duckEnv, now)));
-    const atkSec = Math.max(0.006, Math.min(0.12, (attackMs == null ? 15 : attackMs) / 1000));
     try {
-      musicDuckGain.gain.cancelScheduledValues(now);
-      musicDuckGain.gain.setValueAtTime(cur, now);
-      musicDuckGain.gain.linearRampToValueAtTime(duckCurrentTarget, now + atkSec);
+      safeCancelAndHold(musicDuckGain.gain, t0);
+      musicDuckGain.gain.setTargetAtTime(duckCurrentTarget, t0, 0.015);
+      musicDuckGain.gain.setTargetAtTime(1.0, duckHoldUntilCtx, relTau);
     } catch (_) {
-      musicDuckGain.gain.value = duckCurrentTarget;
+      musicDuckGain.gain.value = 1.0;
     }
-    duckEnv.startVal = cur;
-    duckEnv.endVal = duckCurrentTarget;
-    duckEnv.startTime = now;
-    duckEnv.endTime = now + atkSec;
-
-    if (duckTimer) clearTimeout(duckTimer);
-    const waitMs = Math.max(40, duckUntilMs - Date.now());
-    duckTimer = setTimeout(() => {
-      if (token !== duckToken || !ctx || !musicDuckGain) return;
-      duckCurrentTarget = 1.0;
-      duckUntilMs = 0;
-      const t = ctx.currentTime;
-      const curRel = Math.max(0.05, Math.min(1.0, evalLinearEnv(duckEnv, t)));
-      try {
-        musicDuckGain.gain.cancelScheduledValues(t);
-        musicDuckGain.gain.setValueAtTime(curRel, t);
-        musicDuckGain.gain.linearRampToValueAtTime(1.0, t + relSec);
-      } catch (_) {
-        musicDuckGain.gain.value = 1.0;
-      }
-      duckEnv.startVal = curRel;
-      duckEnv.endVal = 1.0;
-      duckEnv.startTime = t;
-      duckEnv.endTime = t + relSec;
-    }, waitMs);
   }
 
   function playStinger(name, duckDb) {
@@ -683,56 +773,122 @@ const Music = (() => {
       const src = c.createBufferSource();
       src.buffer = buf;
       const g = c.createGain();
-      g.gain.value = 0.9;
+      g.gain.value = 1.0;
       src.connect(g);
-      g.connect(musicVolGain);
+      g.connect(stingerBusGain);
+
+      const voiceToken = { src: src, gain: g, stinger: true };
+      activeVoices.add(voiceToken);
 
       const dbVal = duckDb == null ? -6 : duckDb;
       if (dbVal < 0) {
-        const holdMs = Math.min(2200, Math.max(250, Math.round(buf.duration * 1000)));
-        duck(dbVal, holdMs, 500);
+        const holdMs = Math.min(4200, Math.max(250, Math.round((buf.duration || 3.0) * 780)));
+        const relMs = Math.round(Math.min(850, Math.max(750, (buf.duration || 3.0) * 180)));
+        duck(dbVal, holdMs, relMs);
       }
+
+      src.onended = () => {
+        activeVoices.delete(voiceToken);
+        try { src.disconnect(); } catch (_) {}
+        try { g.disconnect(); } catch (_) {}
+      };
 
       try {
         src.start(now);
       } catch (_) {
-        try {
-          src.disconnect();
-          g.disconnect();
-        } catch (__) {}
+        activeVoices.delete(voiceToken);
+        try { src.disconnect(); } catch (__) {}
+        try { g.disconnect(); } catch (__) {}
         return false;
       }
-      src.onended = () => {
-        try {
-          src.disconnect();
-          g.disconnect();
-        } catch (_) {}
-      };
       return true;
     });
   }
 
-  function unlockAndStart() {
+  function removeUnlockListeners() {
+    if (!unlockListenersAttached || typeof document === "undefined") return;
+    unlockListenersAttached = false;
+    try {
+      document.removeEventListener("pointerdown", onUnlockGesture, true);
+      document.removeEventListener("pointerup", onUnlockGesture, true);
+      document.removeEventListener("touchend", onUnlockGesture, true);
+      document.removeEventListener("click", onUnlockGesture, true);
+      document.removeEventListener("keydown", onUnlockGesture, true);
+    } catch (_) {}
+  }
+
+  function unlockAndResume() {
     const c = (typeof SFX !== "undefined" && SFX.unlockAudio) ? SFX.unlockAudio() : ensureGraph();
     if (c) ensureGraph();
     unlocked = true;
-    if (!muted && volume > 0 && !activeTrack) {
-      startDesiredState(1.2);
+    if (!c) return Promise.resolve(false);
+
+    const finalize = () => {
+      const running = c.state === "running";
+      if (running) {
+        if (autoplayBlocked) {
+          lastAutoplayUnlockAt = Date.now();
+        }
+        autoplayBlocked = false;
+        removeUnlockListeners();
+        notifyAutoplayChange();
+        if (!muted && volume > 0 && (!activeTrack || activeTrack.stopping)) {
+          startDesiredState(0.9);
+        }
+      } else {
+        autoplayBlocked = !muted && !isFileProtocol();
+        notifyAutoplayChange();
+      }
+      return running;
+    };
+
+    if (c.state === "running") {
+      return Promise.resolve(finalize());
+    }
+    try {
+      return c.resume().then(finalize).catch(() => finalize());
+    } catch (_) {
+      return Promise.resolve(finalize());
     }
   }
 
+  function onUnlockGesture(e) {
+    if (autoplayBlocked && e && e.target && e.target.closest && e.target.closest("#menuSoundToggleBtn")) {
+      return;
+    }
+    unlockAndResume();
+  }
+
+  function onBackground() {
+    saveAmbientClockIfActive();
+    stopScheduler();
+  }
+
   function onForeground() {
-    if (!unlocked || muted || volume <= 0) return;
     if (typeof document !== "undefined" && document.hidden) return;
     const c = ensureGraph();
+    if (!unlocked || muted || volume <= 0) return;
     if (c && c.state === "suspended") {
-      c.resume().catch(() => {});
+      c.resume().then(() => {
+        autoplayBlocked = c.state !== "running";
+        notifyAutoplayChange();
+      }).catch(() => {});
     }
-    if (!activeTrack) {
-      startDesiredState(1.2);
-    } else if (activeTrack.state === "forge" && MANIFEST.forge.length > 1) {
-      scheduleForgePlaylistTimers(activeTrack);
+    if (!activeTrack || activeTrack.stopping) {
+      startDesiredState(0.9);
+    } else if (activeTrack.state === "ambient" && ambientResume && (ambientResume.duration - ambientResume.offset) < RESUME_MIN_REMAINING_SEC) {
+      ambientResume = null;
+      const nextId = drawNextFromBag("ambient");
+      crossfadeToTrack(nextId, "ambient", {
+        fadeOutSec: 1.2,
+        fadeInSec: 1.2,
+        staggerSec: 0,
+        startOffset: 0,
+        curveMode: "equal",
+        isPlaylistAdvance: true
+      });
     }
+    startScheduler();
   }
 
   function toggle() {
@@ -740,12 +896,15 @@ const Music = (() => {
     try {
       localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
     } catch (_) {}
-    if (!unlocked) {
-      unlockAndStart();
+    if (!muted) {
+      unlockAndResume();
+    } else {
+      autoplayBlocked = false;
+      notifyAutoplayChange();
     }
     ensureGraph();
     applyMusicVolume(0.12);
-    if (!muted && volume > 0 && (!activeTrack || activeTrack.state !== desiredState)) {
+    if (!muted && volume > 0 && unlocked && ctx && ctx.state === "running" && activeTrack && !activeTrack.stopping && activeTrack.state !== desiredState) {
       startDesiredState(0.9);
     }
     return muted;
@@ -766,56 +925,96 @@ const Music = (() => {
     }
     ensureGraph();
     applyMusicVolume(0.05);
-    if (unlocked && !muted && volume > 0 && (!activeTrack || activeTrack.state !== desiredState)) {
+    if (unlocked && !muted && volume > 0 && (!activeTrack || activeTrack.stopping || activeTrack.state !== desiredState)) {
       startDesiredState(0.9);
     }
     return volume;
   }
 
   function getDebugStats() {
+    const nextSwitchCtxTime = (activeTrack && !activeTrack.stopping && !activeTrack.loop && Number.isFinite(activeTrack.endCtxTime))
+      ? activeTrack.endCtxTime
+      : null;
     return {
+      state: desiredState,
       desiredState: desiredState,
+      currentTrack: activeTrack ? activeTrack.id : null,
       activeTrackId: activeTrack ? activeTrack.id : null,
+      autoplayBlocked: autoplayBlocked,
+      muted: muted,
+      ctxState: ctx ? ctx.state : "none",
+      activeVoiceCount: activeVoices.size,
       liveTrackCount: liveTracks.length,
       liveTrackIds: liveTracks.map((t) => t.id),
-      pendingDebounce: !!stateDebounceTimer,
-      forgeResumeOffset: forgeResumeOffset,
-      shopResumeOffset: shopResumeOffset
+      bagRemaining: (bags[desiredState] || []).length,
+      nextSwitchCtxTime: nextSwitchCtxTime,
+      startedAt: activeTrack ? activeTrack.startedAt : null,
+      transitionCount: transitionCount,
+      pendingDebounce: false,
+      ambientResumeOffset: ambientResume ? ambientResume.offset : 0
     };
   }
 
-  function onFirstGesture() {
-    unlockAndStart();
-    if (ctx && ctx.state === "running") {
-      try {
-        window.removeEventListener("pointerdown", onFirstGesture, true);
-        window.removeEventListener("keydown", onFirstGesture, true);
-      } catch (_) {}
-    }
+  function attachUnlockListeners() {
+    if (unlockListenersAttached || typeof document === "undefined") return;
+    unlockListenersAttached = true;
+    document.addEventListener("pointerdown", onUnlockGesture, { capture: true, passive: true });
+    document.addEventListener("pointerup", onUnlockGesture, { capture: true, passive: true });
+    document.addEventListener("touchend", onUnlockGesture, { capture: true, passive: true });
+    document.addEventListener("click", onUnlockGesture, { capture: true, passive: true });
+    document.addEventListener("keydown", onUnlockGesture, { capture: true });
   }
 
   function init() {
     if (initialized) return;
     initialized = true;
+
+    bootAmbientTrackId = drawNextFromBag("ambient");
+    attachUnlockListeners();
+
     if (typeof window !== "undefined") {
-      window.addEventListener("pointerdown", onFirstGesture, { capture: true, passive: true });
-      window.addEventListener("keydown", onFirstGesture, { capture: true });
-      window.addEventListener("pagehide", () => {
-        saveForgeClockIfActive();
-        clearPlaylistTimers();
-        clearDebounceTimer();
-      });
+      window.addEventListener("pagehide", onBackground);
     }
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-          saveForgeClockIfActive();
-          clearPlaylistTimers();
-          clearDebounceTimer();
-        } else {
-          onForeground();
-        }
+        if (document.hidden) onBackground();
+        else onForeground();
       });
+    }
+
+    if (!isFileProtocol() && !muted) {
+      prefetchRaw(bootAmbientTrackId);
+      const c = ensureGraph();
+      if (c) {
+        let probeSettled = false;
+        const resolveProbe = () => {
+          if (probeSettled) return;
+          probeSettled = true;
+          if (c.state === "running") {
+            unlocked = true;
+            autoplayBlocked = false;
+            removeUnlockListeners();
+            notifyAutoplayChange();
+            if (!muted && volume > 0 && !activeTrack) {
+              startDesiredState(0.9);
+            }
+          } else {
+            autoplayBlocked = !muted && !isFileProtocol();
+            notifyAutoplayChange();
+          }
+        };
+        if (c.state === "running") {
+          resolveProbe();
+        } else {
+          try {
+            c.resume().then(resolveProbe).catch(resolveProbe);
+          } catch (_) {}
+          setTimeout(resolveProbe, 150);
+        }
+      } else {
+        autoplayBlocked = !muted && !isFileProtocol();
+        notifyAutoplayChange();
+      }
     }
   }
 
@@ -830,7 +1029,7 @@ const Music = (() => {
       return desiredState;
     },
     get isPlaying() {
-      return !!(activeTrack && !muted && volume > 0 && ctx && ctx.state === "running");
+      return !!(activeTrack && !activeTrack.stopping && !muted && volume > 0 && ctx && ctx.state === "running");
     },
     get activeTrackId() {
       return activeTrack ? activeTrack.id : null;
@@ -838,6 +1037,17 @@ const Music = (() => {
     get manifest() {
       return MANIFEST;
     },
+    isAutoplayBlocked() {
+      return !!autoplayBlocked;
+    },
+    wasJustUnlocked(withinMs) {
+      return lastAutoplayUnlockAt > 0 && (Date.now() - lastAutoplayUnlockAt) < (withinMs || 600);
+    },
+    setAutoplayListener(fn) {
+      autoplayListener = typeof fn === "function" ? fn : null;
+    },
+    unlockAndResume,
+    prewarmState,
     getDebugStats,
     init,
     setState,
@@ -845,6 +1055,7 @@ const Music = (() => {
     duck,
     toggle,
     setVolume,
+    onBackground,
     onForeground
   };
 })();

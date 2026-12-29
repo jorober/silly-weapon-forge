@@ -284,8 +284,8 @@ async function processLogo(page) {
       const meanY = sumY / ct;
       const meanDist = minDistSum / ct;
       const inEyeBox = (meanX >= eyeMinX && meanX <= eyeMaxX && meanY >= eyeMinY && meanY <= eyeMaxY);
-      // Enclosed cream pockets between handles/banner/anvil are >= 300px and closely match bg cream
-      if (!inEyeBox && ct >= 300 && meanDist < 16) {
+      // Enclosed cream pockets between handles/banner/anvil/letter counters are >= 25px and closely match bg cream
+      if (!inEyeBox && ct >= 25 && meanDist < 16) {
         for (let k = 0; k < ct; k++) bgMask[compBuf[k]] = 1;
       }
     }

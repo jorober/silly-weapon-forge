@@ -27,7 +27,11 @@ $jsOrder = @(
   "updater.js",
   "arena.js",
   "personas.js",
+  "avatar.js",
   "battle.js",
+  "ui_inspect.js",
+  "ui_arena.js",
+  "ui_dex_shop.js",
   "game.js"
 )
 
@@ -41,10 +45,35 @@ try {
 } catch {}
 $utcNow = (Get-Date).ToUniversalTime()
 $builtAt = $utcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
-$buildVersion = "v4." + $utcNow.ToString("yyyyMMddHHmmss") + "-" + $gitSha
-$schemaVersion = 4
+$buildVersion = "v6." + $utcNow.ToString("yyyyMMddHHmmss") + "-" + $gitSha
+$schemaVersion = 6
 $minCompatSchema = 1
-$buildMetaJs = 'window.__SWF_BUILD__ = { version: "' + $buildVersion + '", schemaVersion: ' + $schemaVersion + ', minCompatSchema: ' + $minCompatSchema + ', builtAt: "' + $builtAt + '" };'
+function Get-DirectoryContentHash([string]$DirPath) {
+  if (-not (Test-Path -LiteralPath $DirPath)) { return "none" }
+  $rootResolved = (Resolve-Path -LiteralPath $DirPath).Path.TrimEnd('\', '/')
+  $files = Get-ChildItem -LiteralPath $DirPath -Recurse -File | Sort-Object { $_.FullName.ToLowerInvariant() }
+  if (-not $files -or $files.Count -eq 0) { return "none" }
+  $sha = [System.Security.Cryptography.SHA256]::Create()
+  try {
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    $manifestSb = New-Object System.Text.StringBuilder
+    foreach ($f in $files) {
+      $rel = $f.FullName.Substring($rootResolved.Length).TrimStart('\', '/').Replace('\', '/')
+      $fileBytes = [System.IO.File]::ReadAllBytes($f.FullName)
+      $fileHashHex = ([System.BitConverter]::ToString($sha.ComputeHash($fileBytes))).Replace("-", "").ToLowerInvariant()
+      [void]$manifestSb.Append($rel).Append('|').Append($fileHashHex).Append("`n")
+    }
+    $manifestBytes = $utf8.GetBytes($manifestSb.ToString())
+    $finalHashHex = ([System.BitConverter]::ToString($sha.ComputeHash($manifestBytes))).Replace("-", "").ToLowerInvariant()
+    return $finalHashHex.Substring(0, 12)
+  } finally {
+    $sha.Dispose()
+  }
+}
+
+$webpSrc = Join-Path $root "assets\webp"
+$assetHash = Get-DirectoryContentHash $webpSrc
+$buildMetaJs = 'window.__SWF_BUILD__ = { version: "' + $buildVersion + '", schemaVersion: ' + $schemaVersion + ', minCompatSchema: ' + $minCompatSchema + ', assetHash: "' + $assetHash + '", builtAt: "' + $builtAt + '" };'
 
 $template = [System.IO.File]::ReadAllText((Join-Path $src "template.html"), [System.Text.Encoding]::UTF8)
 $css      = [System.IO.File]::ReadAllText((Join-Path $src "styles.css"), [System.Text.Encoding]::UTF8)
@@ -56,7 +85,6 @@ if (Test-Path $fontPath) {
 }
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
-$webpSrc = Join-Path $root "assets\webp"
 $webpItemsDir = Join-Path $webpSrc "items"
 $webpWeaponsDir = Join-Path $webpSrc "weapons"
 $webpCustDir = Join-Path $webpSrc "customers"
@@ -175,7 +203,7 @@ if ($hasWebp) {
 }
 [System.IO.File]::WriteAllText((Join-Path $distDir ".nojekyll"), "", $utf8NoBom)
 
-# Stamp manifest.webmanifest & sw.js (replacing __BUILD_VERSION__)
+# Stamp manifest.webmanifest & sw.js (replacing __BUILD_VERSION__ and __ASSET_HASH__)
 $manifestSrc = Join-Path $root "manifest.webmanifest"
 if (Test-Path $manifestSrc) {
   Copy-Item -Path $manifestSrc -Destination (Join-Path $distDir "manifest.webmanifest") -Force
@@ -183,12 +211,12 @@ if (Test-Path $manifestSrc) {
 $swSrc = Join-Path $root "sw.js"
 if (Test-Path $swSrc) {
   $swContent = [System.IO.File]::ReadAllText($swSrc, [System.Text.Encoding]::UTF8)
-  $swStamped = $swContent.Replace("__BUILD_VERSION__", $buildVersion)
+  $swStamped = $swContent.Replace("__BUILD_VERSION__", $buildVersion).Replace("__ASSET_HASH__", $assetHash)
   [System.IO.File]::WriteAllText((Join-Path $distDir "sw.js"), $swStamped, $utf8NoBom)
 }
 
 # Emit dist/version.json for forced PWA update polling
-$versionJson = '{"version":"' + $buildVersion + '","schemaVersion":' + $schemaVersion + ',"minCompatSchema":' + $minCompatSchema + ',"breaking":false,"builtAt":"' + $builtAt + '"}'
+$versionJson = '{"version":"' + $buildVersion + '","schemaVersion":' + $schemaVersion + ',"minCompatSchema":' + $minCompatSchema + ',"assetHash":"' + $assetHash + '","breaking":false,"builtAt":"' + $builtAt + '"}'
 [System.IO.File]::WriteAllText((Join-Path $distDir "version.json"), $versionJson, $utf8NoBom)
 
 $iconsSrc = Join-Path $root "icons"
@@ -212,4 +240,4 @@ if (Test-Path $audioSrc) {
 }
 
 $sizeKb = [Math]::Round((Get-Item $outPath).Length / 1024, 1)
-Write-Output ("Built index.html cleanly! Version: " + $buildVersion + " | Size: " + $sizeKb + " KB (" + $jsOrder.Count + " JS modules bundled)" + $distInfo)
+Write-Output ("Built index.html cleanly! Version: " + $buildVersion + " | AssetHash: " + $assetHash + " | Size: " + $sizeKb + " KB (" + $jsOrder.Count + " JS modules bundled)" + $distInfo)

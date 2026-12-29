@@ -840,9 +840,10 @@ body {
   height: 84px;
   image-rendering: pixelated;
   flex-shrink: 0;
-  background: radial-gradient(circle, #252a3f 0%, #151824 84%);
+  background: transparent;
   border: 2px solid var(--border);
   border-radius: var(--radius-sm);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
   cursor: pointer;
   transition: transform 0.1s ease-out;
 }
@@ -1105,10 +1106,11 @@ body.reduce-motion .star-sunburst,
   flex-shrink: 0;
   position: relative;
   cursor: pointer;
-  background: radial-gradient(circle, #262b40 0%, #161926 82%);
+  background: rgba(255, 255, 255, 0.03);
   border: 2px solid var(--gold-dark);
   border-radius: var(--radius-sm);
-  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45), 0 4px 0 #0c0d14;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.35), 0 4px 0 #0c0d14;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
   display: grid;
   place-items: center;
   transition: transform 0.1s ease-out, border-color 0.14s;
@@ -1181,10 +1183,11 @@ body.reduce-motion .star-sunburst,
   display: grid;
   place-items: center;
   padding: 16px;
-  background: radial-gradient(circle, #262b40 0%, #161926 82%);
+  background: rgba(255, 255, 255, 0.03);
   border: 2px solid var(--gold-dark);
   border-radius: var(--radius);
-  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.35);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
 }
 #artZoomImg {
   width: min(72vw, 280px);
@@ -1329,9 +1332,10 @@ body.reduce-motion .star-sunburst,
   width: 68px;
   height: 68px;
   flex-shrink: 0;
-  background: radial-gradient(circle, #252a3f 0%, #151824 84%);
+  background: transparent;
   border: 2px solid var(--border-hi);
   border-radius: var(--radius-sm);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
   image-rendering: pixelated;
   cursor: pointer;
 }
@@ -1415,10 +1419,12 @@ body.reduce-motion .star-sunburst,
   width: 64px;
   height: 64px;
   image-rendering: pixelated;
-  background: radial-gradient(circle, #252a3f 0%, #151824 84%);
+  object-fit: contain;
+  background: transparent;
   border: 2px solid var(--border-hi);
   border-radius: var(--radius-sm);
   padding: 3px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
   flex-shrink: 0;
 }
 .customer-top img.hd-portrait {
@@ -2192,9 +2198,10 @@ body.modal-open .toast {
   width: 86px;
   height: 86px;
   flex-shrink: 0;
-  background: radial-gradient(circle, #252a3f 0%, #151824 84%);
+  background: transparent;
   border: 2px solid var(--border-hi);
   border-radius: var(--radius-sm);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
   cursor: pointer;
   image-rendering: pixelated;
   transition: transform 0.1s ease-out;
@@ -2315,9 +2322,10 @@ body.modal-open .toast {
   width: 64px;
   height: 64px;
   image-rendering: pixelated;
-  background: radial-gradient(circle, #252a3f 0%, #151824 84%);
+  background: transparent;
   border: 2px solid var(--border);
   border-radius: var(--radius-sm);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
 }
 .fighter-chip img.hd-art {
   image-rendering: auto;
@@ -2360,10 +2368,11 @@ body.modal-open .toast {
   width: 48px;
   height: 48px;
   image-rendering: auto;
-  object-fit: cover;
-  background: radial-gradient(circle, #252a3f 0%, #151824 84%);
+  object-fit: contain;
+  background: transparent;
   border: 2px solid var(--border-hi);
   border-radius: 10px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
   flex-shrink: 0;
 }
 .rival-portrait.hd-portrait {
@@ -2372,9 +2381,10 @@ body.modal-open .toast {
 .rival-weapon-img {
   width: 78px;
   height: 78px;
-  background: radial-gradient(circle, #252a3f 0%, #151824 84%);
+  background: transparent;
   border: 2px solid var(--border-hi);
   border-radius: var(--radius-sm);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
   flex-shrink: 0;
   image-rendering: pixelated;
   cursor: pointer;
@@ -2525,9 +2535,10 @@ body.modal-open .toast {
   height: 44px;
   border-radius: 10px;
   border: 2px solid var(--border-hi);
-  background: #171a29;
-  object-fit: cover;
+  background: transparent;
+  object-fit: contain;
   image-rendering: auto;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
   flex-shrink: 0;
 }
 .b-side.right .b-name-line { flex-direction: row-reverse; }
@@ -2702,36 +2713,11 @@ body.modal-open .toast {
   color: var(--gold);
   text-align: center;
 }
-.crit-bar-track {
-  position: relative;
-  height: 22px;
-  background: #1a1226;
-  border: 3px solid #000;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
-  overflow: hidden;
-}
-.crit-zone-green {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: rgba(110, 231, 135, 0.65);
-}
-.crit-zone-gold {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: #ffd447;
-  box-shadow: 0 0 8px rgba(255, 212, 71, 0.8);
-}
-.crit-marker {
-  position: absolute;
-  top: -2px;
-  bottom: -2px;
-  width: 5px;
-  margin-left: -2.5px;
-  background: #ffffff;
-  border: 1px solid #000;
-  box-shadow: 0 0 6px #fff;
+.crit-gauge-canvas {
+  width: 100%;
+  height: 52px;
+  display: block;
+  border-radius: 10px;
 }
 
 .battle-result-box {
@@ -2753,14 +2739,16 @@ body.modal-open .toast {
   text-align: left;
 }
 .b-res-portrait {
-  width: 68px;
-  height: 68px;
+  width: clamp(148px, 42vw, 188px);
+  height: clamp(148px, 42vw, 188px);
   flex-shrink: 0;
-  background: radial-gradient(circle, #252a3f 0%, #151824 84%);
-  border: 2px solid var(--border-hi);
-  border-radius: var(--radius-sm);
-  padding: 2px;
-  image-rendering: pixelated;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.65));
 }
 .b-res-portrait.hd-portrait {
   image-rendering: auto;
@@ -2825,9 +2813,10 @@ body.modal-open .toast {
 .hof-card img {
   width: 60px;
   height: 60px;
-  background: radial-gradient(circle, #252a3f 0%, #151824 84%);
+  background: transparent;
   border: 2px solid var(--gold-dark);
   border-radius: var(--radius-sm);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
   image-rendering: pixelated;
   cursor: pointer;
   flex-shrink: 0;
@@ -3630,7 +3619,8 @@ html.reduce-motion *::after {
   padding: 0;
   border: 2px solid var(--border-hi);
   border-radius: var(--radius-sm);
-  background: var(--panel-dark);
+  background: rgba(255, 255, 255, 0.03);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
   cursor: pointer;
   flex-shrink: 0;
   overflow: hidden;
@@ -3753,7 +3743,8 @@ html.reduce-motion *::after {
   padding: 4px;
   border: 2px solid var(--gold-dark);
   border-radius: var(--radius-sm);
-  background: var(--panel-dark);
+  background: rgba(255, 255, 255, 0.03);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
   cursor: pointer;
   flex-shrink: 0;
   display: grid;
@@ -4181,7 +4172,8 @@ html.reduce-motion *::after {
   object-fit: contain;
   border: 2px solid var(--border-hi);
   border-radius: var(--radius-sm);
-  background: var(--panel);
+  background: transparent;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
 }
 .pb-weapon-name {
   font-family: var(--font-display);
@@ -4485,8 +4477,14 @@ html.reduce-motion *::after {
   gap: 6px;
 }
 .b-res-portrait {
-  width: 84px;
-  height: 84px;
+  width: clamp(148px, 42vw, 188px);
+  height: clamp(148px, 42vw, 188px);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.65));
 }
 .b-res-title {
   font-size: 22px;
@@ -5335,11 +5333,12 @@ html, body {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
 }
 .mut-badge-box.has-hd {
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, #181424 78%) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
   border: 2px solid var(--border-hi);
   border-radius: 10px;
   padding: 2px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 0 #0c0a12;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 0 #0c0a12;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
 }
 .mut-badge-box.has-hd img {
   width: 38px;
@@ -5357,11 +5356,12 @@ html, body {
   height: 44px;
   flex-shrink: 0;
   object-fit: contain;
-  background: radial-gradient(circle, #382f46 0%, #1c1724 82%);
+  background: rgba(255, 255, 255, 0.03);
   border: 2px solid rgba(255, 255, 255, 0.15);
   border-radius: 10px;
   padding: 3px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 0 #0c0a12;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 0 #0c0a12;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
 }
 .upgrade-card-titles {
   min-width: 0;
@@ -5382,11 +5382,11 @@ html, body {
   height: 50px;
   flex-shrink: 0;
   object-fit: contain;
-  background: radial-gradient(circle, #3b2d2a 0%, #1b1416 82%);
+  background: rgba(255, 255, 255, 0.03);
   border: 2px solid rgba(255, 255, 255, 0.16);
   border-radius: 10px;
   padding: 2px;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
 }
 
 /* ----- 5. MOLDED 3D CARTOON BUTTONS & TACTILE PRESS PHYSICS ----- */
@@ -5660,18 +5660,18 @@ html, body {
   100% { transform: scale(1) rotate(0deg); opacity: 1; }
 }
 
-/* Weapon Reveal Staggered Beats */
+/* Weapon Reveal Staggered Beats (60ms - 360ms) */
 #weaponModal.open .weapon-hero-showcase {
-  animation: revealBeatUp 260ms var(--ease-spring) 30ms both;
+  animation: revealBeatUp 260ms var(--ease-spring) 60ms both;
 }
 #weaponModal.open .weapon-key-stats-row {
-  animation: revealBeatUp 240ms var(--ease-spring) 90ms both;
+  animation: revealBeatUp 240ms var(--ease-spring) 150ms both;
 }
 #weaponModal.open .dummy-stage-wrap {
-  animation: revealBeatUp 260ms var(--ease-spring) 130ms both;
+  animation: revealBeatUp 260ms var(--ease-spring) 240ms both;
 }
 #weaponModal.open .arena-decision-row {
-  animation: revealBeatUp 240ms var(--ease-spring) 170ms both;
+  animation: revealBeatUp 240ms var(--ease-spring) 340ms both;
 }
 @keyframes revealBeatUp {
   from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.96); }
@@ -5679,6 +5679,14 @@ html, body {
 }
 
 /* ----- 8. COIN FLIGHT & MICRO-SPARKLE VFX OVERLAY ----- */
+body.coin-flight-elevate .hud,
+body.coin-flight-elevate #coinPill {
+  position: relative;
+  z-index: 97;
+}
+body.coin-flight-elevate .hud {
+  position: sticky;
+}
 .vfx-overlay-layer {
   position: fixed;
   inset: 0;
@@ -5732,7 +5740,7 @@ html, body {
   bottom: 0;
   background: linear-gradient(180deg, #fff6b8 0%, #ffca3a 100%);
   border-radius: 999px;
-  transition: width 460ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+  transition: width 680ms cubic-bezier(0.22, 1, 0.36, 1) 300ms;
   z-index: 1;
 }
 .bar-track .bar-fill {
@@ -5767,8 +5775,9 @@ html, body {
 }
 .b-res-portrait-stage {
   position: relative;
-  width: 96px;
-  height: 96px;
+  width: clamp(160px, 46vw, 204px);
+  height: clamp(160px, 46vw, 204px);
+  overflow: visible;
   display: grid;
   place-items: center;
 }
@@ -5813,19 +5822,35 @@ html, body {
 
 .confetti-piece {
   position: absolute;
-  top: -12px;
+  top: -14px;
   left: var(--cx, 50%);
   width: var(--cw, 8px);
   height: var(--ch, 12px);
   background: var(--cc, #ffca3a);
   border-radius: 2px;
   opacity: 0;
-  animation: confettiDrop var(--cd, 1.5s) cubic-bezier(0.2, 0.6, 0.4, 1) var(--dl, 0s) forwards;
+  will-change: transform, opacity;
+  animation: confettiDrop var(--cd, 3.6s) cubic-bezier(0.22, 0.62, 0.36, 1) var(--dl, 0s) forwards;
 }
 @keyframes confettiDrop {
-  0%   { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
-  85%  { opacity: 0.95; }
-  100% { opacity: 0; transform: translate3d(var(--cdx, 20px), 280px, 0) rotate(var(--cr, 320deg)); }
+  0%   { opacity: 1; transform: perspective(420px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotate(0deg); }
+  25%  { opacity: 1; transform: perspective(420px) translate3d(calc(var(--cdx, 20px) * 0.25 + var(--sway, 18px)), 85px, 0) rotateX(calc(var(--rx, 360deg) * 0.25)) rotateY(calc(var(--ry, 240deg) * 0.25)) rotate(calc(var(--cr, 320deg) * 0.25)); }
+  55%  { opacity: 0.98; transform: perspective(420px) translate3d(calc(var(--cdx, 20px) * 0.55 - var(--sway, 18px)), 185px, 0) rotateX(calc(var(--rx, 360deg) * 0.55)) rotateY(calc(var(--ry, 240deg) * 0.55)) rotate(calc(var(--cr, 320deg) * 0.55)); }
+  85%  { opacity: 0.92; transform: perspective(420px) translate3d(calc(var(--cdx, 20px) * 0.85 + var(--sway, 18px) * 0.5), 295px, 0) rotateX(calc(var(--rx, 360deg) * 0.85)) rotateY(calc(var(--ry, 240deg) * 0.85)) rotate(calc(var(--cr, 320deg) * 0.85)); }
+  100% { opacity: 0; transform: perspective(420px) translate3d(var(--cdx, 20px), 360px, 0) rotateX(var(--rx, 360deg)) rotateY(var(--ry, 240deg)) rotate(var(--cr, 320deg)); }
+}
+
+/* Warm Gold Pulse for ♪ TAP FOR MUSIC when browser blocks autoplay */
+#menuSoundToggleBtn.tap-music-prompt {
+  color: #ffe375;
+  border-color: rgba(255, 202, 58, 0.85);
+  background: linear-gradient(180deg, rgba(64, 46, 20, 0.90) 0%, rgba(36, 26, 14, 0.95) 100%);
+  box-shadow: 0 0 14px rgba(255, 202, 58, 0.35), inset 0 1px 0 rgba(255, 240, 170, 0.35);
+  animation: tapMusicPulse 1.6s ease-in-out infinite;
+}
+@keyframes tapMusicPulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(255, 202, 58, 0.28), inset 0 1px 0 rgba(255, 240, 170, 0.30); transform: scale(1); }
+  50%      { box-shadow: 0 0 22px rgba(255, 202, 58, 0.65), inset 0 1px 0 rgba(255, 240, 170, 0.55); transform: scale(1.03); }
 }
 
 /* Stepped One-at-a-Time Unlock Ceremony */
@@ -5921,6 +5946,137 @@ html, body {
 }
 
 /* Full Accessibility Respect (Reduce Shake & Flash / Prefers Reduced Motion) */
+/* ============================================================================
+   WAVE 2: RACE TRACK, BRACE SKIP, TRAIT POPOVER, UPSELLS, TIER STEPPER & TOOLS
+   ============================================================================ */
+.turn-race-wrap {
+  width: 100%;
+  margin: 4px 0 6px;
+}
+.turn-race-canvas {
+  width: 100%;
+  height: 30px;
+  display: block;
+  border-radius: 8px;
+}
+.qte-take-hit-btn {
+  min-height: 44px;
+  width: 100%;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.trait-chip-btn {
+  border: 1.5px solid rgba(18, 13, 29, 0.55);
+  border-radius: 999px;
+  padding: 2px 9px;
+  min-height: 26px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.trait-chip-btn:active {
+  transform: scale(0.96);
+}
+.m-trait-row {
+  justify-content: center;
+  margin-top: 2px;
+}
+.m-trait-row:empty {
+  display: none;
+}
+.trait-popover {
+  position: fixed;
+  z-index: 120;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(18, 22, 38, 0.96);
+  border: 2px solid var(--gold);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+  text-align: center;
+}
+.b-res-upsells {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+.upsell-pill-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  flex: 1 1 140px;
+  max-width: 190px;
+}
+.arena-tier-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.tier-step-btn {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 8px;
+  font-size: 14px;
+  font-weight: 900;
+}
+.arena-tier-label {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-align: center;
+  flex: 1;
+}
+.workshop-tools-box {
+  margin-top: 10px;
+}
+.weapon-stats-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.booster-qty-dot {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  background: var(--cyan);
+  color: #0b1020;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+.upgrade-grid-2x2 .upgrade-card.wide-card {
+  grid-column: 1 / -1;
+}
+.salvage-cap-note {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.salvage-cap-note.maxed {
+  color: var(--gold);
+}
+.rack-full-btns {
+  flex-wrap: wrap;
+}
+.rank-badge-num, .brand-sub {
+  font-size: 12px;
+}
 html.reduce-motion .atmo-scene,
 body.reduce-motion .atmo-scene,
 html.reduce-motion .atmo-scrim,
@@ -5942,7 +6098,21 @@ body.reduce-motion .unlock-step-sunburst,
 html.reduce-motion .unlock-mut-vial-wrap,
 body.reduce-motion .unlock-mut-vial-wrap,
 html.reduce-motion .stagger-in,
-body.reduce-motion .stagger-in {
+body.reduce-motion .stagger-in,
+html.reduce-motion #menuSoundToggleBtn.tap-music-prompt,
+body.reduce-motion #menuSoundToggleBtn.tap-music-prompt,
+html.reduce-motion #weaponModal.open .weapon-hero-showcase,
+body.reduce-motion #weaponModal.open .weapon-hero-showcase,
+html.reduce-motion #weaponModal.open .weapon-key-stats-row,
+body.reduce-motion #weaponModal.open .weapon-key-stats-row,
+html.reduce-motion #weaponModal.open .dummy-stage-wrap,
+body.reduce-motion #weaponModal.open .dummy-stage-wrap,
+html.reduce-motion #weaponModal.open .arena-decision-row,
+body.reduce-motion #weaponModal.open .arena-decision-row,
+html.reduce-motion .bar-trail,
+body.reduce-motion .bar-trail,
+html.reduce-motion .battle-result-box.outcome-enter,
+body.reduce-motion .battle-result-box.outcome-enter {
   animation: none !important;
   transition: none !important;
 }
@@ -5957,7 +6127,14 @@ body.reduce-motion .stagger-in {
   .b-res-sunburst,
   .unlock-step-sunburst,
   .unlock-mut-vial-wrap,
-  .stagger-in {
+  .stagger-in,
+  #menuSoundToggleBtn.tap-music-prompt,
+  #weaponModal.open .weapon-hero-showcase,
+  #weaponModal.open .weapon-key-stats-row,
+  #weaponModal.open .dummy-stage-wrap,
+  #weaponModal.open .arena-decision-row,
+  .bar-trail,
+  .battle-result-box.outcome-enter {
     animation: none !important;
     transition: none !important;
   }

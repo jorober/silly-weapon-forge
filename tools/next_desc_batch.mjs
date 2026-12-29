@@ -85,7 +85,23 @@ function loadCatalog() {
   return { ITEMS, itemMap, STAR_RECIPES, ANTI_RECIPES, EASTER_EGG_RECIPES, bespokeKeys, hdKeys, comboDescs };
 }
 
-function buildAllPairs(ITEMS, bespokeKeys, hdKeys, comboDescs) {
+function detect20TierMode(ITEMS) {
+  let maxTier = 0;
+  for (let i = 0; i < ITEMS.length; i++) {
+    const t = Number(ITEMS[i].tier) || 0;
+    if (t > maxTier) maxTier = t;
+  }
+  return maxTier > 5;
+}
+
+function getItemEra(tier, is20TierMode) {
+  const t = Number(tier) || 0;
+  if (!is20TierMode) return t;
+  if (t <= 0) return 0;
+  return Math.min(5, Math.ceil(t / 4));
+}
+
+function buildAllPairs(ITEMS, bespokeKeys, hdKeys, comboDescs, is20TierMode) {
   const pairs = [];
   for (let i = 0; i < ITEMS.length; i++) {
     for (let j = i + 1; j < ITEMS.length; j++) {
@@ -96,7 +112,10 @@ function buildAllPairs(ITEMS, bespokeKeys, hdKeys, comboDescs) {
       const key = `${a.id}+${b.id}`;
       const minT = Math.min(a.tier, b.tier);
       const maxT = Math.max(a.tier, b.tier);
-      const bucket = `T${minT}xT${maxT}`;
+      const minE = Math.min(getItemEra(a.tier, is20TierMode), getItemEra(b.tier, is20TierMode));
+      const maxE = Math.max(getItemEra(a.tier, is20TierMode), getItemEra(b.tier, is20TierMode));
+      const tierBucket = `T${minT}xT${maxT}`;
+      const eraBucket = `E${minE}xE${maxE}`;
       pairs.push({
         key,
         a: {
@@ -109,7 +128,11 @@ function buildAllPairs(ITEMS, bespokeKeys, hdKeys, comboDescs) {
         },
         minT,
         maxT,
-        bucket,
+        minE,
+        maxE,
+        tierBucket,
+        eraBucket,
+        bucket: is20TierMode ? eraBucket : tierBucket,
         bothStarter: !!(a.starter && b.starter),
         isBespokeRecipe: bespokeKeys.has(key),
         isHD: hdKeys.has(key),
@@ -121,21 +144,24 @@ function buildAllPairs(ITEMS, bespokeKeys, hdKeys, comboDescs) {
   return pairs;
 }
 
-function getBatchFilter(batchNum) {
+function getBatchFilter(batchNum, is20TierMode) {
+  // Group E0 (T0 free starters) with E1 in 20-tier mode so Batches 1..13 partition 100% of pairs.
+  const effE = (e) => (is20TierMode && e === 0 ? 1 : e);
+  const inEra = (p, lo, hi) => effE(p.minE) === lo && effE(p.maxE) === hi;
   switch (batchNum) {
-    case 1: return (p) => p.bucket === 'T1xT1' || p.isHD;
-    case 2: return (p) => p.bucket === 'T1xT2';
-    case 3: return (p) => p.bucket === 'T2xT2';
-    case 4: return (p) => p.bucket === 'T1xT3';
-    case 5: return (p) => p.bucket === 'T2xT3';
-    case 6: return (p) => p.bucket === 'T3xT3';
-    case 7: return (p) => p.bucket === 'T1xT4';
-    case 8: return (p) => p.bucket === 'T2xT4';
-    case 9: return (p) => p.bucket === 'T3xT4' || p.bucket === 'T4xT4';
-    case 10: return (p) => p.bucket === 'T1xT5';
-    case 11: return (p) => p.bucket === 'T2xT5';
-    case 12: return (p) => p.bucket === 'T3xT5';
-    case 13: return (p) => p.bucket === 'T4xT5' || p.bucket === 'T5xT5';
+    case 1: return (p) => inEra(p, 1, 1) || p.isHD;
+    case 2: return (p) => inEra(p, 1, 2);
+    case 3: return (p) => inEra(p, 2, 2);
+    case 4: return (p) => inEra(p, 1, 3);
+    case 5: return (p) => inEra(p, 2, 3);
+    case 6: return (p) => inEra(p, 3, 3);
+    case 7: return (p) => inEra(p, 1, 4);
+    case 8: return (p) => inEra(p, 2, 4);
+    case 9: return (p) => inEra(p, 3, 4) || inEra(p, 4, 4);
+    case 10: return (p) => inEra(p, 1, 5);
+    case 11: return (p) => inEra(p, 2, 5);
+    case 12: return (p) => inEra(p, 3, 5);
+    case 13: return (p) => inEra(p, 4, 5) || inEra(p, 5, 5);
     default: throw new Error(`Invalid --batch ${batchNum} (expected 1..13)`);
   }
 }
@@ -213,11 +239,12 @@ function writeComboDescsFile(map) {
   fs.writeFileSync(COMBO_DESCS_JS, lines.join('\n'), 'utf8');
 }
 
-function printStats(cat, pairs) {
+function printStats(cat, pairs, is20TierMode) {
   const total = pairs.length;
   const bespokeCount = pairs.filter((p) => p.isBespokeRecipe).length;
   const descCount = pairs.filter((p) => p.hasComboDesc).length;
   const coveredCount = pairs.filter((p) => p.isBespokeRecipe || p.hasComboDesc).length;
+  const starterCount = cat.ITEMS.filter((it) => !!it.starter).length;
   const starterPairs = pairs.filter((p) => p.bothStarter);
   const starterCovered = starterPairs.filter((p) => p.isBespokeRecipe || p.hasComboDesc).length;
   const hdPairs = pairs.filter((p) => p.isHD);
@@ -225,30 +252,42 @@ function printStats(cat, pairs) {
   const fileKb = fs.existsSync(COMBO_DESCS_JS)
     ? (fs.statSync(COMBO_DESCS_JS).size / 1024).toFixed(1)
     : '0.0';
+  const fmtPct = (num, den) => (den > 0 ? ((num / den) * 100).toFixed(1) : '0.0');
 
   const bucketNames = [];
-  for (let maxT = 1; maxT <= 5; maxT++) {
-    for (let minT = 1; minT <= maxT; minT++) {
-      bucketNames.push(`T${minT}xT${maxT}`);
+  if (is20TierMode) {
+    for (let maxE = 0; maxE <= 5; maxE++) {
+      for (let minE = 0; minE <= maxE; minE++) {
+        bucketNames.push(`E${minE}xE${maxE}`);
+      }
+    }
+  } else {
+    for (let maxT = 1; maxT <= 5; maxT++) {
+      for (let minT = 1; minT <= maxT; minT++) {
+        bucketNames.push(`T${minT}xT${maxT}`);
+      }
     }
   }
 
+  const starterLabel = `Starter-${starterCount} x ${starterCount}:`.padEnd(20);
   console.log('=== Silly Weapon Forge - Bespoke Combination Humor Coverage ===');
+  console.log(`Catalog mode:       ${is20TierMode ? '20-Tier Biome Eras (E0-E5)' : '5-Tier Classic (T1-T5)'}`);
   console.log(`Items:              ${cat.ITEMS.length}`);
   console.log(`Distinct pairs:     ${total}`);
   console.log(`Star/Anti/Egg:      ${bespokeCount} (${Object.keys(cat.STAR_RECIPES).length} Star + ${Object.keys(cat.ANTI_RECIPES).length} Anti + ${Object.keys(cat.EASTER_EGG_RECIPES).length} Egg)`);
   console.log(`COMBO_DESCS entries:${String(descCount).padStart(5)} (${fileKb} KB)`);
-  console.log(`Total bespoke:      ${coveredCount} / ${total} (${((coveredCount / total) * 100).toFixed(2)}%)`);
+  console.log(`Total bespoke:      ${coveredCount} / ${total} (${total > 0 ? ((coveredCount / total) * 100).toFixed(2) : '0.00'}%)`);
   console.log(`Remaining fallback: ${total - coveredCount}`);
-  console.log(`Starter-8 x 8:      ${starterCovered} / ${starterPairs.length} (${((starterCovered / starterPairs.length) * 100).toFixed(1)}%)`);
-  console.log(`HD-Art weapons:     ${hdCovered} / ${hdPairs.length} (${((hdCovered / hdPairs.length) * 100).toFixed(1)}%)`);
+  console.log(`${starterLabel}${starterCovered} / ${starterPairs.length} (${fmtPct(starterCovered, starterPairs.length)}%)`);
+  console.log(`HD-Art weapons:     ${hdCovered} / ${hdPairs.length} (${fmtPct(hdCovered, hdPairs.length)}%)`);
   console.log('');
-  console.log('Tier Bucket Coverage (bespoke recipes + COMBO_DESCS):');
+  console.log(`${is20TierMode ? 'Biome Era' : 'Tier'} Bucket Coverage (bespoke recipes + COMBO_DESCS):`);
   for (const bk of bucketNames) {
     const bp = pairs.filter((p) => p.bucket === bk);
+    if (bp.length === 0) continue;
     const bc = bp.filter((p) => p.isBespokeRecipe || p.hasComboDesc).length;
     const rem = bp.length - bc;
-    const pct = ((bc / bp.length) * 100).toFixed(1).padStart(5);
+    const pct = fmtPct(bc, bp.length).padStart(5);
     console.log(`  ${bk.padEnd(6)} ${String(bc).padStart(3)} / ${String(bp.length).padStart(3)} (${pct}%) | remaining: ${rem}`);
   }
 }
@@ -279,7 +318,7 @@ function parseArgs(argv) {
       }
     }
     else if (a === '--help' || a === '-h') {
-      console.log('Usage: node tools/next_desc_batch.mjs [--stats] [--validate] [--export-existing] [--batch 1..13] [--bucket T1xT1|...|hd] [--json] [--out path] [--merge file.json ...]');
+      console.log('Usage: node tools/next_desc_batch.mjs [--stats] [--validate] [--export-existing] [--batch 1..13] [--bucket T1xT1|E0xE0|...|E5xE5|hd] [--json] [--out path] [--merge file.json ...]');
       process.exit(0);
     } else {
       throw new Error(`Unknown argument: ${a}`);
@@ -291,7 +330,8 @@ function parseArgs(argv) {
 function main() {
   const opts = parseArgs(process.argv.slice(2));
   const cat = loadCatalog();
-  const pairs = buildAllPairs(cat.ITEMS, cat.bespokeKeys, cat.hdKeys, cat.comboDescs);
+  const is20TierMode = detect20TierMode(cat.ITEMS);
+  const pairs = buildAllPairs(cat.ITEMS, cat.bespokeKeys, cat.hdKeys, cat.comboDescs, is20TierMode);
 
   if (opts.merge.length > 0) {
     const merged = { ...cat.comboDescs };
@@ -341,13 +381,14 @@ function main() {
     } else {
       let filterFn;
       if (opts.batch !== null) {
-        filterFn = getBatchFilter(opts.batch);
+        filterFn = getBatchFilter(opts.batch, is20TierMode);
         label = `batch-${opts.batch}`;
       } else if (opts.bucket.toLowerCase() === 'hd') {
         filterFn = (p) => p.isHD;
         label = 'hd';
       } else {
-        filterFn = (p) => p.bucket.toLowerCase() === opts.bucket.toLowerCase();
+        const targetBucket = opts.bucket.toLowerCase();
+        filterFn = (p) => p.tierBucket.toLowerCase() === targetBucket || p.eraBucket.toLowerCase() === targetBucket;
         label = opts.bucket;
       }
       selected = pairs.filter((p) => !p.isBespokeRecipe && !p.hasComboDesc && filterFn(p));
@@ -374,7 +415,7 @@ function main() {
     return;
   }
 
-  printStats(cat, pairs);
+  printStats(cat, pairs, is20TierMode);
 }
 
 main();

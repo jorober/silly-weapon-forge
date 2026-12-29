@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { UI_ICONS_SVG, MAIN_MENU_WORKSHOP_SVG } from './art_catalog_ui.mjs';
+import { UI_ICONS_SVG } from './art_catalog_ui.mjs';
 import { MISSING_ITEMS_SVG } from './art_catalog_items.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -154,7 +154,7 @@ async function main() {
   const page = await browser.newPage();
 
   try {
-    // 1. Render all UI icons (Mutations, Gear, Dummies, Avatars) + Main Menu Workshop scene
+    // 1. Render all UI icons (Mutations, Gear, Dummies, Avatars)
     const uiEntries = [];
     let uiWebpBytes = 0;
 
@@ -167,14 +167,7 @@ async function main() {
       uiEntries.push({ key, pngBuf });
     }
 
-    // Main Menu Workshop illustrated backdrop (540x960 @ q=0.82 -> crisp retina mobile bg in ~30-45 KB WebP!)
-    const sceneRes = await rasterizeSvg(page, MAIN_MENU_WORKSHOP_SVG, 540, 960, 0.82);
-    fs.writeFileSync(path.join(UI_CUTOUT_DIR, 'scene_menu_workshop.png'), sceneRes.pngBuf);
-    fs.writeFileSync(path.join(UI_WEBP_DIR, 'scene_menu_workshop.webp'), sceneRes.webpBuf);
-    uiWebpBytes += sceneRes.webpBuf.length;
-    uiEntries.push({ key: 'scene_menu_workshop', pngBuf: sceneRes.pngBuf });
-
-    console.log(`[UI ART] Rendered ${uiEntries.length} HD UI assets (${(uiWebpBytes / 1024).toFixed(1)} KB total WebP; scene=${(sceneRes.webpBuf.length / 1024).toFixed(1)} KB)`);
+    console.log(`[UI ART] Rendered ${uiEntries.length} HD UI assets (${(uiWebpBytes / 1024).toFixed(1)} KB total WebP)`);
 
     // 2. Render final 11 missing base items (112x112 matching pack_hd_items.ps1 spec!)
     const itemEntries = [];

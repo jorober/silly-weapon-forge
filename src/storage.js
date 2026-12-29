@@ -9,6 +9,12 @@ const SaveManager = (() => {
   const LEGACY_KEY_V2 = "silly_weapon_forge_v2";
   const LEGACY_KEY_V1 = "silly_weapon_forge_v1";
   const SLOT_IDS = ["slot1", "slot2", "slot3"];
+  const V5_BACKUP_SUFFIX = "_v5_bak";
+  const V5_TO_V6_TIER_MAP = { 1: 1, 2: 5, 3: 10, 4: 15, 5: 20 };
+  const V5_STARTER_IDS = ["cushion", "nunchucks", "hairbobble", "ducttape", "banana"];
+  const V6_NEW_FREE_STARTER_REFUNDS = { sponge: 25, torch: 22, battery: 26 };
+  const V6_BOOSTER_IDS = ["guitaramp", "carturbo", "nitrokit"];
+  const migrationHooks = [];
 
   let activeSlotId = null;
   let indexData = null;
@@ -17,7 +23,7 @@ const SaveManager = (() => {
     if (typeof window !== "undefined" && window.__SWF_BUILD__) {
       return window.__SWF_BUILD__;
     }
-    return { version: "v4-dev", schemaVersion: 4, minCompatSchema: 1 };
+    return { version: "v6-dev", schemaVersion: 6, minCompatSchema: 1 };
   }
 
   function safeGetItem(key) {
@@ -29,11 +35,235 @@ const SaveManager = (() => {
   }
 
   function pruneBackups() {
+    // Only clear routine rolling _bak keys so pre-v6 _v5_bak archives survive quota pressure.
     try {
       for (let i = 0; i < SLOT_IDS.length; i++) {
         localStorage.removeItem(SLOT_PREFIX + SLOT_IDS[i] + "_bak");
       }
     } catch (_) {}
+  }
+
+  function createV5Backup(slotId, rawOverride) {
+    if (SLOT_IDS.indexOf(slotId) === -1) return { ok: false, error: "invalid_slot" };
+    const bakKey = SLOT_PREFIX + slotId + V5_BACKUP_SUFFIX;
+    // Never overwrite an already preserved pre-v6 snapshot
+    if (safeGetItem(bakKey)) return { ok: true, alreadyExists: true };
+    const raw = (typeof rawOverride === "string" && rawOverride.length)
+      ? rawOverride
+      : (safeGetItem(SLOT_PREFIX + slotId) || safeGetItem(SLOT_PREFIX + slotId + "_bak"));
+    if (!raw) return { ok: false, error: "empty" };
+    return safeSetItem(bakKey, raw);
+  }
+
+  function hasV5Backup(slotId) {
+    if (SLOT_IDS.indexOf(slotId) === -1) return false;
+    return !!safeGetItem(SLOT_PREFIX + slotId + V5_BACKUP_SUFFIX);
+  }
+
+  function getV5BackupJSON(slotId) {
+    if (SLOT_IDS.indexOf(slotId) === -1) return null;
+    return safeGetItem(SLOT_PREFIX + slotId + V5_BACKUP_SUFFIX);
+  }
+
+  function registerMigrationHook(fn) {
+    if (typeof fn === "function" && migrationHooks.indexOf(fn) === -1) {
+      migrationHooks.push(fn);
+    }
+  }
+
+  function normalizeV6Fields(merged, parsed) {
+    const src = (parsed && typeof parsed === "object") ? parsed : {};
+    const tiers = Array.isArray(merged.unlockedTiers) && merged.unlockedTiers.length ? merged.unlockedTiers : [1];
+    const maxT = Math.max(1, Math.max.apply(null, tiers));
+
+    if (typeof merged.selectedArenaTier !== "number" || merged.selectedArenaTier < 1 || merged.selectedArenaTier > maxT) {
+      merged.selectedArenaTier = maxT;
+    }
+    if (!merged.tierProgress || typeof merged.tierProgress !== "object" || Array.isArray(merged.tierProgress)) {
+      merged.tierProgress = {};
+    }
+    if (!merged.tierRivals || typeof merged.tierRivals !== "object" || Array.isArray(merged.tierRivals)) {
+      merged.tierRivals = {};
+    }
+    if (typeof merged.fusionUnlocked !== "boolean") {
+      merged.fusionUnlocked = false;
+    }
+    if (typeof merged.braceCharges !== "number" || merged.braceCharges < 0) {
+      merged.braceCharges = 3;
+    }
+    if (!merged.boosterStock || typeof merged.boosterStock !== "object" || Array.isArray(merged.boosterStock)) {
+      merged.boosterStock = {};
+    }
+    for (let i = 0; i < V6_BOOSTER_IDS.length; i++) {
+      const bid = V6_BOOSTER_IDS[i];
+      const curStock = merged.boosterStock[bid];
+      merged.boosterStock[bid] = (typeof curStock === "number" && curStock >= 0) ? Math.min(3, Math.floor(curStock)) : 0;
+    }
+    if (!merged.opponentDex || typeof merged.opponentDex !== "object" || Array.isArray(merged.opponentDex)) {
+      merged.opponentDex = {};
+    }
+    if (typeof AvatarComposer !== "undefined" && AvatarComposer && typeof AvatarComposer.normalizeConfig === "function") {
+      merged.avatarConfig = AvatarComposer.normalizeConfig(src.avatarConfig || merged.avatarConfig);
+    } else if (!merged.avatarConfig || typeof merged.avatarConfig !== "object" || Array.isArray(merged.avatarConfig)) {
+      merged.avatarConfig = {
+        skin: "peach",
+        hairStyle: "spiky",
+        hairColor: "espresso",
+        faceStyle: "classic",
+        outfit: "forge_apron",
+        eyewear: "brass_goggles",
+        hat: null,
+        aura: null
+      };
+    }
+    if (!Array.isArray(merged.ownedCosmetics)) {
+      merged.ownedCosmetics = [];
+    }
+    if (!merged.upsellCounters || typeof merged.upsellCounters !== "object" || Array.isArray(merged.upsellCounters)) {
+      merged.upsellCounters = {};
+    }
+    if (Array.isArray(merged.rack)) {
+      for (let r = 0; r < merged.rack.length; r++) {
+        const w = merged.rack[r];
+        if (!w || typeof w !== "object") continue;
+        if (typeof w.paidCraftCost !== "number" || w.paidCraftCost < 0) {
+          let inferred = (typeof w.craftCost === "number" && w.craftCost > 0) ? Math.floor(w.craftCost) : 0;
+          if (inferred <= 0) {
+            try {
+              if (w.kind === "fused" && Array.isArray(w.parents) && w.parents.length === 2 && typeof hydrateWeaponSpec === "function") {
+                const hw = hydrateWeaponSpec(w);
+                if (hw && typeof hw.paidCraftCost === "number") inferred = hw.paidCraftCost;
+              } else if (Array.isArray(w.items) && w.items.length >= 2 && typeof craftWeapon === "function") {
+                const cw = craftWeapon(w.items[0], w.items[1], w.mutationId || null, { mutationCharges: w.mutationCharges });
+                if (cw && typeof cw.paidCraftCost === "number") inferred = cw.paidCraftCost;
+              }
+            } catch (_) {}
+          }
+          w.paidCraftCost = Math.max(0, Math.floor(inferred));
+        }
+        if (typeof w.isSellable !== "boolean") {
+          w.isSellable = w.paidCraftCost > 0;
+        }
+      }
+    }
+    return merged;
+  }
+
+  function migrateV5ToV6(slotId, payload, rawEnvelope, defaultStateFn) {
+    // 1. Preserve immutable pre-v6 backup before any mutation
+    createV5Backup(slotId, rawEnvelope);
+
+    const stateObj = normalizeState(payload, defaultStateFn);
+    const oldTiers = (payload && Array.isArray(payload.unlockedTiers) && payload.unlockedTiers.length)
+      ? payload.unlockedTiers
+      : (Array.isArray(stateObj.unlockedTiers) && stateObj.unlockedTiers.length ? stateObj.unlockedTiers : [1]);
+    const oldMaxTier = Math.max(1, Math.min(5, Math.max.apply(null, oldTiers)));
+    const mappedFloor = V5_TO_V6_TIER_MAP[oldMaxTier] || 1;
+
+    // 2. Proportional tier upgrade respecting highest owned non-starter item tier
+    let highestOwnedTier = mappedFloor;
+    const rawUnlocked = (payload && Array.isArray(payload.unlocked)) ? payload.unlocked : stateObj.unlocked;
+    if (typeof ITEMS !== "undefined" && Array.isArray(rawUnlocked)) {
+      for (let i = 0; i < rawUnlocked.length; i++) {
+        const id = rawUnlocked[i];
+        if (V5_STARTER_IDS.indexOf(id) !== -1) continue;
+        const found = ITEMS.find(function (it) { return it.id === id; });
+        if (found && !found.isBooster && typeof found.tier === "number" && found.tier > highestOwnedTier) {
+          highestOwnedTier = found.tier;
+        }
+      }
+    }
+    const newMaxTier = Math.max(mappedFloor, Math.min(20, highestOwnedTier));
+    const newTiers = [0];
+    for (let t = 1; t <= newMaxTier; t++) {
+      newTiers.push(t);
+    }
+    stateObj.unlockedTiers = newTiers;
+    stateObj.selectedArenaTier = Math.min(newMaxTier, Math.max(1, mappedFloor));
+
+    // Populate 3-rung tierProgress for migrated tiers
+    if (!stateObj.tierProgress || typeof stateObj.tierProgress !== "object") {
+      stateObj.tierProgress = {};
+    }
+    for (let t = 1; t <= newMaxTier; t++) {
+      if (t < newMaxTier) {
+        stateObj.tierProgress[String(t)] = { clearedRungs: 3, bossDefeated: true, supplyDropClaimed: true };
+      } else {
+        const oldProg = (payload && payload.tierLadderProgress && typeof payload.tierLadderProgress[String(oldMaxTier)] === "number")
+          ? payload.tierLadderProgress[String(oldMaxTier)]
+          : 0;
+        const cl = Math.max(0, Math.min(2, oldProg));
+        stateObj.tierProgress[String(t)] = { clearedRungs: cl, bossDefeated: false, supplyDropClaimed: false };
+      }
+    }
+
+    // 3. Grandfather existing v5 Arsenal slots & Fusion unlock
+    if (typeof stateObj.rackCapacity !== "number" || stateObj.rackCapacity < 5) {
+      stateObj.rackCapacity = 5;
+    }
+    const hasFusedWeapon = Array.isArray(stateObj.rack) && stateObj.rack.some(function (w) { return w && w.kind === "fused"; });
+    if ((typeof stateObj.fusedCount === "number" && stateObj.fusedCount > 0) || hasFusedWeapon || newMaxTier >= 14) {
+      stateObj.fusionUnlocked = true;
+    }
+
+    // 4. Grant new T0 free starters (refunding prior purchases up to 73) & keep owned v5 starters
+    if (!Array.isArray(stateObj.unlocked)) stateObj.unlocked = [];
+    let refundTotal = 0;
+    const freeIds = Object.keys(V6_NEW_FREE_STARTER_REFUNDS);
+    for (let f = 0; f < freeIds.length; f++) {
+      const fid = freeIds[f];
+      if (Array.isArray(rawUnlocked) && rawUnlocked.indexOf(fid) !== -1) {
+        refundTotal += V6_NEW_FREE_STARTER_REFUNDS[fid];
+      }
+      if (stateObj.unlocked.indexOf(fid) === -1) {
+        stateObj.unlocked.push(fid);
+      }
+    }
+    if (refundTotal > 0) {
+      const cappedRefund = Math.min(73, refundTotal);
+      stateObj.coins = (typeof stateObj.coins === "number" ? stateObj.coins : 0) + cappedRefund;
+    }
+    if (payload && Array.isArray(payload.unlocked)) {
+      for (let s = 0; s < V5_STARTER_IDS.length; s++) {
+        const sid = V5_STARTER_IDS[s];
+        if (payload.unlocked.indexOf(sid) !== -1 && stateObj.unlocked.indexOf(sid) === -1) {
+          stateObj.unlocked.push(sid);
+        }
+      }
+    }
+
+    // Grant 2 starter consumable charges for each previously owned Booster, then remove from permanent unlocked[]
+    if (!stateObj.boosterStock || typeof stateObj.boosterStock !== "object") {
+      stateObj.boosterStock = {};
+    }
+    for (let b = 0; b < V6_BOOSTER_IDS.length; b++) {
+      const bid = V6_BOOSTER_IDS[b];
+      const ownedV5 = Array.isArray(rawUnlocked) && rawUnlocked.indexOf(bid) !== -1;
+      if (ownedV5) {
+        const curB = typeof stateObj.boosterStock[bid] === "number" ? stateObj.boosterStock[bid] : 0;
+        stateObj.boosterStock[bid] = Math.min(3, Math.max(2, curB));
+      } else if (typeof stateObj.boosterStock[bid] !== "number") {
+        stateObj.boosterStock[bid] = 0;
+      }
+      const uIdx = stateObj.unlocked.indexOf(bid);
+      if (uIdx !== -1) stateObj.unlocked.splice(uIdx, 1);
+    }
+
+    // 5. Backfill v6 fields (incl. paidCraftCost on migrated v5 rack weapons) & execute any registered hooks
+    stateObj.braceCharges = 3;
+    if (Array.isArray(stateObj.rack)) {
+      for (let r = 0; r < stateObj.rack.length; r++) {
+        const w = stateObj.rack[r];
+        if (!w || typeof w !== "object") continue;
+        delete w.paidCraftCost;
+        delete w.isSellable;
+      }
+    }
+    normalizeV6Fields(stateObj, payload);
+    for (let h = 0; h < migrationHooks.length; h++) {
+      try { migrationHooks[h](stateObj, payload, oldMaxTier, newMaxTier); } catch (_) {}
+    }
+    return stateObj;
   }
 
   function safeSetItem(key, val) {
@@ -69,13 +299,13 @@ const SaveManager = (() => {
 
   function computeRank(stateObj) {
     const n = (stateObj && Array.isArray(stateObj.discoveredStars)) ? stateObj.discoveredStars.length : 0;
-    const tiers = (stateObj && Array.isArray(stateObj.unlockedTiers) && stateObj.unlockedTiers.length) ? stateObj.unlockedTiers : [1];
+    const tiers = (stateObj && Array.isArray(stateObj.unlockedTiers) && stateObj.unlockedTiers.length) ? stateObj.unlockedTiers : [0, 1];
     const maxT = Math.max.apply(null, tiers);
-    if (n >= 60 && maxT >= 5) return "RANK 8: COSMIC GOOFSMITH";
-    if (n >= 42 && maxT >= 5) return "RANK 7: CHAOS ARCHITECT";
-    if (n >= 28 && maxT >= 4) return "RANK 6: MAD INVENTOR";
-    if (n >= 18 && maxT >= 3) return "RANK 5: MASTER OF SILLY";
-    if (n >= 11 && maxT >= 3) return "RANK 4: ARCADE TINKERER";
+    if (n >= 60 && maxT >= 20) return "RANK 8: COSMIC GOOFSMITH";
+    if (n >= 42 && maxT >= 15) return "RANK 7: CHAOS ARCHITECT";
+    if (n >= 28 && maxT >= 10) return "RANK 6: MAD INVENTOR";
+    if (n >= 18 && maxT >= 6) return "RANK 5: MASTER OF SILLY";
+    if (n >= 11 && maxT >= 4) return "RANK 4: ARCADE TINKERER";
     if (n >= 5 && maxT >= 2) return "RANK 3: BACKYARD WIZARD";
     if (n >= 2) return "RANK 2: TAPE APPRENTICE";
     return "RANK 1: JUNK TINKERER";
@@ -104,7 +334,9 @@ const SaveManager = (() => {
     const merged = Object.assign({}, base, parsed);
 
     if (!Array.isArray(merged.unlockedTiers) || merged.unlockedTiers.indexOf(1) === -1) {
-      merged.unlockedTiers = [1];
+      merged.unlockedTiers = [0, 1];
+    } else if (merged.unlockedTiers.indexOf(0) === -1) {
+      merged.unlockedTiers.unshift(0);
     }
     if (!Array.isArray(merged.unlocked)) merged.unlocked = [];
     if (!Array.isArray(merged.discoveredStars)) merged.discoveredStars = [];
@@ -123,8 +355,9 @@ const SaveManager = (() => {
     if (!merged.soldBaseCounts || typeof merged.soldBaseCounts !== "object" || Array.isArray(merged.soldBaseCounts)) {
       merged.soldBaseCounts = {};
     }
-    if (typeof merged.parryCharges !== "number" || merged.parryCharges < 0) merged.parryCharges = 3;
-    if (typeof merged.counterCharges !== "number" || merged.counterCharges < 0) merged.counterCharges = 2;
+    if (typeof merged.braceCharges !== "number" || merged.braceCharges < 0) merged.braceCharges = 3;
+    if (typeof merged.parryCharges !== "number" || merged.parryCharges < 0) merged.parryCharges = 2;
+    if (typeof merged.counterCharges !== "number" || merged.counterCharges < 0) merged.counterCharges = 1;
     if (typeof merged.wagerMode !== "string") merged.wagerMode = "low";
     if (!merged.discoveredMatchups || typeof merged.discoveredMatchups !== "object" || Array.isArray(merged.discoveredMatchups)) {
       merged.discoveredMatchups = {};
@@ -145,9 +378,9 @@ const SaveManager = (() => {
         }
       });
     }
-    // Guarantee all free starters remain unlocked
+    // Guarantee all T0 free starters remain unlocked (non-booster cost === 0)
     if (typeof ITEMS !== "undefined") {
-      ITEMS.filter(i => i.cost === 0).forEach(i => {
+      ITEMS.filter(i => i.cost === 0 && !i.isBooster).forEach(i => {
         if (merged.unlocked.indexOf(i.id) === -1) merged.unlocked.push(i.id);
       });
     }
@@ -268,13 +501,15 @@ const SaveManager = (() => {
         // Keep a rolling backup and leave legacy keys untouched!
         safeSetItem(SLOT_PREFIX + "slot1_bak", rawLegacy);
         const parsedLegacy = JSON.parse(rawLegacy);
-        const stateObj = rawV2
-          ? normalizeState(parsedLegacy, defaultStateFn)
-          : normalizeState(migrateV1ToV2(parsedLegacy, defaultStateFn), defaultStateFn);
         const meta = getBuildMeta();
+        const stateObj = (meta.schemaVersion >= 6)
+          ? migrateV5ToV6("slot1", rawV2 ? parsedLegacy : migrateV1ToV2(parsedLegacy, defaultStateFn), rawLegacy, defaultStateFn)
+          : (rawV2
+              ? normalizeState(parsedLegacy, defaultStateFn)
+              : normalizeState(migrateV1ToV2(parsedLegacy, defaultStateFn), defaultStateFn));
         const env = {
-          schemaVersion: meta.schemaVersion || 4,
-          buildVersion: meta.version || "v4-dev",
+          schemaVersion: meta.schemaVersion || 6,
+          buildVersion: meta.version || "v6-dev",
           savedAt: Date.now(),
           data: stateObj
         };
@@ -334,7 +569,16 @@ const SaveManager = (() => {
     }
 
     const payload = (env && env.data && typeof env.data === "object") ? env.data : env;
-    const stateObj = normalizeState(payload, defaultStateFn);
+    const targetSchema = typeof meta.schemaVersion === "number" ? meta.schemaVersion : 4;
+    let stateObj;
+    if (targetSchema >= 6 && envSchema < 6) {
+      stateObj = migrateV5ToV6(slotId, payload, raw, defaultStateFn);
+    } else {
+      stateObj = normalizeState(payload, defaultStateFn);
+      if (targetSchema >= 6) {
+        normalizeV6Fields(stateObj, payload);
+      }
+    }
     activeSlotId = slotId;
     if (!indexData) indexData = emptyIndex();
     indexData.lastPlayedSlotId = slotId;
@@ -386,6 +630,7 @@ const SaveManager = (() => {
     if (SLOT_IDS.indexOf(slotId) === -1) return;
     safeRemoveItem(SLOT_PREFIX + slotId);
     safeRemoveItem(SLOT_PREFIX + slotId + "_bak");
+    safeRemoveItem(SLOT_PREFIX + slotId + V5_BACKUP_SUFFIX);
     if (!indexData) indexData = emptyIndex();
     indexData.slots[slotId] = null;
     if (activeSlotId === slotId) activeSlotId = null;
@@ -423,6 +668,12 @@ const SaveManager = (() => {
     createSlot: createSlot,
     overwriteSlot: overwriteSlot,
     deleteSlot: deleteSlot,
-    exportSlotJSON: exportSlotJSON
+    exportSlotJSON: exportSlotJSON,
+    createV5Backup: createV5Backup,
+    hasV5Backup: hasV5Backup,
+    getV5BackupJSON: getV5BackupJSON,
+    normalizeV6Fields: normalizeV6Fields,
+    migrateV5ToV6: migrateV5ToV6,
+    registerMigrationHook: registerMigrationHook
   };
 })();

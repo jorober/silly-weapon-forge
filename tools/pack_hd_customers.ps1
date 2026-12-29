@@ -6,7 +6,7 @@ param(
   [string]$CutoutDir = "",
   [string]$OutJs = "",
   [string]$QaSheetPath = "",
-  [int]$TargetSize = 128
+  [int]$TargetSize = 320
 )
 
 $ErrorActionPreference = "Stop"
@@ -156,6 +156,91 @@ public static class HdCustomerPacker
                 }
             }
 
+            // Closed-pocket cream flood sweep (connected-component island removal enclosed by dark ink outlines)
+            bool[] pocketVis = new bool[w * h];
+            for (int y = 1; y < h - 1; y++)
+            {
+                for (int x = 1; x < w - 1; x++)
+                {
+                    int p = y * w + x;
+                    if (isBg[p] || pocketVis[p]) continue;
+                    int idx = y * stride + x * 4;
+                    int b = buf[idx], g = buf[idx + 1], r = buf[idx + 2];
+                    double dist = ColorDist(r, g, b, bgR, bgG, bgB);
+                    int warmSpan = r - b;
+                    if (dist <= 7.5 && warmSpan >= 4 && warmSpan <= 20 && r >= g - 1 && g >= b && Luma(r, g, b) >= 232.0)
+                    {
+                        int nearBg = 0;
+                        for (int oy = -1; oy <= 1; oy++)
+                        {
+                            for (int ox = -1; ox <= 1; ox++)
+                            {
+                                if (ox == 0 && oy == 0) continue;
+                                int nidx = (y + oy) * stride + (x + ox) * 4;
+                                if (ColorDist(buf[nidx + 2], buf[nidx + 1], buf[nidx], bgR, bgG, bgB) <= 10.0) nearBg++;
+                            }
+                        }
+                        if (nearBg >= 7)
+                        {
+                            Queue<int> pq = new Queue<int>();
+                            List<int> pts = new List<int>();
+                            HashSet<int> bdrSeen = new HashSet<int>();
+                            int bdrTotal = 0;
+                            int bdrDark = 0;
+                            pocketVis[p] = true;
+                            pq.Enqueue(p);
+                            while (pq.Count > 0)
+                            {
+                                int cur = pq.Dequeue();
+                                pts.Add(cur);
+                                int cx = cur % w, cy = cur / w;
+                                for (int d = 0; d < 4; d++)
+                                {
+                                    int nx = cx + Dx4[d], ny = cy + Dy4[d];
+                                    if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+                                    int np = ny * w + nx;
+                                    if (isBg[np] || pocketVis[np]) continue;
+                                    int nidx = ny * stride + nx * 4;
+                                    int nb = buf[nidx], ng = buf[nidx + 1], nr = buf[nidx + 2];
+                                    double ndist = ColorDist(nr, ng, nb, bgR, bgG, bgB);
+                                    int nwarm = nr - nb;
+                                    if (ndist <= 11.0 && nwarm >= 4 && nwarm <= 22 && Luma(nr, ng, nb) >= 228.0)
+                                    {
+                                        pocketVis[np] = true;
+                                        pq.Enqueue(np);
+                                    }
+                                    else if (bdrSeen.Add(np))
+                                    {
+                                        bdrTotal++;
+                                        bool nearDark = Luma(nr, ng, nb) < 135.0;
+                                        for (int oy = -2; oy <= 2 && !nearDark; oy++)
+                                        {
+                                            for (int ox = -2; ox <= 2; ox++)
+                                            {
+                                                int tx = nx + ox, ty = ny + oy;
+                                                if (tx < 0 || tx >= w || ty < 0 || ty >= h) continue;
+                                                int tidx = ty * stride + tx * 4;
+                                                if (Luma(buf[tidx + 2], buf[tidx + 1], buf[tidx]) < 120.0)
+                                                {
+                                                    nearDark = true;
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                        if (nearDark) bdrDark++;
+                                    }
+                                }
+                            }
+                            if (pts.Count >= 22 && bdrTotal > 0 && ((double)bdrDark / bdrTotal) >= 0.82)
+                            {
+                                foreach (int pt in pts) isBg[pt] = true;
+                                removedPocketPixels += pts.Count;
+                            }
+                        }
+                    }
+                }
+            }
+
             for (int y = 0; y < h; y++)
             {
                 for (int x = 0; x < w; x++)
@@ -277,6 +362,97 @@ public static class HdCustomerPacker
         return comps;
     }
 
+    private static bool IsPaleCreamSpill(int r, int g, int b)
+    {
+        int sat = SatSpan(r, g, b);
+        return (r >= 220 && g >= 214 && b >= 196 && (r - b) <= 36 && sat <= 40);
+    }
+
+    private static void DeFringeColorBleed(byte[] oBuf, int size, int stride)
+    {
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                int idx = y * stride + x * 4;
+                if (oBuf[idx + 3] < 70)
+                {
+                    oBuf[idx] = 0; oBuf[idx + 1] = 0; oBuf[idx + 2] = 0; oBuf[idx + 3] = 0;
+                }
+            }
+        }
+
+        byte[] copy = (byte[])oBuf.Clone();
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                int idx = y * stride + x * 4;
+                byte a = copy[idx + 3];
+                if (a == 0 || a > 220) continue;
+                int b = copy[idx], g = copy[idx + 1], r = copy[idx + 2];
+                if (!IsPaleCreamSpill(r, g, b)) continue;
+
+                int bestDistSq = int.MaxValue;
+                int bestR = r, bestG = g, bestB = b;
+                bool foundNonCream = false;
+
+                int fallbackDistSq = int.MaxValue;
+                int fbR = r, fbG = g, fbB = b;
+                bool foundOpaque = false;
+
+                for (int oy = -4; oy <= 4; oy++)
+                {
+                    int ny = y + oy;
+                    if (ny < 0 || ny >= size) continue;
+                    for (int ox = -4; ox <= 4; ox++)
+                    {
+                        int nx = x + ox;
+                        if (nx < 0 || nx >= size) continue;
+                        int nidx = ny * stride + nx * 4;
+                        if (copy[nidx + 3] <= 220) continue;
+                        int dSq = ox * ox + oy * oy;
+                        int nb = copy[nidx], ng = copy[nidx + 1], nr = copy[nidx + 2];
+                        if (dSq < fallbackDistSq)
+                        {
+                            fallbackDistSq = dSq;
+                            fbR = nr; fbG = ng; fbB = nb;
+                            foundOpaque = true;
+                        }
+                        if (!IsPaleCreamSpill(nr, ng, nb) && dSq < bestDistSq)
+                        {
+                            bestDistSq = dSq;
+                            bestR = nr; bestG = ng; bestB = nb;
+                            foundNonCream = true;
+                        }
+                    }
+                }
+
+                if (foundNonCream)
+                {
+                    oBuf[idx]     = (byte)bestB;
+                    oBuf[idx + 1] = (byte)bestG;
+                    oBuf[idx + 2] = (byte)bestR;
+                }
+                else if (foundOpaque)
+                {
+                    oBuf[idx]     = (byte)fbB;
+                    oBuf[idx + 1] = (byte)fbG;
+                    oBuf[idx + 2] = (byte)fbR;
+                }
+            }
+        }
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                int idx = y * stride + x * 4;
+                if (oBuf[idx + 3] >= 210) oBuf[idx + 3] = 255;
+            }
+        }
+    }
+
     private static Bitmap RenderTrimmedSquare(byte[] buf, int w, int h, int stride, bool[] keepMask, int targetSize, string debugName)
     {
         int bbMinX = w, bbMaxX = -1, bbMinY = h, bbMaxY = -1;
@@ -351,22 +527,7 @@ public static class HdCustomerPacker
                 BitmapData oData = outBmp.LockBits(new Rectangle(0, 0, targetSize, targetSize), ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
                 byte[] oBuf = new byte[oData.Stride * targetSize];
                 Marshal.Copy(oData.Scan0, oBuf, 0, oBuf.Length);
-                for (int y = 0; y < targetSize; y++)
-                {
-                    for (int x = 0; x < targetSize; x++)
-                    {
-                        int idx = y * oData.Stride + x * 4;
-                        byte a = oBuf[idx + 3];
-                        if (a < 70)
-                        {
-                            oBuf[idx] = 0; oBuf[idx + 1] = 0; oBuf[idx + 2] = 0; oBuf[idx + 3] = 0;
-                        }
-                        else if (a >= 210)
-                        {
-                            oBuf[idx + 3] = 255;
-                        }
-                    }
-                }
+                DeFringeColorBleed(oBuf, targetSize, oData.Stride);
                 Marshal.Copy(oBuf, 0, oData.Scan0, oBuf.Length);
                 outBmp.UnlockBits(oData);
                 return outBmp;

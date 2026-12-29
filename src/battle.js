@@ -4,29 +4,71 @@
    ============================================================================ */
 
 const BattleSystem = (() => {
-  const BASE_RACK_SLOTS = 5;
+  const BASE_RACK_SLOTS = 1;
   const MAX_RACK_SLOTS = 10;
-  const RACK_SLOT_COSTS = [250, 700, 1800, 4200, 9500];
-  const SHIELD_COST = 180;
-  function getShieldCost(maxUnlockedTier) {
-    const t = Math.max(1, maxUnlockedTier || 1);
-    if (t <= 1) return 45;
-    if (t === 2) return 95;
-    return SHIELD_COST;
-  }
+  const RACK_SLOT_COSTS = [250, 750, 2000, 5000, 14000, 30000, 62500, 110000, 185000];
+  const FUSION_LICENSE_TIER = 14;
+  const FUSION_LICENSE_COST = 8500;
+  const SHIELD_COST = 150;
   const MAX_SHIELDS = 3;
+  const MAX_BRACE_STOCK = 9;
   const MAX_PARRY_STOCK = 6;
   const MAX_COUNTER_STOCK = 4;
   const REROLL_COST = 20;
 
+  // Unified 1.24x/Tier Economy Tables (T0..T20, matching Plan 3 §2 exactly at T1, T5, T10, T15, T20)
+  const BRACE_COSTS   = [8, 8, 10, 12, 14, 17, 21, 27, 33, 41, 50, 62, 77, 96, 118, 145, 181, 224, 278, 345, 430];
+  const PARRY_COSTS   = [12, 12, 15, 18, 22, 26, 33, 41, 51, 64, 80, 99, 123, 152, 189, 235, 291, 361, 448, 555, 690];
+  const COUNTER_COSTS = [18, 18, 22, 27, 33, 40, 50, 62, 77, 96, 120, 148, 184, 228, 283, 355, 436, 540, 670, 830, 1030];
+  const SHIELD_COSTS  = [22, 22, 27, 34, 41, 50, 62, 77, 96, 120, 150, 186, 230, 286, 354, 440, 545, 675, 838, 1040, 1290];
+
+  const ROOKIE_PRIZES    = [20, 20, 25, 31, 38, 48, 59, 73, 91, 113, 140, 174, 216, 268, 334, 417, 516, 639, 792, 982, 1216];
+  const CONTENDER_PRIZES = [36, 36, 44, 55, 68, 84, 104, 129, 160, 199, 247, 306, 380, 471, 588, 736, 911, 1129, 1399, 1733, 2146];
+  const GATE_BOSS_PRIZES = [44, 44, 55, 68, 84, 104, 129, 160, 199, 246, 305, 378, 469, 582, 725, 907, 1123, 1391, 1724, 2136, 2646];
+  const BASE_PRIZES_BY_TIER = CONTENDER_PRIZES;
+
+  function clampNum(v, lo, hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+  }
+
+  function tierHpRef(tier) {
+    const t = clampNum(Math.floor(typeof tier === "number" ? tier : 1), 0, 20);
+    return Math.round(210 * Math.pow(1.105, t));
+  }
+
+  function defHpMult(def) {
+    const d = clampNum(typeof def === "number" ? def : 50, 10, 100);
+    return 0.70 + (d / 100) * 0.70;
+  }
+
+  function ratioFactor(num, den) {
+    const r = Math.max(0.05, num / Math.max(1, den));
+    return clampNum(Math.pow(r, 0.85), 0.45, 2.25);
+  }
+
+  function getBraceCost(maxUnlockedTier) {
+    const t = clampNum(Math.floor(maxUnlockedTier || 1), 1, 20);
+    return BRACE_COSTS[t] || 8;
+  }
+
   function getParryCost(maxUnlockedTier) {
-    const t = Math.max(1, Math.min(5, Math.floor(maxUnlockedTier || 1)));
-    return [0, 14, 30, 60, 115, 200][t] || 14;
+    const t = clampNum(Math.floor(maxUnlockedTier || 1), 1, 20);
+    return PARRY_COSTS[t] || 12;
   }
 
   function getCounterCost(maxUnlockedTier) {
-    const t = Math.max(1, Math.min(5, Math.floor(maxUnlockedTier || 1)));
-    return [0, 20, 44, 90, 170, 290][t] || 20;
+    const t = clampNum(Math.floor(maxUnlockedTier || 1), 1, 20);
+    return COUNTER_COSTS[t] || 18;
+  }
+
+  function getShieldCost(maxUnlockedTier) {
+    const t = clampNum(Math.floor(maxUnlockedTier || 1), 1, 20);
+    return SHIELD_COSTS[t] || 22;
+  }
+
+  function getRerollCost(tier) {
+    const t = clampNum(Math.floor(tier || 1), 1, 20);
+    return Math.max(15, Math.round((ROOKIE_PRIZES[t] || 20) * 0.75));
   }
 
   const TYPE_RING_ORDER = (typeof TypeSystem !== "undefined") ? TypeSystem.TYPE_ORDER : ["WATER", "FIRE", "ELECTRIC", "METAL", "WOOD", "NEUTRAL"];
@@ -42,82 +84,43 @@ const BattleSystem = (() => {
     }
   }
 
+  // Brisk 3-Rung Ladder per Tier (Rookie -> Contender -> Gate Boss = 60 rungs across 20 tiers)
   const RIVAL_TIERS = [
-    { id: "rookie", label: "ROOKIE", cls: "tier-rookie", powerMult: 0.78, prizeMult: 0.80, tierOffset: 0, hpMult: 0.85 },
-    { id: "contender", label: "CONTENDER", cls: "tier-contender", powerMult: 0.98, prizeMult: 1.15, tierOffset: 0, hpMult: 1.00 },
-    { id: "highroller", label: "VETERAN", cls: "tier-highroller", powerMult: 1.28, prizeMult: 1.75, tierOffset: 1, hpMult: 1.18 },
-    { id: "boss", label: "ARENA BOSS", cls: "tier-boss", powerMult: 1.60, prizeMult: 2.65, tierOffset: 1, hpMult: 1.40 }
+    { id: "rookie",    label: "ROOKIE",    cls: "tier-rookie",    powerMult: 0.80, atkMult: 0.84, prizeMult: 0.56, tierOffset: 0, hpMult: 0.82 },
+    { id: "contender", label: "CONTENDER", cls: "tier-contender", powerMult: 1.00, atkMult: 1.12, prizeMult: 1.00, tierOffset: 0, hpMult: 1.00 },
+    { id: "boss",      label: "GATE BOSS", cls: "tier-gate",      powerMult: 1.12, atkMult: 1.30, prizeMult: 1.24, tierOffset: 0, hpMult: 1.58 }
   ];
 
-  // 4 Tier Gateway Bosses (★0 wager, NO weapon shatter, unlock next tier + signature mutation!)
+  // 20 Unique Tier Gate Bosses (Slot-1 ordered pairs -> ZERO consecutive element repeats!)
   const TIER_GATE_BOSSES = [
-    {
-      id: "gate_t2", unlocksTier: 2, unlocksMutation: "slime", reqStars: 3,
-      customerId: "principal", name: "Principal Strict",
-      signaturePair: ["bat", "pen"], powerMult: 1.08, hpMult: 1.15, basePrize: 40,
-      taunt: "Detention! Defeat my Slime-soaked baton to earn Tier 2!"
-    },
-    {
-      id: "gate_t3", unlocksTier: 3, unlocksMutation: "inferno", reqStars: 8,
-      customerId: "pirate", name: "Capt. Crunchbeard",
-      signaturePair: ["pan", "toaster"], powerMult: 1.14, hpMult: 1.22, basePrize: 85,
-      taunt: "Yarr! Survive me Blazing Skillet for the Tier 3 pass!"
-    },
-    {
-      id: "gate_t4", unlocksTier: 4, unlocksMutation: "void", reqStars: 15,
-      customerId: "alien", name: "Zorp from Mars",
-      signaturePair: ["discoball", "firework"], powerMult: 1.18, hpMult: 1.28, basePrize: 185,
-      taunt: "EARTHLING! Beat my Shadow Void relic for Tier 4 Lab access!"
-    },
-    {
-      id: "gate_t5", unlocksTier: 5, unlocksMutation: "cosmic", reqStars: 24,
-      customerId: "knight", name: "Sir Clank Supreme",
-      signaturePair: ["jetpack", "robotarm"], powerMult: 1.22, hpMult: 1.35, basePrize: 380,
-      taunt: "None enter the Chaos Vault without parrying my Cosmic Nova!"
-    }
+    { id: "gate_t1",  tier: 1,  unlocksTier: 2,  unlocksMutation: null,      element: "WOOD",     customerId: "principal",    name: "Principal Strict",   signaturePair: ["bat", "pen"],                   powerMult: 1.04, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[1],  taunt: "Detention! Show me you can handle Tier 1!" },
+    { id: "gate_t2",  tier: 2,  unlocksTier: 3,  unlocksMutation: null,      element: "WATER",    customerId: "coach",        name: "Coach Whistle",      signaturePair: ["waterballoon", "yoyo"],         powerMult: 1.05, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[2],  taunt: "Drop and give me 20 dodges, rookie!" },
+    { id: "gate_t3",  tier: 3,  unlocksTier: 4,  unlocksMutation: "slime",   element: "NEUTRAL",  customerId: "clown",        name: "Bobo the Clown",     signaturePair: ["kazoo", "whoopee"],             powerMult: 1.06, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[3],  taunt: "HONK! Slip past my Slime Goop for Tier 4!" },
+    { id: "gate_t4",  tier: 4,  unlocksTier: 5,  unlocksMutation: null,      element: "FIRE",     customerId: "chef",         name: "Chef Sizzle",        signaturePair: ["toaster", "woodenspoon"],       powerMult: 1.06, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[4],  taunt: "ORDER UP! Extra crispy knuckles comin' hot!" },
+    { id: "gate_t5",  tier: 5,  unlocksTier: 6,  unlocksMutation: "frost",   element: "WATER",    customerId: "swimmer",      name: "Splashy Stan",       signaturePair: ["banana", "hammock"],            powerMult: 1.07, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[5],  taunt: "Lane 4 is frozen solid! Beat me for Frostbite!" },
+    { id: "gate_t6",  tier: 6,  unlocksTier: 7,  unlocksMutation: null,      element: "WOOD",     customerId: "grandma",      name: "Grandma Betty",      signaturePair: ["woodenspoon", "spaghettipot"],  powerMult: 1.07, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[6],  taunt: "Stand tall, dearie -- Grandma swings cast iron!" },
+    { id: "gate_t7",  tier: 7,  unlocksTier: 8,  unlocksMutation: null,      element: "METAL",    customerId: "knight",       name: "Sir Clank",          signaturePair: ["trashlid", "rollingpin"],       powerMult: 1.08, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[7],  taunt: "En garde! Hope thy duct tape holds!" },
+    { id: "gate_t8",  tier: 8,  unlocksTier: 9,  unlocksMutation: "inferno", element: "FIRE",     customerId: "hank",         name: "Hank the Wrench",    signaturePair: ["waffleiron", "plunger"],        powerMult: 1.08, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[8],  taunt: "Needs more torque -- and probably more fire!" },
+    { id: "gate_t9",  tier: 9,  unlocksTier: 10, unlocksMutation: null,      element: "ELECTRIC", customerId: "zeke",         name: "Skater Zeke",        signaturePair: ["vacuum", "skateboard"],         powerMult: 1.09, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[9],  taunt: "Watch this kickflip straight into your HP bar!" },
+    { id: "gate_t10", tier: 10, unlocksTier: 11, unlocksMutation: "disco",   element: "FIRE",     customerId: "dj",           name: "DJ Sparkles",        signaturePair: ["firework", "discoball"],        powerMult: 1.09, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[10], taunt: "Let's drop the beat AND your HP!" },
+    { id: "gate_t11", tier: 11, unlocksTier: 12, unlocksMutation: null,      element: "METAL",    customerId: "penny",        name: "Arcade Ace Penny",   signaturePair: ["bowlingball", "pinballbumper"], powerMult: 1.10, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[11], taunt: "Insert coin to keep losing, chump!" },
+    { id: "gate_t12", tier: 12, unlocksTier: 13, unlocksMutation: null,      element: "WOOD",     customerId: "ninja",        name: "Ninja Kev",          signaturePair: ["boomerang", "ninjastarfish"],   powerMult: 1.10, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[12], taunt: "You won't even hear my hallway spin swing!" },
+    { id: "gate_t13", tier: 13, unlocksTier: 14, unlocksMutation: null,      element: "WATER",    customerId: "goop",         name: "Professor Goop",     signaturePair: ["freezegun", "slimevat"],        powerMult: 1.11, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[13], taunt: "Mystery meat was only Phase One!" },
+    { id: "gate_t14", tier: 14, unlocksTier: 15, unlocksMutation: "volt",    element: "ELECTRIC", customerId: "scientist",    name: "Dr. Fizz",           signaturePair: ["hedgehog", "screwdriver"],      powerMult: 1.11, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[14], taunt: "Stand still! Testing my Volt-Zap theory!" },
+    { id: "gate_t15", tier: 15, unlocksTier: 16, unlocksMutation: null,      element: "FIRE",     customerId: "ronnie",       name: "Rocket Ronnie",      signaturePair: ["jetpack", "nitrocan"],          powerMult: 1.12, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[15], taunt: "Brakes are just extra weight, baby!" },
+    { id: "gate_t16", tier: 16, unlocksTier: 17, unlocksMutation: "void",    element: "METAL",    customerId: "collector",    name: "Collector Carl",     signaturePair: ["sabretooth", "trextooth"],      powerMult: 1.12, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[16], taunt: "Mint condition Shadow Void! Guard up!" },
+    { id: "gate_t17", tier: 17, unlocksTier: 18, unlocksMutation: null,      element: "WATER",    customerId: "pirate",       name: "Capt. Crunchbeard",  signaturePair: ["krakententacle", "plunger"],    powerMult: 1.12, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[17], taunt: "YARR! Eight tentacles and zero dry shirts!" },
+    { id: "gate_t18", tier: 18, unlocksTier: 19, unlocksMutation: null,      element: "FIRE",     customerId: "butterscotch", name: "Queen Butterscotch", signaturePair: ["dragonchili", "spooncrown"],    powerMult: 1.13, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[18], taunt: "Off with their lunchbox!" },
+    { id: "gate_t19", tier: 19, unlocksTier: 20, unlocksMutation: "cosmic",  element: "METAL",    customerId: "wobble",       name: "Archmage Wobble",    signaturePair: ["lightninghammer", "meteorchunk"], powerMult: 1.14, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[19], taunt: "I cast -- oops -- BIG BONK!" },
+    { id: "gate_t20", tier: 20, unlocksTier: 0,  unlocksMutation: null,      element: "ELECTRIC", customerId: "alien",        name: "Zorp from Mars",     signaturePair: ["alienraygun", "slimevat"],      wieldMutation: "cosmic", isFinalBoss: true, powerMult: 1.16, hpMult: 1.62, atkMult: 1.32, basePrize: GATE_BOSS_PRIZES[20], taunt: "GRAND FINALE, EARTHLING! SURVIVE ZORP!" }
   ];
 
-  // 3 Optional Roaming Bosses unlocking the remaining mutations!
-  const ROAMING_MUTATION_BOSSES = [
-    {
-      id: "roam_frost", reqTier: 2, unlocksMutation: "frost",
-      customerId: "scientist", name: "Dr. Fizz",
-      signaturePair: ["gardenhose", "pan"], powerMult: 1.18, hpMult: 1.18, basePrize: 65,
-      taunt: "Hold still — testing my sub-zero Frostbite hypothesis!"
-    },
-    {
-      id: "roam_volt", reqTier: 3, unlocksMutation: "volt",
-      customerId: "dj", name: "DJ Sparkles",
-      signaturePair: ["discoball", "megaphone"], powerMult: 1.24, hpMult: 1.22, basePrize: 135,
-      taunt: "Feel the Volt-Zap bass drop! Parry this if you can!"
-    },
-    {
-      id: "roam_disco", reqTier: 4, unlocksMutation: "disco",
-      customerId: "collector", name: "Collector Carl",
-      signaturePair: ["confetticannon", "discoball"], powerMult: 1.28, hpMult: 1.26, basePrize: 280,
-      taunt: "Mint-condition Rainbow Disco! Winner takes the secret!"
-    }
-  ];
-
-  const BASE_PRIZES_BY_TIER = [0, 16, 42, 92, 195, 420];
-
-  const LADDER_CRAFT_REQS = [
-    [0, 0, 0, 0],   // unused tier 0
-    [0, 3, 6, 0],   // Tier 1
-    [0, 10, 14, 0], // Tier 2
-    [0, 18, 24, 0], // Tier 3
-    [0, 30, 38, 0], // Tier 4
-    [0, 46, 54, 0]  // Tier 5
-  ];
-  const LADDER_STAR_REQS = [0, 3, 8, 15, 24, 32];
+  // Kept empty-compatible for legacy references (all mutations unlock via TIER_GATE_BOSSES!)
+  const ROAMING_MUTATION_BOSSES = [];
 
   function getLadderStageReq(tierCap, stage) {
-    const t = Math.max(1, Math.min(5, Math.floor(tierCap || 1)));
-    const s = Math.max(0, Math.min(3, Math.floor(stage || 0)));
-    if (s === 0) return { reqCrafted: 0, reqStars: 0 };
-    if (s === 3) return { reqCrafted: 0, reqStars: LADDER_STAR_REQS[t] || 0 };
-    const row = LADDER_CRAFT_REQS[t] || LADDER_CRAFT_REQS[1];
-    return { reqCrafted: row[s] || 0, reqStars: 0 };
+    // Plan 3 §5: zero craft-count or star-count walls! Strictly sequential 0 -> 1 -> 2.
+    return { reqCrafted: 0, reqStars: 0 };
   }
 
   function evaluateRivalLock(rv, prog) {
@@ -204,62 +207,78 @@ const BattleSystem = (() => {
   }
 
   function getCooldownSec(speed) {
-    const s = Math.max(15, Math.min(100, typeof speed === "number" ? speed : 55));
-    return Math.max(1.25, +(3.2 - (s / 100) * 1.9).toFixed(2));
+    const s = clampNum(typeof speed === "number" ? speed : 55, 15, 100);
+    return Math.max(1.30, +(2.95 - ((s - 15) / 85) * 1.65).toFixed(2));
   }
 
   function getPerHitScalar(speed) {
-    return Math.max(0.65, Math.min(1.48, getCooldownSec(speed) / 2.15));
+    return clampNum(Math.pow(getCooldownSec(speed) / 2.10, 0.84), 0.68, 1.38);
   }
 
   function getWeaponMaxHp(weapon) {
-    if (!weapon) return 75;
-    const mt = Math.max(1, Math.min(5, weapon.maxTier || 1));
-    const base = [0, 75, 92, 100, 115, 135][mt] || 75;
-    return base + (weapon.mutation && !weapon.mutationDepleted ? 10 : 0);
+    if (!weapon) return tierHpRef(0);
+    const mt = clampNum(typeof weapon.maxTier === "number" ? weapon.maxTier : 0, 0, 20);
+    const ref = tierHpRef(mt);
+    const def = clampNum(typeof weapon.defense === "number" ? weapon.defense : 50, 10, 100);
+    const mutBonus = (weapon.mutation && !weapon.mutationDepleted) ? Math.round(ref * 0.08) : 0;
+    return Math.round(ref * defHpMult(def)) + mutBonus;
   }
 
   function getWeaponCombatPower(weapon) {
-    if (!weapon) return 26;
+    if (!weapon) return 28;
+    const mt = clampNum(typeof weapon.maxTier === "number" ? weapon.maxTier : 0, 0, 20);
+    const tierRef = Math.round(tierHpRef(mt) * 0.36);
     if (weapon.isAntiSynergy) {
-      return Math.max(12, Math.round((weapon.eff || 6) * 2.5) + (weapon.mutation && !weapon.mutationDepleted ? 8 : 0));
+      return Math.max(14, Math.round(tierRef * 0.45) + (weapon.mutation && !weapon.mutationDepleted ? Math.round(tierRef * 0.12) : 0));
     }
     const bt = getWeaponBattleType(weapon);
-    const eff = weapon.eff || 10;
-    const silly = weapon.silly || 10;
-    const mt = weapon.maxTier || 1;
-    const blended = Math.round(eff * 0.80 + silly * 0.20);
+    const eff = clampNum(typeof weapon.eff === "number" ? weapon.eff : 20, 1, 100);
+    const silly = clampNum(typeof weapon.silly === "number" ? weapon.silly : 20, 1, 100);
+    // Fold prank strength directly into PWR for NEUTRAL weapons so retiring SILLY never nerfs them
     const coreStat = (bt === "NEUTRAL")
-      ? Math.max(blended, Math.round(silly * 0.72))
-      : blended;
-    const tierBase = [0, 26, 66, 115, 178, 255][mt] || 26;
-    let rating = tierBase + Math.round(coreStat * (0.38 + mt * 0.14));
-    if (weapon.isStar) rating = Math.round(rating * 1.12);
-    if (weapon.isEasterEgg) rating = Math.round(rating * 1.15);
+      ? Math.max(eff, Math.round(eff * 0.65 + silly * 0.35))
+      : eff;
+    let rating = Math.round(tierRef * (0.72 + (coreStat / 100) * 0.56));
+    if (weapon.isStar) rating = Math.round(rating * 1.10);
+    if (weapon.isEasterEgg) rating = Math.round(rating * 1.12);
     if (weapon.fusionDepth === 1) rating = Math.round(rating * 1.08);
     else if (weapon.fusionDepth >= 2) rating = Math.round(rating * 1.16);
     if (weapon.veteranRank > 0) rating = Math.round(rating * (1 + weapon.veteranRank * 0.04));
-    // REQ-BATTLE-03: trimmed passive bonus so active expendable bursts are the star!
-    if (weapon.mutation && !weapon.mutationDepleted) rating = Math.round(rating * 1.08);
-    // Physical trait combat perk: COSMIC +6% combat power
-    if (Array.isArray(weapon.traits) && weapon.traits.indexOf("COSMIC") !== -1) rating = Math.round(rating * 1.06);
+    if (weapon.mutation && !weapon.mutationDepleted) rating = Math.round(rating * 1.06);
+    if (Array.isArray(weapon.traits) && weapon.traits.indexOf("COSMIC") !== -1) rating = Math.round(rating * 1.05);
     return Math.max(24, rating);
   }
 
-  function computeCritWindow(weapon, wins, goldBoostMult) {
-    const p = Math.max(15, Math.min(100, (weapon && typeof weapon.precision === "number") ? weapon.precision : 48));
+  function computeCritWindow(weapon, wins, goldBoostMult, tierArg, isBossArg) {
+    const p = clampNum((weapon && typeof weapon.precision === "number") ? weapon.precision : 48, 15, 100);
     const w = Math.max(0, Math.floor(wins || 0));
-    const baseGold = 0.045 + (p / 100) * 0.115;
-    const baseGreen = 0.140 + (p / 100) * 0.240;
-    const streakShrink = Math.max(0.45, 1.0 - w * 0.11);
-    const gBoost = typeof goldBoostMult === "number" ? goldBoostMult : 1;
-    const goldWidth = Math.min(0.32, Math.max(0.025, baseGold * streakShrink * gBoost));
-    const greenWidth = Math.max(goldWidth + 0.04, Math.max(0.08, baseGreen * streakShrink));
+    const t = clampNum(Math.floor(typeof tierArg === "number" ? tierArg : ((weapon && weapon.maxTier) || 0)), 0, 20);
+    const isBoss = !!isBossArg;
+    const hasCosmic = !!(weapon && Array.isArray(weapon.traits) && weapon.traits.indexOf("COSMIC") !== -1);
+
+    const baseGold = 0.030 + (p / 100) * 0.068;
+    const baseGreen = 0.085 + (p / 100) * 0.180;
+    const tierShrink = 1 - (t / 20) * 0.34;
+    const streakShrink = Math.max(0.72, 1 - w * 0.06);
+    const bossShrink = isBoss ? 0.88 : 1.0;
+    const cosmicBoost = hasCosmic ? 1.12 : 1.0;
+    const gBoost = typeof goldBoostMult === "number" ? goldBoostMult : 1.0;
+    const barSpeed = Math.min(1.88, +(1.08 + (t / 20) * 0.44 + w * 0.08 + (isBoss ? 0.10 : 0)).toFixed(2));
+
+    // Enforce >= 16.5ms 60Hz timing floor on Gold zone even at T20 Boss
+    const minGold = 0.0165 * barSpeed;
+    const rawGold = baseGold * tierShrink * streakShrink * bossShrink * cosmicBoost * gBoost;
+    const goldWidth = Math.min(0.28, Math.max(minGold, rawGold));
+    const greenWidth = Math.max(goldWidth + 0.035, Math.max(0.065, baseGreen * tierShrink * streakShrink * bossShrink * cosmicBoost));
     return {
       greenWidth: +greenWidth.toFixed(3),
       goldWidth: +goldWidth.toFixed(3),
-      barSpeed: Math.min(1.65, +(1.0 + w * 0.10).toFixed(2)),
-      precision: p
+      barSpeed: barSpeed,
+      precision: p,
+      tier: t,
+      isBoss: isBoss,
+      hasPendulum: t >= 4,
+      hasDrift: (t >= 10 && isBoss) || w >= 3
     };
   }
 
@@ -301,30 +320,24 @@ const BattleSystem = (() => {
     const pMatch = (typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
       ? TypeSystem.getWeaponAttackMatchup(playerWeapon, rType)
       : getTypeMatchup(pType, rType);
-    const rMatch = getTypeMatchup(rType, pType);
+    const rMatch = (typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
+      ? TypeSystem.getWeaponAttackMatchup(rival.weapon, pType)
+      : getTypeMatchup(rType, pType);
     const streak = getStreakChallenge(playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0);
-    const critWindow = computeCritWindow(playerWeapon, playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0);
+    const encTier = clampNum((rival && (rival.ladderTier || rival.tierCap)) || 1, 0, 20);
+    const isBossEnc = !!(rival && (rival.isGateBoss || rival.tierId === "boss"));
+    const critWindow = computeCritWindow(playerWeapon, playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0, 1.0, encTier, isBossEnc);
 
     const pRaw = getWeaponCombatPower(playerWeapon);
-    let rBasePower = rival.power;
-    const baseTierArr = [0, 54, 110, 195, 305, 450];
-    if (!rival.isGateBoss && rival.tierCap && playerWeapon && playerWeapon.maxTier && playerWeapon.maxTier < rival.tierCap) {
-      const effTier = (rival.tierCap + playerWeapon.maxTier) / 2;
-      const lo = Math.max(1, Math.min(5, Math.floor(effTier)));
-      const hi = Math.max(1, Math.min(5, Math.ceil(effTier)));
-      const blendedTierPow = (baseTierArr[lo] + baseTierArr[hi]) / 2;
-      const wPow = typeof rival.rawWeaponPower === "number" ? rival.rawWeaponPower : rival.power;
-      rBasePower = Math.max(28, Math.round((blendedTierPow * 0.72 + wPow * 0.28) * (rival.rtPowerMult || 1)));
-    }
-    const rRaw = Math.round(rBasePower * (rival.isGateBoss ? 1.0 : streak.rivalBoost));
+    const rRaw = Math.max(24, Math.round((rival.power || 36) * (isBossEnc ? 1.0 : Math.min(1.35, 1 + (playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0) * 0.06))));
     const pEff = pRaw * pMatch.mult;
     const rEff = rRaw * rMatch.mult;
     const ratio = pEff / Math.max(1, rEff);
     const winChance = Math.max(8, Math.min(94, Math.round(100 / (1 + Math.exp(-3.4 * (ratio - 1.0))))));
     const isUnderdog = ratio < 0.88;
     const vibe = getScoutVibe(ratio, (playerWeapon ? playerWeapon.key : "x") + "|" + rival.id);
-    const baseReward = Math.round(rival.basePrize * (rival.isGateBoss ? 1.0 : streak.prizeMult));
-    const underdogBonus = isUnderdog ? Math.round(baseReward * 0.50) : 0;
+    const baseReward = Math.round(rival.basePrize * (isBossEnc ? 1.0 : Math.min(1.5, streak.prizeMult)));
+    const underdogBonus = isUnderdog ? Math.round(baseReward * 0.35) : 0;
 
     return {
       pType: pType,
@@ -348,25 +361,29 @@ const BattleSystem = (() => {
   }
 
   function getMinAboveRookieWager(tierCap) {
-    const tc = Math.max(1, Math.min(5, Math.floor(tierCap || 1)));
-    const tierRef = BASE_PRIZES_BY_TIER[tc] || 16;
-    return Math.max(4, Math.round(tierRef * 0.25));
+    const tc = clampNum(Math.floor(tierCap || 1), 1, 20);
+    const tierRef = CONTENDER_PRIZES[tc] || 36;
+    return Math.max(5, Math.round(tierRef * 0.22));
   }
 
   function computeWagerSpec(playerWeapon, rival, playerCoins, wagerMode, opts) {
     const o = opts || {};
-    const tierCap = Math.max(1, Math.min(5, (rival && rival.tierCap) || 1));
-    const tierRef = BASE_PRIZES_BY_TIER[tierCap] || 16;
+    const tierCap = clampNum(Math.floor((rival && (rival.ladderTier || rival.tierCap)) || 1), 1, 20);
+    const tierRef = CONTENDER_PRIZES[tierCap] || 36;
     const coins = Math.max(0, Math.floor(playerCoins || 0));
     const pType = playerWeapon ? getWeaponBattleType(playerWeapon) : "NEUTRAL";
     const rType = (rival && (rival.battleType || getWeaponBattleType(rival.weapon))) || "NEUTRAL";
     const pMatch = (playerWeapon && typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
       ? TypeSystem.getWeaponAttackMatchup(playerWeapon, rType)
       : getTypeMatchup(pType, rType);
-    const rMatch = getTypeMatchup(rType, pType);
+    const rMatch = (rival && rival.weapon && typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
+      ? TypeSystem.getWeaponAttackMatchup(rival.weapon, pType)
+      : getTypeMatchup(rType, pType);
     const streak = getStreakChallenge(playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0);
     const pRaw = playerWeapon ? getWeaponCombatPower(playerWeapon) : 30;
-    const unscaledRivalPower = Math.max(24, Math.round(((rival && rival.power) || 36) * (rival && rival.isGateBoss ? 1.0 : streak.rivalBoost)));
+    const isGate = !!(rival && rival.isGateBoss);
+    const isRookie = !!(rival && rival.tierId === "rookie");
+    const unscaledRivalPower = Math.max(24, Math.round(((rival && rival.power) || 36) * (isGate ? 1.0 : Math.min(1.35, 1 + (playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0) * 0.06))));
     const pEff = pRaw * pMatch.mult;
     const rEff = unscaledRivalPower * rMatch.mult;
     const ratio = pEff / Math.max(1, rEff);
@@ -389,20 +406,19 @@ const BattleSystem = (() => {
       band = "longshot"; bandLabel = "LONGSHOT"; prizeScale = 1.65; wagerMult = isAnti ? 1.50 : 2.50; maxWagerMult = 2.20;
     }
 
-    const isGate = !!(rival && rival.isGateBoss);
-    const isRookie = !!(rival && rival.tierId === "rookie");
+    const freeLow = isRookie || isGate;
     const rawMin = getMinAboveRookieWager(tierCap);
     let maxWager = Math.max(10, Math.round(tierRef * maxWagerMult));
-    if (isGate) maxWager = Math.max(maxWager, Math.round(tierRef * 1.5));
-    const minWager = isRookie ? 0 : Math.min(maxWager, rawMin);
+    if (isGate) maxWager = Math.max(maxWager, Math.round(tierRef * 1.35));
+    const minWager = freeLow ? 0 : Math.min(maxWager, rawMin);
     maxWager = Math.max(minWager, maxWager);
 
     const modeKey = (wagerMode === "mid" || wagerMode === "high" || wagerMode === "max") ? wagerMode : "low";
-    let amounts = isRookie
+    let amounts = freeLow
       ? {
           low: 0,
-          mid: Math.max(4, Math.round(maxWager * 0.35)),
-          high: Math.max(8, Math.round(maxWager * 0.70)),
+          mid: Math.max(5, Math.round(maxWager * 0.35)),
+          high: Math.max(10, Math.round(maxWager * 0.70)),
           max: maxWager
         }
       : {
@@ -415,8 +431,8 @@ const BattleSystem = (() => {
 
     const rStreak = Math.max(0, Math.floor(o.rookieFarmStreak || 0));
     const rFresh = !!o.rookieFresh;
-    const rawScaledBase = Math.max(4, Math.round(((rival && rival.basePrize) || tierRef) * (isGate ? 1.0 : streak.prizeMult) * prizeScale));
-    const wagerProfitCap = Math.round(tierRef * 6.5);
+    const rawScaledBase = Math.max(4, Math.round(((rival && rival.basePrize) || tierRef) * (isGate ? 1.0 : Math.min(1.5, streak.prizeMult)) * (isRookie ? Math.max(0.65, prizeScale) : prizeScale)));
+    const wagerProfitCap = Math.round(tierRef * 5.0);
     const rawWagerProfit = wagerAmount > 0 ? Math.min(wagerProfitCap, Math.round(wagerAmount * wagerMult)) : 0;
 
     let scaledBaseReward = rawScaledBase;
@@ -426,22 +442,26 @@ const BattleSystem = (() => {
     let rookieDecayPct = 0;
     const rookieFreshActive = isRookie && rFresh;
 
-    if (isRookie && !rFresh && rStreak >= 4) {
-      scaledBaseReward = 1;
+    // Rookie comeback always keeps at least ★20 baseline at T1+ so broke players can never softlock
+    if (isRookie && !rFresh && rStreak >= 5) {
+      const floorPrize = Math.max(8, Math.round((ROOKIE_PRIZES[tierCap] || 20) * 0.50));
+      scaledBaseReward = floorPrize;
       wagerProfit = 0;
       amounts = { low: 0, mid: 0, high: 0, max: 0 };
       wagerAmount = 0;
       rookieDecayed = true;
       rookiePureGrind = true;
-      rookieDecayPct = 95;
-    } else if (isRookie && !rFresh && rStreak > 0) {
-      const decayMult = [1.0, 0.50, 0.25, 0.10][rStreak] || 0.10;
-      scaledBaseReward = Math.max(2, Math.round(rawScaledBase * decayMult));
+      rookieDecayPct = 50;
+    } else if (isRookie && !rFresh && rStreak >= 2) {
+      const decayMult = [1.0, 1.0, 0.80, 0.65, 0.55][rStreak] || 0.55;
+      scaledBaseReward = Math.max(6, Math.round(rawScaledBase * decayMult));
       wagerProfit = wagerAmount > 0 ? Math.max(1, Math.round(rawWagerProfit * decayMult)) : 0;
       rookieDecayed = true;
       rookiePureGrind = false;
       rookieDecayPct = Math.round((1 - decayMult) * 100);
     }
+
+    const isExhibition = !!(playerWeapon && ((playerWeapon.maxTier || 0) - tierCap) >= 3);
 
     return {
       ratio: ratio,
@@ -461,6 +481,7 @@ const BattleSystem = (() => {
       affordable: coins >= wagerAmount,
       isGateBoss: isGate,
       isRookie: isRookie,
+      isExhibition: isExhibition,
       rookieDecayed: rookieDecayed,
       rookiePureGrind: rookiePureGrind,
       rookieDecayPct: rookieDecayPct,
@@ -478,15 +499,13 @@ const BattleSystem = (() => {
       }
     }
 
-    // REQ-BATTLE-06: Regular rivals wield non-Star procedural contraptions showcasing upgraded HD items!
+    // Regular rivals wield non-Star procedural contraptions from T0..targetTier (excl. workshop tools)
     if (o.proceduralOnly) {
-      const hasHdFn = typeof SpriteEngine !== "undefined" && SpriteEngine.hasHDItem;
-      const allTierPool = ITEMS.filter(it => it.tier <= Math.max(1, targetTier));
-      const hdPool = hasHdFn ? allTierPool.filter(it => SpriteEngine.hasHDItem(it.id)) : allTierPool;
-      const pool = hdPool.length >= 4 ? hdPool : allTierPool;
+      const allTierPool = ITEMS.filter(it => !it.isWorkshopTool && it.tier <= Math.max(1, targetTier));
+      const pool = allTierPool.length >= 4 ? allTierPool : ITEMS.filter(it => !it.isWorkshopTool);
       const tierExact = pool.filter(it => it.tier === Math.max(1, targetTier));
       let fallback = null;
-      for (let attempt = 0; attempt < 40; attempt++) {
+      for (let attempt = 0; attempt < 50; attempt++) {
         const a = (tierExact.length && Math.random() < 0.72)
           ? tierExact[Math.floor(Math.random() * tierExact.length)]
           : pool[Math.floor(Math.random() * pool.length)];
@@ -544,40 +563,51 @@ const BattleSystem = (() => {
     return pick.weapon;
   }
 
-  function buildSpecialBoss(spec, tierCap, isGateBoss, usedKeys) {
-    const w = pickRivalWeapon(tierCap, "NEUTRAL", usedKeys, {
+  function buildSpecialBoss(spec, tierCap, isGateBoss, usedKeys, opts) {
+    const o = opts || {};
+    const tCap = clampNum(Math.floor(spec.tier || tierCap || 1), 1, 20);
+    const w = pickRivalWeapon(tCap, spec.element || "NEUTRAL", usedKeys, {
       signaturePair: spec.signaturePair,
-      mutationId: spec.unlocksMutation || null
+      mutationId: spec.unlocksMutation || spec.wieldMutation || null
     });
-    const bt = getWeaponBattleType(w);
-    const baseTierPow = [0, 54, 110, 195, 305, 450][tierCap] || 54;
-    const baseTierHp = [0, 86, 116, 148, 186, 232][tierCap] || 86;
+    const bt = spec.element || getWeaponBattleType(w);
+    if (w && spec.element) w.battleType = spec.element;
+    const wDef = (w && typeof w.defense === "number") ? w.defense : 60;
+    const tierPowRef = Math.round(tierHpRef(tCap) * 0.36);
     const wPow = getWeaponCombatPower(w);
-    const power = Math.max(30, Math.round((baseTierPow * 0.72 + wPow * 0.28) * (spec.powerMult || 1.15)));
-    const maxHp = Math.round(baseTierHp * (spec.hpMult || 1.2));
+    const power = Math.max(28, Math.round((tierPowRef * 0.72 + wPow * 0.28) * (spec.powerMult || 1.08)));
+    const hpMult = spec.hpMult || 1.58;
+    const maxHp = Math.round(tierHpRef(tCap) * defHpMult(wDef) * hpMult);
+    const bossCleared = !!o.bossDefeated;
     return {
       id: spec.id,
-      tierId: isGateBoss ? "gateboss" : "boss",
-      tierLabel: isGateBoss ? ("T" + spec.unlocksTier + " GATE BOSS") : "MUTATION BOSS",
-      tierCls: isGateBoss ? "tier-gate" : "tier-boss",
+      tierId: "boss",
+      tierLabel: spec.isFinalBoss ? "GRAND CHAMP" : ("T" + tCap + " GATE BOSS"),
+      tierCls: "tier-gate",
       isGateBoss: !!isGateBoss,
-      isRoamingBoss: !isGateBoss,
-      unlocksTier: isGateBoss ? spec.unlocksTier : 0,
+      isFinalBoss: !!spec.isFinalBoss,
+      isRoamingBoss: false,
+      unlocksTier: isGateBoss ? (spec.unlocksTier || 0) : 0,
       unlocksMutation: spec.unlocksMutation || null,
-      reqStars: isGateBoss ? (spec.reqStars || 0) : 0,
-      noShatter: !!isGateBoss,
+      wieldMutation: spec.wieldMutation || spec.unlocksMutation || null,
+      reqStars: 0,
+      noShatter: !bossCleared,
+      bossAlreadyDefeated: bossCleared,
       customerId: spec.customerId,
       name: spec.name,
       taunt: spec.taunt,
       weapon: w,
       battleType: bt,
       power: power,
-      tierCap: tierCap,
-      rtPowerMult: spec.powerMult || 1.15,
+      tierCap: tCap,
+      ladderTier: tCap,
+      ladderStage: 2,
+      rtPowerMult: spec.powerMult || 1.08,
+      atkMult: spec.atkMult || 1.30,
       rawWeaponPower: wPow,
       maxHp: maxHp,
-      basePrize: spec.basePrize,
-      wager: isGateBoss ? 0 : Math.max(20, Math.round(spec.basePrize * 0.45))
+      basePrize: spec.basePrize || GATE_BOSS_PRIZES[tCap] || 44,
+      wager: 0
     };
   }
 
@@ -590,7 +620,7 @@ const BattleSystem = (() => {
   }
 
   function createThemedRival(personaId, tierCap) {
-    const tc = Math.max(1, Math.min(5, tierCap || 2));
+    const tc = clampNum(Math.floor(tierCap || 2), 1, 20);
     const p = (typeof RivalPersonas !== "undefined" && RivalPersonas.getPersona)
       ? RivalPersonas.getPersona(personaId || "swimmer")
       : { id: "swimmer", name: "Splashy Stan", title: "POOL CHAMP", signatureCombos: [["banana", "hammock"]] };
@@ -599,18 +629,17 @@ const BattleSystem = (() => {
       : ["banana", "hammock"];
     const w = craftWeapon(pair[0], pair[1], null) || craftWeapon("bat", "banana", null);
     const bt = getWeaponBattleType(w);
-    const baseTierPow = [0, 54, 110, 195, 305, 450][tc] || 110;
-    const baseTierHp = [0, 82, 110, 140, 178, 220][tc] || 110;
+    const tierPowRef = Math.round(tierHpRef(tc) * 0.36);
     const wPow = getWeaponCombatPower(w);
-    const rt = RIVAL_TIERS[2];
-    const power = Math.max(30, Math.round((baseTierPow * 0.72 + wPow * 0.28) * 1.12));
-    const maxHp = Math.round(baseTierHp * 1.12);
-    const basePrize = Math.max(36, Math.round((BASE_PRIZES_BY_TIER[tc] || 65) * 1.45));
+    const rt = RIVAL_TIERS[1];
+    const power = Math.max(28, Math.round((tierPowRef * 0.72 + wPow * 0.28) * 1.02));
+    const maxHp = Math.round(tierHpRef(tc) * defHpMult(w ? w.defense : 50) * rt.hpMult);
+    const basePrize = CONTENDER_PRIZES[tc] || 36;
     return {
-      id: "rv_themed_" + p.id + "_" + Date.now(),
+      id: "rv_themed_" + p.id + "_" + tc + "_" + Date.now(),
       tierId: rt.id,
-      tierLabel: p.title || "THEMED RIVAL",
-      tierCls: "tier-themed",
+      tierLabel: p.title || "CONTENDER",
+      tierCls: rt.cls,
       isThemedRival: true,
       customerId: p.id,
       name: p.name,
@@ -620,7 +649,10 @@ const BattleSystem = (() => {
       battleType: bt,
       power: power,
       tierCap: tc,
-      rtPowerMult: 1.12,
+      ladderTier: tc,
+      ladderStage: 1,
+      rtPowerMult: 1.02,
+      atkMult: rt.atkMult,
       rawWeaponPower: wPow,
       maxHp: maxHp,
       basePrize: basePrize,
@@ -628,130 +660,100 @@ const BattleSystem = (() => {
     };
   }
 
-  function generateRivals(maxUnlockedTier, unlockedTiersArr, unlockedMutsArr) {
-    const tierCap = Math.max(1, Math.min(5, maxUnlockedTier || 1));
-    const uTiers = Array.isArray(unlockedTiersArr) && unlockedTiersArr.length ? unlockedTiersArr : [1];
-    const uMuts = Array.isArray(unlockedMutsArr) ? unlockedMutsArr : ["fizzy"];
-    const custPool = CUSTOMERS.slice().sort(() => Math.random() - 0.5);
-    const typeOrder = ((typeof TypeSystem !== "undefined" ? TypeSystem.TYPE_ORDER : TYPE_RING_ORDER)).slice().sort(() => Math.random() - 0.5);
+  function makeStandardRivalForTier(tierCap, rt, slotIdx, custPool, typeOrder, usedKeys) {
+    const cust = custPool[slotIdx % custPool.length];
+    const w = pickRivalWeapon(tierCap, typeOrder[slotIdx % typeOrder.length], usedKeys, { proceduralOnly: true });
+    const bt = getWeaponBattleType(w);
+    const tierPowRef = Math.round(tierHpRef(tierCap) * 0.36);
+    const wPow = getWeaponCombatPower(w);
+    const power = Math.max(24, Math.round((tierPowRef * 0.72 + wPow * 0.28) * rt.powerMult));
+    const wDef = (w && typeof w.defense === "number") ? w.defense : 50;
+    const maxHp = Math.round(tierHpRef(tierCap) * defHpMult(wDef) * (rt.hpMult || 1));
+    const basePrize = rt.id === "rookie"
+      ? (ROOKIE_PRIZES[tierCap] || 20)
+      : (CONTENDER_PRIZES[tierCap] || 36);
+    const taunts = RIVAL_TAUNTS[cust.id] || ["Bring it on!"];
+    return {
+      id: "rv_t" + tierCap + "_s" + slotIdx + "_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+      tierId: rt.id,
+      tierLabel: rt.label,
+      tierCls: rt.cls,
+      customerId: cust.id,
+      name: cust.name,
+      taunt: getPersonaTaunt(cust.id, taunts),
+      weapon: w,
+      battleType: bt,
+      power: power,
+      tierCap: tierCap,
+      ladderTier: tierCap,
+      ladderStage: slotIdx,
+      rtPowerMult: rt.powerMult,
+      atkMult: rt.atkMult,
+      rawWeaponPower: wPow,
+      maxHp: maxHp,
+      basePrize: basePrize,
+      wager: 0
+    };
+  }
+
+  function stampLadderMeta(rivals, tierCap) {
+    for (let i = 0; i < rivals.length; i++) {
+      const rv = rivals[i];
+      if (!rv) continue;
+      rv.ladderTier = tierCap;
+      rv.ladderStage = i;
+      rv.reqPrevLabel = i === 0 ? "" : (rivals[i - 1] ? rivals[i - 1].tierLabel : "PREVIOUS");
+      rv.reqCrafted = 0;
+      rv.reqStars = 0;
+    }
+    return rivals;
+  }
+
+  function getPersonaPoolForTier(tierCap, excludeId) {
+    const all = (typeof RivalPersonas !== "undefined" && RivalPersonas.PERSONAS)
+      ? Object.keys(RivalPersonas.PERSONAS).map(k => RivalPersonas.PERSONAS[k])
+      : CUSTOMERS;
+    const filtered = all.filter(p => p.id !== excludeId && (!p.tier || p.tier <= Math.max(4, tierCap)));
+    const pool = filtered.length >= 3 ? filtered : CUSTOMERS.filter(c => c.id !== excludeId);
+    return pool.slice().sort(() => Math.random() - 0.5);
+  }
+
+  function generateSingleRungRival(tierNum, stage, existingRivals) {
+    const tierCap = clampNum(Math.floor(tierNum || 1), 1, 20);
+    const gateSpec = TIER_GATE_BOSSES.find(b => b.tier === tierCap) || TIER_GATE_BOSSES[0];
+    if (stage === 2) {
+      return buildSpecialBoss(gateSpec, tierCap, true, {});
+    }
+    const usedKeys = {};
+    if (Array.isArray(existingRivals)) {
+      existingRivals.forEach(r => { if (r && r.weapon && r.weapon.key) usedKeys[r.weapon.key] = true; });
+    }
+    const custPool = getPersonaPoolForTier(tierCap, gateSpec.customerId);
+    const typeOrder = TYPE_RING_ORDER.slice().sort(() => Math.random() - 0.5);
+    const rt = stage === 0 ? RIVAL_TIERS[0] : RIVAL_TIERS[1];
+    const rv = makeStandardRivalForTier(tierCap, rt, stage, custPool, typeOrder, usedKeys);
+    rv.reqPrevLabel = stage === 0 ? "" : (existingRivals && existingRivals[0] ? existingRivals[0].tierLabel : "ROOKIE");
+    return rv;
+  }
+
+  function generateRivals(arenaTier, unlockedTiersArr, unlockedMutsArr, tierProg) {
+    const tierCap = clampNum(Math.floor(arenaTier || 1), 1, 20);
+    const gateSpec = TIER_GATE_BOSSES.find(b => b.tier === tierCap) || TIER_GATE_BOSSES[0];
+    const custPool = getPersonaPoolForTier(tierCap, gateSpec.customerId);
+    const typeOrder = TYPE_RING_ORDER.slice().sort(() => Math.random() - 0.5);
     const usedKeys = {};
     const rivals = [];
 
-    // 4-rung progression ladder for tierCap:
-    // Stage 0: ROOKIE -> Stage 1: CONTENDER -> Stage 2: VETERAN / Roaming Boss / Themed -> Stage 3: Tier Gate Boss / Arena Boss
-    const nextTier = tierCap + 1;
-    const gateSpec = (nextTier <= 5 && uTiers.indexOf(nextTier) === -1)
-      ? TIER_GATE_BOSSES.find(b => b.unlocksTier === nextTier)
-      : null;
-    const roamingSpec = ROAMING_MUTATION_BOSSES.find(b => b.reqTier <= tierCap && uMuts.indexOf(b.unlocksMutation) === -1);
-
-    if (gateSpec) {
-      for (let ci = custPool.length - 1; ci >= 0; ci--) {
-        if (custPool[ci].id === gateSpec.customerId && custPool.length > 4) custPool.splice(ci, 1);
-      }
-    }
-    if (roamingSpec) {
-      for (let ci = custPool.length - 1; ci >= 0; ci--) {
-        if (custPool[ci].id === roamingSpec.customerId && custPool.length > 4) custPool.splice(ci, 1);
-      }
-    }
-
-    function makeStandardRival(rt, slotIdx, idPrefix) {
-      const cust = custPool[slotIdx % custPool.length];
-      const targetTier = Math.max(1, Math.min(5, tierCap + (rt.tierOffset > 0 && Math.random() < 0.55 ? 1 : 0)));
-      const w = pickRivalWeapon(targetTier, typeOrder[slotIdx % typeOrder.length], usedKeys, { proceduralOnly: true });
-      const bt = getWeaponBattleType(w);
-      const baseTierPow = [0, 54, 110, 195, 305, 450][tierCap] || 54;
-      const baseTierHp = [0, 82, 110, 140, 178, 220][tierCap] || 82;
-      const wPow = getWeaponCombatPower(w);
-      const power = Math.max(26, Math.round((baseTierPow * 0.72 + wPow * 0.28) * rt.powerMult));
-      const maxHp = Math.round(baseTierHp * (rt.hpMult || 1));
-      const basePrize = Math.max(20, Math.round((BASE_PRIZES_BY_TIER[tierCap] || 24) * rt.prizeMult * (0.92 + Math.random() * 0.16)));
-      const taunts = RIVAL_TAUNTS[cust.id] || ["Bring it on!"];
-      return {
-        id: idPrefix + "_" + Date.now() + "_" + slotIdx + "_" + Math.floor(Math.random() * 999),
-        tierId: rt.id,
-        tierLabel: rt.label,
-        tierCls: rt.cls,
-        customerId: cust.id,
-        name: cust.name,
-        taunt: getPersonaTaunt(cust.id, taunts),
-        weapon: w,
-        battleType: bt,
-        power: power,
-        tierCap: tierCap,
-        rtPowerMult: rt.powerMult,
-        rawWeaponPower: wPow,
-        maxHp: maxHp,
-        basePrize: basePrize,
-        wager: 0
-      };
-    }
-
-    // Stage 0: ROOKIE
-    rivals.push(makeStandardRival(RIVAL_TIERS[0], 0, "rv"));
+    // Stage 0: ROOKIE (always ★0 free wager comeback!)
+    rivals.push(makeStandardRivalForTier(tierCap, RIVAL_TIERS[0], 0, custPool, typeOrder, usedKeys));
 
     // Stage 1: CONTENDER
-    rivals.push(makeStandardRival(RIVAL_TIERS[1], 1, "rv"));
+    rivals.push(makeStandardRivalForTier(tierCap, RIVAL_TIERS[1], 1, custPool, typeOrder, usedKeys));
 
-    // Stage 2: Locked Roaming Mutation Boss, OR Swimmer/Themed Signature Rival (T2+), OR procedural VETERAN
-    if (roamingSpec) {
-      rivals.push(buildSpecialBoss(roamingSpec, tierCap, false, usedKeys));
-    } else if (tierCap >= 2 && Math.random() < 0.45) {
-      rivals.push(createThemedRival("swimmer", tierCap));
-    } else {
-      rivals.push(makeStandardRival(RIVAL_TIERS[2], 2, "rv_hr"));
-    }
+    // Stage 2: Tier Gate Boss (20 unique personas, 0 consecutive element repeats!)
+    rivals.push(buildSpecialBoss(gateSpec, tierCap, true, usedKeys, { bossDefeated: !!(tierProg && tierProg.bossDefeated) }));
 
-    // Stage 3: Next locked Tier Gate Boss, OR high-stakes Arena Boss
-    if (gateSpec) {
-      rivals.push(buildSpecialBoss(gateSpec, tierCap, true, usedKeys));
-    } else {
-      const rt = RIVAL_TIERS[3];
-      const cust = custPool[3 % custPool.length];
-      const w = pickRivalWeapon(Math.min(5, tierCap + 1), typeOrder[3 % typeOrder.length], usedKeys, {});
-      if (tierCap >= 2 && typeof MUTATIONS !== "undefined") {
-        const mutPool = MUTATIONS.filter(m => m.tier <= Math.min(5, tierCap));
-        if (mutPool.length > 0 && Math.random() < 0.7) {
-          const mut = mutPool[Math.floor(Math.random() * mutPool.length)];
-          const mutated = craftWeapon(w.items[0], w.items[1], mut.id);
-          if (mutated) Object.assign(w, mutated);
-        }
-      }
-      const bt = getWeaponBattleType(w);
-      const baseTierPow = [0, 54, 110, 195, 305, 450][tierCap] || 54;
-      const baseTierHp = [0, 82, 110, 140, 178, 220][tierCap] || 82;
-      const wPow = getWeaponCombatPower(w);
-      const power = Math.max(30, Math.round((baseTierPow * 0.72 + wPow * 0.28) * rt.powerMult));
-      const maxHp = Math.round(baseTierHp * (rt.hpMult || 1));
-      const basePrize = Math.max(40, Math.round((BASE_PRIZES_BY_TIER[tierCap] || 24) * rt.prizeMult));
-      const taunts = RIVAL_TAUNTS[cust.id] || ["Bring it on!"];
-      rivals.push({
-        id: "rv_boss_" + Date.now() + "_" + Math.floor(Math.random() * 999),
-        tierId: rt.id, tierLabel: rt.label, tierCls: rt.cls,
-        customerId: cust.id, name: cust.name,
-        taunt: getPersonaTaunt(cust.id, taunts),
-        weapon: w, battleType: bt, power: power, tierCap: tierCap,
-        rtPowerMult: rt.powerMult, rawWeaponPower: wPow, maxHp: maxHp,
-        basePrize: basePrize, wager: 0
-      });
-    }
-
-    // Stamp progression metadata in strict stage order (0 -> 1 -> 2 -> 3)
-    for (let i = 0; i < rivals.length; i++) {
-      const rv = rivals[i];
-      const req = getLadderStageReq(tierCap, i);
-      rv.ladderTier = tierCap;
-      rv.ladderStage = i;
-      rv.reqPrevLabel = i === 0
-        ? ""
-        : ((rivals[i - 1].isRoamingBoss || rivals[i - 1].isThemedRival)
-            ? rivals[i - 1].name.toUpperCase()
-            : rivals[i - 1].tierLabel);
-      rv.reqCrafted = req.reqCrafted || 0;
-      rv.reqStars = rv.isGateBoss ? (rv.reqStars || req.reqStars || 0) : (req.reqStars || 0);
-    }
-    return rivals;
+    return stampLadderMeta(rivals, tierCap);
   }
 
   /* ==========================================================================
@@ -765,11 +767,13 @@ const BattleSystem = (() => {
   const COUNTER_H = 196;
   const BRACE_W = 220;
   const BRACE_H = 220;
-  const BRACE_MAX_HITS = 10;
-  const BRACE_PCT_PER_HIT = 2;
-  const BRACE_ARC_DEGS = [62, 55, 48, 42, 37, 32, 28, 24, 21, 18];
-  const BRACE_SPEEDS = [2.35, 2.65, 2.95, 3.28, 3.62, 3.98, 4.35, 4.75, 5.15, 5.55];
+  const BRACE_MAX_HITS = 5;
+  const BRACE_PCT_PER_HIT = 8;
+  const BRACE_ARC_DEGS = [42, 35, 29, 24, 20];
+  const BRACE_SPEEDS = [3.05, 3.45, 3.90, 4.35, 4.85];
   const COUNTER_FREQS = [330, 392, 440, 523.25, 587.33, 659.25];
+  const RACE_W = 360;
+  const RACE_H = 30;
   let active = false;
   let paused = false;
   let rafId = null;
@@ -790,26 +794,70 @@ const BattleSystem = (() => {
     return Math.abs(ra - rb) <= 1 && Math.abs(ca - cb) <= 1;
   }
 
-  function generateParryPattern(len) {
+  function getEncTier() {
+    if (!session || !session.rival) return 1;
+    return clampNum(Math.floor(session.rival.ladderTier || session.rival.tierCap || 1), 1, 20);
+  }
+
+  function isBossEncounter() {
+    if (!session || !session.rival) return false;
+    const rv = session.rival;
+    return !!(rv.isGateBoss || rv.isRoamingBoss || rv.tierId === "boss");
+  }
+
+  function hasWeaponTrait(w, traitId) {
+    return !!(w && Array.isArray(w.traits) && w.traits.indexOf(traitId) !== -1);
+  }
+
+  function getRivalTraitPotency() {
+    if (!session || !session.rival) return 0;
+    return session.rival.tierId === "rookie" ? 0 : 0.5;
+  }
+
+  function getBraceDefBonusMaxPct() {
+    const def = (session && session.playerWeapon && typeof session.playerWeapon.defense === "number")
+      ? clampNum(session.playerWeapon.defense, 10, 100)
+      : 50;
+    return ((def - 10) / 90) * 8;
+  }
+
+  function getBraceDefArcBonusDeg() {
+    const def = (session && session.playerWeapon && typeof session.playerWeapon.defense === "number")
+      ? clampNum(session.playerWeapon.defense, 10, 100)
+      : 50;
+    return ((def - 10) / 90) * 4;
+  }
+
+  function generateParryPattern(len, tier) {
     const targetLen = Math.max(3, Math.min(7, len || 4));
-    for (let attempt = 0; attempt < 40; attempt++) {
+    const t = clampNum(Math.floor(typeof tier === "number" ? tier : getEncTier()), 0, 20);
+    const neededJumps = t >= 15 ? 2 : (t >= 5 ? 1 : 0);
+    for (let attempt = 0; attempt < 60; attempt++) {
       const path = [Math.floor(Math.random() * 9)];
       const used = {};
       used[path[0]] = true;
+      let jumps = 0;
       while (path.length < targetLen) {
         const cur = path[path.length - 1];
-        const nexts = [];
+        const adj = [];
+        const far = [];
         for (let n = 0; n < 9; n++) {
-          if (!used[n] && areKingNeighbors(cur, n)) nexts.push(n);
+          if (used[n]) continue;
+          if (areKingNeighbors(cur, n)) adj.push(n);
+          else far.push(n);
         }
-        if (!nexts.length) break;
-        const pick = nexts[Math.floor(Math.random() * nexts.length)];
+        const remainingSteps = targetLen - path.length;
+        const mustJump = jumps < neededJumps && far.length > 0 && (remainingSteps <= (neededJumps - jumps) || Math.random() < 0.45);
+        const pool = mustJump ? far : (adj.length ? adj : far);
+        if (!pool.length) break;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        if (!areKingNeighbors(cur, pick)) jumps++;
         path.push(pick);
         used[pick] = true;
       }
-      if (path.length === targetLen) return path;
+      if (path.length === targetLen && jumps >= Math.min(neededJumps, targetLen - 1)) return path;
     }
-    return [0, 1, 4, 5].slice(0, targetLen);
+    return (neededJumps >= 2 ? [0, 8, 2, 6, 4, 1, 7] : (neededJumps === 1 ? [0, 8, 5, 4, 1, 2, 3] : [0, 1, 4, 5, 8, 7, 6])).slice(0, targetLen);
   }
 
   function generateCounterSequence(len) {
@@ -865,7 +913,7 @@ const BattleSystem = (() => {
   function getParryPatternLength() {
     if (!session) return 4;
     const rv = session.rival;
-    const isBoss = !!(rv.isGateBoss || rv.isRoamingBoss || rv.tierId === "boss");
+    const isBoss = isBossEncounter();
     const enraged = isBoss && (session.rivalHp / Math.max(1, session.rivalMaxHp) <= 0.50);
     const highStreak = (session.playerWeapon && (session.playerWeapon.wins || 0) >= 3);
     if (enraged || (isBoss && highStreak)) return 7;
@@ -877,7 +925,7 @@ const BattleSystem = (() => {
   function getCounterPatternLength() {
     if (!session) return 3;
     const rv = session.rival;
-    const isBoss = !!(rv.isGateBoss || rv.isRoamingBoss || rv.tierId === "boss");
+    const isBoss = isBossEncounter();
     const enraged = isBoss && (session.rivalHp / Math.max(1, session.rivalMaxHp) <= 0.50);
     const highStreak = (session.playerWeapon && (session.playerWeapon.wins || 0) >= 3);
     if (enraged || (isBoss && highStreak)) return 6;
@@ -891,9 +939,11 @@ const BattleSystem = (() => {
     if (typeof session.getStock === "function") {
       try {
         const s = session.getStock();
+        if (kind === "brace") return s.brace || 0;
         return kind === "parry" ? (s.parry || 0) : (s.counter || 0);
       } catch (_) {}
     }
+    if (kind === "brace") return session.localBraceStock || 0;
     return kind === "parry" ? (session.localParryStock || 0) : (session.localCounterStock || 0);
   }
 
@@ -911,6 +961,7 @@ const BattleSystem = (() => {
         paused: paused,
         playerHp: session.playerHp,
         rivalHp: session.rivalHp,
+        braceUsesLeft: session.braceUsesLeft,
         parryUsesLeft: session.parryUsesLeft,
         counterUsesLeft: session.counterUsesLeft
       };
@@ -968,19 +1019,303 @@ const BattleSystem = (() => {
   }
 
   function setCritZones(center, greenWidth, goldWidth) {
-    const greenEl = document.getElementById("critGreenZone");
-    const goldEl = document.getElementById("critGoldZone");
-    if (greenEl) {
-      const gLeft = Math.max(0, (center - greenWidth / 2) * 100);
-      const gW = Math.min(100 - gLeft, greenWidth * 100);
-      greenEl.style.left = gLeft.toFixed(2) + "%";
-      greenEl.style.width = gW.toFixed(2) + "%";
+    if (session) {
+      session.critZone = {
+        center: center,
+        greenWidth: greenWidth,
+        goldWidth: goldWidth
+      };
     }
-    if (goldEl) {
-      const cLeft = Math.max(0, (center - goldWidth / 2) * 100);
-      const cW = Math.min(100 - cLeft, goldWidth * 100);
-      goldEl.style.left = cLeft.toFixed(2) + "%";
-      goldEl.style.width = cW.toFixed(2) + "%";
+    drawCritGauge();
+  }
+
+  function spawnCritGaugeSpark(pos01, grade, color) {
+    if (!session) return;
+    const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+    if (reduced) {
+      session.critSpark = null;
+      return;
+    }
+    const padX = 18;
+    const trackW = 360 - padX * 2;
+    const sx = padX + Math.max(0, Math.min(1, pos01)) * trackW;
+    const sy = 26;
+    const count = grade === "CRIT" ? 18 : 10;
+    const parts = [];
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const spd = (grade === "CRIT" ? 145 : 95) * (0.45 + Math.random() * 0.8);
+      parts.push({
+        x: sx,
+        y: sy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 20,
+        size: grade === "CRIT" ? (2.2 + Math.random() * 2.4) : (1.8 + Math.random() * 1.8),
+        color: i % 3 === 0 ? "#ffffff" : color
+      });
+    }
+    session.critSpark = {
+      x: sx,
+      y: sy,
+      color: color,
+      grade: grade,
+      t: 0,
+      dur: grade === "CRIT" ? 0.36 : 0.24,
+      particles: parts
+    };
+  }
+
+  function drawCritGauge() {
+    if (typeof document === "undefined") return;
+    const canvas = document.getElementById("critGaugeCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const W = 360;
+    const H = 52;
+    syncHiDPICanvas(canvas, ctx, W, H);
+    ctx.clearRect(0, 0, W, H);
+
+    const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+    const cz = (session && session.critZone)
+      ? session.critZone
+      : { center: 0.5, greenWidth: 0.34, goldWidth: 0.1 };
+
+    // 1. Forged gunmetal-iron housing with beveled metallic frame
+    const frameGrad = ctx.createLinearGradient(0, 3, 0, H - 3);
+    frameGrad.addColorStop(0, "#4c546b");
+    frameGrad.addColorStop(0.24, "#313649");
+    frameGrad.addColorStop(0.76, "#212534");
+    frameGrad.addColorStop(1, "#141621");
+    ctx.fillStyle = frameGrad;
+    ctx.beginPath();
+    ctx.roundRect(1.5, 4, W - 3, H - 8, 10);
+    ctx.fill();
+
+    // Top inner metallic bevel highlight
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.roundRect(3, 5.5, W - 6, H - 11, 8.5);
+    ctx.stroke();
+
+    // Bold dark plum-black ink outer border
+    ctx.strokeStyle = "#120d1d";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(1.5, 4, W - 3, H - 8, 10);
+    ctx.stroke();
+
+    // Corner brass/iron rivets
+    const rivets = [
+      [9.5, 11.5], [W - 9.5, 11.5],
+      [9.5, H - 11.5], [W - 9.5, H - 11.5]
+    ];
+    for (let i = 0; i < rivets.length; i++) {
+      const rx = rivets[i][0];
+      const ry = rivets[i][1];
+      ctx.fillStyle = "#120d1d";
+      ctx.beginPath();
+      ctx.arc(rx, ry, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#c9a456";
+      ctx.beginPath();
+      ctx.arc(rx, ry, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff2c6";
+      ctx.beginPath();
+      ctx.arc(rx - 0.5, ry - 0.5, 0.65, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Recessed dark track channel
+    const padX = 18;
+    const trackX = padX;
+    const trackY = 14;
+    const trackW = W - padX * 2;
+    const trackH = 24;
+
+    const chanGrad = ctx.createLinearGradient(0, trackY, 0, trackY + trackH);
+    chanGrad.addColorStop(0, "#0b0812");
+    chanGrad.addColorStop(0.55, "#171224");
+    chanGrad.addColorStop(1, "#1e1930");
+    ctx.fillStyle = chanGrad;
+    ctx.beginPath();
+    ctx.roundRect(trackX, trackY, trackW, trackH, 6);
+    ctx.fill();
+
+    // Tick notches (0%, 25%, 50%, 75%, 100%)
+    ctx.strokeStyle = "rgba(180, 192, 224, 0.25)";
+    ctx.lineWidth = 1;
+    for (let t = 0; t <= 4; t++) {
+      const tx = trackX + (trackW * t) / 4;
+      ctx.beginPath();
+      ctx.moveTo(tx, trackY + 2);
+      ctx.lineTo(tx, trackY + 6);
+      ctx.moveTo(tx, trackY + trackH - 6);
+      ctx.lineTo(tx, trackY + trackH - 2);
+      ctx.stroke();
+    }
+
+    // 3. Emerald HIT zone & Molten-gold CRIT sweet-spot clipped to channel
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(trackX, trackY, trackW, trackH, 6);
+    ctx.clip();
+
+    const gStart = Math.max(0, cz.center - cz.greenWidth / 2);
+    const gEnd = Math.min(1, cz.center + cz.greenWidth / 2);
+    if (gEnd > gStart) {
+      const gx = trackX + gStart * trackW;
+      const gw = (gEnd - gStart) * trackW;
+      const gGrad = ctx.createLinearGradient(0, trackY, 0, trackY + trackH);
+      gGrad.addColorStop(0, "#83f5a2");
+      gGrad.addColorStop(0.45, "#3cd070");
+      gGrad.addColorStop(1, "#1b8944");
+      ctx.fillStyle = gGrad;
+      ctx.fillRect(gx, trackY, gw, trackH);
+
+      // Subtle glossy upper sheen
+      ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.fillRect(gx, trackY + 1.5, gw, 5);
+
+      ctx.strokeStyle = "rgba(18, 13, 29, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(gx, trackY); ctx.lineTo(gx, trackY + trackH);
+      ctx.moveTo(gx + gw, trackY); ctx.lineTo(gx + gw, trackY + trackH);
+      ctx.stroke();
+    }
+
+    const cStart = Math.max(0, cz.center - cz.goldWidth / 2);
+    const cEnd = Math.min(1, cz.center + cz.goldWidth / 2);
+    if (cEnd > cStart) {
+      const cx0 = trackX + cStart * trackW;
+      const cw0 = (cEnd - cStart) * trackW;
+
+      // Subtle molten outer glow
+      ctx.fillStyle = "rgba(255, 212, 71, 0.34)";
+      ctx.fillRect(cx0 - 3, trackY, cw0 + 6, trackH);
+
+      const goldGrad = ctx.createLinearGradient(0, trackY, 0, trackY + trackH);
+      goldGrad.addColorStop(0, "#fff8b8");
+      goldGrad.addColorStop(0.38, "#ffd447");
+      goldGrad.addColorStop(0.85, "#f09918");
+      goldGrad.addColorStop(1, "#c86c08");
+      ctx.fillStyle = goldGrad;
+      ctx.fillRect(cx0, trackY, cw0, trackH);
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+      ctx.fillRect(cx0, trackY + 1.5, cw0, 5.5);
+
+      ctx.strokeStyle = "rgba(120, 62, 4, 0.72)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx0, trackY); ctx.lineTo(cx0, trackY + trackH);
+      ctx.moveTo(cx0 + cw0, trackY); ctx.lineTo(cx0 + cw0, trackY + trackH);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Recessed channel border
+    ctx.strokeStyle = "#08060e";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(trackX, trackY, trackW, trackH, 6);
+    ctx.stroke();
+
+    // Top & bottom colorblind-safe diamond notches over the sweet-spot center
+    const sweetX = trackX + Math.max(0, Math.min(1, cz.center)) * trackW;
+    const drawNotchDiamond = function (dx, dy) {
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.beginPath();
+      ctx.moveTo(0, -4.5);
+      ctx.lineTo(4.5, 0);
+      ctx.lineTo(0, 4.5);
+      ctx.lineTo(-4.5, 0);
+      ctx.closePath();
+      ctx.fillStyle = "#ffd447";
+      ctx.fill();
+      ctx.strokeStyle = "#120d1d";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawNotchDiamond(sweetX, trackY - 1);
+    drawNotchDiamond(sweetX, trackY + trackH + 1);
+
+    // 4. Sweeping hammered-diamond striker needle
+    const showNeedle = !!(session && (session.phase === "READY_STRIKE" || session.phase === "PLAYER_ANIM"));
+    if (showNeedle) {
+      const pos = Math.max(0, Math.min(1, session.markerPos));
+      const nx = trackX + pos * trackW;
+      const cy = trackY + trackH / 2;
+
+      if (!reduced && session.phase === "READY_STRIKE") {
+        const dir = session.markerDir >= 0 ? 1 : -1;
+        const tailX = nx - dir * 18;
+        const trailGrad = ctx.createLinearGradient(tailX, cy, nx, cy);
+        trailGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+        trailGrad.addColorStop(1, "rgba(255, 245, 200, 0.42)");
+        ctx.fillStyle = trailGrad;
+        const minX = Math.min(tailX, nx);
+        const maxX = Math.max(tailX, nx);
+        ctx.fillRect(Math.max(trackX, minX), trackY + 3, Math.max(0, Math.min(trackX + trackW, maxX) - Math.max(trackX, minX)), trackH - 6);
+      }
+
+      ctx.save();
+      ctx.translate(nx, cy);
+      // Outer diamond striker
+      ctx.beginPath();
+      ctx.moveTo(0, -21);
+      ctx.lineTo(6.5, 0);
+      ctx.lineTo(0, 21);
+      ctx.lineTo(-6.5, 0);
+      ctx.closePath();
+      const needleGrad = ctx.createLinearGradient(-6, -20, 6, 20);
+      needleGrad.addColorStop(0, "#ffffff");
+      needleGrad.addColorStop(0.5, "#eef4ff");
+      needleGrad.addColorStop(1, "#9fb0d4");
+      ctx.fillStyle = needleGrad;
+      ctx.fill();
+      ctx.strokeStyle = "#120d1d";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Inner hammered metallic ridge
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, -14);
+      ctx.lineTo(0, 14);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 5. Impact spark burst particles
+    if (!reduced && session && session.critSpark && session.critSpark.t < session.critSpark.dur) {
+      const sp = session.critSpark;
+      const p01 = Math.max(0, Math.min(1, sp.t / sp.dur));
+      const alpha = 1 - p01;
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.75;
+      ctx.strokeStyle = sp.color;
+      ctx.lineWidth = 2.2 * (1 - p01 * 0.5);
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 5 + p01 * (sp.grade === "CRIT" ? 22 : 14), 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.globalAlpha = alpha;
+      for (let i = 0; i < sp.particles.length; i++) {
+        const pt = sp.particles[i];
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size * (1 - p01 * 0.45), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
   }
 
@@ -1054,13 +1389,13 @@ const BattleSystem = (() => {
     session.popups.push({
       x: x + (Math.random() - 0.5) * 14,
       y: y,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: -1.15,
+      vx: (Math.random() - 0.5) * 0.40,
+      vy: -0.78,
       text: text,
       color: color || "#ffd447",
       scale: scale || 1,
-      life: 56,
-      maxLife: 56
+      life: 90,
+      maxLife: 90
     });
   }
 
@@ -1072,7 +1407,7 @@ const BattleSystem = (() => {
       color: color || "#ffd447",
       bg: bg || "#7a1426",
       time: 0,
-      dur: durationSec || 0.92
+      dur: durationSec || 1.35
     };
   }
 
@@ -1104,6 +1439,8 @@ const BattleSystem = (() => {
     const rMax = Math.max(1, session.rivalMaxHp || 100);
     const pHp = Math.max(0, Math.round(session.playerHp));
     const rHp = Math.max(0, Math.round(session.rivalHp));
+    const pShield = Math.max(0, Math.round(session.playerShieldHp || 0));
+    const rShield = Math.max(0, Math.round(session.rivalShieldHp || 0));
     const pPct = Math.max(0, Math.min(100, Math.round((pHp / pMax) * 100))) + "%";
     const rPct = Math.max(0, Math.min(100, Math.round((rHp / rMax) * 100))) + "%";
     const pBar = document.getElementById("bPlayerHpBar");
@@ -1116,16 +1453,178 @@ const BattleSystem = (() => {
     if (rBar) rBar.style.width = rPct;
     if (pTrail) pTrail.style.width = pPct;
     if (rTrail) rTrail.style.width = rPct;
-    if (pTxt) pTxt.textContent = pHp + "/" + pMax;
-    if (rTxt) rTxt.textContent = rHp + "/" + rMax;
+    if (pTxt) pTxt.textContent = pShield > 0 ? (pHp + "+" + pShield + "🛡/" + pMax) : (pHp + "/" + pMax);
+    if (rTxt) rTxt.textContent = rShield > 0 ? (rHp + "+" + rShield + "🛡/" + rMax) : (rHp + "/" + rMax);
+  }
+
+  function drawTurnRaceTrack() {
+    if (typeof document === "undefined" || !session) return;
+    const canvas = document.getElementById("turnRaceCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    syncHiDPICanvas(canvas, ctx, RACE_W, RACE_H);
+    ctx.clearRect(0, 0, RACE_W, RACE_H);
+
+    const padL = 16;
+    const padR = 26;
+    const trackW = RACE_W - padL - padR;
+
+    // Recessed slate track body
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, RACE_H);
+    bgGrad.addColorStop(0, "#14182b");
+    bgGrad.addColorStop(1, "#0d0f1d");
+    ctx.fillStyle = bgGrad;
+    ctx.beginPath();
+    ctx.roundRect(1, 1, RACE_W - 2, RACE_H - 2, 8);
+    ctx.fill();
+    ctx.strokeStyle = "#2d3557";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Subtle lane divider & quarter ticks
+    ctx.strokeStyle = "rgba(188, 195, 219, 0.14)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, RACE_H / 2);
+    ctx.lineTo(padL + trackW, RACE_H / 2);
+    for (let t = 1; t < 4; t++) {
+      const tx = padL + (trackW * t) / 4;
+      ctx.moveTo(tx, 5);
+      ctx.lineTo(tx, RACE_H - 5);
+    }
+    ctx.stroke();
+
+    // STICKY dripping pink goo lane overlay on slowed racer's lane
+    if (session.rivalGooStacks > 0) {
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 110, 180, 0.30)";
+      ctx.fillRect(padL, RACE_H / 2 + 1, trackW, RACE_H / 2 - 4);
+      ctx.fillStyle = "#ff6eb4";
+      for (let gi = 0; gi < Math.min(8, 3 + session.rivalGooStacks * 2); gi++) {
+        const gx = padL + 18 + gi * 36;
+        ctx.beginPath();
+        ctx.ellipse(gx, RACE_H - 4, 8, 2.5 + (gi % 2) * 1.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (session.playerGooStacks > 0) {
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 110, 180, 0.25)";
+      ctx.fillRect(padL, 3, trackW, RACE_H / 2 - 4);
+      ctx.fillStyle = "#ff6eb4";
+      for (let gi = 0; gi < Math.min(7, 2 + session.playerGooStacks * 2); gi++) {
+        const gx = padL + 22 + gi * 40;
+        ctx.beginPath();
+        ctx.ellipse(gx, 5, 7, 2.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Finish line at 100% with ⚔ marker
+    const fx = padL + trackW;
+    ctx.fillStyle = "rgba(255, 212, 71, 0.85)";
+    ctx.fillRect(fx, 4, 2.5, RACE_H - 8);
+    ctx.fillStyle = "#ffd447";
+    ctx.font = "900 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("⚔", fx + 13, RACE_H / 2 + 0.5);
+
+    const pNorm = Math.max(0, Math.min(1, (session.playerGauge || 0) / 100));
+    const rNorm = Math.max(0, Math.min(1, (session.rivalGauge || 0) / 100));
+    const px = padL + pNorm * trackW;
+    const rx = padL + rNorm * trackW;
+    const pY = 9;
+    const rY = RACE_H - 9;
+
+    const pBand = getSpeedBand(session.playerWeapon && session.playerWeapon.speed);
+    const rBand = getSpeedBand(session.rival && session.rival.weapon && session.rival.weapon.speed);
+
+    // LOUD yellow soundwave flash behind boosted racer
+    if (session.loudFlash > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.9, session.loudFlash);
+      ctx.strokeStyle = "#ffd447";
+      ctx.lineWidth = 2;
+      for (let wi = 0; wi < 3; wi++) {
+        ctx.beginPath();
+        ctx.arc(px - 4 - wi * 5, pY, 5 + wi * 2, -0.9, 0.9);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Heavy STAGGER orange skid trail on rival track when knocked back
+    if (session.rRaceSkid > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.85, session.rRaceSkid);
+      ctx.fillStyle = "rgba(255, 159, 67, 0.55)";
+      ctx.fillRect(Math.min(fx, rx), rY - 3, 28, 6);
+      ctx.restore();
+    }
+
+    // Player lane fill + FAST chevrons
+    ctx.fillStyle = "rgba(79, 209, 232, 0.42)";
+    ctx.fillRect(padL, pY - 2, Math.max(2, px - padL), 4);
+    if (pBand.id === "FAST") {
+      ctx.fillStyle = "rgba(110, 231, 135, 0.65)";
+      ctx.font = "900 9px sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("»", px - 9, pY + 0.5);
+    }
+
+    // Rival lane fill + FAST chevrons
+    ctx.fillStyle = "rgba(255, 92, 108, 0.42)";
+    ctx.fillRect(padL, rY - 2, Math.max(2, rx - padL), 4);
+    if (rBand.id === "FAST") {
+      ctx.fillStyle = "rgba(255, 159, 67, 0.72)";
+      ctx.font = "900 9px sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("»", rx - 9, rY + 0.5);
+    }
+
+    // Player racer badge (cyan)
+    ctx.fillStyle = "#4fd1e8";
+    ctx.strokeStyle = "#0b0f1d";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(px, pY, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#08121f";
+    ctx.font = "900 7px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("P", px, pY + 0.5);
+
+    // Rival racer badge (crimson) + Frost ice cube overlay
+    ctx.fillStyle = session.rivalFreezeTimer > 0 ? "#a8f9ff" : "#ff5c6c";
+    ctx.strokeStyle = "#0b0f1d";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(rx, rY, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#120d1d";
+    ctx.font = "900 7px sans-serif";
+    ctx.fillText("R", rx, rY + 0.5);
+
+    if (session.rivalFreezeTimer > 0) {
+      ctx.fillStyle = "rgba(168, 249, 255, 0.45)";
+      ctx.strokeStyle = "#e8fdff";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(rx - 8, rY - 8, 16, 16);
+      ctx.strokeRect(rx - 8, rY - 8, 16, 16);
+    }
   }
 
   function updateAtbUI() {
     if (!session) return;
-    const pAtb = document.getElementById("bPlayerAtbBar");
-    const rAtb = document.getElementById("bRivalAtbBar");
-    if (pAtb) pAtb.style.width = Math.max(0, Math.min(100, Math.round(session.playerGauge))) + "%";
-    if (rAtb) rAtb.style.width = Math.max(0, Math.min(100, Math.round(session.rivalGauge))) + "%";
+    drawTurnRaceTrack();
   }
 
   function updateMutButtonUI() {
@@ -1171,8 +1670,20 @@ const BattleSystem = (() => {
   }
 
   function getCurrentCritWindow() {
-    const boost = session && session.nextGoldBoost ? 1.55 : 1.0;
-    return computeCritWindow(session.playerWeapon, session.playerWeapon.wins || 0, boost);
+    const boost = session && session.nextGoldBoostCharges > 0 ? 1.55 : 1.0;
+    return computeCritWindow(
+      session.playerWeapon,
+      session.playerWeapon.wins || 0,
+      boost,
+      getEncTier(),
+      isBossEncounter()
+    );
+  }
+
+  function getCritSpeedNow(cw, bounces, pos, reduced) {
+    const bounceMult = reduced ? 1.0 : Math.min(1.48, 1 + Math.min(4, bounces || 0) * 0.12);
+    const pendMult = (!reduced && cw.hasPendulum) ? (0.75 + 0.39 * Math.sin(clampNum(pos, 0, 1) * Math.PI)) : 1.0;
+    return cw.barSpeed * bounceMult * pendMult;
   }
 
   function randomizeCritZone() {
@@ -1180,18 +1691,50 @@ const BattleSystem = (() => {
     const cw = getCurrentCritWindow();
     session.activeCritWindow = cw;
     const g = cw.greenWidth;
-    const margin = Math.max(0.18, g / 2 + 0.08);
-    session.zoneCenter = margin + Math.random() * (1 - margin * 2);
+    const driftPad = cw.hasDrift ? 0.075 : 0;
+    const margin = Math.max(0.18, g / 2 + 0.08 + driftPad);
+    const safeMin = Math.min(0.45, margin);
+    const safeMax = Math.max(0.55, 1 - margin);
+    session.zoneAnchor = safeMin + Math.random() * Math.max(0.05, safeMax - safeMin);
+    session.zoneCenter = session.zoneAnchor;
+    session.driftPhase = Math.random() * Math.PI * 2;
+    session.driftFreq = isBossEncounter() ? (0.68 + Math.min(0.17, (getEncTier() / 20) * 0.17)) : 0.55;
     setCritZones(session.zoneCenter, g, cw.goldWidth);
   }
 
   function evaluateStrike() {
-    if (!session) return { grade: "GOOD", mult: 1.0, color: "#6ee787", label: "HIT!" };
+    if (!session) return { grade: "GOOD", mult: 1.05, color: "#6ee787", label: "HIT!" };
     const cw = session.activeCritWindow || getCurrentCritWindow();
-    const dist = Math.abs(session.markerPos - session.zoneCenter);
-    const hasBouncy = session.playerWeapon && Array.isArray(session.playerWeapon.traits) && session.playerWeapon.traits.indexOf("BOUNCY") !== -1;
-    if (dist <= cw.goldWidth / 2) return { grade: "CRIT", mult: hasBouncy ? 1.70 : 1.60, color: "#ffd447", label: hasBouncy ? "BOUNCY CRIT!" : "PERFECT CRIT!" };
-    if (dist <= cw.greenWidth / 2) return { grade: "GOOD", mult: 1.10, color: "#6ee787", label: "GOOD HIT!" };
+    const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+    const subDt = session.lastTs ? Math.max(0, Math.min(0.05, (performance.now() - session.lastTs) / 1000)) : 0;
+    const spdNow = getCritSpeedNow(cw, session.critBounces || 0, session.markerPos, reduced);
+    let pos = session.markerPos + session.markerDir * spdNow * subDt;
+    if (pos > 1) pos = 2 - pos;
+    else if (pos < 0) pos = -pos;
+    pos = Math.max(0, Math.min(1, pos));
+    session.markerPos = pos;
+
+    let zCenter = session.zoneCenter;
+    if (!reduced && cw.hasDrift && subDt > 0) {
+      const futurePhase = (session.driftPhase || 0) + subDt * (session.driftFreq || 0.6) * Math.PI * 2;
+      const g = cw.greenWidth;
+      const margin = Math.max(0.12, g / 2 + 0.02);
+      zCenter = clampNum((session.zoneAnchor || 0.5) + Math.sin(futurePhase) * 0.075, margin, 1 - margin);
+    }
+
+    const dist = Math.abs(pos - zCenter);
+    if (dist <= cw.goldWidth / 2) {
+      spawnCritGaugeSpark(pos, "CRIT", "#ffd447");
+      drawCritGauge();
+      return { grade: "CRIT", mult: 1.55, color: "#ffd447", label: "PERFECT CRIT!" };
+    }
+    if (dist <= cw.greenWidth / 2) {
+      spawnCritGaugeSpark(pos, "GOOD", "#6ee787");
+      drawCritGauge();
+      return { grade: "GOOD", mult: 1.05, color: "#6ee787", label: "GOOD HIT!" };
+    }
+    session.critSpark = null;
+    drawCritGauge();
     return { grade: "MISS", mult: 0.65, color: "#b0a4d4", label: "GLANCING..." };
   }
 
@@ -1206,8 +1749,9 @@ const BattleSystem = (() => {
       scaledBaseReward: session.wagerSpec ? session.wagerSpec.scaledBaseReward : 0,
       playerHp: Math.max(1, Math.round(session.playerHp)),
       rivalHp: Math.max(1, Math.round(session.rivalHp)),
-      playerGauge: Math.round(session.playerGauge),
-      rivalGauge: Math.round(session.rivalGauge),
+      playerGauge: Math.max(0, Math.round(session.playerGauge)),
+      rivalGauge: Math.max(0, Math.round(session.rivalGauge)),
+      braceUsesLeft: session.braceUsesLeft || 0,
       parryUsesLeft: session.parryUsesLeft || 0,
       counterUsesLeft: session.counterUsesLeft || 0,
       bossMutUsed: !!session.bossMutUsed,
@@ -1227,11 +1771,16 @@ const BattleSystem = (() => {
     session.phase = "READY_STRIKE";
     session.phaseTime = 0;
     session.phaseGuardSec = 0.13;
+    session.critSpark = null;
+    session.critBounces = 0;
     session.markerPos = Math.random() < 0.5 ? 0.06 : 0.94;
     session.markerDir = session.markerPos < 0.5 ? 1 : -1;
     randomizeCritZone();
-    session.nextGoldBoost = false;
+    if ((session.nextGoldBoostCharges || 0) > 0) {
+      session.nextGoldBoostCharges--;
+    }
     showActionDeck("crit");
+    drawCritGauge();
     const strikeBtn = document.getElementById("strikeBtn");
     if (strikeBtn) strikeBtn.disabled = false;
     const fBtn = document.getElementById("forfeitBattleBtn");
@@ -1247,6 +1796,7 @@ const BattleSystem = (() => {
     if (!session) return;
     session.phase = "COMBAT_CHARGE";
     session.phaseTime = 0;
+    session.critSpark = null;
     const strikeBtn = document.getElementById("strikeBtn");
     if (strikeBtn) strikeBtn.disabled = true;
     const mutBtn = document.getElementById("mutBlastBtn");
@@ -1254,6 +1804,7 @@ const BattleSystem = (() => {
     const fBtn = document.getElementById("forfeitBattleBtn");
     if (fBtn) fBtn.disabled = false;
     showActionDeck("crit");
+    drawCritGauge();
     updateAtbUI();
     updateMutButtonUI();
   }
@@ -1262,39 +1813,53 @@ const BattleSystem = (() => {
     const bBtn = document.getElementById("qteBraceBtn");
     const pBtn = document.getElementById("qteParryBtn");
     const cBtn = document.getElementById("qteCounterBtn");
+    const skipBtn = document.getElementById("qteTakeHitBtn");
+    const bStock = getCurrentStock("brace");
     const pStock = getCurrentStock("parry");
     const cStock = getCurrentStock("counter");
+    const bLeft = session ? Math.max(0, session.braceUsesLeft || 0) : 0;
     const pLeft = session ? Math.max(0, session.parryUsesLeft || 0) : 0;
     const cLeft = session ? Math.max(0, session.counterUsesLeft || 0) : 0;
+    const bUsable = Math.min(bLeft, bStock);
+    const pUsable = Math.min(pLeft, pStock);
+    const cUsable = Math.min(cLeft, cStock);
 
     if (bBtn) {
-      bBtn.disabled = !enabled;
-      bBtn.innerHTML = '<span>BRACE</span><small>FREE &middot; -20%</small>';
+      const ok = enabled && bUsable > 0;
+      bBtn.disabled = !ok;
+      bBtn.innerHTML = '<span>BRACE</span><small>' + (bUsable <= 0 ? 'NONE' : ('×' + bUsable + ' · -40%+')) + '</small>';
     }
     if (pBtn) {
-      const pUsable = Math.min(pLeft, pStock);
       const ok = enabled && pUsable > 0;
       pBtn.disabled = !ok;
       pBtn.innerHTML = '<span>PARRY</span><small>' + (pUsable <= 0 ? 'NONE' : (pUsable + ' LEFT')) + '</small>';
     }
     if (cBtn) {
-      const cUsable = Math.min(cLeft, cStock);
       const ok = enabled && cUsable > 0;
       cBtn.disabled = !ok;
       cBtn.innerHTML = '<span>COUNTER</span><small>' + (cUsable <= 0 ? 'NONE' : (cUsable + ' LEFT')) + '</small>';
+    }
+    if (skipBtn) {
+      const hasAny = (bUsable + pUsable + cUsable) > 0;
+      skipBtn.style.display = hasAny ? "inline-flex" : "none";
+      skipBtn.disabled = !(enabled && hasAny);
     }
   }
 
   function enterRivalTelegraph() {
     if (!session) return;
     const rMut = session.rival.weapon && session.rival.weapon.mutation;
-    session.pendingBossMut = !!(rMut && !session.bossMutUsed && (session.rival.isGateBoss || session.rival.isRoamingBoss || session.rival.tierId === "boss") && session.rivalHp / Math.max(1, session.rivalMaxHp) <= 0.65);
+    session.pendingBossMut = !!(rMut && !session.bossMutUsed && isBossEncounter() && session.rivalHp / Math.max(1, session.rivalMaxHp) <= 0.65);
     session.phase = "RIVAL_TELEGRAPH";
     session.phaseTime = 0;
     session.qteResolved = false;
     session.qteOutcome = null;
     session.braceResult = null;
     session.minigame = null;
+    const bUsable = Math.min(Math.max(0, session.braceUsesLeft || 0), getCurrentStock("brace"));
+    const pUsable = Math.min(Math.max(0, session.parryUsesLeft || 0), getCurrentStock("parry"));
+    const cUsable = Math.min(Math.max(0, session.counterUsesLeft || 0), getCurrentStock("counter"));
+    session.noKitsAutoSkip = (bUsable + pUsable + cUsable) <= 0;
     session.qteDuration = (typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion()) ? 2.40 : 1.85;
     if (typeof SFX !== "undefined") {
       if (session.pendingBossMut && SFX.bossWarn) SFX.bossWarn();
@@ -1304,24 +1869,29 @@ const BattleSystem = (() => {
     updateDefenseDeckButtons(false);
     const pt = document.getElementById("qtePromptText");
     if (pt) {
-      pt.textContent = session.pendingBossMut
-        ? ("BOSS BURST: " + rMut.name.toUpperCase())
-        : (session.rival.name.toUpperCase() + " ATTACKS");
+      pt.textContent = session.noKitsAutoSkip
+        ? "INCOMING!"
+        : (session.pendingBossMut
+          ? ("BOSS BURST: " + rMut.name.toUpperCase())
+          : (session.rival.name.toUpperCase() + " ATTACKS"));
     }
     const bar = document.getElementById("qteBarFill");
     if (bar) bar.style.width = "0%";
-    setBattleLog(session.pendingBossMut ? "Incoming Boss Burst!" : "Incoming attack!");
+    setBattleLog(session.noKitsAutoSkip ? "INCOMING! (No kits left)" : (session.pendingBossMut ? "Incoming Boss Burst!" : "Incoming attack!"));
   }
 
   function startParryMinigame() {
     if (!session) return;
     const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+    const t = getEncTier();
     const len = getParryPatternLength();
-    const target = generateParryPattern(len);
-    const watchDur = 0.28 + len * 0.22 + (reduced ? 0.18 : 0);
-    const inputDur = 0.65 + len * 0.28 + (reduced ? 0.35 : 0);
+    const target = generateParryPattern(len, t);
+    const watchScale = Math.max(0.76, 1 - (t / 20) * 0.20);
+    const watchDur = (0.28 + len * 0.22) * watchScale + (reduced ? 0.20 : 0);
+    const inputDur = (0.65 + len * 0.28) * Math.max(0.78, 1 - (t / 20) * 0.16) + (reduced ? 0.35 : 0);
     session.minigame = {
       kind: "parry",
+      tier: t,
       target: target,
       playerPath: [],
       dragging: false,
@@ -1344,7 +1914,7 @@ const BattleSystem = (() => {
     const title = document.getElementById("minigameTitle");
     const sub = document.getElementById("minigameSub");
     if (title) title.textContent = "WATCH PATTERN (" + len + " DOTS)";
-    if (sub) sub.textContent = "Remember the swipe order";
+    if (sub) sub.textContent = t >= 15 ? "Pure flash beacon — watch carefully!" : (t >= 5 ? "Trail fades — memorize jumps!" : "Remember the swipe order");
     const fill = document.getElementById("minigameTimerFill");
     if (fill) fill.style.width = "0%";
     showActionDeck("minigame");
@@ -1372,7 +1942,7 @@ const BattleSystem = (() => {
       session.qteOutcome = "PARRY_PERFECT";
     } else if (k === n && w === 0) {
       session.qteOutcome = "PARRY_CLEAN";
-    } else if (acc >= 0.50) {
+    } else if (acc >= 0.65) {
       session.qteOutcome = "PARRY_PARTIAL";
     } else {
       session.qteOutcome = "GUARD_BREAK";
@@ -1397,11 +1967,14 @@ const BattleSystem = (() => {
   function startCounterMinigame() {
     if (!session) return;
     const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+    const t = getEncTier();
     const len = getCounterPatternLength();
     const seq = generateCounterSequence(len);
     const leadInDur = reduced ? 0.58 : 0.45;
     session.minigame = {
       kind: "counter",
+      tier: t,
+      isBoss: isBossEncounter(),
       pads: seq.pads,
       cueTimes: seq.cueTimes,
       watchDur: seq.watchDur + (reduced ? 0.20 : 0),
@@ -1450,14 +2023,15 @@ const BattleSystem = (() => {
     const needMarv = Math.ceil(n * 0.6);
 
     const m = session.matchup;
+    const encTier = getEncTier();
     const pScalar = getPerHitScalar(session.playerWeapon.speed);
-    const basePlayerHit = Math.max(8, Math.round(30 * pScalar * (m.pEff / Math.max(1, m.rEff)) * (0.94 + Math.random() * 0.12)));
+    const basePlayerHit = Math.max(6, Math.round(tierHpRef(encTier) * 0.135 * pScalar * ratioFactor(m.pEff, m.rEff) * (0.94 + Math.random() * 0.12)));
 
     let outcome = "COUNTER_WHIFF";
     let mult = 0;
     if (seqHits === n && tight === n && marv >= needMarv) {
       outcome = "COUNTER_GODLIKE";
-      mult = Math.max(1.35, Math.min(1.50, 1.35 + (score - 0.85) * 1.0));
+      mult = Math.max(1.45, Math.min(1.60, 1.45 + Math.max(0, score - 0.85) * 1.0));
     } else if (seqHits === n && score >= 0.72) {
       outcome = "COUNTER_SHARP";
       mult = Math.max(0.85, Math.min(1.20, 0.85 + ((score - 0.72) / 0.28) * 0.35));
@@ -1469,7 +2043,7 @@ const BattleSystem = (() => {
       mult = 0;
     }
 
-    session.counterResult = { score: score, seqHits: seqHits, tight: tight, marv: marv, n: n, counterDmg: mult > 0 ? Math.max(4, Math.round(basePlayerHit * mult)) : 0, mult: mult };
+    session.counterResult = { score: score, seqHits: seqHits, tight: tight, marv: marv, n: n, counterDmg: mult > 0 ? Math.max(5, Math.round(basePlayerHit * mult)) : 0, mult: mult };
     session.qteOutcome = outcome;
     session.qteResolved = true;
     session.minigame = null;
@@ -1484,6 +2058,11 @@ const BattleSystem = (() => {
     const expectedPad = mg.pads[idx];
     const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
     const winMult = reduced ? 1.2 : 1.0;
+    const t = typeof mg.tier === "number" ? mg.tier : getEncTier();
+    const isBoss = !!mg.isBoss;
+    const marvMs = Math.max(27, Math.round(42 - (t / 20) * 12 - (isBoss ? 3 : 0))) * winMult;
+    const perfMs = Math.max(58, Math.round(92 - (t / 20) * 24 - (isBoss ? 6 : 0))) * winMult;
+    const goodMs = Math.max(115, Math.round(170 - (t / 20) * 38 - (isBoss ? 8 : 0))) * winMult;
     const elapsedReplay = session.phaseTime - mg.leadInDur;
     const targetRel = mg.cueTimes[idx] - mg.cueTimes[0];
     const errMs = Math.abs(elapsedReplay - targetRel) * 1000;
@@ -1493,13 +2072,13 @@ const BattleSystem = (() => {
     let col = "#ff5c6c";
     if (padIdx === expectedPad.id) {
       mg.seqHits++;
-      if (errMs <= 55) {
+      if (errMs <= marvMs) {
         tapVal = 1.0; mg.tightHits++; mg.marvHits++; label = "MARVELOUS"; col = "#ffd447";
-      } else if (errMs <= 110 * winMult) {
+      } else if (errMs <= perfMs) {
         tapVal = 0.82; mg.tightHits++; label = "PERFECT"; col = "#6ee787";
-      } else if (errMs <= 200 * winMult) {
-        tapVal = 0.50; mg.tightHits++; label = "GOOD"; col = "#4fd1e8";
-      } else if (errMs <= 280) {
+      } else if (errMs <= goodMs) {
+        tapVal = 0.50; label = "GOOD"; col = "#4fd1e8"; // GOOD excluded from tightHits!
+      } else if (errMs <= 260) {
         tapVal = 0.22; label = "OFF-BEAT"; col = "#ff9f43";
       } else {
         tapVal = 0.08; label = "LATE/EARLY"; col = "#ff79c6";
@@ -1526,8 +2105,16 @@ const BattleSystem = (() => {
   function spawnBraceTarget(mg) {
     const idx = Math.max(0, Math.min(BRACE_MAX_HITS - 1, mg.hits));
     const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
-    mg.halfArc = ((BRACE_ARC_DEGS[idx] || 18) * Math.PI / 180) / 2;
-    mg.speed = (BRACE_SPEEDS[idx] || 5.55) * (reduced ? 0.80 : 1.0);
+    const t = typeof mg.tier === "number" ? mg.tier : getEncTier();
+    const isBoss = !!mg.isBoss;
+    const spdScale = 1 + (t / 20) * 0.16 + (isBoss ? 0.08 : 0);
+    const arcScale = Math.max(0.64, 1 - (t / 20) * 0.24 - (isBoss ? 0.08 : 0));
+    const defArcDeg = mg.defArcBonusDeg || getBraceDefArcBonusDeg();
+    mg.speed = (BRACE_SPEEDS[idx] || 4.85) * spdScale * (reduced ? 0.80 : 1.0);
+    const rawDeg = ((BRACE_ARC_DEGS[idx] || 20) * arcScale) + defArcDeg;
+    mg.halfArc = (rawDeg * Math.PI / 180) / 2;
+    // Strict >= 42ms 60Hz full-arc floor (0.0215 * speed half-arc => >= 43ms window)
+    mg.halfArc = Math.max(mg.halfArc, 0.0215 * mg.speed);
     mg.targetDist = 2.05 + Math.random() * 2.05;
     mg.travel = 0;
   }
@@ -1536,6 +2123,10 @@ const BattleSystem = (() => {
     if (!session) return;
     const mg = {
       kind: "brace",
+      tier: getEncTier(),
+      isBoss: isBossEncounter(),
+      defArcBonusDeg: getBraceDefArcBonusDeg(),
+      defBonusMaxPct: getBraceDefBonusMaxPct(),
       hits: 0,
       maxHits: BRACE_MAX_HITS,
       spawnAngle: -Math.PI / 2,
@@ -1564,12 +2155,13 @@ const BattleSystem = (() => {
     }
     const title = document.getElementById("minigameTitle");
     const sub = document.getElementById("minigameSub");
+    const maxPct = Math.round(40 + mg.defBonusMaxPct);
     if (title) title.textContent = "BRACE DIAL · 0/" + BRACE_MAX_HITS + " (-0%)";
-    if (sub) sub.textContent = "Tap inside arc — 1 miss ends it!";
+    if (sub) sub.textContent = "Tap inside arc — max -" + maxPct + "% + 10% ATB";
     const fill = document.getElementById("minigameTimerFill");
     if (fill) fill.style.width = "0%";
     showActionDeck("minigame");
-    setBattleLog("Tap inside the glowing arc to build up to -20% Brace");
+    setBattleLog("Tap inside the glowing arc to build up to -" + maxPct + "% Brace");
     drawMinigameCanvas();
   }
 
@@ -1581,12 +2173,19 @@ const BattleSystem = (() => {
     mg.endTimer = 0.22;
   }
 
+  function calcBraceRedPct(mg, hits) {
+    const base = Math.min(40, hits * BRACE_PCT_PER_HIT);
+    const defMax = (mg && typeof mg.defBonusMaxPct === "number") ? mg.defBonusMaxPct : getBraceDefBonusMaxPct();
+    const bonus = Math.round(defMax * (hits / BRACE_MAX_HITS));
+    return Math.min(48, base + bonus);
+  }
+
   function commitBraceMinigameResult() {
     if (!session || !session.minigame || session.minigame.resolved) return;
     const mg = session.minigame;
     mg.resolved = true;
     const hits = Math.max(0, Math.min(BRACE_MAX_HITS, mg.hits || 0));
-    const redPct = Math.min(20, hits * BRACE_PCT_PER_HIT);
+    const redPct = calcBraceRedPct(mg, hits);
     session.braceResult = {
       hits: hits,
       maxHits: BRACE_MAX_HITS,
@@ -1609,7 +2208,7 @@ const BattleSystem = (() => {
 
     if (err <= mg.halfArc) {
       mg.hits++;
-      const redPct = Math.min(20, mg.hits * BRACE_PCT_PER_HIT);
+      const redPct = calcBraceRedPct(mg, mg.hits);
       mg.flash = { type: "hit", angle: curAngle, time: 0, text: "+" + BRACE_PCT_PER_HIT + "%" };
       if (title) title.textContent = "BRACE DIAL · " + mg.hits + "/" + mg.maxHits + " (-" + redPct + "%)";
       if (mg.hits >= mg.maxHits) {
@@ -1618,16 +2217,16 @@ const BattleSystem = (() => {
           else if (SFX.parry) SFX.parry();
           else if (SFX.braceTick) SFX.braceTick(9);
         }
-        if (sub) sub.textContent = "MAX BRACE! -20% DAMAGE";
+        if (sub) sub.textContent = "MAX BRACE! -" + redPct + "% DMG · +10% ATB";
         finishBraceMinigame(true);
       } else {
-        if (typeof SFX !== "undefined" && SFX.braceTick) SFX.braceTick(mg.hits - 1);
+        if (typeof SFX !== "undefined" && SFX.braceTick) SFX.braceTick(mg.hits * 2 - 1);
         mg.dir = -mg.dir;
         mg.spawnAngle = curAngle;
         spawnBraceTarget(mg);
       }
     } else {
-      const redPct = Math.min(20, mg.hits * BRACE_PCT_PER_HIT);
+      const redPct = calcBraceRedPct(mg, mg.hits);
       mg.flash = { type: "miss", angle: curAngle, time: 0, text: "MISS!" };
       if (typeof SFX !== "undefined") {
         if (SFX.braceMiss) SFX.braceMiss();
@@ -1652,14 +2251,19 @@ const BattleSystem = (() => {
     ctx.fillRect(0, 0, lw, lh);
 
     if (mg.kind === "parry") {
+      const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+      const pTier = typeof mg.tier === "number" ? mg.tier : getEncTier();
       const watchPhase = session.phase === "PARRY_WATCH";
       const showCount = watchPhase
         ? Math.min(mg.target.length, Math.floor(Math.max(0, session.phaseTime - 0.14) / ((mg.watchDur - 0.22) / Math.max(1, mg.target.length))) + 1)
         : 0;
+      const pureBeacon = watchPhase && !reduced && pTier >= 15;
+      const fadeTrail = watchPhase && !reduced && pTier >= 5 && pTier < 15;
+      const watchStartIdx = pureBeacon ? Math.max(0, showCount - 1) : (fadeTrail ? Math.max(0, showCount - 2) : 0);
 
       // Draw watch preview lines OR player's swipe path
-      const drawSeq = watchPhase ? mg.target.slice(0, showCount) : mg.playerPath;
-      if (drawSeq.length >= 2) {
+      const drawSeq = watchPhase ? mg.target.slice(watchStartIdx, showCount) : mg.playerPath;
+      if (!pureBeacon && drawSeq.length >= 2) {
         ctx.save();
         ctx.strokeStyle = watchPhase ? "#ffd447" : "#4fd1e8";
         ctx.lineWidth = 6;
@@ -1689,9 +2293,10 @@ const BattleSystem = (() => {
 
       for (let i = 0; i < 9; i++) {
         const pt = getParryNodePos(i);
-        const wIdx = watchPhase ? drawSeq.indexOf(i) : -1;
+        const relWatchIdx = watchPhase ? drawSeq.indexOf(i) : -1;
+        const wIdx = relWatchIdx !== -1 ? (watchStartIdx + relWatchIdx) : -1;
         const pIdx = !watchPhase ? mg.playerPath.indexOf(i) : -1;
-        const activeWatch = wIdx !== -1;
+        const activeWatch = relWatchIdx !== -1;
         const activePlay = pIdx !== -1;
         const isLatest = activeWatch && wIdx === showCount - 1;
 
@@ -1708,7 +2313,7 @@ const BattleSystem = (() => {
         ctx.fillStyle = activeWatch ? "#ffe88f" : (activePlay ? "#7ff0ff" : "#7c739e");
         ctx.fill();
 
-        if (activeWatch) {
+        if (activeWatch && !pureBeacon) {
           ctx.fillStyle = "#120d1d";
           ctx.font = "900 10px sans-serif";
           ctx.textAlign = "center";
@@ -1717,6 +2322,10 @@ const BattleSystem = (() => {
         }
       }
     } else if (mg.kind === "counter") {
+      const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+      const cTier = typeof mg.tier === "number" ? mg.tier : getEncTier();
+      const hideCheatRing = !reduced && cTier >= 3;
+      const hideBeatTicks = !reduced && cTier >= 10;
       const watchPhase = session.phase === "COUNTER_WATCH";
       const elapsedReplay = session.phaseTime - mg.leadInDur;
 
@@ -1735,11 +2344,13 @@ const BattleSystem = (() => {
           ctx.fillStyle = "#6ee787";
           ctx.fillRect(16, barY, (COUNTER_W - 32) * Math.max(0, Math.min(1, rel)), 8);
         }
-        // Beat tick markers
-        for (let i = 0; i < mg.cueTimes.length; i++) {
-          const bx = 16 + ((mg.cueTimes[i] - mg.cueTimes[0]) / span) * (COUNTER_W - 32);
-          ctx.fillStyle = i < mg.tapIndex ? "#4a4366" : "#ffd447";
-          ctx.fillRect(bx - 1.5, barY - 2, 3, 12);
+        // Beat tick markers (hidden at T10+ unless Reduced Motion)
+        if (!hideBeatTicks) {
+          for (let i = 0; i < mg.cueTimes.length; i++) {
+            const bx = 16 + ((mg.cueTimes[i] - mg.cueTimes[0]) / span) * (COUNTER_W - 32);
+            ctx.fillStyle = i < mg.tapIndex ? "#4a4366" : "#ffd447";
+            ctx.fillRect(bx - 1.5, barY - 2, 3, 12);
+          }
         }
       } else {
         ctx.fillStyle = "#ffd447";
@@ -1767,8 +2378,8 @@ const BattleSystem = (() => {
         ctx.strokeStyle = lit > 0.05 ? "#ffd447" : (alreadyDone ? "#36304d" : "#6a6091");
         ctx.stroke();
 
-        // Subtle shrinking beat cue ring on next expected pad once lead-in ends
-        if (isCurrentRing && !watchPhase) {
+        // Subtle shrinking beat cue ring on next expected pad (removed at T3+ so players recall order!)
+        if (!hideCheatRing && isCurrentRing && !watchPhase) {
           const targetRel = mg.cueTimes[i] - mg.cueTimes[0];
           const toGo = targetRel - elapsedReplay;
           if (toGo >= -0.25 && toGo <= 0.65) {
@@ -1805,8 +2416,8 @@ const BattleSystem = (() => {
       const a0 = targetCenter - mg.halfArc;
       const a1 = targetCenter + mg.halfArc;
       const curAngle = mg.spawnAngle + mg.dir * mg.travel;
-      const zoneColor = mg.hits >= 9 ? "#ff79c6" : (mg.hits >= 6 ? "#ffd447" : "#4fd1e8");
-      const redPct = Math.min(20, mg.hits * BRACE_PCT_PER_HIT);
+      const zoneColor = mg.hits >= BRACE_MAX_HITS - 1 ? "#ff79c6" : (mg.hits >= 3 ? "#ffd447" : "#4fd1e8");
+      const redPct = calcBraceRedPct(mg, mg.hits);
 
       // Outer shield rim & dark dial track
       ctx.beginPath();
@@ -1847,7 +2458,7 @@ const BattleSystem = (() => {
         ctx.restore();
       }
 
-      // 10 inner streak pips
+      // 5 inner streak pips
       for (let i = 0; i < BRACE_MAX_HITS; i++) {
         const segSpan = (Math.PI * 2) / BRACE_MAX_HITS;
         const sa = -Math.PI / 2 + i * segSpan + 0.08;
@@ -1855,7 +2466,7 @@ const BattleSystem = (() => {
         ctx.beginPath();
         ctx.arc(cx, cy, R - 20, sa, sb);
         ctx.lineWidth = 5;
-        ctx.strokeStyle = i < mg.hits ? (i >= 9 ? "#ff79c6" : (i >= 6 ? "#ffd447" : "#6ee787")) : "#30284c";
+        ctx.strokeStyle = i < mg.hits ? (i >= BRACE_MAX_HITS - 1 ? "#ff79c6" : (i >= 3 ? "#ffd447" : "#6ee787")) : "#30284c";
         ctx.stroke();
       }
 
@@ -2053,12 +2664,15 @@ const BattleSystem = (() => {
       ? (typeof session.wagerProfitOverride === "number" ? session.wagerProfitOverride : ws.wagerProfit)
       : 0;
     const discoBonus = (outcome === "WIN" && session.discoBonusActive) ? Math.round(baseReward * 0.25) : 0;
-    const antiFlexBonus = (outcome === "WIN" && session.playerWeapon && session.playerWeapon.isAntiSynergy) ? (baseReward + discoBonus) : 0;
-    const totalReward = outcome === "WIN" ? (baseReward + discoBonus + antiFlexBonus + wagerProfit) : 0;
+    const royalBonusPct = (outcome === "WIN" && session.royalCoinBonusPct > 0) ? Math.min(40, session.royalCoinBonusPct) : 0;
+    const royalBonus = royalBonusPct > 0 ? Math.round(baseReward * (royalBonusPct / 100)) : 0;
+    const antiFlexBonus = (outcome === "WIN" && session.playerWeapon && session.playerWeapon.isAntiSynergy) ? (baseReward + discoBonus + royalBonus) : 0;
+    const totalReward = outcome === "WIN" ? (baseReward + discoBonus + royalBonus + antiFlexBonus + wagerProfit) : 0;
     const payout = outcome === "WIN" ? (wager + totalReward) : 0;
     const newWins = outcome === "WIN" ? ((session.playerWeapon.wins || 0) + 1) : (session.playerWeapon.wins || 0);
     const nextStreak = getStreakChallenge(newWins);
     const supplyDrop = !!(outcome === "WIN" && session.rival.isGateBoss);
+    const isExhibition = !!(ws && ws.isExhibition);
 
     if (outcome === "WIN") {
       if (typeof SFX !== "undefined") {
@@ -2067,19 +2681,27 @@ const BattleSystem = (() => {
       }
       if (typeof Music !== "undefined" && Music.setState) Music.setState("victory");
       if (titleEl) {
-        titleEl.textContent = m.isUnderdog ? "UNDERDOG VICTORY!" : "VICTORY!";
+        titleEl.textContent = isExhibition ? "EXHIBITION WIN!" : (m.isUnderdog ? "UNDERDOG VICTORY!" : "VICTORY!");
         titleEl.style.color = "var(--gold)";
       }
       if (subEl) {
-        subEl.textContent = session.playerWeapon.name + " · " + newWins + " win" + (newWins === 1 ? "" : "s") +
-          " (+" + Math.round((nextStreak.resaleMult - 1) * 100) + "% resale)";
+        subEl.textContent = isExhibition
+          ? (session.playerWeapon.name + " dominated a lower tier (no streak/payout bump)")
+          : (session.playerWeapon.name + " · " + newWins + " win" + (newWins === 1 ? "" : "s") +
+            " (+" + Math.round((nextStreak.resaleMult - 1) * 100) + "% resale)");
       }
       if (rewEl) {
-        if (wager > 0) rewEl.textContent = "+★" + totalReward + " profit (★" + payout + " returned)";
-        else rewEl.textContent = "+★" + totalReward + (discoBonus > 0 ? (" (Disco +★" + discoBonus + ")") : "");
+        const extra = [];
+        if (discoBonus > 0) extra.push("Disco +★" + discoBonus);
+        if (royalBonus > 0) extra.push("Royal +★" + royalBonus);
+        const exTxt = extra.length ? (" (" + extra.join(", ") + ")") : "";
+        if (wager > 0) rewEl.textContent = "+★" + totalReward + " profit (★" + payout + " returned)" + exTxt;
+        else rewEl.textContent = "+★" + totalReward + exTxt;
         rewEl.style.color = "var(--green)";
       }
-      if (sellBtn) sellBtn.style.display = "inline-flex";
+      if (sellBtn) {
+        sellBtn.style.display = (session.playerWeapon && session.playerWeapon.isSellable === false) ? "none" : "inline-flex";
+      }
     } else if (outcome === "GATE_DEFEAT") {
       if (typeof SFX !== "undefined" && SFX.defeat) SFX.defeat();
       if (titleEl) {
@@ -2129,8 +2751,13 @@ const BattleSystem = (() => {
         wagerProfit: wagerProfit,
         payout: payout,
         totalReward: totalReward,
+        royalBonus: royalBonus,
         antiFlexBonus: antiFlexBonus,
+        isExhibition: isExhibition,
         supplyDrop: supplyDrop,
+        braceSpent: session.braceSpentCount || 0,
+        parrySpent: session.parrySpentCount || 0,
+        counterSpent: session.counterSpentCount || 0,
         ladderClearedBefore: session.ladderClearedBefore,
         nextStageLabel: session.nextStageLabel,
         nextStageUnlocked: session.nextStageUnlocked,
@@ -2148,13 +2775,25 @@ const BattleSystem = (() => {
       SFX.strikeConfirm(res.grade, { motion: session.playerWeapon && session.playerWeapon.motion });
     }
     const m = session.matchup;
+    const encTier = getEncTier();
     const pScalar = getPerHitScalar(session.playerWeapon.speed);
-    const dmg = Math.max(8, Math.min(95, Math.round(30 * pScalar * (m.pEff / Math.max(1, m.rEff)) * res.mult * (0.92 + Math.random() * 0.16))));
+    let traitMult = 1.0;
+    if (session.playerLoudFirstHit) {
+      traitMult *= 1.25;
+      session.playerLoudFirstHit = false;
+    }
+    const hasCosmic = hasWeaponTrait(session.playerWeapon, "COSMIC");
+    const isVoidMut = !!(session.playerWeapon && session.playerWeapon.mutation && session.playerWeapon.mutation.id === "void");
+    if (hasCosmic && (isVoidMut || (m.pMatch && m.pMatch.cosmicPierced))) {
+      traitMult *= 1.10;
+    }
+    const dmg = Math.max(6, Math.round(tierHpRef(encTier) * 0.135 * pScalar * ratioFactor(m.pEff, m.rEff) * res.mult * traitMult * (0.94 + Math.random() * 0.12)));
     session.pendingPlayerDmg = dmg;
     session.pendingStrike = res;
     session.phase = "PLAYER_ANIM";
     session.phaseTime = 0;
     session.playerHitApplied = false;
+    session.bouncyPending = false;
     const strikeBtn = document.getElementById("strikeBtn");
     if (strikeBtn) strikeBtn.disabled = true;
     const mutBtn = document.getElementById("mutBlastBtn");
@@ -2179,8 +2818,11 @@ const BattleSystem = (() => {
     }
 
     const m = session.matchup;
-    const typeFactor = mut.abilityKind === "true_nuke" ? Math.max(1.0, m.pEff / Math.max(1, m.rEff)) : (m.pEff / Math.max(1, m.rEff));
-    const dmg = Math.max(12, Math.min(130, Math.round(34 * typeFactor * (mut.dmgMult || 1.0) * (0.95 + Math.random() * 0.12))));
+    const encTier = getEncTier();
+    const rawRatio = ratioFactor(m.pEff, m.rEff);
+    const typeFactor = mut.abilityKind === "true_nuke" ? Math.max(1.0, rawRatio) : rawRatio;
+    const cosmicVoidMult = (hasWeaponTrait(session.playerWeapon, "COSMIC") && mut.id === "void") ? 1.10 : 1.0;
+    const dmg = Math.max(10, Math.round(tierHpRef(encTier) * 0.165 * typeFactor * (mut.dmgMult || 1.0) * cosmicVoidMult * (0.95 + Math.random() * 0.10)));
     session.pendingMut = mut;
     session.pendingPlayerDmg = dmg;
     session.phase = "PLAYER_MUT_ANIM";
@@ -2197,6 +2839,13 @@ const BattleSystem = (() => {
   function triggerQte(kind) {
     if (!active || paused || !session || session.phase !== "RIVAL_QTE" || session.qteResolved || session.phaseGuardSec > 0) return;
     const mode = kind === "dodge" ? "brace" : kind;
+    if (mode === "take_hit") {
+      session.qteResolved = true;
+      session.qteOutcome = "HIT";
+      updateDefenseDeckButtons(false);
+      startRivalAnimFromQte();
+      return;
+    }
     if (mode === "parry") {
       const stk = getCurrentStock("parry");
       if ((session.parryUsesLeft || 0) <= 0 || stk <= 0) {
@@ -2204,6 +2853,7 @@ const BattleSystem = (() => {
         return;
       }
       session.parryUsesLeft = Math.max(0, (session.parryUsesLeft || 0) - 1);
+      session.parrySpentCount = (session.parrySpentCount || 0) + 1;
       session.localParryStock = Math.max(0, (session.localParryStock || 0) - 1);
       if (typeof session.onTacticalSpent === "function") {
         try { session.onTacticalSpent("parry"); } catch (_) {}
@@ -2221,6 +2871,7 @@ const BattleSystem = (() => {
         return;
       }
       session.counterUsesLeft = Math.max(0, (session.counterUsesLeft || 0) - 1);
+      session.counterSpentCount = (session.counterSpentCount || 0) + 1;
       session.localCounterStock = Math.max(0, (session.localCounterStock || 0) - 1);
       if (typeof session.onTacticalSpent === "function") {
         try { session.onTacticalSpent("counter"); } catch (_) {}
@@ -2231,19 +2882,77 @@ const BattleSystem = (() => {
       startCounterMinigame();
       return;
     }
-    // Free Shield Dial Streak BRACE (0% to 20% dmg reduction)
+    // Paid single-use Brace Kit (5 rapid dial taps -> -40% + DEF bonus up to -48% + 10% ATB on 5/5)
+    const bStk = getCurrentStock("brace");
+    if ((session.braceUsesLeft || 0) <= 0 || bStk <= 0) {
+      if (typeof SFX !== "undefined" && SFX.denied) SFX.denied();
+      return;
+    }
+    session.braceUsesLeft = Math.max(0, (session.braceUsesLeft || 0) - 1);
+    session.braceSpentCount = (session.braceSpentCount || 0) + 1;
+    session.localBraceStock = Math.max(0, (session.localBraceStock || 0) - 1);
+    if (typeof session.onTacticalSpent === "function") {
+      try { session.onTacticalSpent("brace"); } catch (_) {}
+    }
+    emitCheckpoint();
     updateDefenseDeckButtons(false);
     if (typeof SFX !== "undefined" && SFX.qteSelect) SFX.qteSelect("brace");
     startBraceMinigame();
   }
 
+  function applyDmgToPlayer(amt) {
+    if (!session || amt <= 0) return 0;
+    let rem = Math.round(amt);
+    if (session.playerShieldHp > 0) {
+      const abs = Math.min(session.playerShieldHp, rem);
+      session.playerShieldHp -= abs;
+      rem -= abs;
+      if (abs > 0) addPopup(88, 30, "ROYAL -" + abs + "🛡", "#ffd447", 0.85);
+    }
+    if (rem > 0) {
+      session.playerHp = Math.max(0, session.playerHp - rem);
+    }
+    return rem;
+  }
+
+  function applyDmgToRival(amt) {
+    if (!session || amt <= 0) return 0;
+    let rem = Math.round(amt);
+    if (session.rivalShieldHp > 0) {
+      const abs = Math.min(session.rivalShieldHp, rem);
+      session.rivalShieldHp -= abs;
+      rem -= abs;
+      if (abs > 0) addPopup(272, 30, "SHIELD -" + abs, "#ffd447", 0.85);
+    }
+    if (rem > 0) {
+      session.rivalHp = Math.max(0, session.rivalHp - rem);
+    }
+    return rem;
+  }
+
   function startRivalAnimFromQte() {
     if (!session) return;
-    const rBase = (session.rival.tierId === "boss" || session.rival.isGateBoss) ? 34 : (session.rival.tierId === "highroller" ? 30 : 26);
+    const encTier = getEncTier();
+    const atkMult = typeof session.rival.atkMult === "number"
+      ? session.rival.atkMult
+      : (isBossEncounter() ? 1.30 : (session.rival.tierId === "contender" ? 1.12 : 0.84));
     const rScalar = getPerHitScalar(session.rival.weapon.speed);
     const mutMult = session.pendingBossMut ? 1.25 : 1.0;
-    const pHasSlippy = session.playerWeapon && Array.isArray(session.playerWeapon.traits) && session.playerWeapon.traits.indexOf("SLIPPY") !== -1;
-    const rawDmg = Math.max(10, Math.min(88, Math.round(rBase * rScalar * mutMult * (pHasSlippy ? 0.92 : 1.0) * (session.matchup.rEff / Math.max(1, session.matchup.pEff)) * (0.90 + Math.random() * 0.20))));
+
+    // SLIPPY trait: every 2nd rival attack against a SLIPPY player trips (-30% dmg + -15% ATB recovery)
+    session.rivalAttackCount = (session.rivalAttackCount || 0) + 1;
+    let slippyTripped = false;
+    let slippyMult = 1.0;
+    if (hasWeaponTrait(session.playerWeapon, "SLIPPY") && session.rivalAttackCount % 2 === 0) {
+      slippyTripped = true;
+      slippyMult = 0.70;
+    }
+    if (session.rivalLoudFirstHit) {
+      slippyMult *= 1.125;
+      session.rivalLoudFirstHit = false;
+    }
+
+    const rawDmg = Math.max(6, Math.round(tierHpRef(encTier) * 0.132 * atkMult * rScalar * mutMult * slippyMult * ratioFactor(session.matchup.rEff, session.matchup.pEff) * (0.92 + Math.random() * 0.16)));
 
     let finalDmg = rawDmg;
     let counterDmg = 0;
@@ -2257,11 +2966,11 @@ const BattleSystem = (() => {
       const mit = Math.max(0.72, Math.min(0.82, 0.72 + (tr / 0.42) * 0.10));
       finalDmg = Math.max(2, Math.round(rawDmg * (1 - mit)));
     } else if (oc === "PARRY_PARTIAL") {
-      const acc = (session.parryResult && session.parryResult.acc) || 0.5;
-      const mit = Math.max(0.40, Math.min(0.68, 0.40 + ((acc - 0.50) / 0.50) * 0.28));
+      const acc = (session.parryResult && session.parryResult.acc) || 0.65;
+      const mit = Math.max(0.42, Math.min(0.68, 0.42 + ((acc - 0.65) / 0.35) * 0.26));
       finalDmg = Math.max(3, Math.round(rawDmg * (1 - mit)));
     } else if (oc === "GUARD_BREAK") {
-      finalDmg = Math.round(rawDmg * 1.15);
+      finalDmg = Math.round(rawDmg * 1.20);
     } else if (oc === "COUNTER_GODLIKE") {
       finalDmg = Math.max(2, Math.round(rawDmg * 0.15));
       counterDmg = (session.counterResult && session.counterResult.counterDmg) || 12;
@@ -2277,20 +2986,27 @@ const BattleSystem = (() => {
       counterDmg = (session.counterResult && session.counterResult.counterDmg) || 5;
       playerFirst = false;
     } else if (oc === "COUNTER_WHIFF") {
-      finalDmg = Math.round(rawDmg * 1.10);
+      finalDmg = Math.round(rawDmg * 1.15);
       counterDmg = 0;
     } else if (oc === "BRACE") {
       const br = session.braceResult || { hits: 0, redPct: 0, perfect: false };
-      const redPct = Math.min(20, Math.max(0, br.redPct || 0));
+      const redPct = Math.min(48, Math.max(0, br.redPct || 0));
       finalDmg = redPct > 0 ? Math.max(4, Math.round(rawDmg * (1 - redPct / 100))) : rawDmg;
     } else {
       finalDmg = rawDmg;
     }
 
+    const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+    const isParryOutcome = oc === "PARRY_PERFECT" || oc === "PARRY" || oc === "PARRY_CLEAN" || oc === "PARRY_PARTIAL";
+    const isCounter2Beat = oc === "COUNTER_GODLIKE" || oc === "COUNTER_SHARP";
     session.pendingRivalDmg = finalDmg;
     session.pendingRivalRawDmg = rawDmg;
     session.pendingCounterDmg = counterDmg;
+    session.pendingSlippyTrip = slippyTripped;
     session.counterPlayerFirst = playerFirst;
+    session.counterBeat2Applied = false;
+    session.rivalBouncyPending = false;
+    session.rivalAnimDur = reduced ? 0.72 : (isCounter2Beat ? 1.06 : (isParryOutcome ? 0.92 : 0.82));
     session.phase = "RIVAL_ANIM";
     session.phaseTime = 0;
     session.rivalHitApplied = false;
@@ -2304,7 +3020,10 @@ const BattleSystem = (() => {
     session.phase = "KO_BEAT";
     session.phaseTime = 0;
     session.pendingOutcome = outcome;
-    session.koBeatDur = reduced ? 0.20 : 0.58;
+    session.koBeatDur = reduced ? 0.40 : 1.35;
+    if (outcome === "WIN" && typeof Music !== "undefined" && Music.prewarmState) {
+      Music.prewarmState("victory");
+    }
     if (typeof SFX !== "undefined" && SFX.koImpact) SFX.koImpact(outcome);
     const fBtn = document.getElementById("forfeitBattleBtn");
     if (fBtn) fBtn.disabled = true;
@@ -2353,8 +3072,9 @@ const BattleSystem = (() => {
       ctx.translate(ox, oy);
     }
 
-    // Tier-Themed Cel-Shaded Cartoon Battle Arenas (retiring flat dark purple!)
-    const arenaTier = Math.max(1, Math.min(5, (session.rival && (session.rival.ladderTier || session.rival.tierCap)) || 1));
+    // 20-Tier Theme Mapping (5 curated cel-shaded palettes, 4 tiers per biome)
+    const encTierRaw = Math.max(1, Math.min(20, (session.rival && (session.rival.ladderTier || session.rival.tierCap)) || 1));
+    const arenaTier = Math.max(1, Math.min(5, Math.ceil(encTierRaw / 4)));
     const isBossStage = !!(session.rival && session.rival.isGateBoss);
     const themes = {
       1: { sky0: "#242847", sky1: "#4f3448", floor0: "#4c352a", floor1: "#2e1f19", rail: "#8c573c", spotL: "rgba(255, 210, 102, 0.14)", spotR: "rgba(255, 118, 92, 0.14)" },
@@ -2438,7 +3158,9 @@ const BattleSystem = (() => {
     let activeSwingArc = null;
 
     if (session.phase === "PLAYER_ANIM" || session.phase === "PLAYER_MUT_ANIM") {
-      const dur = session.phase === "PLAYER_MUT_ANIM" ? 0.62 : 0.48;
+      const dur = session.phase === "PLAYER_MUT_ANIM"
+        ? (reduced ? 0.72 : 1.12)
+        : (reduced ? 0.72 : 0.84);
       const p = Math.min(1, session.phaseTime / dur);
       const motion = (session.playerWeapon && session.playerWeapon.motion) || "swing";
       if (motion === "beam" && session.phase === "PLAYER_ANIM") {
@@ -2454,15 +3176,15 @@ const BattleSystem = (() => {
         px = 88; pRot = -0.35 * Math.sin(p * Math.PI);
         if (p >= 0.18 && p <= 0.62) activeDrop = { x: 272, y: -16 + ((p - 0.18) / 0.44) * 130, color: getTypeInfo(session.matchup.pType).color };
         if (p >= 0.46 && p < 0.78) { rx = 272; ry = 130; rSx = 1.24; rSy = 0.78; rRot = 0.28; }
-      } else if (p < 0.18) {
-        // Anticipation pull-back wind-up!
-        const wk = p / 0.18;
+      } else if (p < 0.214) {
+        // Anticipation pull-back wind-up (180ms on 840ms strike / 280ms on 1120ms mut)!
+        const wk = p / 0.214;
         px = 88 - wk * 16;
         pRot = -0.05 - wk * 0.26;
         pSx = 1 - wk * 0.12; pSy = 1 + wk * 0.12;
-      } else if (p < 0.46) {
-        // Explosive eased lunge with horizontal stretch!
-        const k = (p - 0.18) / 0.28;
+      } else if (p < 0.452) {
+        // Explosive eased lunge peaking at impact (380ms on 840ms / 500ms on 1120ms)!
+        const k = (p - 0.214) / 0.238;
         const e = 1 - Math.pow(1 - k, 3);
         px = 72 + e * 164;
         py = 120 - Math.sin(k * Math.PI) * (session.phase === "PLAYER_MUT_ANIM" ? 38 : 30);
@@ -2470,7 +3192,7 @@ const BattleSystem = (() => {
         pSx = 1.18; pSy = 0.86;
         if (motion === "swing" && k > 0.35) activeSwingArc = { x: px + 10, y: py, dir: 1, color: "#ffd447" };
       } else {
-        const k = (p - 0.46) / 0.54;
+        const k = (p - 0.452) / 0.548;
         const e = 1 - Math.pow(1 - k, 2);
         px = 236 - e * 148;
         py = 120 - Math.sin(k * Math.PI) * 12;
@@ -2482,21 +3204,68 @@ const BattleSystem = (() => {
       rRot = 0.26;
       rSx = 0.92; rSy = 1.08;
     } else if (session.phase === "RIVAL_ANIM") {
-      const p = Math.min(1, session.phaseTime / 0.48);
+      const oc = session.qteOutcome;
+      const isCounter2Beat = oc === "COUNTER_GODLIKE" || oc === "COUNTER_SHARP";
+      const dur = session.rivalAnimDur || (reduced ? 0.72 : 0.82);
+      const p = Math.min(1, session.phaseTime / dur);
       const rMotion = (session.rival.weapon && session.rival.weapon.motion) || "swing";
-      if (rMotion === "beam") {
+      if (isCounter2Beat) {
+        // 2-beat counter choreography: Beat 1 (0..0.50) visible player counter-slash lunge; Beat 2 (0.50..1.0) rival follow-up/recoil!
+        if (p < 0.50) {
+          const bp = p / 0.50;
+          if (bp < 0.24) {
+            const wk = bp / 0.24;
+            px = 88 - wk * 14;
+            pRot = -0.05 - wk * 0.28;
+            pSx = 1 - wk * 0.10; pSy = 1 + wk * 0.10;
+          } else if (bp < 0.68) {
+            const k = (bp - 0.24) / 0.44;
+            const e = 1 - Math.pow(1 - k, 3);
+            px = 74 + e * 158;
+            py = 120 - Math.sin(k * Math.PI) * 28;
+            pRot = -0.33 + e * 0.92;
+            pSx = 1.20; pSy = 0.84;
+            if (k > 0.28) activeSwingArc = { x: px + 12, y: py, dir: 1, color: oc === "COUNTER_GODLIKE" ? "#ffd447" : "#6ee787" };
+            if (k > 0.6) { rx = 272 + 16; rRot = 0.26; }
+          } else {
+            const k = (bp - 0.68) / 0.32;
+            const e = 1 - Math.pow(1 - k, 2);
+            px = 232 - e * 144;
+            py = 120 - Math.sin(k * Math.PI) * 10;
+            pRot = (1 - e) * 0.59;
+            rx = 272 + (1 - e) * 16;
+            rRot = (1 - e) * 0.26;
+          }
+        } else if (session.rivalHp > 0) {
+          const bp = (p - 0.50) / 0.50;
+          if (bp < 0.52) {
+            const k = bp / 0.52;
+            const e = 1 - Math.pow(1 - k, 2);
+            rx = 272 - e * 116;
+            ry = 120 - Math.sin(k * Math.PI) * 18;
+            rRot = 0.12 - e * 0.42;
+          } else {
+            const k = (bp - 0.52) / 0.48;
+            const e = 1 - Math.pow(1 - k, 2);
+            rx = 156 + e * 116;
+            ry = 120 - Math.sin(k * Math.PI) * 8;
+            rRot = -(1 - e) * 0.30;
+            if (k < 0.5) { px = 88 - (1 - k * 2) * 10; pRot = -0.14; }
+          }
+        }
+      } else if (rMotion === "beam") {
         rx = 278 + (reduced ? 0 : Math.sin(session.tick * 1.6) * 2.5);
         if (p >= 0.16 && p <= 0.80) activeMotionBeam = { x0: 104, x1: rx - 36, y: ry - 4, color: getTypeInfo(session.matchup.rType).color };
       } else if (rMotion === "shoot") {
         rx = p < 0.45 ? (272 + Math.sin((p / 0.45) * Math.PI) * 18) : 272;
         if (p >= 0.15 && p <= 0.58) activeProj = { x: 248 - ((p - 0.15) / 0.43) * 150, y: 114, color: getTypeInfo(session.matchup.rType).color };
-      } else if (p < 0.16) {
-        const wk = p / 0.16;
+      } else if (p < 0.18) {
+        const wk = p / 0.18;
         rx = 272 + wk * 14;
         rRot = 0.05 + wk * 0.24;
         rSx = 1 - wk * 0.1; rSy = 1 + wk * 0.1;
       } else if (p < 0.46) {
-        const k = (p - 0.16) / 0.30;
+        const k = (p - 0.18) / 0.28;
         const e = 1 - Math.pow(1 - k, 3);
         rx = 286 - e * 160;
         ry = 120 - Math.sin(k * Math.PI) * 30;
@@ -2509,30 +3278,138 @@ const BattleSystem = (() => {
         rx = 126 + e * 146;
         ry = 120 - Math.sin(k * Math.PI) * 12;
         rRot = (rMotion === "spin") ? -(1 - k) * Math.PI * 3 : -(1 - e) * 0.48;
-        if (k < 0.55 && session.qteOutcome !== "PARRY_PERFECT" && session.qteOutcome !== "PARRY") {
+        if (k < 0.55 && oc !== "PARRY_PERFECT" && oc !== "PARRY") {
           px = 88 - (1 - k / 0.55) * 16 - Math.sin(k * 28) * 7;
           pRot = -0.26;
         }
       }
-      if (session.qteOutcome === "PARRY_PERFECT" || session.qteOutcome === "PARRY") {
+      if (!isCounter2Beat && (oc === "PARRY_PERFECT" || oc === "PARRY")) {
         px = 70;
         pAlpha = 0.94;
       }
     } else if (session.phase === "KO_BEAT") {
-      if (session.pendingOutcome === "WIN") { rAlpha = 0.35; rRot = 0.95; ry = 148; }
-      else if (session.pendingOutcome === "SHATTERED") { pAlpha = 0.28; pRot = -0.95; py = 150; }
+      const kDur = Math.max(0.2, session.koBeatDur || 1.35);
+      const tKo = session.phaseTime;
+      const tumbleP = reduced ? Math.min(1, tKo / kDur) : Math.max(0, Math.min(1, (tKo - 0.15) / 0.70));
+      const e = 1 - Math.pow(1 - tumbleP, 2);
+      if (session.pendingOutcome === "WIN") {
+        rx = 272 + (reduced ? 12 : e * 68);
+        ry = 120 + e * 32 - (reduced ? 0 : Math.sin(tumbleP * Math.PI) * 26);
+        rRot = 0.05 + e * (reduced ? 0.95 : 2.35);
+        rAlpha = 1 - e * 0.72;
+      } else if (session.pendingOutcome === "SHATTERED") {
+        px = 88 - (reduced ? 10 : e * 56);
+        py = 120 + e * 34 - (reduced ? 0 : Math.sin(tumbleP * Math.PI) * 22);
+        pRot = -0.05 - e * (reduced ? 0.95 : 2.25);
+        pAlpha = 1 - e * 0.78;
+      }
     } else if (session.phase === "DONE") {
       if (session.outcome === "WIN") { rAlpha = 0.25; rRot = 1.2; ry = 152; }
       else if (session.outcome === "SHATTERED") { pAlpha = 0.15; pRot = -1.2; py = 154; }
     }
 
-    // Status tints
+    // Status tints & Physical Trait VFX auras
     if (session.rivalFreezeTimer > 0) {
       ctx.fillStyle = "rgba(168, 249, 255, 0.22)";
       ctx.beginPath(); ctx.arc(272, 118, 60, 0, Math.PI * 2); ctx.fill();
     } else if (session.rivalSlowTimer > 0) {
       ctx.fillStyle = "rgba(180, 255, 107, 0.18)";
       ctx.beginPath(); ctx.arc(272, 118, 60, 0, Math.PI * 2); ctx.fill();
+    }
+    if (session.rivalGooStacks > 0) {
+      ctx.fillStyle = "rgba(255, 110, 180, 0.28)";
+      ctx.beginPath(); ctx.ellipse(272, 150, 32 + session.rivalGooStacks * 6, 10, 0, 0, Math.PI * 2); ctx.fill();
+      if (!reduced) {
+        for (let gi = 0; gi < session.rivalGooStacks; gi++) {
+          const dripY = 128 + ((session.tick * 1.4 + gi * 17) % 34);
+          ctx.fillStyle = "#ff6eb4";
+          ctx.beginPath(); ctx.arc(254 + gi * 18, dripY, 4, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+    if (session.playerGooStacks > 0) {
+      ctx.fillStyle = "rgba(255, 110, 180, 0.22)";
+      ctx.beginPath(); ctx.ellipse(88, 150, 28 + session.playerGooStacks * 5, 9, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    if (session.rivalStinkStacks > 0 && !reduced) {
+      for (let si = 0; si < session.rivalStinkStacks * 2; si++) {
+        const sy = 118 - ((session.tick * 0.9 + si * 23) % 52);
+        const sx = 248 + (si * 17) % 52 + Math.sin(session.tick * 0.08 + si) * 6;
+        ctx.fillStyle = "rgba(155, 255, 74, 0.42)";
+        ctx.beginPath(); ctx.arc(sx, sy, 5 + (si % 3) * 2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (session.playerStinkStacks > 0 && !reduced) {
+      for (let si = 0; si < session.playerStinkStacks * 2; si++) {
+        const sy = 118 - ((session.tick * 0.9 + si * 21) % 52);
+        const sx = 64 + (si * 16) % 48 + Math.sin(session.tick * 0.08 + si) * 6;
+        ctx.fillStyle = "rgba(155, 255, 74, 0.36)";
+        ctx.beginPath(); ctx.arc(sx, sy, 5 + (si % 2) * 2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (session.slippyPeelTimer > 0) {
+      ctx.save();
+      ctx.translate(262, 166);
+      ctx.fillStyle = "#ffd447";
+      ctx.strokeStyle = "#120d1d";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 11, Math.PI, Math.PI * 2); ctx.lineTo(14, 7); ctx.lineTo(-14, 7); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    if (session.loudWaveTimer > 0 && !reduced) {
+      const p = 1 - session.loudWaveTimer / 0.65;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - p);
+      ctx.strokeStyle = "#ffd447";
+      ctx.lineWidth = 4;
+      for (let wi = 0; wi < 3; wi++) {
+        ctx.beginPath();
+        ctx.arc(110 + p * 85, 112, 22 + wi * 16 + p * 28, -0.75, 0.75);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (session.bouncyCoilTimer > 0 && !reduced) {
+      ctx.save();
+      ctx.strokeStyle = "#4fd1e8";
+      ctx.lineWidth = 3;
+      ctx.globalAlpha = Math.min(1, session.bouncyCoilTimer * 3);
+      ctx.beginPath();
+      for (let ci = 0; ci < 4; ci++) {
+        const cy0 = 154 - ci * 7;
+        ctx.ellipse(272, cy0, 18, 4, 0, 0, Math.PI * 2);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (session.cosmicWarpTimer > 0 && !reduced) {
+      const p = 1 - session.cosmicWarpTimer / 0.55;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - p);
+      ctx.strokeStyle = "#c77dff";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.ellipse(268, 114, 24 + p * 44, 14 + p * 24, -0.35, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    if (session.playerShieldHp > 0) {
+      ctx.save();
+      ctx.strokeStyle = "#ffd447";
+      ctx.lineWidth = 2.5;
+      ctx.fillStyle = "rgba(255, 212, 71, 0.14)";
+      ctx.beginPath(); ctx.arc(88, 120, 62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = "900 14px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffd447";
+      ctx.fillText("👑", 88, 56);
+      ctx.restore();
+    }
+    if (session.rivalShieldHp > 0) {
+      ctx.save();
+      ctx.strokeStyle = "#ffd447";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(272, 120, 62, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
     }
 
     // Draw hero-sized player weapon with squash/stretch & silhouette hit-flash!
@@ -2730,7 +3607,6 @@ const BattleSystem = (() => {
       ctx.fillText("STRIKE!", CW / 2, 204);
     }
 
-    const fScale = typeof session.lastFrameScale === "number" ? session.lastFrameScale : 1;
     if (session.shieldFlash > 0) {
       ctx.save();
       ctx.globalAlpha = session.shieldFlash;
@@ -2738,7 +3614,6 @@ const BattleSystem = (() => {
       ctx.beginPath(); ctx.arc(88, 120, 66, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#5ce1e6"; ctx.lineWidth = 4; ctx.stroke();
       ctx.restore();
-      session.shieldFlash = Math.max(0, session.shieldFlash - 0.025 * fScale);
     }
 
     // Comic Corner Impact Speedlines on Crits / Mutations / Parries / KOs!
@@ -2761,12 +3636,11 @@ const BattleSystem = (() => {
       ctx.restore();
     }
 
-    // Expanding Cel-Shaded Shockwave Impact Rings
+    // Expanding Cel-Shaded Shockwave Impact Rings (pure draw; stepped in loop)
     if (session.rings) {
-      for (let ri = session.rings.length - 1; ri >= 0; ri--) {
+      for (let ri = 0; ri < session.rings.length; ri++) {
         const rg = session.rings[ri];
-        rg.life -= fScale;
-        if (rg.life <= 0) { session.rings.splice(ri, 1); continue; }
+        if (rg.life <= 0) continue;
         const prog = 1 - rg.life / rg.maxLife;
         const curR = 10 + prog * rg.maxR;
         ctx.save();
@@ -2778,11 +3652,10 @@ const BattleSystem = (() => {
       }
     }
 
-    // Smooth Cel-Shaded Comic Impact Particles (Streaks, Orbs & 4-Point Stars!)
-    for (let i = session.particles.length - 1; i >= 0; i--) {
+    // Smooth Cel-Shaded Comic Impact Particles (pure draw; stepped in loop)
+    for (let i = 0; i < session.particles.length; i++) {
       const pt = session.particles[i];
-      pt.x += pt.vx * fScale; pt.y += pt.vy * fScale; pt.vy += 0.14 * fScale; pt.life -= fScale;
-      if (pt.life <= 0) { session.particles.splice(i, 1); continue; }
+      if (pt.life <= 0) continue;
       const alpha = Math.max(0, Math.min(1, pt.life / Math.min(18, pt.maxLife)));
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -2813,14 +3686,10 @@ const BattleSystem = (() => {
     }
     ctx.globalAlpha = 1;
 
-    // Spring-Popping Bold Cartoon Damage Popups (SwfDisplay!)
-    for (let i = session.popups.length - 1; i >= 0; i--) {
+    // Spring-Popping Bold Cartoon Damage Popups (pure draw; stepped in loop)
+    for (let i = 0; i < session.popups.length; i++) {
       const pop = session.popups[i];
-      pop.x += (pop.vx || 0) * fScale;
-      pop.y += pop.vy * fScale;
-      pop.vy *= Math.pow(0.95, fScale);
-      pop.life -= fScale;
-      if (pop.life <= 0) { session.popups.splice(i, 1); continue; }
+      if (pop.life <= 0) continue;
       const age = pop.maxLife - pop.life;
       const popScale = age < 6 ? (0.65 + (age / 6) * 0.72) : (age < 12 ? (1.37 - ((age - 6) / 6) * 0.37) : 1.0);
       ctx.save();
@@ -2842,11 +3711,11 @@ const BattleSystem = (() => {
   }
 
   function applyMutationAbility(mut, dmg) {
-    session.rivalHp = Math.max(0, session.rivalHp - dmg);
+    applyDmgToRival(dmg);
     const col = mut.color || "#ffd447";
     if (typeof SFX !== "undefined" && SFX.mutation) SFX.mutation(mut.id, { pan: 0.14 });
     session.trauma = Math.min(1, session.trauma + 0.72);
-    session.hitStopFrames = 5;
+    session.hitStopSec = 0.115;
     session.rivalFlash = 5;
     session.zoomPunch = 0.075;
     session.speedLines = 1.0;
@@ -2854,7 +3723,7 @@ const BattleSystem = (() => {
     spawnImpactRing(262, 114, col, 74, 5);
     spawnParticles(252, 108, col, 28, 4.6);
     addPopup(226, 44, mut.abilityName + "! -" + dmg, col, 1.2);
-    triggerBanner(mut.abilityName.toUpperCase() + "!", "MUTATION BLAST", col, "#23123d", 0.95);
+    triggerBanner(mut.abilityName.toUpperCase() + "!", "MUTATION BLAST", col, "#23123d", 1.35);
     checkRivalHurtBanter();
 
     switch (mut.abilityKind) {
@@ -2868,18 +3737,18 @@ const BattleSystem = (() => {
         addPopup(240, 24, "SLOWED!", "#b4ff6b", 0.9);
         break;
       case "freeze":
-        session.rivalFreezeTimer = 3.5;
-        addPopup(240, 24, "FROZEN!", "#a8f9ff", 1.0);
+        session.rivalFreezeTimer = 4.5;
+        addPopup(240, 24, "FROZEN 4.5s!", "#a8f9ff", 1.0);
         break;
       case "burn":
-        session.rivalBurnTicks = 3;
-        addPopup(240, 24, "BURNING!", "#ff5c6c", 0.95);
+        session.rivalBurnTicks = 4;
+        addPopup(240, 24, "INFERNO x4!", "#ff5c6c", 0.95);
         break;
       case "shock_crit":
         session.rivalGauge = Math.max(0, session.rivalGauge - 45);
-        session.nextGoldBoost = true;
+        session.nextGoldBoostCharges = 2;
         if (typeof SFX !== "undefined" && SFX.statusBuff) SFX.statusBuff("buff");
-        addPopup(78, 44, "CRIT UP!", "#ffd447", 0.9);
+        addPopup(78, 44, "CRIT UP ×2!", "#ffd447", 0.9);
         break;
       case "auto_parry_heal": {
         const heal = Math.round(session.playerMaxHp * 0.25);
@@ -2905,11 +3774,41 @@ const BattleSystem = (() => {
   function tickBurnDot() {
     if (session.rivalBurnTicks > 0 && session.rivalHp > 0) {
       session.rivalBurnTicks--;
-      const dot = Math.max(4, Math.round(session.rivalMaxHp * 0.06));
-      session.rivalHp = Math.max(0, session.rivalHp - dot);
+      const dot = Math.max(4, Math.round(session.rivalMaxHp * 0.05));
+      applyDmgToRival(dot);
       if (typeof SFX !== "undefined" && SFX.burnTick) SFX.burnTick();
       addPopup(236, 62, "BURN -" + dot, "#ff6b4a", 0.85);
       updateHpUI();
+    }
+  }
+
+  function stepArenaParticles(fScale) {
+    if (!session) return;
+    if (session.shieldFlash > 0) {
+      session.shieldFlash = Math.max(0, session.shieldFlash - 0.025 * fScale);
+    }
+    if (session.rings) {
+      for (let ri = session.rings.length - 1; ri >= 0; ri--) {
+        const rg = session.rings[ri];
+        rg.life -= fScale;
+        if (rg.life <= 0) session.rings.splice(ri, 1);
+      }
+    }
+    for (let i = session.particles.length - 1; i >= 0; i--) {
+      const pt = session.particles[i];
+      pt.x += pt.vx * fScale;
+      pt.y += pt.vy * fScale;
+      pt.vy += 0.14 * fScale;
+      pt.life -= fScale;
+      if (pt.life <= 0) session.particles.splice(i, 1);
+    }
+    for (let i = session.popups.length - 1; i >= 0; i--) {
+      const pop = session.popups[i];
+      pop.x += (pop.vx || 0) * fScale;
+      pop.y += pop.vy * fScale;
+      pop.vy *= Math.pow(0.95, fScale);
+      pop.life -= fScale;
+      if (pop.life <= 0) session.popups.splice(i, 1);
     }
   }
 
@@ -2928,6 +3827,22 @@ const BattleSystem = (() => {
     const fScale = dt * 60;
     session.lastFrameScale = fScale;
 
+    if (paused) {
+      session.lastTs = 0;
+      drawArenaFrame();
+      if (session) rafId = requestAnimationFrame(loop);
+      return;
+    }
+
+    if (session.hitStopSec > 0) {
+      session.hitStopSec = Math.max(0, session.hitStopSec - dt);
+      // Decay camera trauma in real time while holding flashes & squash-stretch during freeze!
+      if (session.trauma > 0) session.trauma = Math.max(0, session.trauma - 2.7 * dt);
+      drawArenaFrame();
+      if (session) rafId = requestAnimationFrame(loop);
+      return;
+    }
+
     session.tick += fScale;
     if (session.trauma > 0) session.trauma = Math.max(0, session.trauma - 2.7 * dt);
     if (session.zoomPunch > 0) session.zoomPunch = Math.max(0, session.zoomPunch - 0.34 * dt);
@@ -2937,6 +3852,12 @@ const BattleSystem = (() => {
     if (session.playerFlash > 0) session.playerFlash = Math.max(0, session.playerFlash - fScale);
     if (session.rivalFlash > 0) session.rivalFlash = Math.max(0, session.rivalFlash - fScale);
     if (session.phaseGuardSec > 0) session.phaseGuardSec = Math.max(0, session.phaseGuardSec - dt);
+    if (session.loudFlash > 0) session.loudFlash = Math.max(0, session.loudFlash - dt * 1.4);
+    if (session.loudWaveTimer > 0) session.loudWaveTimer = Math.max(0, session.loudWaveTimer - dt);
+    if (session.rRaceSkid > 0) session.rRaceSkid = Math.max(0, session.rRaceSkid - dt * 1.2);
+    if (session.slippyPeelTimer > 0) session.slippyPeelTimer = Math.max(0, session.slippyPeelTimer - dt);
+    if (session.bouncyCoilTimer > 0) session.bouncyCoilTimer = Math.max(0, session.bouncyCoilTimer - dt);
+    if (session.cosmicWarpTimer > 0) session.cosmicWarpTimer = Math.max(0, session.cosmicWarpTimer - dt);
     if (session.banner) {
       session.banner.time += dt;
       if (session.banner.time >= session.banner.dur) session.banner = null;
@@ -2945,66 +3866,159 @@ const BattleSystem = (() => {
       session.bubble.time += dt;
       if (session.bubble.time >= session.bubble.dur) session.bubble = null;
     }
-
-    if (paused) {
-      session.lastTs = 0;
-      drawArenaFrame();
-      if (session) rafId = requestAnimationFrame(loop);
-      return;
-    }
-
-    if (session.hitStopFrames > 0) {
-      session.hitStopFrames = Math.max(0, session.hitStopFrames - fScale);
-      drawArenaFrame();
-      if (session) rafId = requestAnimationFrame(loop);
-      return;
-    }
+    stepArenaParticles(fScale);
 
     if (active && session.phase === "COMBAT_CHARGE") {
+      session.combatElapsed = (session.combatElapsed || 0) + dt;
       if (session.rivalSlowTimer > 0) session.rivalSlowTimer = Math.max(0, session.rivalSlowTimer - dt);
       if (session.rivalFreezeTimer > 0) session.rivalFreezeTimer = Math.max(0, session.rivalFreezeTimer - dt);
 
-      const pCd = getCooldownSec(session.playerWeapon.speed);
-      const rCd = getCooldownSec(session.rival.weapon.speed);
-      const rSticky = session.rival.weapon && Array.isArray(session.rival.weapon.traits) && session.rival.weapon.traits.indexOf("STICKY") !== -1;
-      const pSticky = session.playerWeapon && Array.isArray(session.playerWeapon.traits) && session.playerWeapon.traits.indexOf("STICKY") !== -1;
-      const rMod = (session.rivalFreezeTimer > 0 ? 0 : (session.rivalSlowTimer > 0 ? 0.65 : 1.0)) * (pSticky ? 0.92 : 1.0);
-      const pMod = rSticky ? 0.92 : 1.0;
-      session.playerGauge = Math.min(100, session.playerGauge + (100 / pCd) * pMod * dt);
-      session.rivalGauge = Math.min(100, session.rivalGauge + (100 / rCd) * rMod * dt);
-      updateAtbUI();
+      // LOUD trait horn blast at t=0.20s of clash start
+      if (!session.loudTriggered && session.combatElapsed >= 0.20) {
+        session.loudTriggered = true;
+        if (hasWeaponTrait(session.playerWeapon, "LOUD")) {
+          session.playerGauge = Math.min(98, session.playerGauge + 22);
+          session.rivalGauge = Math.max(0, session.rivalGauge - 18);
+          session.playerLoudFirstHit = true;
+          session.loudFlash = 1.0;
+          session.loudWaveTimer = 0.65;
+          session.trauma = Math.min(1, session.trauma + 0.35);
+          if (typeof SFX !== "undefined") {
+            if (SFX.statusBuff) SFX.statusBuff("buff");
+            else if (SFX.crit) SFX.crit();
+          }
+          addPopup(122, 54, "HONK! +22% ATB", "#ffd447", 1.0);
+          addPopup(252, 54, "-18% ATB", "#ff9f43", 0.9);
+        }
+        const rPot = getRivalTraitPotency();
+        if (rPot > 0 && hasWeaponTrait(session.rival.weapon, "LOUD")) {
+          session.rivalGauge = Math.min(98, session.rivalGauge + Math.round(22 * rPot));
+          session.playerGauge = Math.max(0, session.playerGauge - Math.round(18 * rPot));
+          session.rivalLoudFirstHit = true;
+          session.loudWaveTimer = 0.55;
+          addPopup(246, 72, "HONK!", "#ff9f43", 0.9);
+        }
+      }
 
-      if (session.playerGauge >= 100) {
-        enterReadyStrike();
-      } else if (session.rivalGauge >= 100) {
-        enterRivalTelegraph();
+      // STICKY Goo decay timers
+      if (session.rivalGooStacks > 0) {
+        session.rivalGooTimer = Math.max(0, (session.rivalGooTimer || 0) - dt);
+        if (session.rivalGooTimer <= 0) session.rivalGooStacks = 0;
+      }
+      if (session.playerGooStacks > 0) {
+        session.playerGooTimer = Math.max(0, (session.playerGooTimer || 0) - dt);
+        if (session.playerGooTimer <= 0) session.playerGooStacks = 0;
+      }
+
+      // STINKY Cloud DoT (2.5% Max HP/stack every 4.5s, 9s max duration)
+      if (session.rivalStinkStacks > 0 && session.rivalHp > 0) {
+        session.rivalStinkTimer = Math.max(0, (session.rivalStinkTimer || 0) - dt);
+        session.rivalStinkTick = (session.rivalStinkTick || 0) + dt;
+        if (session.rivalStinkTick >= 4.5) {
+          session.rivalStinkTick -= 4.5;
+          const sDmg = Math.max(4, Math.round(session.rivalMaxHp * 0.025 * session.rivalStinkStacks));
+          applyDmgToRival(sDmg);
+          addPopup(248, 42, "-" + sDmg + " STINK", "#9bff4a", 0.9);
+          updateHpUI();
+          if (session.rivalHp <= 0) {
+            enterKoBeat("WIN");
+          }
+        }
+        if (session.rivalStinkTimer <= 0) { session.rivalStinkStacks = 0; session.rivalStinkTick = 0; }
+      }
+      if (session.playerStinkStacks > 0 && session.playerHp > 0) {
+        session.playerStinkTimer = Math.max(0, (session.playerStinkTimer || 0) - dt);
+        session.playerStinkTick = (session.playerStinkTick || 0) + dt;
+        if (session.playerStinkTick >= 4.5) {
+          session.playerStinkTick -= 4.5;
+          const sDmg = Math.max(3, Math.round(session.playerMaxHp * 0.025 * 0.5 * session.playerStinkStacks));
+          applyDmgToPlayer(sDmg);
+          addPopup(96, 42, "-" + sDmg + " STINK", "#9bff4a", 0.85);
+          updateHpUI();
+        }
+        if (session.playerStinkTimer <= 0) { session.playerStinkStacks = 0; session.playerStinkTick = 0; }
+      }
+
+      if (session.phase === "COMBAT_CHARGE") {
+        const pCd = getCooldownSec(session.playerWeapon.speed);
+        const rCd = getCooldownSec(session.rival.weapon.speed);
+        const rGooMult = session.rivalGooStacks > 0 ? Math.max(0.79, 1 - session.rivalGooStacks * 0.07) : 1.0;
+        const pGooMult = session.playerGooStacks > 0 ? Math.max(0.895, 1 - session.playerGooStacks * 0.035) : 1.0;
+        const rMod = (session.rivalFreezeTimer > 0 ? 0 : (session.rivalSlowTimer > 0 ? 0.65 : 1.0)) * rGooMult;
+        const pMod = pGooMult;
+        session.playerGauge = Math.min(100, session.playerGauge + (100 / pCd) * pMod * dt);
+        session.rivalGauge = Math.min(100, session.rivalGauge + (100 / rCd) * rMod * dt);
+        updateAtbUI();
+
+        if (session.playerGauge >= 100) {
+          enterReadyStrike();
+        } else if (session.rivalGauge >= 100) {
+          enterRivalTelegraph();
+        }
       }
     } else if (active && session.phase === "READY_STRIKE") {
       const cw = session.activeCritWindow || getCurrentCritWindow();
-      const spd = 0.87 * cw.barSpeed * dt;
-      session.markerPos += session.markerDir * spd;
-      if (session.markerPos >= 1) { session.markerPos = 1; session.markerDir = -1; }
-      else if (session.markerPos <= 0) { session.markerPos = 0; session.markerDir = 1; }
-      const mEl = document.getElementById("critBarMarker");
-      if (mEl) mEl.style.left = (session.markerPos * 100).toFixed(2) + "%";
+      const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+      const spdNow = getCritSpeedNow(cw, session.critBounces || 0, session.markerPos, reduced);
+      session.markerPos += session.markerDir * spdNow * dt;
+      if (session.markerPos >= 1) {
+        session.markerPos = 1;
+        session.markerDir = -1;
+        session.critBounces = (session.critBounces || 0) + 1;
+      } else if (session.markerPos <= 0) {
+        session.markerPos = 0;
+        session.markerDir = 1;
+        session.critBounces = (session.critBounces || 0) + 1;
+      }
+      if (!reduced && cw.hasDrift) {
+        session.driftPhase = (session.driftPhase || 0) + dt * (session.driftFreq || 0.6) * Math.PI * 2;
+        const margin = Math.max(0.12, cw.greenWidth / 2 + 0.02);
+        session.zoneCenter = clampNum((session.zoneAnchor || 0.5) + Math.sin(session.driftPhase) * 0.075, margin, 1 - margin);
+        setCritZones(session.zoneCenter, cw.greenWidth, cw.goldWidth);
+      } else {
+        drawCritGauge();
+      }
     } else if (active && session.phase === "PLAYER_ANIM") {
+      if (session.critSpark) {
+        session.critSpark.t += dt;
+        const parts = session.critSpark.particles;
+        for (let i = 0; i < parts.length; i++) {
+          parts[i].x += parts[i].vx * dt;
+          parts[i].y += parts[i].vy * dt;
+          parts[i].vy += 220 * dt;
+        }
+        drawCritGauge();
+        if (session.critSpark.t >= session.critSpark.dur) {
+          session.critSpark = null;
+          drawCritGauge();
+        }
+      }
+      const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+      const totalDur = reduced ? 0.72 : 0.88;
+      const hitAt = reduced ? 0.32 : 0.38;
       session.phaseTime += dt;
-      if (!session.playerHitApplied && session.phaseTime >= 0.22) {
+      if (!session.playerHitApplied && session.phaseTime >= hitAt) {
         session.playerHitApplied = true;
-        session.rivalHp = Math.max(0, session.rivalHp - session.pendingPlayerDmg);
+        session.playerHitCount = (session.playerHitCount || 0) + 1;
+        applyDmgToRival(session.pendingPlayerDmg);
         updateHpUI();
         const st = session.pendingStrike;
         const pCol = getTypeInfo(session.matchup.pType).color;
+        const isHeavyStagger = (session.playerWeapon.speed || 55) < 40;
+        const hasBouncy = hasWeaponTrait(session.playerWeapon, "BOUNCY");
+        const hasSticky = hasWeaponTrait(session.playerWeapon, "STICKY");
+        const hasStinky = hasWeaponTrait(session.playerWeapon, "STINKY");
+        const hasCosmic = hasWeaponTrait(session.playerWeapon, "COSMIC");
+        const hasRoyal = hasWeaponTrait(session.playerWeapon, "ROYAL");
+
         if (st.grade === "CRIT") {
-          const hasBouncy = !!(session.playerWeapon && Array.isArray(session.playerWeapon.traits) && session.playerWeapon.traits.indexOf("BOUNCY") !== -1);
-          const isHeavyStagger = (session.playerWeapon.speed || 55) < 40;
           const isSuper = session.matchup.pMatch.cls === "super";
           if (typeof SFX !== "undefined") {
             if (SFX.crit) SFX.crit({ bouncy: hasBouncy, stagger: isHeavyStagger, superEffective: isSuper, pan: 0.16 });
             if (SFX.effect) SFX.effect(session.playerWeapon.effect, { pitchMult: 1.07, volMult: 0.78, pan: 0.16 });
           }
           session.trauma = Math.min(1, session.trauma + 0.65);
-          session.hitStopFrames = 5;
+          session.hitStopSec = 0.115;
           session.rivalFlash = 5;
           session.zoomPunch = 0.068;
           session.speedLines = 0.90;
@@ -3013,10 +4027,17 @@ const BattleSystem = (() => {
           spawnParticles(256, 110, "#ffd447", 24, 4.5);
           spawnParticles(256, 110, pCol, 14, 3.6);
           addPopup(226, 46, "CRIT! -" + session.pendingPlayerDmg, "#ffd447", 1.25);
-          triggerBanner("CRITICAL ATTACK!", "-" + session.pendingPlayerDmg + " DMG", "#ffd447", "#7a1426", 0.95);
+          triggerBanner("CRITICAL ATTACK!", "-" + session.pendingPlayerDmg + " DMG", "#ffd447", "#7a1426", 1.35);
+          if (hasRoyal && (session.royalCoinBonusPct || 0) < 40) {
+            session.royalCoinBonusPct = Math.min(40, (session.royalCoinBonusPct || 0) + 8);
+            spawnParticles(252, 92, "#ffd447", 14, 3.9);
+            addPopup(246, 18, "+8% GOLD!", "#ffd447", 0.9);
+          }
           if (isHeavyStagger) {
-            session.rivalGauge = Math.max(0, session.rivalGauge - 15);
-            addPopup(236, 20, "STAGGER!", "#ff9f43", 0.85);
+            session.rivalGauge = Math.max(0, session.rivalGauge - 24);
+            session.rRaceSkid = 0.90;
+            spawnImpactRing(262, 116, "#ff9f43", 60, 4);
+            addPopup(236, 20, "STAGGER -24%!", "#ff9f43", 0.95);
           }
         } else if (st.grade === "MISS") {
           if (typeof SFX !== "undefined") {
@@ -3028,7 +4049,7 @@ const BattleSystem = (() => {
           spawnParticles(226, 78, pCol, 14, 3.0);
           addPopup(226, 48, "-" + session.pendingPlayerDmg, st.color, 1.0);
           if (session.matchup.pMatch.cls === "super") {
-            triggerBanner(session.matchup.pMatch.tag || "SUPER EFFECTIVE!", "", "#6ee787", "#0f3d2e", 0.82);
+            triggerBanner(session.matchup.pMatch.tag || "SUPER EFFECTIVE!", "", "#6ee787", "#0f3d2e", 1.35);
           }
         } else {
           if (typeof SFX !== "undefined") {
@@ -3038,24 +4059,66 @@ const BattleSystem = (() => {
             }
           }
           session.trauma = Math.min(1, session.trauma + 0.36);
-          session.hitStopFrames = 2;
+          session.hitStopSec = 0.055;
           session.rivalFlash = 3;
           session.rSquash = 0.18;
           spawnImpactRing(262, 116, pCol, 48, 3.5);
           spawnParticles(254, 112, pCol, 14, 3.2);
           addPopup(226, 48, "-" + session.pendingPlayerDmg, st.color, 1.0);
+          if (isHeavyStagger) {
+            session.rivalGauge = Math.max(0, session.rivalGauge - 12);
+            session.rRaceSkid = 0.65;
+            spawnImpactRing(262, 116, "#ff9f43", 52, 3.5);
+            addPopup(236, 20, "STAGGER -12%!", "#ff9f43", 0.85);
+          }
           if (session.matchup.pMatch.cls === "super") {
-            triggerBanner(session.matchup.pMatch.tag || "SUPER EFFECTIVE!", "", "#6ee787", "#0f3d2e", 0.82);
+            triggerBanner(session.matchup.pMatch.tag || "SUPER EFFECTIVE!", "", "#6ee787", "#0f3d2e", 1.35);
           }
         }
+
+        // Physical Trait on-hit procs (Player 100%)
+        if (hasBouncy && (st.grade === "CRIT" || session.playerHitCount % 3 === 0) && session.rivalHp > 0) {
+          session.bouncyPending = true;
+          session.bouncyAt = session.phaseTime + 0.28;
+        }
+        if (hasSticky) {
+          session.rivalGooStacks = Math.min(3, (session.rivalGooStacks || 0) + 1);
+          session.rivalGooTimer = 6.0;
+          spawnParticles(256, 128, "#ff6eb4", 10, 2.6);
+          addPopup(262, 82, "GOO ×" + session.rivalGooStacks, "#ff6eb4", 0.8);
+        }
+        if (hasStinky) {
+          session.rivalStinkStacks = Math.min(2, (session.rivalStinkStacks || 0) + 1);
+          session.rivalStinkTimer = 9.0;
+          addPopup(262, 98, "STINK ×" + session.rivalStinkStacks, "#9bff4a", 0.8);
+        }
+        if (hasCosmic && session.matchup.pMatch && session.matchup.pMatch.cosmicPierced) {
+          session.cosmicWarpTimer = 0.55;
+          addPopup(226, 22, "WARP!", "#c77dff", 0.95);
+        }
+
         if (session.matchup.pMatch.cls === "super") addPopup(226, 26, session.matchup.pMatch.tag || "SUPER EFFECTIVE!", "#6ee787", 0.85);
         else if (session.matchup.pMatch.cls === "weak") addPopup(226, 26, "NOT EFFECTIVE", "#ff9f43", 0.80);
         checkRivalHurtBanter();
         tickBurnDot();
       }
-      if (session.phaseTime >= 0.48) {
+      // BOUNCY delayed rebound 2nd hit (+35% dmg, 0.28s later)
+      if (session.bouncyPending && session.phaseTime >= session.bouncyAt) {
+        session.bouncyPending = false;
+        if (session.rivalHp > 0) {
+          const bDmg = Math.max(4, Math.round(session.pendingPlayerDmg * 0.35));
+          applyDmgToRival(bDmg);
+          session.bouncyCoilTimer = 0.45;
+          session.rivalFlash = 3;
+          session.rSquash = 0.22;
+          spawnParticles(260, 118, "#4fd1e8", 12, 3.4);
+          addPopup(246, 36, "BOING! -" + bDmg, "#4fd1e8", 1.0);
+          updateHpUI();
+        }
+      }
+      if (session.phaseTime >= totalDur) {
         if (session.rivalHp <= 0) {
-          session.trauma = 0.95; session.hitStopFrames = 7; session.rivalFlash = 6;
+          session.trauma = 0.95; session.hitStopSec = 0.150; session.rivalFlash = 6;
           session.zoomPunch = 0.095; session.speedLines = 1.0; session.rSquash = 0.34;
           spawnImpactRing(262, 116, "#ffd447", 88, 6);
           spawnParticles(256, 108, "#ffd447", 36, 5.0);
@@ -3069,14 +4132,17 @@ const BattleSystem = (() => {
         }
       }
     } else if (active && session.phase === "PLAYER_MUT_ANIM") {
+      const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+      const totalDur = reduced ? 0.72 : 1.12;
+      const hitAt = reduced ? 0.32 : 0.50;
       session.phaseTime += dt;
-      if (!session.playerHitApplied && session.phaseTime >= 0.26) {
+      if (!session.playerHitApplied && session.phaseTime >= hitAt) {
         session.playerHitApplied = true;
         applyMutationAbility(session.pendingMut, session.pendingPlayerDmg);
       }
-      if (session.phaseTime >= 0.62) {
+      if (session.phaseTime >= totalDur) {
         if (session.rivalHp <= 0) {
-          session.trauma = 0.95; session.hitStopFrames = 6;
+          session.trauma = 0.95; session.hitStopSec = 0.150;
           spawnParticles(240, 82, "#ffd447", 36, 4.8);
           addPopup(220, 62, "KO!", "#ffd447", 1.6);
           enterKoBeat("WIN");
@@ -3088,10 +4154,14 @@ const BattleSystem = (() => {
       }
     } else if (active && session.phase === "RIVAL_TELEGRAPH") {
       session.phaseTime += dt;
-      if (session.phaseTime >= 0.42) {
+      if (session.phaseTime >= 0.55) {
         if (session.voidAutoParry) {
           session.voidAutoParry = false;
           session.qteOutcome = "PARRY_PERFECT";
+          session.qteResolved = true;
+          startRivalAnimFromQte();
+        } else if (session.noKitsAutoSkip) {
+          session.qteOutcome = "HIT";
           session.qteResolved = true;
           startRivalAnimFromQte();
         } else {
@@ -3209,7 +4279,7 @@ const BattleSystem = (() => {
         const fill = document.getElementById("minigameTimerFill");
         if (fill) fill.style.width = Math.min(100, (mg.travel / Math.max(0.1, passLimit)) * 100).toFixed(1) + "%";
         if (mg.travel > passLimit) {
-          const redPct = Math.min(20, mg.hits * BRACE_PCT_PER_HIT);
+          const redPct = calcBraceRedPct(mg, mg.hits);
           mg.flash = { type: "miss", angle: mg.spawnAngle + mg.dir * mg.travel, time: 0, text: "TOO LATE!" };
           if (typeof SFX !== "undefined") {
             if (SFX.braceMiss) SFX.braceMiss();
@@ -3223,8 +4293,13 @@ const BattleSystem = (() => {
         drawMinigameCanvas();
       }
     } else if (active && session.phase === "RIVAL_ANIM") {
+      const oc = session.qteOutcome;
+      const isCounter2Beat = oc === "COUNTER_GODLIKE" || oc === "COUNTER_SHARP";
+      const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+      const totalDur = session.rivalAnimDur || (reduced ? 0.72 : 0.82);
+      const hitAt = isCounter2Beat ? 0.26 : (reduced ? 0.30 : 0.36);
       session.phaseTime += dt;
-      if (!session.rivalHitApplied && session.phaseTime >= 0.22) {
+      if (!session.rivalHitApplied && session.phaseTime >= hitAt) {
         session.rivalHitApplied = true;
         if (session.pendingBossMut && session.rival.weapon.mutation) {
           const rMut = session.rival.weapon.mutation;
@@ -3236,43 +4311,48 @@ const BattleSystem = (() => {
           addPopup(160, 26, "BOSS: " + rMut.name.toUpperCase() + "!", rMut.color, 1.0);
         }
 
-        const oc = session.qteOutcome;
         const rCol = getTypeInfo(session.matchup.rType).color;
+        if (session.pendingSlippyTrip) {
+          session.slippyPeelTimer = 0.85;
+          addPopup(236, 98, "WHOOPS!", "#ffd447", 1.0);
+        }
         if (oc === "PARRY_PERFECT" || oc === "PARRY") {
           if (typeof SFX !== "undefined" && SFX.parry) SFX.parry();
-          session.playerGauge = Math.min(100, session.playerGauge + 15);
+          session.playerGauge = Math.min(100, session.playerGauge + 20);
           session.rivalFlash = 3;
           session.trauma = Math.min(1, session.trauma + 0.42);
-          session.hitStopFrames = 4;
+          session.hitStopSec = 0.115;
           session.zoomPunch = 0.058;
           session.speedLines = 0.80;
           spawnImpactRing(136, 116, "#ffd447", 64, 5);
           spawnParticles(160, 106, "#ffd447", 24, 4.2);
           addPopup(110, 42, "PERFECT! 0 DMG", "#ffd447", 1.2);
-          addPopup(110, 62, "+15 ATB", "#5ce1e6", 0.9);
-          triggerBanner("PERFECT PARRY", "0 DAMAGE · +15 ATB", "#ffd447", "#0d3a4d", 0.92);
+          addPopup(110, 62, "+20 ATB", "#5ce1e6", 0.9);
+          triggerBanner("PERFECT PARRY", "0 DAMAGE · +20 ATB", "#ffd447", "#0d3a4d", 1.35);
           setBattleLog("Perfect Parry — 0 damage taken");
         } else if (oc === "PARRY_CLEAN") {
           if (typeof SFX !== "undefined") {
             if (SFX.deflect) SFX.deflect();
             else if (SFX.parry) SFX.parry();
           }
-          session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          applyDmgToPlayer(session.pendingRivalDmg);
           session.trauma = Math.min(1, session.trauma + 0.28);
+          session.hitStopSec = 0.055;
           spawnParticles(150, 80, "#4fd1e8", 16, 3.2);
           addPopup(100, 46, "DEFLECT -" + session.pendingRivalDmg, "#4fd1e8", 1.05);
-          triggerBanner("CLEAN DEFLECT", "REDUCED DAMAGE", "#4fd1e8", "#10283d", 0.80);
+          triggerBanner("CLEAN DEFLECT", "REDUCED DAMAGE", "#4fd1e8", "#10283d", 1.35);
           setBattleLog("Clean Deflect — took only " + session.pendingRivalDmg);
         } else if (oc === "PARRY_PARTIAL") {
           if (typeof SFX !== "undefined") {
             if (SFX.shieldBlock) SFX.shieldBlock(50);
             else if (SFX.dodge) SFX.dodge();
           }
-          session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          applyDmgToPlayer(session.pendingRivalDmg);
           session.playerFlash = 2;
+          session.hitStopSec = 0.055;
           spawnParticles(120, 80, "#4fd1e8", 12, 2.8);
           addPopup(96, 48, "PARTIAL -" + session.pendingRivalDmg, "#8ae8ff", 1.0);
-          triggerBanner("PARTIAL PARRY", "CHIPPED -" + session.pendingRivalDmg, "#8ae8ff", "#162638", 0.78);
+          triggerBanner("PARTIAL PARRY", "CHIPPED -" + session.pendingRivalDmg, "#8ae8ff", "#162638", 1.35);
           setBattleLog("Partial Parry — mitigated part of the hit");
         } else if (oc === "COUNTER_GODLIKE") {
           if (typeof SFX !== "undefined") {
@@ -3280,125 +4360,169 @@ const BattleSystem = (() => {
             else if (SFX.crit) SFX.crit();
             if (SFX.effect) SFX.effect(session.playerWeapon.effect, { pitchMult: 1.06, volMult: 0.72, pan: 0.16 });
           }
-          session.rivalHp = Math.max(0, session.rivalHp - session.pendingCounterDmg);
-          if (session.rivalHp > 0) session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          applyDmgToRival(session.pendingCounterDmg);
           session.playerGauge = Math.min(100, session.playerGauge + 20);
           session.rivalFlash = 5;
           session.trauma = Math.min(1, session.trauma + 0.65);
-          session.hitStopFrames = 5;
+          session.hitStopSec = 0.115;
           session.zoomPunch = 0.072;
           session.speedLines = 0.92;
           session.rSquash = 0.28;
           spawnImpactRing(260, 114, "#ffd447", 72, 5);
           spawnParticles(250, 106, "#ffd447", 28, 4.6);
           addPopup(226, 46, "GODLIKE -" + session.pendingCounterDmg, "#ffd447", 1.25);
-          if (session.rivalHp > 0) addPopup(96, 48, "-" + session.pendingRivalDmg, "#6ee787", 0.95);
-          triggerBanner("GODLIKE COUNTER", "HIT -" + session.pendingCounterDmg + " · +20 ATB", "#ffd447", "#143d2b", 0.95);
+          triggerBanner("GODLIKE COUNTER", "HIT -" + session.pendingCounterDmg + " · +20 ATB", "#ffd447", "#143d2b", 1.35);
           setBattleLog("Godlike Counter — struck first for " + session.pendingCounterDmg);
         } else if (oc === "COUNTER_SHARP") {
           if (typeof SFX !== "undefined") {
             if (SFX.counterStrike) SFX.counterStrike("sharp");
             else if (SFX.parry) SFX.parry();
           }
-          session.rivalHp = Math.max(0, session.rivalHp - session.pendingCounterDmg);
-          if (session.rivalHp > 0) session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          applyDmgToRival(session.pendingCounterDmg);
           session.rivalFlash = 4;
           session.trauma = Math.min(1, session.trauma + 0.48);
-          session.hitStopFrames = 4;
+          session.hitStopSec = 0.115;
+          session.rSquash = 0.22;
+          spawnImpactRing(256, 114, "#6ee787", 58, 4);
           spawnParticles(226, 78, "#6ee787", 20, 3.8);
           addPopup(226, 48, "COUNTER -" + session.pendingCounterDmg, "#6ee787", 1.15);
-          if (session.rivalHp > 0) addPopup(96, 48, "-" + session.pendingRivalDmg, "#ff9f43", 0.95);
-          triggerBanner("SHARP COUNTER", "STRUCK FIRST -" + session.pendingCounterDmg, "#6ee787", "#0f3d2e", 0.88);
+          triggerBanner("SHARP COUNTER", "STRUCK FIRST -" + session.pendingCounterDmg, "#6ee787", "#0f3d2e", 1.35);
           setBattleLog("Sharp Counter — struck first for " + session.pendingCounterDmg);
         } else if (oc === "COUNTER_CLASH") {
           if (typeof SFX !== "undefined") {
             if (SFX.effect) SFX.effect(session.rival.weapon.effect, { pan: -0.15 });
             if (SFX.shieldBlock) SFX.shieldBlock(30);
           }
-          session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          applyDmgToPlayer(session.pendingRivalDmg);
           if (session.playerHp > 0 && session.pendingCounterDmg > 0) {
-            session.rivalHp = Math.max(0, session.rivalHp - session.pendingCounterDmg);
+            applyDmgToRival(session.pendingCounterDmg);
             addPopup(226, 52, "CHIP -" + session.pendingCounterDmg, "#6ee787", 0.95);
           }
           session.playerFlash = 3;
+          session.hitStopSec = 0.055;
           session.trauma = Math.min(1, session.trauma + 0.36);
           addPopup(92, 48, "-" + session.pendingRivalDmg, "#ff9f43", 1.05);
-          triggerBanner("COUNTER CLASH", "TRADED BLOWS", "#ff9f43", "#3d220d", 0.82);
+          triggerBanner("COUNTER CLASH", "TRADED BLOWS", "#ff9f43", "#3d220d", 1.35);
           setBattleLog("Counter Clash — traded blows");
         } else if (oc === "COUNTER_WHIFF" || oc === "GUARD_BREAK") {
           if (typeof SFX !== "undefined" && SFX.guardBreak) SFX.guardBreak();
-          session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          applyDmgToPlayer(session.pendingRivalDmg);
           session.playerFlash = 4;
+          session.hitStopSec = 0.055;
           session.trauma = Math.min(1, session.trauma + 0.56);
           spawnParticles(92, 78, rCol, 20, 3.6);
           addPopup(92, 30, oc === "COUNTER_WHIFF" ? "WHIFFED" : "GUARD BREAK", "#ff5c6c", 1.0);
           addPopup(92, 48, "-" + session.pendingRivalDmg, "#ff5c6c", 1.12);
-          triggerBanner(oc === "COUNTER_WHIFF" ? "COUNTER WHIFF" : "GUARD BROKEN", oc === "COUNTER_WHIFF" ? "110% PUNISH" : "115% DAMAGE", "#ff5c6c", "#420d16", 0.86);
+          triggerBanner(oc === "COUNTER_WHIFF" ? "COUNTER WHIFF" : "GUARD BROKEN", oc === "COUNTER_WHIFF" ? "115% PUNISH" : "120% DAMAGE", "#ff5c6c", "#420d16", 1.35);
           setBattleLog("Defense broken — took " + session.pendingRivalDmg);
         } else if (oc === "BRACE") {
           const br = session.braceResult || { hits: 0, redPct: 0, perfect: false };
-          const redPct = Math.min(20, Math.max(0, br.redPct || 0));
-          session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          const redPct = Math.min(48, Math.max(0, br.redPct || 0));
+          applyDmgToPlayer(session.pendingRivalDmg);
           if (br.perfect) {
             if (typeof SFX !== "undefined") {
               if (SFX.ironBrace) SFX.ironBrace();
               else if (SFX.parry) SFX.parry();
             }
+            session.playerGauge = Math.min(100, session.playerGauge + 10);
             session.rivalFlash = 2;
             session.trauma = Math.min(1, session.trauma + 0.30);
-            session.hitStopFrames = 3;
+            session.hitStopSec = 0.115;
             spawnParticles(120, 80, "#ff79c6", 22, 3.8);
             addPopup(96, 46, "IRON BRACE -" + session.pendingRivalDmg, "#ff79c6", 1.15);
-            triggerBanner("IRON BRACE", "MAX -20% DAMAGE", "#ff79c6", "#2c113d", 0.88);
-            setBattleLog("Iron Brace (10/10, -20%) — took " + session.pendingRivalDmg);
+            addPopup(96, 66, "+10% ATB", "#5ce1e6", 0.9);
+            triggerBanner("IRON BRACE", "MAX -" + redPct + "% · +10% ATB", "#ff79c6", "#2c113d", 1.35);
+            setBattleLog("Iron Brace (5/5, -" + redPct + "%) — took " + session.pendingRivalDmg);
           } else if (redPct > 0) {
             if (typeof SFX !== "undefined") {
-              if (SFX.shieldBlock) SFX.shieldBlock(redPct * 3.5);
+              if (SFX.shieldBlock) SFX.shieldBlock(redPct * 2);
               else if (SFX.dodge) SFX.dodge();
               else if (SFX.effect) SFX.effect(session.rival.weapon.effect, { pan: -0.15 });
             }
             session.playerFlash = 2;
+            session.hitStopSec = 0.055;
             session.trauma = Math.min(1, session.trauma + 0.30);
             spawnParticles(92, 78, "#4fd1e8", 14, 3.0);
             addPopup(92, 48, "BRACE -" + redPct + "% (-" + session.pendingRivalDmg + ")", "#4fd1e8", 1.02);
-            setBattleLog("Braced (" + br.hits + "/10, -" + redPct + "%) — took " + session.pendingRivalDmg);
+            setBattleLog("Braced (" + br.hits + "/" + BRACE_MAX_HITS + ", -" + redPct + "%) — took " + session.pendingRivalDmg);
           } else {
             if (typeof SFX !== "undefined" && SFX.effect) SFX.effect(session.rival.weapon.effect, { pan: -0.15 });
             session.playerFlash = 3;
+            session.hitStopSec = 0.055;
             session.trauma = Math.min(1, session.trauma + 0.40);
             spawnParticles(92, 78, rCol, 16, 3.2);
             addPopup(92, 48, "WHIFF -" + session.pendingRivalDmg, "#ff9f43", 1.06);
             setBattleLog("Brace missed — took full " + session.pendingRivalDmg);
           }
         } else {
-          session.playerHp = Math.max(0, session.playerHp - session.pendingRivalDmg);
+          applyDmgToPlayer(session.pendingRivalDmg);
           if (typeof SFX !== "undefined" && SFX.effect) SFX.effect(session.rival.weapon.effect, { pan: -0.15 });
-          session.trauma = Math.min(1, session.trauma + (session.rival.tierId === "boss" || session.rival.isGateBoss ? 0.58 : 0.42));
+          session.trauma = Math.min(1, session.trauma + (isBossEncounter() ? 0.58 : 0.42));
+          session.hitStopSec = 0.055;
           session.playerFlash = 3;
           spawnParticles(92, 78, rCol, 16, 3.2);
           addPopup(92, 48, "-" + session.pendingRivalDmg, "#ff5c6c", 1.08);
           setBattleLog("Direct hit — took " + session.pendingRivalDmg);
         }
+
+        // Rival Physical Trait on-hit procs (0% Rookie, 50% potency Contender/Boss)
+        const rPot = getRivalTraitPotency();
+        if (rPot > 0 && oc !== "PARRY_PERFECT" && oc !== "PARRY" && session.playerHp > 0) {
+          if (hasWeaponTrait(session.rival.weapon, "STICKY")) {
+            session.playerGooStacks = Math.min(3, (session.playerGooStacks || 0) + 1);
+            session.playerGooTimer = 6.0;
+          }
+          if (hasWeaponTrait(session.rival.weapon, "STINKY")) {
+            session.playerStinkStacks = Math.min(2, (session.playerStinkStacks || 0) + 1);
+            session.playerStinkTimer = 9.0;
+          }
+          if (hasWeaponTrait(session.rival.weapon, "BOUNCY") && session.rivalAttackCount % 3 === 0) {
+            session.rivalBouncyPending = true;
+            session.rivalBouncyAt = session.phaseTime + 0.28;
+          }
+        }
+
         updateHpUI();
         updateAtbUI();
       }
-      if (session.phaseTime >= 0.48) {
+      if (session.rivalBouncyPending && session.phaseTime >= session.rivalBouncyAt) {
+        session.rivalBouncyPending = false;
+        if (session.playerHp > 0 && session.pendingRivalDmg > 0) {
+          const rbDmg = Math.max(3, Math.round(session.pendingRivalDmg * 0.175));
+          applyDmgToPlayer(rbDmg);
+          addPopup(96, 34, "BOING! -" + rbDmg, "#4fd1e8", 0.9);
+          updateHpUI();
+        }
+      }
+      if (isCounter2Beat && !session.counterBeat2Applied && session.phaseTime >= totalDur * 0.58) {
+        session.counterBeat2Applied = true;
+        if (session.rivalHp > 0) {
+          applyDmgToPlayer(session.pendingRivalDmg);
+          session.playerFlash = 2;
+          session.pSquash = 0.14;
+          if (typeof SFX !== "undefined" && SFX.shieldBlock) SFX.shieldBlock(40);
+          addPopup(96, 48, "-" + session.pendingRivalDmg, oc === "COUNTER_GODLIKE" ? "#6ee787" : "#ff9f43", 0.95);
+          updateHpUI();
+        }
+      }
+      if (session.phaseTime >= totalDur) {
         if (session.playerHp <= 0 && !session.counterPlayerFirst) {
           if (session.rival.noShatter) {
             addPopup(96, 62, "KNOCKED BACK", "#ff9f43", 1.2);
             enterKoBeat("GATE_DEFEAT");
           } else if (session.playerWeapon.insured) {
-            session.shieldFlash = 1.0; session.trauma = 0.72; session.hitStopFrames = 5;
+            session.shieldFlash = 1.0; session.trauma = 0.72; session.hitStopSec = 0.150;
             spawnParticles(76, 82, "#5ce1e6", 30, 4.2);
             addPopup(100, 56, "SAVED BY TAPE", "#5ce1e6", 1.15);
             enterKoBeat("SHIELD_SAVE");
           } else {
-            session.trauma = 0.92; session.hitStopFrames = 6; session.playerFlash = 5;
+            session.trauma = 0.92; session.hitStopSec = 0.150; session.playerFlash = 5;
             spawnParticles(76, 82, "#ff5c6c", 34, 4.8);
             addPopup(96, 62, "SHATTERED", "#ff5c6c", 1.35);
             enterKoBeat("SHATTERED");
           }
         } else if (session.rivalHp <= 0) {
+          session.trauma = 0.95; session.hitStopSec = 0.150; session.rivalFlash = 6;
           addPopup(220, 62, "KO!", "#ffd447", 1.4);
           enterKoBeat("WIN");
         } else if (session.playerHp <= 0) {
@@ -3406,25 +4530,26 @@ const BattleSystem = (() => {
             addPopup(96, 62, "KNOCKED BACK", "#ff9f43", 1.2);
             enterKoBeat("GATE_DEFEAT");
           } else if (session.playerWeapon.insured) {
-            session.shieldFlash = 1.0; session.trauma = 0.72; session.hitStopFrames = 5;
+            session.shieldFlash = 1.0; session.trauma = 0.72; session.hitStopSec = 0.150;
             spawnParticles(76, 82, "#5ce1e6", 30, 4.2);
             addPopup(100, 56, "SAVED BY TAPE", "#5ce1e6", 1.15);
             enterKoBeat("SHIELD_SAVE");
           } else {
-            session.trauma = 0.92; session.hitStopFrames = 6; session.playerFlash = 5;
+            session.trauma = 0.92; session.hitStopSec = 0.150; session.playerFlash = 5;
             spawnParticles(76, 82, "#ff5c6c", 34, 4.8);
             addPopup(96, 62, "SHATTERED", "#ff5c6c", 1.35);
             enterKoBeat("SHATTERED");
           }
         } else {
-          session.rivalGauge = 0;
+          session.rivalGauge = session.pendingSlippyTrip ? -15 : 0;
+          session.pendingSlippyTrip = false;
           emitCheckpoint();
           enterCombatCharge();
         }
       }
     } else if (active && session.phase === "KO_BEAT") {
       session.phaseTime += dt;
-      if (session.phaseTime >= (session.koBeatDur || 0.58)) {
+      if (session.phaseTime >= (session.koBeatDur || 1.35)) {
         finishBattle(session.pendingOutcome || "WIN");
       }
     }
@@ -3466,10 +4591,15 @@ const BattleSystem = (() => {
       onMutationSpent: o.onMutationSpent || null,
       onTacticalSpent: o.onTacticalSpent || null,
       getStock: o.getStock || null,
-      localParryStock: o.parryStock != null ? o.parryStock : 3,
-      localCounterStock: o.counterStock != null ? o.counterStock : 2,
-      parryUsesLeft: (rs && typeof rs.parryUsesLeft === "number") ? rs.parryUsesLeft : 2,
-      counterUsesLeft: (rs && typeof rs.counterUsesLeft === "number") ? rs.counterUsesLeft : (isBossFight ? 2 : 1),
+      localBraceStock: o.braceStock != null ? o.braceStock : 3,
+      localParryStock: o.parryStock != null ? o.parryStock : 2,
+      localCounterStock: o.counterStock != null ? o.counterStock : 1,
+      braceUsesLeft: (rs && typeof rs.braceUsesLeft === "number") ? rs.braceUsesLeft : (isBossFight ? 4 : 3),
+      parryUsesLeft: (rs && typeof rs.parryUsesLeft === "number") ? rs.parryUsesLeft : (isBossFight ? 3 : 2),
+      counterUsesLeft: (rs && typeof rs.counterUsesLeft === "number") ? rs.counterUsesLeft : 2,
+      braceSpentCount: 0,
+      parrySpentCount: 0,
+      counterSpentCount: 0,
       minigame: null,
       parryResult: null,
       counterResult: null,
@@ -3478,10 +4608,13 @@ const BattleSystem = (() => {
       pendingCounterDmg: 0,
       counterPlayerFirst: false,
       pendingOutcome: null,
-      koBeatDur: 0.58,
+      koBeatDur: 1.35,
+      rivalAnimDur: 0.82,
+      counterBeat2Applied: false,
       phase: "COMBAT_CHARGE",
       phaseTime: 0,
       phaseGuardSec: 0,
+      combatElapsed: 0,
       tick: 0,
       lastTs: 0,
       lastFrameScale: 1,
@@ -3489,13 +4622,21 @@ const BattleSystem = (() => {
       playerMaxHp: pMaxHp,
       rivalHp: rs ? Math.min(rMaxHp, Math.max(1, rs.rivalHp)) : rMaxHp,
       rivalMaxHp: rMaxHp,
-      playerGauge: rs ? (rs.playerGauge || 0) : Math.min(85, 68 + (Array.isArray(playerWeapon.traits) && playerWeapon.traits.indexOf("LOUD") !== -1 ? 10 : 0)),
-      rivalGauge: rs ? (rs.rivalGauge || 0) : Math.min(85, 24 + (rival.weapon && Array.isArray(rival.weapon.traits) && rival.weapon.traits.indexOf("LOUD") !== -1 ? 10 : 0)),
+      playerShieldHp: hasWeaponTrait(playerWeapon, "ROYAL") ? Math.round(pMaxHp * 0.10) : 0,
+      rivalShieldHp: (rival.tierId !== "rookie" && hasWeaponTrait(rival.weapon, "ROYAL")) ? Math.round(rMaxHp * 0.05) : 0,
+      playerGauge: rs ? Math.max(0, rs.playerGauge || 0) : 35,
+      rivalGauge: rs ? Math.max(0, rs.rivalGauge || 0) : 20,
       playerMutCharges: (playerWeapon.mutation && !playerWeapon.mutationDepleted) ? (playerWeapon.mutationCharges || playerWeapon.mutation.maxCharges || 1) : 0,
       wager: wager,
       markerPos: 0.05,
       markerDir: 1,
       zoneCenter: 0.5,
+      zoneAnchor: 0.5,
+      driftPhase: 0,
+      driftFreq: 0.6,
+      critBounces: 0,
+      critZone: { center: 0.5, greenWidth: 0.25, goldWidth: 0.07 },
+      critSpark: null,
       activeCritWindow: null,
       pendingPlayerDmg: 0,
       pendingRivalDmg: 0,
@@ -3503,15 +4644,43 @@ const BattleSystem = (() => {
       pendingStrike: null,
       pendingMut: null,
       pendingBossMut: false,
+      pendingSlippyTrip: false,
       bossMutUsed: rs ? !!rs.bossMutUsed : false,
       bossMutationWitnessed: null,
       qteResolved: false,
       qteOutcome: null,
       qteDuration: 0.80,
+      noKitsAutoSkip: false,
       rivalSlowTimer: 0,
       rivalFreezeTimer: 0,
       rivalBurnTicks: 0,
-      nextGoldBoost: false,
+      rivalGooStacks: 0,
+      rivalGooTimer: 0,
+      playerGooStacks: 0,
+      playerGooTimer: 0,
+      rivalStinkStacks: 0,
+      rivalStinkTimer: 0,
+      rivalStinkTick: 0,
+      playerStinkStacks: 0,
+      playerStinkTimer: 0,
+      playerStinkTick: 0,
+      loudTriggered: false,
+      playerLoudFirstHit: false,
+      rivalLoudFirstHit: false,
+      loudFlash: 0,
+      loudWaveTimer: 0,
+      rRaceSkid: 0,
+      slippyPeelTimer: 0,
+      bouncyPending: false,
+      bouncyAt: 0,
+      bouncyCoilTimer: 0,
+      rivalBouncyPending: false,
+      rivalBouncyAt: 0,
+      cosmicWarpTimer: 0,
+      royalCoinBonusPct: 0,
+      playerHitCount: 0,
+      rivalAttackCount: 0,
+      nextGoldBoostCharges: 0,
       voidAutoParry: false,
       banner: null,
       bubble: { text: rival.taunt || "Bring it on!", time: 0, dur: 2.5 },
@@ -3530,7 +4699,7 @@ const BattleSystem = (() => {
       speedLines: 0,
       pSquash: 0,
       rSquash: 0,
-      hitStopFrames: 0,
+      hitStopSec: 0,
       playerFlash: 0,
       rivalFlash: 0,
       shieldFlash: 0,
@@ -3638,13 +4807,31 @@ const BattleSystem = (() => {
     BASE_RACK_SLOTS: BASE_RACK_SLOTS,
     MAX_RACK_SLOTS: MAX_RACK_SLOTS,
     RACK_SLOT_COSTS: RACK_SLOT_COSTS,
+    FUSION_LICENSE_TIER: FUSION_LICENSE_TIER,
+    FUSION_LICENSE_COST: FUSION_LICENSE_COST,
     SHIELD_COST: SHIELD_COST,
     getShieldCost: getShieldCost,
     MAX_SHIELDS: MAX_SHIELDS,
+    MAX_BRACE_STOCK: MAX_BRACE_STOCK,
     MAX_PARRY_STOCK: MAX_PARRY_STOCK,
     MAX_COUNTER_STOCK: MAX_COUNTER_STOCK,
+    BRACE_COSTS: BRACE_COSTS,
+    PARRY_COSTS: PARRY_COSTS,
+    COUNTER_COSTS: COUNTER_COSTS,
+    SHIELD_COSTS: SHIELD_COSTS,
+    ROOKIE_PRIZES: ROOKIE_PRIZES,
+    CONTENDER_PRIZES: CONTENDER_PRIZES,
+    GATE_BOSS_PRIZES: GATE_BOSS_PRIZES,
+    getBraceCost: getBraceCost,
     getParryCost: getParryCost,
     getCounterCost: getCounterCost,
+    getRerollCost: getRerollCost,
+    tierHpRef: tierHpRef,
+    defHpMult: defHpMult,
+    ratioFactor: ratioFactor,
+    BRACE_MAX_HITS: BRACE_MAX_HITS,
+    BRACE_ARC_DEGS: BRACE_ARC_DEGS,
+    BRACE_SPEEDS: BRACE_SPEEDS,
     REROLL_COST: REROLL_COST,
     TYPE_RING_ORDER: TYPE_RING_ORDER,
     TIER_GATE_BOSSES: TIER_GATE_BOSSES,
@@ -3657,6 +4844,7 @@ const BattleSystem = (() => {
     getTypeMatchup: getTypeMatchup,
     getSpeedBand: getSpeedBand,
     getCooldownSec: getCooldownSec,
+    getPerHitScalar: getPerHitScalar,
     getWeaponMaxHp: getWeaponMaxHp,
     getWeaponCombatPower: getWeaponCombatPower,
     getStreakChallenge: getStreakChallenge,
@@ -3668,6 +4856,7 @@ const BattleSystem = (() => {
     setMatchupObserver: setMatchupObserver,
     estimateMatchup: estimateMatchup,
     createThemedRival: createThemedRival,
+    generateSingleRungRival: generateSingleRungRival,
     generateRivals: generateRivals,
     startBattle: startBattle,
     stopBattle: stopBattle,

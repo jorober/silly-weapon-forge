@@ -32,7 +32,8 @@ const RivalPersonas = (() => {
       loseLines: [
         "My helmet spun backwards! Rematch!",
         "I yield... mostly because my knees locked."
-      ]
+      ],
+      dexBio: "A self-appointed cul-de-sac knight armored in aluminum foil and a trash can lid. His wooden rolling pin hits hard once his knees unlock."
     },
     clown: {
       id: "clown",
@@ -60,7 +61,8 @@ const RivalPersonas = (() => {
       loseLines: [
         "WAAAAH! My wig flew into orbit!",
         "No fair, I tripped on my own rubber chicken!"
-      ]
+      ],
+      dexBio: "Banned from three birthday parties for weaponizing a brass kazoo and whoopee cushion. Still slips on his own size-22 shoes mid-swing."
     },
     ninja: {
       id: "ninja",
@@ -88,7 +90,8 @@ const RivalPersonas = (() => {
       loseLines: [
         "I tripped on my shoelace in stealth mode!",
         "Whoa, tell nobody in third period."
-      ]
+      ],
+      dexBio: "Hallway stealth prodigy who packs backyard nunchucks and a folded beach hammock. Almost invisible until his sneakers squeak on linoleum."
     },
     grandma: {
       id: "grandma",
@@ -116,7 +119,8 @@ const RivalPersonas = (() => {
       loseLines: [
         "Mercy! You knocked the jam out of me!",
         "Well butter my biscuits, you earned that!"
-      ]
+      ],
+      dexBio: "Retired bake-sale champion swinging a cast-iron spaghetti pot and wooden spoon. Never loses a duel without offering butterscotch afterward."
     },
     alien: {
       id: "alien",
@@ -144,7 +148,8 @@ const RivalPersonas = (() => {
       loseLines: [
         "BEE-BOOP! Calling Mom's saucer!",
         "No fair! Earth gravity hits too hard!"
-      ]
+      ],
+      dexBio: "Intergalactic tourist obsessed with Earth's golden rubber ducks and slime vats. His raygun is scary until local gravity bends his knees."
     },
     collector: {
       id: "collector",
@@ -172,7 +177,8 @@ const RivalPersonas = (() => {
       loseLines: [
         "NOOO! My bubble-wrap couldn't save me!",
         "Take it... just handle the box gently!"
-      ]
+      ],
+      dexBio: "Obsessive yard-sale appraiser guarding a fossil sabre-tooth and pocket torch. Flinches harder at scuffed paint than an actual hit."
     },
     scientist: {
       id: "scientist",
@@ -200,7 +206,8 @@ const RivalPersonas = (() => {
       loseLines: [
         "Error 404! Lab coat on fire!",
         "Back to the chalkboard... and ice pack."
-      ]
+      ],
+      dexBio: "Basement tinkerer who wired a sonic screwdriver to a spiky plush hedgehog. Considers eyebrows an acceptable cost for good lab data."
     },
     dj: {
       id: "dj",
@@ -228,7 +235,8 @@ const RivalPersonas = (() => {
       loseLines: [
         "Ayo! Somebody hit pause on that beat!",
         "Static feedback! You stole my spotlight!"
-      ]
+      ],
+      dexBio: "Block-party disc jockey spinning a disco ball strapped to bottle rockets. Refuses to lower the bass even when his own speakers catch fire."
     },
     pirate: {
       id: "pirate",
@@ -256,7 +264,8 @@ const RivalPersonas = (() => {
       loseLines: [
         "Shiver me spatulas! Me hat blew off!",
         "Argh! Ye sunk me pride, fair and square!"
-      ]
+      ],
+      dexBio: "Suburban driveway buccaneer armed with a rubber plunger and a wet tentacle. Sails a cardboard dinghy and yells at dry garden hoses."
     },
     principal: {
       id: "principal",
@@ -284,7 +293,8 @@ const RivalPersonas = (() => {
       loseLines: [
         "Impossible! Calling the school board!",
         "Fine! Recess is extended by five minutes!"
-      ]
+      ],
+      dexBio: "Relentless hall monitor confiscating backyard bat-and-pen contraptions on sight. Has never smiled once outside a fire drill."
     },
     swimmer: {
       id: "swimmer",
@@ -312,7 +322,287 @@ const RivalPersonas = (() => {
       loseLines: [
         "Ugh! Chlorine got in my pride!",
         "Cramp! Total calf cramp! Rematch after snacks!"
-      ]
+      ],
+      dexBio: "Spent twelve summers confiscating foam noodles from the deep end. Still refuses to dry off or take off his oiled goggles before a match."
+    },
+    coach: {
+      id: "coach",
+      name: "Coach Whistle",
+      title: "GYM TYRANT",
+      tier: 2,
+      element: "WATER",
+      signatureCombos: [["waterballoon", "yoyo"]],
+      preTaunts: [
+        "Drop and give me 20 dodges, rookie!",
+        "No walking in my gym! Start swinging!",
+        "Laps around the bleachers till you drop!"
+      ],
+      hurtLines: [
+        "Walk it off! Pain is just sweat!",
+        "Ow! Hey, watch the clipboard!",
+        "My whistle lanyard just snapped!"
+      ],
+      bigHitLines: [
+        "HUSTLE! FEEL THAT YO-YO SPLASH!",
+        "FULL-COURT WATER BALLOON!"
+      ],
+      winLines: [
+        "Hit the showers, kid! You're cut from varsity!",
+        "Zero hustle! Come back after 500 jumping jacks!"
+      ],
+      loseLines: [
+        "Okay, fine... extra water break for everybody.",
+        "Cramp! My calf cramped! That one didn't count!"
+      ],
+      dexBio: "Loudmouthed gym coach spinning a tangled yo-yo loaded with water balloons. Blows his whistle so hard he forgets to duck."
+    },
+    chef: {
+      id: "chef",
+      name: "Chef Sizzle",
+      title: "PANIC CHEF",
+      tier: 4,
+      element: "FIRE",
+      signatureCombos: [["toaster", "woodenspoon"]],
+      preTaunts: [
+        "ORDER UP! Extra crispy knuckles comin' hot!",
+        "Get outta my kitchen before dinner rush!",
+        "My toast pops at 450 degrees, pal!"
+      ],
+      hurtLines: [
+        "HEY! You singed my good toque!",
+        "Ow! Hot crumbs in my apron!",
+        "Stop bumping the prep counter!"
+      ],
+      bigHitLines: [
+        "BAM! PAN-SEARED TO PERFECTION!",
+        "TOASTER POP-UP UPPERCUT!"
+      ],
+      winLines: [
+        "Check please! You just got burned and plated!",
+        "Table four wants their dignity well-done!"
+      ],
+      loseLines: [
+        "Eight-six the chef! My mustache is smoking!",
+        "Ugh... burned the toast AND lost the rush."
+      ],
+      dexBio: "Frazzled diner line cook dual-wielding a pop-up toaster and wooden spoon. Treats every backyard duel like a slammed Friday dinner rush."
+    },
+    hank: {
+      id: "hank",
+      name: "Hank the Wrench",
+      title: "TORQUE FOREMAN",
+      tier: 8,
+      element: "FIRE",
+      signatureCombos: [["waffleiron", "plunger"]],
+      preTaunts: [
+        "Needs more torque -- and probably more fire!",
+        "Built this plunger-iron in ten minutes flat.",
+        "Let's tighten them loose bolts in your gear!"
+      ],
+      hurtLines: [
+        "Whoa! Knocked my hard hat sideways!",
+        "That ain't up to garage code!",
+        "Ow! Right on my good welding thumb!"
+      ],
+      bigHitLines: [
+        "WAFFLE-PRESSED AND PLUNGED!",
+        "CRANKED TO 90 FOOT-POUNDS!"
+      ],
+      winLines: [
+        "Job's done! Left you waffled and unclogged.",
+        "Grab a manual and come back with real bolts!"
+      ],
+      loseLines: [
+        "Welp, stripped a thread on that last swing.",
+        "Alright, alright -- you win the workshop key."
+      ],
+      dexBio: "Overconfident garage foreman who bolted a scorching waffle iron onto a rubber plunger. Solves every plumbing leak with extra heat."
+    },
+    zeke: {
+      id: "zeke",
+      name: "Skater Zeke",
+      title: "DRIVEWAY DAREDEVIL",
+      tier: 9,
+      element: "ELECTRIC",
+      signatureCombos: [["vacuum", "skateboard"]],
+      preTaunts: [
+        "Watch this kickflip straight into your HP bar!",
+        "Powered my board with a shop vac, dude!",
+        "Zero helmets, max volts, total gnar!"
+      ],
+      hurtLines: [
+        "Bailed! My shades flew off!",
+        "Whoa! Hit a gravel pebble!",
+        "Dude, you tangled my extension cord!"
+      ],
+      bigHitLines: [
+        "360 VACUUM TURBO SHRED!",
+        "OLLIE OVER YOUR GUARD!"
+      ],
+      winLines: [
+        "Stuck the landing! Tell the driveway I rule!",
+        "Total wipeout, bro! Try training wheels!"
+      ],
+      loseLines: [
+        "Oof... ate pure asphalt on that landing.",
+        "My shop vac sucked up my own shoelace, man!"
+      ],
+      dexBio: "90s driveway daredevil riding a skateboard jury-rigged to a roaring shop vacuum. Never learned how to brake without hitting a hedge."
+    },
+    penny: {
+      id: "penny",
+      name: "Arcade Ace Penny",
+      title: "TOKEN QUEEN",
+      tier: 11,
+      element: "METAL",
+      signatureCombos: [["bowlingball", "pinballbumper"]],
+      preTaunts: [
+        "Insert coin to keep losing, chump!",
+        "My high score has stood since 1989!",
+        "Ready for a multi-ball beatdown?"
+      ],
+      hurtLines: [
+        "HEY! That tilted my machine!",
+        "Oof! Popped my bubblegum!",
+        "Ow! Watch the chrome bomber!"
+      ],
+      bigHitLines: [
+        "JACKPOT BUMPER RICOCHET!",
+        "STRIKE! ALL TEN PINS DOWN!"
+      ],
+      winLines: [
+        "GAME OVER! Enter three letters for second place!",
+        "Out of tokens already? Too slow on the flippers!"
+      ],
+      loseLines: [
+        "TILT! Who unplugged my cabinet?!",
+        "Fine, you took the crown -- now beat my score!"
+      ],
+      dexBio: "Unbeaten arcade champion welding a bowling ball straight onto a live pinball bumper. Hates cheaters and anyone who bumps the glass."
+    },
+    goop: {
+      id: "goop",
+      name: "Professor Goop",
+      title: "LUNCH ALCHEMIST",
+      tier: 13,
+      element: "WATER",
+      signatureCombos: [["freezegun", "slimevat"]],
+      preTaunts: [
+        "Mystery meat was only Phase One!",
+        "Today's lunch special: sub-zero slime!",
+        "Hold still, this only stains permanently!"
+      ],
+      hurtLines: [
+        "Ack! Slime sloshed in my goggles!",
+        "My pudding formula is destabilizing!",
+        "Careful! That vat was bubbling nicely!"
+      ],
+      bigHitLines: [
+        "CRYO-JELLO FREEZE BLAST!",
+        "DOUBLE PORTION OF GOO!"
+      ],
+      winLines: [
+        "Grade A+! You're officially encased in gelatin!",
+        "Science fair ribbon is mine, soggy lab rat!"
+      ],
+      loseLines: [
+        "Nooo! My dish gloves are glued together!",
+        "Back to the cafeteria sink... again."
+      ],
+      dexBio: "Giddy cafeteria chemist pairing a cryo freeze gun with a bubbling vat of green slime. Proudly serves every failed recipe to challengers."
+    },
+    ronnie: {
+      id: "ronnie",
+      name: "Rocket Ronnie",
+      title: "STUNT MANIAC",
+      tier: 15,
+      element: "FIRE",
+      signatureCombos: [["jetpack", "nitrocan"]],
+      preTaunts: [
+        "Brakes are just extra weight, baby!",
+        "Signed zero safety waivers for today!",
+        "Strapped nitro to my spare jetpack -- WOO!"
+      ],
+      hurtLines: [
+        "Whoa! Singed my lucky scarf!",
+        "Ow! Cracked my racing visor!",
+        "Hey, that knocked a thruster loose!"
+      ],
+      bigHitLines: [
+        "NITRO AFTERBURNER SLAM!",
+        "FULL THROTTLE, NO PARACHUTE!"
+      ],
+      winLines: [
+        "Checkered flag! Ate my exhaust fumes, pal!",
+        "Stunt cleared! Somebody call the trophy truck!"
+      ],
+      loseLines: [
+        "Eject! Wait -- I forgot to install an eject!",
+        "Okay, maybe one small brake pad next time..."
+      ],
+      dexBio: "Reckless stunt driver who duct-taped a nitro bottle directly onto a spare jetpack. Thinks parachutes are an unnecessary luxury."
+    },
+    butterscotch: {
+      id: "butterscotch",
+      name: "Queen Butterscotch",
+      title: "SNACK MONARCH",
+      tier: 18,
+      element: "FIRE",
+      signatureCombos: [["dragonchili", "spooncrown"]],
+      preTaunts: [
+        "Off with their lunchbox!",
+        "Bow before the Crown of Spoons, peasant!",
+        "My dragon chili burns hotter than your forge!"
+      ],
+      hurtLines: [
+        "Guards! They smudged my caramel crown!",
+        "How dare you bonk royalty?!",
+        "Ow! My royal cape is ruffled!"
+      ],
+      bigHitLines: [
+        "ROYAL DRAGON CHILI DECREE!",
+        "KNEEL TO THE SPOON SCEPTER!"
+      ],
+      winLines: [
+        "Banished to the kids' table! Bring me pudding!",
+        "A flawless victory -- now peel my grapes!"
+      ],
+      loseLines: [
+        "Treason! My crown fell over my left eye!",
+        "Take the title... I'm still keeping the dessert!"
+      ],
+      dexBio: "Pompous snack monarch brandishing a dragon chili pepper and a crown of spoons. Rules the dessert shelf with a sticky, spicy fist."
+    },
+    wobble: {
+      id: "wobble",
+      name: "Archmage Wobble",
+      title: "STORM WIZARD",
+      tier: 19,
+      element: "METAL",
+      signatureCombos: [["lightninghammer", "meteorchunk"]],
+      preTaunts: [
+        "I cast -- oops -- BIG BONK!",
+        "Forgot my spellbook, brought a meteor instead!",
+        "Stand back! This hammer sparks at random!"
+      ],
+      hurtLines: [
+        "My pointy hat slipped over my eyes!",
+        "Ow! Static zapped my beard straight!",
+        "Wait -- that wasn't the shield spell!"
+      ],
+      bigHitLines: [
+        "THUNDER METEOR SMASH!",
+        "IMPROVISED ARCANE WALLOP!"
+      ],
+      winLines: [
+        "Totally meant to do that! Pure wizard mastery!",
+        "Boom! Another textbook spell -- mostly!"
+      ],
+      loseLines: [
+        "Whoops, read that scroll upside down again...",
+        "My glasses flew off! Somebody grab my meteor!"
+      ],
+      dexBio: "Absent-minded storm wizard swinging a lightning hammer welded to a warm meteor chunk. Improvises half his spells and trips on his own robe."
     }
   };
 
@@ -362,18 +652,27 @@ const RivalPersonas = (() => {
 const AvatarRenderer = (() => {
   const INK = "#120d1d";
   const PORTRAIT_ANCHORS = {
-    player:    { eyeY: 0.50, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.62, crownY: 0.14, isHelmeted: false, sweatColor: "#5ce1e6" },
-    swimmer:   { eyeY: 0.47, eyeLx: 0.37, eyeRx: 0.63, cheekX: 0.71, cheekY: 0.61, crownY: 0.14, isHelmeted: false, sweatColor: "#5ce1e6" },
-    knight:    { eyeY: 0.46, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.68, cheekY: 0.58, crownY: 0.14, isHelmeted: true,  sweatColor: "#5ce1e6" },
-    clown:     { eyeY: 0.46, eyeLx: 0.37, eyeRx: 0.63, cheekX: 0.72, cheekY: 0.58, crownY: 0.14, isHelmeted: false, sweatColor: "#5ce1e6" },
-    ninja:     { eyeY: 0.48, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.69, cheekY: 0.60, crownY: 0.15, isHelmeted: false, sweatColor: "#5ce1e6" },
-    grandma:   { eyeY: 0.48, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.60, crownY: 0.15, isHelmeted: false, sweatColor: "#5ce1e6" },
-    alien:     { eyeY: 0.46, eyeLx: 0.36, eyeRx: 0.64, cheekX: 0.70, cheekY: 0.60, crownY: 0.14, isHelmeted: false, sweatColor: "#6ee787" },
-    collector: { eyeY: 0.50, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.62, crownY: 0.13, isHelmeted: false, sweatColor: "#5ce1e6" },
-    scientist: { eyeY: 0.47, eyeLx: 0.37, eyeRx: 0.63, cheekX: 0.71, cheekY: 0.60, crownY: 0.13, isHelmeted: false, sweatColor: "#b4ff6b" },
-    dj:        { eyeY: 0.47, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.60, crownY: 0.14, isHelmeted: false, sweatColor: "#ff79c6" },
-    pirate:    { eyeY: 0.49, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.62, crownY: 0.13, isHelmeted: false, sweatColor: "#5ce1e6" },
-    principal: { eyeY: 0.46, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.59, crownY: 0.14, isHelmeted: false, sweatColor: "#5ce1e6" }
+    player:       { eyeY: 0.50, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.62, crownY: 0.14, isHelmeted: false, sweatColor: "#5ce1e6" },
+    swimmer:      { eyeY: 0.47, eyeLx: 0.37, eyeRx: 0.63, cheekX: 0.71, cheekY: 0.61, crownY: 0.14, isHelmeted: false, sweatColor: "#5ce1e6" },
+    knight:       { eyeY: 0.46, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.68, cheekY: 0.58, crownY: 0.14, isHelmeted: true,  sweatColor: "#5ce1e6" },
+    clown:        { eyeY: 0.46, eyeLx: 0.37, eyeRx: 0.63, cheekX: 0.72, cheekY: 0.58, crownY: 0.14, isHelmeted: false, sweatColor: "#5ce1e6" },
+    ninja:        { eyeY: 0.48, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.69, cheekY: 0.60, crownY: 0.15, isHelmeted: false, sweatColor: "#5ce1e6" },
+    grandma:      { eyeY: 0.48, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.60, crownY: 0.15, isHelmeted: false, sweatColor: "#5ce1e6" },
+    alien:        { eyeY: 0.46, eyeLx: 0.36, eyeRx: 0.64, cheekX: 0.70, cheekY: 0.60, crownY: 0.14, isHelmeted: false, sweatColor: "#6ee787" },
+    collector:    { eyeY: 0.50, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.62, crownY: 0.13, isHelmeted: false, sweatColor: "#5ce1e6" },
+    scientist:    { eyeY: 0.47, eyeLx: 0.37, eyeRx: 0.63, cheekX: 0.71, cheekY: 0.60, crownY: 0.13, isHelmeted: false, sweatColor: "#b4ff6b" },
+    dj:           { eyeY: 0.47, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.60, crownY: 0.14, isHelmeted: false, sweatColor: "#ff79c6" },
+    pirate:       { eyeY: 0.49, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.62, crownY: 0.13, isHelmeted: false, sweatColor: "#5ce1e6" },
+    principal:    { eyeY: 0.46, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.59, crownY: 0.14, isHelmeted: false, sweatColor: "#5ce1e6" },
+    coach:        { eyeY: 0.49, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.61, crownY: 0.14, isHelmeted: false, sweatColor: "#5ce1e6" },
+    chef:         { eyeY: 0.51, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.63, crownY: 0.11, isHelmeted: false, sweatColor: "#ff9f43" },
+    hank:         { eyeY: 0.50, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.62, crownY: 0.14, isHelmeted: true,  sweatColor: "#ffd447" },
+    zeke:         { eyeY: 0.50, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.62, crownY: 0.14, isHelmeted: false, sweatColor: "#4fd1e8" },
+    penny:        { eyeY: 0.50, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.71, cheekY: 0.62, crownY: 0.14, isHelmeted: false, sweatColor: "#ff79c6" },
+    goop:         { eyeY: 0.49, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.62, crownY: 0.14, isHelmeted: false, sweatColor: "#b4ff6b" },
+    ronnie:       { eyeY: 0.48, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.60, crownY: 0.13, isHelmeted: true,  sweatColor: "#ff6b4a" },
+    butterscotch: { eyeY: 0.50, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.62, crownY: 0.12, isHelmeted: false, sweatColor: "#ffd447" },
+    wobble:       { eyeY: 0.51, eyeLx: 0.38, eyeRx: 0.62, cheekX: 0.70, cheekY: 0.62, crownY: 0.11, isHelmeted: false, sweatColor: "#b388ff" }
   };
 
   const procPortraitCache = {};
@@ -408,30 +707,37 @@ const AvatarRenderer = (() => {
   }
 
   function hasHDPortraitKey(id, mood) {
-    if (getUIHumanoidAvatarURL(id, mood)) return true;
-    if (typeof SpriteEngine === "undefined" || !SpriteEngine.hasHDCustomer) return false;
+    if (typeof SpriteEngine === "undefined") return false;
     if (mood === "ko_cry" || mood === "defeat") {
-      return !!(SpriteEngine.hasHDCustomer(id + "_defeat") || SpriteEngine.hasHDCustomer(id));
+      return !!(
+        (SpriteEngine.hasHDCustomer && SpriteEngine.hasHDCustomer(id + "_defeat")) ||
+        (SpriteEngine.hasUIArt && SpriteEngine.hasUIArt("avatar_" + id + "_defeat"))
+      );
     }
-    return !!SpriteEngine.hasHDCustomer(id);
+    if (getUIHumanoidAvatarURL(id, mood)) return true;
+    return !!(SpriteEngine.hasHDCustomer && SpriteEngine.hasHDCustomer(id));
   }
 
-  function buildPlayerPortrait() {
+  function buildPlayerPortrait(opts) {
+    const transparentBg = !!(opts && opts.transparentBg);
     const c = createCanvas(256, 256);
     const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, 256, 256);
     ctx.scale(2, 2);
-    // Warm smithy studio radial glow
-    const bg = ctx.createRadialGradient(64, 56, 10, 64, 64, 78);
-    bg.addColorStop(0, "#464f78");
-    bg.addColorStop(0.65, "#232840");
-    bg.addColorStop(1, "#141624");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 128, 128);
+    if (!transparentBg) {
+      // Warm smithy studio radial glow
+      const bg = ctx.createRadialGradient(64, 56, 10, 64, 64, 78);
+      bg.addColorStop(0, "#464f78");
+      bg.addColorStop(0.65, "#232840");
+      bg.addColorStop(1, "#141624");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 128, 128);
 
-    // Subtle rim vignette
-    ctx.strokeStyle = "rgba(255, 202, 58, 0.22)";
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(64, 64, 54, 0, Math.PI * 2); ctx.stroke();
+      // Subtle rim vignette
+      ctx.strokeStyle = "rgba(255, 202, 58, 0.22)";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(64, 64, 54, 0, Math.PI * 2); ctx.stroke();
+    }
 
     // Shoulders & cyan blacksmith apron with cel shading
     ctx.fillStyle = INK;
@@ -511,21 +817,25 @@ const AvatarRenderer = (() => {
     return c;
   }
 
-  function buildSwimmerPortrait() {
+  function buildSwimmerPortrait(opts) {
+    const transparentBg = !!(opts && opts.transparentBg);
     const c = createCanvas(256, 256);
     const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, 256, 256);
     ctx.scale(2, 2);
-    // Tropical pool radial backdrop
-    const bg = ctx.createRadialGradient(64, 56, 10, 64, 64, 78);
-    bg.addColorStop(0, "#2486a8");
-    bg.addColorStop(0.7, "#11435e");
-    bg.addColorStop(1, "#0b2030");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 128, 128);
-    // Water shimmer waves
-    ctx.strokeStyle = "rgba(168, 249, 255, 0.28)";
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(6, 106); ctx.quadraticCurveTo(34, 96, 64, 106); ctx.quadraticCurveTo(96, 116, 122, 104); ctx.stroke();
+    if (!transparentBg) {
+      // Tropical pool radial backdrop
+      const bg = ctx.createRadialGradient(64, 56, 10, 64, 64, 78);
+      bg.addColorStop(0, "#2486a8");
+      bg.addColorStop(0.7, "#11435e");
+      bg.addColorStop(1, "#0b2030");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 128, 128);
+      // Water shimmer waves
+      ctx.strokeStyle = "rgba(168, 249, 255, 0.28)";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(6, 106); ctx.quadraticCurveTo(34, 96, 64, 106); ctx.quadraticCurveTo(96, 116, 122, 104); ctx.stroke();
+    }
 
     // Tanned shoulders + whistle lanyard
     ctx.fillStyle = INK;
@@ -581,25 +891,203 @@ const AvatarRenderer = (() => {
     return c;
   }
 
-  function getProceduralPortraitCanvas(id) {
-    if (procPortraitCache[id]) return procPortraitCache[id];
-    const canvas = id === "swimmer" ? buildSwimmerPortrait() : buildPlayerPortrait();
-    procPortraitCache[id] = canvas;
+  const PROCEDURAL_PERSONA_STYLES = {
+    coach:        { bg0: "#1f5a87", bg1: "#112b42", shirt: "#e63946", trim: "#ffd447", skin: "#f0b98d", shade: "#d99b6c", hat: "cap",    hatCol: "#c92a2a", acc: "whistle" },
+    chef:         { bg0: "#6e311d", bg1: "#2e140c", shirt: "#f8f9fa", trim: "#ff6b4a", skin: "#f5cba7", shade: "#dfa87c", hat: "toque",  hatCol: "#ffffff", acc: "stache" },
+    hank:         { bg0: "#593b1a", bg1: "#26190c", shirt: "#3b5998", trim: "#ff9f43", skin: "#e6a87c", shade: "#cb8b5f", hat: "hard",   hatCol: "#ffd447", acc: "goggles" },
+    zeke:         { bg0: "#1f3e6e", bg1: "#121b38", shirt: "#22b8cf", trim: "#ffd447", skin: "#e5b08a", shade: "#c9926b", hat: "bcap",   hatCol: "#b388ff", acc: "shades" },
+    penny:        { bg0: "#521c5e", bg1: "#210c2b", shirt: "#ff6eb4", trim: "#4fd1e8", skin: "#f5d0b5", shade: "#dfa984", hat: "visor",  hatCol: "#4fd1e8", acc: "gum" },
+    goop:         { bg0: "#244f2c", bg1: "#102415", shirt: "#e9ecef", trim: "#b4ff6b", skin: "#cfe8b8", shade: "#a8c98a", hat: "hair",   hatCol: "#5a3e7a", acc: "labgog" },
+    ronnie:       { bg0: "#69211d", bg1: "#2b0d0d", shirt: "#212529", trim: "#ff6b4a", skin: "#f2c191", shade: "#d9a270", hat: "helm",   hatCol: "#ff5964", acc: "scarf" },
+    butterscotch: { bg0: "#5c3312", bg1: "#291408", shirt: "#9c36b5", trim: "#ffd447", skin: "#f7d3ba", shade: "#e0ad8c", hat: "crown",  hatCol: "#ffca3a", acc: "collar" },
+    wobble:       { bg0: "#2e205e", bg1: "#140e29", shirt: "#4c3f91", trim: "#ffca3a", skin: "#edd0b8", shade: "#d4ad91", hat: "wizard", hatCol: "#3b5bdb", acc: "beard" }
+  };
+
+  function buildProceduralPersonaPortrait(id, opts) {
+    const st = PROCEDURAL_PERSONA_STYLES[id] || PROCEDURAL_PERSONA_STYLES.coach;
+    const transparentBg = !!(opts && opts.transparentBg);
+    const c = createCanvas(256, 256);
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, 256, 256);
+    ctx.scale(2, 2);
+
+    if (!transparentBg) {
+      const bg = ctx.createRadialGradient(64, 56, 10, 64, 64, 78);
+      bg.addColorStop(0, st.bg0);
+      bg.addColorStop(1, st.bg1);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 128, 128);
+    }
+
+    // Shoulders
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.roundRect(18, 86, 92, 46, 22); ctx.fill();
+    ctx.fillStyle = st.shirt;
+    ctx.beginPath(); ctx.roundRect(22, 90, 84, 42, 18); ctx.fill();
+    ctx.fillStyle = st.trim;
+    ctx.fillRect(54, 90, 20, 38);
+    ctx.fillStyle = INK;
+    ctx.fillRect(52, 90, 2.5, 38);
+    ctx.fillRect(73.5, 90, 2.5, 38);
+
+    // Collar / scarf / whistle accents
+    if (st.acc === "scarf") {
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.roundRect(34, 83, 60, 16, 8); ctx.fill();
+      ctx.fillStyle = "#ffca3a";
+      ctx.beginPath(); ctx.roundRect(37, 86, 54, 10, 5); ctx.fill();
+    } else if (st.acc === "collar") {
+      ctx.fillStyle = "#fff8dc";
+      ctx.beginPath(); ctx.roundRect(32, 84, 64, 15, 7); ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+    } else if (st.acc === "whistle") {
+      ctx.fillStyle = "#ffd447";
+      ctx.fillRect(60, 92, 8, 14);
+      ctx.fillStyle = "#ced4da";
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(64, 110, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // Head base
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.roundRect(29, 36, 70, 58, 28); ctx.fill();
+    ctx.fillStyle = st.skin;
+    ctx.beginPath(); ctx.roundRect(33, 40, 62, 50, 24); ctx.fill();
+    ctx.fillStyle = st.shade;
+    ctx.beginPath(); ctx.roundRect(33, 72, 62, 18, 12); ctx.fill();
+
+    // Eyes
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.ellipse(49, 64, 5.2, 6, 0, 0, Math.PI * 2); ctx.ellipse(79, 64, 5.2, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(47.2, 61.8, 2, 0, Math.PI * 2); ctx.arc(77.2, 61.8, 2, 0, Math.PI * 2); ctx.fill();
+
+    // Mouth / beard / stache / gum
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(64, 71, 10.5, 0.16 * Math.PI, 0.84 * Math.PI); ctx.stroke();
+    if (st.acc === "stache") {
+      ctx.fillStyle = "#3b2620";
+      ctx.beginPath(); ctx.ellipse(55, 74, 11, 4.8, -0.15, 0, Math.PI * 2); ctx.ellipse(73, 74, 11, 4.8, 0.15, 0, Math.PI * 2); ctx.fill();
+    } else if (st.acc === "beard") {
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.moveTo(35, 73); ctx.quadraticCurveTo(64, 116, 93, 73); ctx.quadraticCurveTo(64, 83, 35, 73); ctx.fill();
+      ctx.fillStyle = "#f1f3f5";
+      ctx.beginPath(); ctx.moveTo(39, 75); ctx.quadraticCurveTo(64, 109, 89, 75); ctx.quadraticCurveTo(64, 83, 39, 75); ctx.fill();
+    } else if (st.acc === "gum") {
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(74, 76, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ff79c6"; ctx.beginPath(); ctx.arc(74, 76, 7.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffd6eb"; ctx.beginPath(); ctx.arc(71.5, 73.5, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Eyewear
+    if (st.acc === "shades") {
+      ctx.fillStyle = INK;
+      ctx.fillRect(34, 55, 60, 14);
+      ctx.fillStyle = "#ffd447";
+      ctx.fillRect(38, 58, 21, 8); ctx.fillRect(69, 58, 21, 8);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(41, 59, 5, 3); ctx.fillRect(72, 59, 5, 3);
+    } else if (st.acc === "labgog" || st.acc === "goggles") {
+      ctx.fillStyle = INK;
+      ctx.fillRect(28, 54, 72, 10);
+      ctx.beginPath(); ctx.arc(49, 60, 12, 0, Math.PI * 2); ctx.arc(79, 60, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = st.acc === "labgog" ? "#b4ff6b" : "#4fd1e8";
+      ctx.beginPath(); ctx.arc(49, 60, 8.5, 0, Math.PI * 2); ctx.arc(79, 60, 8.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(46.5, 57, 2.8, 0, Math.PI * 2); ctx.arc(76.5, 57, 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Headwear silhouettes
+    if (st.hat === "cap" || st.hat === "bcap") {
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(64, 44, 34, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = st.hatCol;
+      ctx.beginPath(); ctx.arc(64, 45, 30, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = INK;
+      ctx.fillRect(st.hat === "bcap" ? 18 : 30, 41, 82, 8);
+      ctx.fillStyle = st.hatCol;
+      ctx.fillRect(st.hat === "bcap" ? 21 : 33, 42.5, 76, 4.5);
+    } else if (st.hat === "toque") {
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(46, 26, 16, 0, Math.PI * 2); ctx.arc(64, 19, 18, 0, Math.PI * 2); ctx.arc(82, 26, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(31, 28, 66, 20);
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(46, 26, 12.5, 0, Math.PI * 2); ctx.arc(64, 19, 14.5, 0, Math.PI * 2); ctx.arc(82, 26, 12.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(34, 30, 60, 14);
+    } else if (st.hat === "hard") {
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(64, 45, 36, Math.PI, 0); ctx.fill();
+      ctx.fillRect(22, 41, 84, 8);
+      ctx.fillStyle = st.hatCol;
+      ctx.beginPath(); ctx.arc(64, 46, 32, Math.PI, 0); ctx.fill();
+      ctx.fillRect(25, 42.5, 78, 5);
+    } else if (st.hat === "visor") {
+      ctx.fillStyle = INK; ctx.fillRect(26, 36, 76, 14);
+      ctx.fillStyle = st.hatCol; ctx.fillRect(29, 39, 70, 8);
+    } else if (st.hat === "helm") {
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(64, 52, 39, Math.PI * 0.9, Math.PI * 0.1, false); ctx.fill();
+      ctx.fillStyle = st.hatCol;
+      ctx.beginPath(); ctx.arc(64, 52, 35, Math.PI * 0.92, Math.PI * 0.08, false); ctx.fill();
+      ctx.fillStyle = "#ffca3a"; ctx.fillRect(58, 16, 12, 28);
+    } else if (st.hat === "crown") {
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.moveTo(32, 46); ctx.lineTo(36, 16); ctx.lineTo(52, 30); ctx.lineTo(64, 11); ctx.lineTo(76, 30); ctx.lineTo(92, 16); ctx.lineTo(96, 46); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = st.hatCol;
+      ctx.beginPath(); ctx.moveTo(36, 43); ctx.lineTo(39, 22); ctx.lineTo(52, 34); ctx.lineTo(64, 17); ctx.lineTo(76, 34); ctx.lineTo(89, 22); ctx.lineTo(92, 43); ctx.closePath(); ctx.fill();
+    } else if (st.hat === "wizard") {
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.moveTo(20, 46); ctx.lineTo(108, 46); ctx.lineTo(74, 4); ctx.lineTo(38, 40); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = st.hatCol;
+      ctx.beginPath(); ctx.moveTo(26, 44); ctx.lineTo(102, 44); ctx.lineTo(72, 10); ctx.lineTo(42, 40); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#ffca3a";
+      ctx.beginPath(); ctx.arc(64, 28, 5, 0, Math.PI * 2); ctx.fill();
+    } else if (st.hat === "hair") {
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(46, 34, 16, 0, Math.PI * 2); ctx.arc(64, 28, 18, 0, Math.PI * 2); ctx.arc(82, 34, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = st.hatCol;
+      ctx.beginPath(); ctx.arc(46, 34, 12.5, 0, Math.PI * 2); ctx.arc(64, 28, 14.5, 0, Math.PI * 2); ctx.arc(82, 34, 12.5, 0, Math.PI * 2); ctx.fill();
+    }
+    return c;
+  }
+
+  function hasProceduralPortrait(id) {
+    return id === "player" || id === "swimmer" || Object.prototype.hasOwnProperty.call(PROCEDURAL_PERSONA_STYLES, id);
+  }
+
+  function getProceduralPortraitCanvas(id, opts) {
+    const transparentBg = !!(opts && opts.transparentBg);
+    const ck = id + (transparentBg ? "@t" : "");
+    if (procPortraitCache[ck]) return procPortraitCache[ck];
+    let canvas;
+    if (id === "swimmer") canvas = buildSwimmerPortrait(opts);
+    else if (id === "player") canvas = buildPlayerPortrait(opts);
+    else canvas = buildProceduralPersonaPortrait(id, opts);
+    procPortraitCache[ck] = canvas;
     return canvas;
   }
 
-  function getPortraitURL(id, mood) {
+  function hasHDCustomerPortraitKey(id, mood) {
+    if (typeof SpriteEngine === "undefined" || !SpriteEngine.hasHDCustomer) return false;
+    if (mood === "ko_cry" || mood === "defeat") {
+      return !!(SpriteEngine.hasHDCustomer(id + "_defeat") || SpriteEngine.hasHDCustomer(id));
+    }
+    return !!SpriteEngine.hasHDCustomer(id);
+  }
+
+  function getPortraitURL(id, mood, opts) {
     const uiAv = getUIHumanoidAvatarURL(id, mood);
     if (uiAv) return uiAv;
-    if (hasHDPortraitKey(id, mood) && typeof SpriteEngine !== "undefined" && SpriteEngine.getCustomerURL) {
+    if (hasHDCustomerPortraitKey(id, mood) && SpriteEngine.getCustomerURL) {
       return (mood === "ko_cry" || mood === "defeat")
         ? (SpriteEngine.getCustomerDefeatURL ? SpriteEngine.getCustomerDefeatURL(id) : SpriteEngine.getCustomerURL(id))
         : SpriteEngine.getCustomerURL(id);
     }
-    if (id === "player" || id === "swimmer") {
-      const ck = id + "_" + (mood || "smug");
+    if (hasProceduralPortrait(id)) {
+      const transparentBg = !!(opts && opts.transparentBg);
+      const ck = id + "_" + (mood || "smug") + (transparentBg ? "@t" : "");
       if (procPortraitURLCache[ck]) return procPortraitURLCache[ck];
-      const url = getProceduralPortraitCanvas(id).toDataURL("image/png");
+      const url = getProceduralPortraitCanvas(id, opts).toDataURL("image/png");
       procPortraitURLCache[ck] = url;
       return url;
     }
@@ -609,7 +1097,7 @@ const AvatarRenderer = (() => {
     return "";
   }
 
-  function getPortraitSource(id, mood) {
+  function getPortraitSource(id, mood, opts) {
     const uiAv = getUIHumanoidAvatarURL(id, mood);
     if (uiAv && isImageURL(uiAv)) {
       const ck = "ui_" + id + "@" + ((mood === "ko_cry" || mood === "defeat") ? "defeat" : "main");
@@ -620,8 +1108,12 @@ const AvatarRenderer = (() => {
         hdImgCache[ck] = img;
       }
       if (img && img.complete && img.naturalWidth > 0) return img;
+      if (hasProceduralPortrait(id)) {
+        return getProceduralPortraitCanvas(id, opts);
+      }
+      return null;
     }
-    if (typeof SpriteEngine !== "undefined" && hasHDPortraitKey(id, mood)) {
+    if (hasHDCustomerPortraitKey(id, mood)) {
       const url = (mood === "ko_cry" || mood === "defeat")
         ? (SpriteEngine.getCustomerDefeatURL ? SpriteEngine.getCustomerDefeatURL(id) : SpriteEngine.getCustomerURL(id))
         : SpriteEngine.getCustomerURL(id);
@@ -636,15 +1128,18 @@ const AvatarRenderer = (() => {
         if (img && img.complete && img.naturalWidth > 0) return img;
       }
     }
-    if (id === "player" || id === "swimmer") {
-      return getProceduralPortraitCanvas(id);
+    if (hasProceduralPortrait(id)) {
+      return getProceduralPortraitCanvas(id, opts);
     }
-    return (typeof SpriteEngine !== "undefined" && SpriteEngine.getCustomerCanvas) ? SpriteEngine.getCustomerCanvas(id, 4) : null;
+    return (typeof SpriteEngine !== "undefined" && SpriteEngine.getCustomerCanvas && typeof CUSTOMER_SPRITES !== "undefined" && CUSTOMER_SPRITES[id])
+      ? SpriteEngine.getCustomerCanvas(id, 4)
+      : null;
   }
 
   function drawBattleAvatar(ctx, id, x, y, size, opts) {
     if (!ctx) return;
     const o = opts || {};
+    const transparentBg = !!o.transparentBg;
     const t = o.tick || 0;
     const reduced = !!o.reducedMotion;
     const hpPct = typeof o.hpPct === "number" ? o.hpPct : 1;
@@ -673,17 +1168,19 @@ const AvatarRenderer = (() => {
     ctx.translate(cx + jx, cy + bobY);
     if (rot) ctx.rotate(rot);
 
-    // Thick comic card clip
-    ctx.beginPath();
-    ctx.roundRect(-s / 2, -s / 2, s, s, r);
-    ctx.fillStyle = mood === "ko_cry" ? "#1e1a36" : (mood === "win_gloat" ? "#4f3206" : "#1c1f2e");
-    ctx.fill();
+    if (!transparentBg) {
+      // Thick comic card clip
+      ctx.beginPath();
+      ctx.roundRect(-s / 2, -s / 2, s, s, r);
+      ctx.fillStyle = mood === "ko_cry" ? "#1e1a36" : (mood === "win_gloat" ? "#4f3206" : "#1c1f2e");
+      ctx.fill();
 
-    ctx.save();
-    ctx.clip();
+      ctx.save();
+      ctx.clip();
+    }
 
     // Sunburst wedges behind winner!
-    if (mood === "win_gloat") {
+    if (!transparentBg && mood === "win_gloat") {
       ctx.save();
       const spin = reduced ? 0 : t * 0.03;
       ctx.rotate(spin);
@@ -699,7 +1196,7 @@ const AvatarRenderer = (() => {
     }
 
     // Portrait bitmap (always smooth HD!)
-    const src = getPortraitSource(id, mood);
+    const src = getPortraitSource(id, mood, o);
     if (src) {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
@@ -707,7 +1204,7 @@ const AvatarRenderer = (() => {
     }
 
     // Hit flash overlay
-    if (o.hitFlash > 0) {
+    if (!transparentBg && o.hitFlash > 0) {
       ctx.fillStyle = reduced ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.68)";
       ctx.fillRect(-s / 2, -s / 2, s, s);
     }
@@ -774,10 +1271,15 @@ const AvatarRenderer = (() => {
     }
 
     if (mood === "ko_cry") {
-      const hasDefeatHd = typeof SpriteEngine !== "undefined" && SpriteEngine.hasHDCustomer && SpriteEngine.hasHDCustomer(id + "_defeat");
+      const hasDefeatHd = typeof SpriteEngine !== "undefined" && (
+        (SpriteEngine.hasHDCustomer && SpriteEngine.hasHDCustomer(id + "_defeat")) ||
+        (SpriteEngine.hasUIArt && SpriteEngine.hasUIArt("avatar_" + id + "_defeat"))
+      );
       // Desaturated gloom tint
-      ctx.fillStyle = hasDefeatHd ? "rgba(38, 46, 92, 0.14)" : "rgba(38, 46, 92, 0.36)";
-      ctx.fillRect(-s / 2, -s / 2, s, s);
+      if (!transparentBg) {
+        ctx.fillStyle = hasDefeatHd ? "rgba(38, 46, 92, 0.14)" : "rgba(38, 46, 92, 0.36)";
+        ctx.fillRect(-s / 2, -s / 2, s, s);
+      }
       // Skip opaque rectangular tear bars when bespoke HD _defeat artwork already draws crying eyes
       if (!hasDefeatHd) {
         const tearShift = reduced ? 0 : (t * 0.18) % 1;
@@ -820,16 +1322,18 @@ const AvatarRenderer = (() => {
       ctx.fillRect(px(anchor.eyeRx) - gw * 0.32, gy + gh * 0.18, s * 0.06, Math.max(2, gh * 0.25));
     }
 
-    ctx.restore(); // end clip
+    if (!transparentBg) {
+      ctx.restore(); // end clip
 
-    // Outer frame border
-    ctx.strokeStyle = mood === "battered" && !reduced && (Math.floor(t / 8) % 2 === 0)
-      ? "#ff5c6c"
-      : (mood === "win_gloat" ? "#ffd447" : (mood === "ko_cry" ? "#5ce1e6" : INK));
-    ctx.lineWidth = Math.max(2, s * 0.065);
-    ctx.beginPath();
-    ctx.roundRect(-s / 2, -s / 2, s, s, r);
-    ctx.stroke();
+      // Outer frame border
+      ctx.strokeStyle = mood === "battered" && !reduced && (Math.floor(t / 8) % 2 === 0)
+        ? "#ff5c6c"
+        : (mood === "win_gloat" ? "#ffd447" : (mood === "ko_cry" ? "#5ce1e6" : INK));
+      ctx.lineWidth = Math.max(2, s * 0.065);
+      ctx.beginPath();
+      ctx.roundRect(-s / 2, -s / 2, s, s, r);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -859,15 +1363,22 @@ const AvatarRenderer = (() => {
     });
   }
 
-  function renderReactionPortraitURL(id, mood) {
-    const c = createCanvas(256, 256);
+  function renderReactionPortraitURL(id, mood, opts) {
+    const o = opts || {};
+    const size = (typeof o.size === "number" && o.size > 0) ? Math.round(o.size) : 320;
+    const transparentBg = o.transparentBg !== false;
+    const pad = transparentBg ? Math.round(size * 0.03) : Math.round(size * (8 / 256));
+    const drawSize = size - pad * 2;
+    const c = createCanvas(size, size);
     const ctx = c.getContext("2d");
-    drawBattleAvatar(ctx, id, 8, 8, 240, {
+    ctx.clearRect(0, 0, size, size);
+    drawBattleAvatar(ctx, id, pad, pad, drawSize, {
       hpPct: mood === "ko_cry" ? 0 : 1,
       outcome: mood === "ko_cry" ? "ko_cry" : "win_gloat",
-      tick: 24,
-      isRightSide: true,
-      reducedMotion: false
+      tick: typeof o.tick === "number" ? o.tick : 24,
+      isRightSide: o.isRightSide !== undefined ? !!o.isRightSide : true,
+      reducedMotion: !!o.reducedMotion,
+      transparentBg: transparentBg
     });
     return c.toDataURL("image/png");
   }
@@ -931,6 +1442,7 @@ const AvatarRenderer = (() => {
     PORTRAIT_ANCHORS: PORTRAIT_ANCHORS,
     getPortraitURL: getPortraitURL,
     preloadPortrait: preloadPortrait,
+    buildPlayerPortrait: buildPlayerPortrait,
     drawBattleAvatar: drawBattleAvatar,
     renderReactionPortraitURL: renderReactionPortraitURL,
     setReactionPortrait: setReactionPortrait
