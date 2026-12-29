@@ -12,7 +12,11 @@ let playwright;
 try {
   playwright = require('playwright');
 } catch {
-  playwright = require('C:\\Users\\Josh\\.gemini\\antigravity\\brain\\8e538e50-a76c-4b9d-b7a6-064e3f081bd2\\scratch\\pw\\node_modules\\playwright');
+  try {
+    playwright = require(path.join(ROOT, 'playtest', 'node_modules', 'playwright'));
+  } catch {
+    playwright = require('C:\\Users\\Josh\\.gemini\\antigravity\\brain\\8e538e50-a76c-4b9d-b7a6-064e3f081bd2\\scratch\\pw\\node_modules\\playwright');
+  }
 }
 const { chromium } = playwright;
 
@@ -20,7 +24,9 @@ const GROUPS = [
   { name: 'items',     src: path.join(ROOT, 'assets', 'hd_items_cutout'),     dst: path.join(ROOT, 'assets', 'webp', 'items') },
   { name: 'weapons',   src: path.join(ROOT, 'assets', 'hd_weapons_cutout'),   dst: path.join(ROOT, 'assets', 'webp', 'weapons') },
   { name: 'customers', src: path.join(ROOT, 'assets', 'hd_customers_cutout'), dst: path.join(ROOT, 'assets', 'webp', 'customers') },
-  { name: 'ui',        src: path.join(ROOT, 'assets', 'hd_ui_cutout'),        dst: path.join(ROOT, 'assets', 'webp', 'ui') }
+  { name: 'ui',        src: path.join(ROOT, 'assets', 'hd_ui_cutout'),        dst: path.join(ROOT, 'assets', 'webp', 'ui') },
+  { name: 'cutins',    src: path.join(ROOT, 'assets', 'hd_cutins_cutout'),    dst: path.join(ROOT, 'assets', 'webp', 'cutins') },
+  { name: 'avatar',    src: path.join(ROOT, 'assets', 'hd_avatar_cutout'),    dst: path.join(ROOT, 'assets', 'webp', 'avatar') }
 ];
 
 const QUALITY = 0.88;

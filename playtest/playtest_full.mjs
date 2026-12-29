@@ -1,1001 +1,1028 @@
-import { chromium } from 'playwright';
+import { chromium } from './node_modules/playwright/index.mjs';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const GAME_FILE = 'C:\\Users\\Josh\\.gemini\\antigravity\\scratch\\silly-weapon-forge\\index.html';
-const GAME_URL = 'file:///' + GAME_FILE.replace(/\\/g, '/');
-const OUT_DIR = process.env.PW_OUT_DIR || 'C:\\Users\\Josh\\.gemini\\antigravity\\scratch\\silly-weapon-forge\\playtest\\playtest-run-latest';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, '..');
+const PORT = Number(process.env.PW_PORT || 4185);
+const BASE_URL = `http://127.0.0.1:${PORT}/`;
+const OUT_DIR = process.env.PW_OUT_DIR || path.join(__dirname, 'playtest-run-latest');
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-const errors = { consoleErrors: [], pageErrors: [], failedRequests: [] };
-const log = [];
-const snap = async (page, name) => {
-  const p = path.join(OUT_DIR, name + '.png');
-  await page.screenshot({ path: p, fullPage: false });
-  return p;
-};
-
-const getText = async (page, sel) => {
-  const el = page.locator(sel).first();
-  if ((await el.count()) === 0) return null;
-  return (await el.textContent())?.trim() ?? null;
-};
-
-const measureViewport = async (page, label) => {
-  return await page.evaluate((lbl) => {
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const hOverflow = document.documentElement.scrollWidth > vw + 1;
-    const hud = document.querySelector('.hud')?.getBoundingClientRect();
-    const benchEl = document.querySelector('.bench-dock');
-    const bench = benchEl?.getBoundingClientRect();
-    const itemsRect = document.querySelector('.forge-items-section')?.getBoundingClientRect();
-    const nav = document.querySelector('.nav')?.getBoundingClientRect();
-    const forgeVisible = !!(benchEl && bench && getComputedStyle(benchEl.closest('.screen') || benchEl).display !== 'none');
-    const benchSideBySide = !!(forgeVisible && itemsRect && bench.left >= itemsRect.right - 4);
-    const chromeHeight = (hud?.height || 0) + (forgeVisible && !benchSideBySide ? bench.height : 0) + (nav?.height || 0);
-    const benchFitsInViewport = forgeVisible ? (bench.top >= (hud?.bottom || 0) - 2 && bench.bottom <= (nav?.top || vh) + 2) : null;
-    const smallTargets = [];
-    document.querySelectorAll('button, [role="button"], .item-card, .slot, .tier-pill, .nav-btn, .mut-card').forEach(el => {
-      const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) return;
-      if (r.width < 44 || r.height < 44) {
-        const name = (el.id || el.className || el.tagName).toString().slice(0, 40);
-        const txt = (el.textContent || '').trim().slice(0, 24);
-        smallTargets.push({ name, txt, w: Math.round(r.width), h: Math.round(r.height) });
-      }
-    });
-    const tinyTexts = [];
-    const seen = new Set();
-    document.querySelectorAll('*').forEach(el => {
-      const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) return;
-      const directText = Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim().length > 0);
-      if (!directText) return;
-      const fs = parseFloat(getComputedStyle(el).fontSize);
-      if (fs < 11) {
-        const key = `${el.className}|${Math.round(fs * 10) / 10}`;
-        if (!seen.has(key)) {
-          seen.add(key);
-          tinyTexts.push({ cls: (el.className || el.tagName).toString().slice(0, 40), fs: Math.round(fs * 10) / 10, sample: el.textContent.trim().slice(0, 32) });
-        }
-      }
-    });
-    const clipped = [];
-    document.querySelectorAll('.hud *, .nav *, .bench-dock *, .rival-card *').forEach(el => {
-      if (el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0) {
-        const cs = getComputedStyle(el);
-        if (cs.overflowX === 'hidden' || cs.textOverflow === 'ellipsis') {
-          const t = (el.textContent || '').trim();
-          if (t) clipped.push({ cls: el.className.toString().slice(0, 30), text: t.slice(0, 40), cw: el.clientWidth, sw: el.scrollWidth });
-        }
-      }
-    });
-    return {
-      label: lbl, vw, vh,
-      scrollWidth: document.documentElement.scrollWidth,
-      hOverflow,
-      hudH: Math.round(hud?.height || 0),
-      benchH: Math.round(bench?.height || 0),
-      navH: Math.round(nav?.height || 0),
-      freePlayH: Math.round(vh - chromeHeight),
-      benchSideBySide,
-      benchFitsInViewport,
-      smallTargetsCount: smallTargets.length,
-      smallTargets: smallTargets.slice(0, 15),
-      tinyTextsCount: tinyTexts.length,
-      tinyTexts: tinyTexts.slice(0, 20),
-      clipped: clipped.slice(0, 10)
-    };
-  }, label);
-};
-
-async function run() {
-  const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2,
-    isMobile: true,
-    hasTouch: true
-  });
-  const page = await context.newPage();
-
-  page.on('console', msg => {
-    if (msg.type() === 'error') errors.consoleErrors.push(msg.text());
-  });
-  page.on('pageerror', err => errors.pageErrors.push(err.message));
-  page.on('requestfailed', req => errors.failedRequests.push({ url: req.url(), reason: req.failure()?.errorText }));
-
-  // 1. Fresh load timing
-  const t0 = Date.now();
-  await page.goto(GAME_URL, { waitUntil: 'load' });
-  const loadMs = Date.now() - t0;
-  await page.waitForTimeout(300);
-
-  const portraitMenuMetrics = await measureViewport(page, 'portrait-390x844-menu');
-  await snap(page, '00-main-menu');
-  await page.locator('#menuContinueBtn').tap();
-  await page.waitForTimeout(250);
-
-  const initialCoins = await getText(page, '#coinCount');
-  const initialRank = await getText(page, '#rankLabel');
-  const initialInv = await getText(page, '#invCount');
-  const initialItemCount = await page.locator('#itemGrid .item-card').count();
-  log.push({ step: 'load', loadMs, initialCoins, initialRank, initialInv, initialItemCount });
-
-  await snap(page, '01-load-portrait');
-  const portraitMetrics = await measureViewport(page, 'portrait-390x844-forge');
-
-  // Helper to tap an item by visible name
-  const tapItem = async (name) => {
-    await page.locator('#itemGrid .item-card', { hasText: name }).first().tap();
-    await page.waitForTimeout(100);
-  };
-
-  // Helper to run a full forge -> dummy -> sell cycle
-  const forgeAndObserve = async (itemA, itemB, opts = {}) => {
-    const coinsBefore = parseInt(await getText(page, '#coinCount'), 10);
-    await tapItem(itemA);
-    await tapItem(itemB);
-    if (opts.mutName) {
-      await page.locator('#slotMut').tap();
-      await page.waitForTimeout(180);
-      if (opts.captureMutModal) await snap(page, opts.captureMutModal);
-      await page.locator('#mutList .mut-card', { hasText: opts.mutName }).first().tap();
-      await page.waitForTimeout(180);
-    }
-    const hint = await getText(page, '#comboHint');
-    const forgeDisabled = await page.locator('#forgeBtn').isDisabled();
-    const forgeLabel = await getText(page, '#forgeBtn');
-    const costText = forgeLabel;
-    if (forgeDisabled) {
-      // unslot to clean up
-      if (await page.locator('#slot0.filled').count()) await page.locator('#slot0').tap();
-      if (await page.locator('#slot1.filled').count()) await page.locator('#slot1').tap();
-      if (opts.mutName) {
-        await page.locator('#slotMut').tap();
-        await page.locator('#mutList .mut-card', { hasText: 'No Mutation' }).tap();
-      }
-      return { itemA, itemB, mut: opts.mutName || null, blocked: true, forgeLabel, costText, coinsBefore };
-    }
-    if (opts.doubleTapForge) {
-      await page.locator('#forgeBtn').tap();
-      await page.waitForTimeout(40);
-      try { await page.locator('#forgeBtn').tap({ timeout: 300 }); } catch {}
-    } else {
-      await page.locator('#forgeBtn').tap();
-    }
-    if (opts.captureForgeAnim) {
-      await page.waitForTimeout(420);
-      await snap(page, opts.captureForgeAnim);
-    }
-    await page.waitForSelector('#weaponModal.open', { timeout: 5000 });
-    await page.waitForTimeout(opts.isStarExpect ? 860 : 520); // let star banner + auto-hit play!
-    if (opts.captureTest) await snap(page, opts.captureTest);
-    const wName = await getText(page, '#mWeaponName');
-    const wRarity = await getText(page, '#mRarityBadge');
-    const wType = await getText(page, '#mTypeClassBadge');
-    const wDmg = await getText(page, '#mPowerNum');
-    const wCombo = await getText(page, '#mWeaponCombo');
-
-    if (opts.whackExtra) {
-      await page.locator('#dummyCanvas').tap();
-      await page.waitForTimeout(550);
-    }
-    if (opts.captureZoom) {
-      await page.locator('#weaponPreviewWrap').tap();
-      await page.waitForTimeout(250);
-      await snap(page, opts.captureZoom);
-      await page.locator('#closeArtZoomBtn').tap();
-      await page.waitForTimeout(180);
-    }
-
-    if (opts.action === 'keep') {
-      await page.locator('#keepRackBtn').tap();
-      await page.waitForTimeout(250);
-      const coinsAfter = parseInt(await getText(page, '#coinCount'), 10);
-      return { itemA, itemB, mut: opts.mutName || null, wName, wRarity, wType, wDmg, wCombo, costText, hint, action: 'keep', coinsBefore, coinsAfter };
-    }
-
-    if (opts.action === 'battle') {
-      await page.locator('#goBattleBtn').tap();
-      await page.waitForTimeout(300);
-      return { itemA, itemB, mut: opts.mutName || null, wName, wRarity, wType, wDmg, wCombo, costText, hint, action: 'battle', coinsBefore };
-    }
-
-    // Sell flow
-    await page.locator('#goShopBtn').tap();
-    await page.waitForTimeout(220);
-    const cName = await getText(page, '#cName');
-    const cOffer1 = await getText(page, '#cOffer');
-    const cNote1 = await getText(page, '#cNote');
-    const cProfit1 = await getText(page, '#cProfitLine');
-    const craving1 = (await page.locator('#cravingBanner').isVisible()) ? await getText(page, '#cravingText') + ' | ' + await getText(page, '#cravingStatus') : null;
-    if (opts.captureSell) await snap(page, opts.captureSell);
-
-    if (opts.passBuyer) {
-      await page.locator('#nextBuyerBtn').tap();
-      await page.waitForTimeout(180);
-    }
-    const finalBuyer = await getText(page, '#cName');
-    const finalOfferTxt = await getText(page, '#cOffer');
-    const finalProfit = await getText(page, '#cProfitLine');
-
-    if (opts.doubleTapSell) {
-      await page.locator('#acceptOfferBtn').tap();
-      await page.waitForTimeout(40);
-      try { await page.locator('#acceptOfferBtn').tap({ timeout: 250 }); } catch {}
-    } else {
-      await page.locator('#acceptOfferBtn').tap();
-    }
-    await page.waitForTimeout(400);
-    const coinsAfter = parseInt(await getText(page, '#coinCount'), 10);
-    const rackBadge = await getText(page, '#navRackBadge');
-    return {
-      itemA, itemB, mut: opts.mutName || null, hint, costText, wName, wRarity, wType, wDmg, wCombo,
-      cName, cOffer1, cNote1, cProfit1, craving1,
-      finalBuyer, finalOfferTxt, finalProfit,
-      coinsBefore, coinsAfter, delta: coinsAfter - coinsBefore, rackBadge
-    };
-  };
-
-  // Cycle 1: First ever forge (Star Recipe: Ink-Slugger Bat) + art zoom + double-tap sell test
-  const cycles = [];
-  cycles.push(await forgeAndObserve('Baseball Bat', 'Clicky Pen', {
-    captureForgeAnim: '01b-forge-anvil',
-    isStarExpect: true,
-    captureTest: '02-first-weapon-dummy',
-    captureZoom: '03-art-zoom',
-    captureSell: '04-customer-sell',
-    whackExtra: true,
-    doubleTapSell: true
-  }));
-
-  // Cycle 2: Star Recipe Pillow-Chucks (0 DMG cozy test!)
-  cycles.push(await forgeAndObserve('Couch Cushion', 'Nunchucks', { captureTest: '05-pillow-chucks-0dmg' }));
-
-  // Cycle 3: Generic combo (non-star) + pass buyer
-  cycles.push(await forgeAndObserve('Baseball Bat', 'Couch Cushion', { passBuyer: true }));
-
-  // Cycle 4: Star Recipe (DIY Meteor Mace) + double-tap forge test
-  cycles.push(await forgeAndObserve('Duct Tape', 'Pocket Rocks', { doubleTapForge: true }));
-
-  // Cycle 5: Star Recipe (Potassium Grand-Slam)
-  cycles.push(await forgeAndObserve('Slippery Banana', 'Baseball Bat'));
-
-  // Cycle 6: Star Recipe (Silver-Armored Slugger)
-  cycles.push(await forgeAndObserve('Baseball Bat', 'Duct Tape'));
-
-  // Cycle 7: Star Recipe (Suspiciously Heavy Pillow)
-  cycles.push(await forgeAndObserve('Couch Cushion', 'Pocket Rocks'));
-
-  // Cycle 8: Star Recipe (Pebble Popper Slingshot)
-  cycles.push(await forgeAndObserve('Hair Bobble', 'Pocket Rocks'));
-
-  // Cycle 9: Repeat bat+pen to observe market saturation!
-  cycles.push(await forgeAndObserve('Baseball Bat', 'Clicky Pen', { captureSell: '06-repeat-saturation' }));
-
-  // Cycle 10: Try Fizzy Soda mutation trap on bat+pen (capture mutation modal too)
-  cycles.push(await forgeAndObserve('Baseball Bat', 'Clicky Pen', { mutName: 'Fizzy Soda', captureMutModal: '07-mutation-modal' }));
-
-  // Cycle 11: Forge & KEEP a weapon for Rack + free reroll exploit test!
-  cycles.push(await forgeAndObserve('Duct Tape', 'Pocket Rocks', { action: 'keep' }));
-  // Forge 1 more with Fizzy Soda mutation (2x permanent burn!) to keep for Battle
-  cycles.push(await forgeAndObserve('Baseball Bat', 'Clicky Pen', { mutName: 'Fizzy Soda', action: 'keep' }));
-
-  // Test the free buyer/craving reroll exploit via real UI taps in BATTLE -> ARSENAL sub-tab!
-  await page.locator('.nav-btn[data-tab="battle"]').tap();
-  await page.waitForTimeout(200);
-  await page.locator('#battleSubTabs [data-battle-tab="arsenal"]').tap();
-  await page.waitForTimeout(250);
-  await snap(page, '08-rack-screen');
-  const rackMetrics = await measureViewport(page, 'portrait-battle-arsenal');
-
-  const rerollTest = [];
-  for (let i = 0; i < 3; i++) {
-    await page.locator('#arsenalSpotlight [data-act="sell"]').first().tap();
-    await page.waitForTimeout(200);
-    const buyer = await getText(page, '#cName');
-    const offer = await getText(page, '#cOffer');
-    const crav = (await page.locator('#cravingBanner').isVisible()) ? await getText(page, '#cravingText') : 'NONE';
-    rerollTest.push({ attempt: i + 1, buyer, offer, crav });
-    await page.locator('#backToTestBtn').tap();
-    await page.waitForTimeout(120);
-    await page.locator('#keepRackBtn').tap();
-    await page.waitForTimeout(180);
-  }
-
-  // Test SHOP & Tier 2 Gate Boss redirect!
-  await page.locator('.nav-btn[data-tab="shop"]').tap();
-  await page.waitForTimeout(250);
-  const shopCoinsBefore = parseInt(await getText(page, '#coinCount'), 10);
-  await snap(page, '09-shop-t1');
-  await page.locator('#shopTierTabs .tier-pill', { hasText: 'T2' }).tap();
-  await page.waitForTimeout(220);
-  await snap(page, '10-shop-t2-gate');
-  const gateBtnVisible = (await page.locator('#challengeGateBossBtn').count()) === 1;
-  const gateBtnLabel = gateBtnVisible ? await getText(page, '#challengeGateBossBtn') : null;
-  const shopCoinsAfter = parseInt(await getText(page, '#coinCount'), 10);
-  if (gateBtnVisible) {
-    await page.locator('#challengeGateBossBtn').tap();
-    await page.waitForTimeout(280);
-  } else {
-    await page.locator('.nav-btn[data-tab="battle"]').tap();
-    await page.waitForTimeout(300);
-  }
-
-  // Test BATTLE ARENA screen + V6 checks (Arena sub-tab default, Gate Boss at bottom, Pre-Battle Wager modal, weapon inspect!)
-  await page.locator('#battleSubTabs [data-battle-tab="arena"]').tap();
-  await page.waitForTimeout(180);
-  await snap(page, '12-battle-arena');
-  const battleMetrics = await measureViewport(page, 'portrait-battle');
-  const arenaAudit = await page.evaluate(() => {
-    const boardTxt = document.getElementById('rivalBoard')?.textContent || '';
-    const hasWinPct = /\d+%\s*win/i.test(boardTxt);
-    const gateRival = activeRivals.find(r => r.isGateBoss);
-    const rookieRival = activeRivals.find(r => r.ladderStage === 0);
-    const gateBossIsLast = activeRivals.length > 0 && !!activeRivals[activeRivals.length - 1].isGateBoss;
-    const regularRivals = activeRivals.filter(r => !r.isGateBoss && !r.isRoamingBoss && r.tierId !== 'boss');
-    const regularNonStarCount = regularRivals.filter(r => !r.weapon.isStar).length;
-    const rookieLowWager = rookieRival ? BattleSystem.computeWagerSpec(null, rookieRival, 500, 'low').wagerAmount : -1;
-    const rookieMaxWager = rookieRival ? BattleSystem.computeWagerSpec(null, rookieRival, 500, 'max').wagerAmount : -1;
-    const contenderLowWager = activeRivals[1] ? BattleSystem.computeWagerSpec(null, activeRivals[1], 500, 'low').wagerAmount : -1;
-    const gateBossLowWager = gateRival ? BattleSystem.computeWagerSpec(null, gateRival, 500, 'low').wagerAmount : -1;
-    return {
-      hasWinPct,
-      hasLadderBar: !!document.getElementById('battleLadderProgress'),
-      ladderCount: activeRivals.length,
-      rookieLowWager,
-      rookieMaxWager,
-      contenderLowWager,
-      gateBossLowWager,
-      rookieUnlocked: rookieRival ? getRivalLockStatus(rookieRival).unlocked : false,
-      gateBossLockedInitially: gateRival ? !getRivalLockStatus(gateRival).unlocked : null,
-      hasGateBoss: !!gateRival,
-      gateBossIsLast,
-      gateBossNoShatter: gateRival ? !!gateRival.noShatter : null,
-      regularCount: regularRivals.length,
-      regularNonStarCount,
-      hasPreBattleModal: !!document.getElementById('preBattleModal'),
-      noFieldNotesModal: !document.getElementById('fieldNotesModal')
-    };
-  });
-  // Test Pre-Battle Wager modal toggle
-  await page.locator('.rival-card .rival-fight-btn:not(:disabled)').first().tap();
-  await page.waitForSelector('#preBattleModal.open', { timeout: 3000 });
-  await page.waitForTimeout(150);
-  arenaAudit.wagerSafeLabel = await getText(page, '#pbWagerBar [data-wager="low"]');
-  await page.locator('#pbWagerBar [data-wager="mid"]').tap();
-  await page.waitForTimeout(120);
-  const wagerMidActive = await page.locator('#pbWagerBar [data-wager="mid"].active').count() === 1;
-  await page.locator('#pbWagerBar [data-wager="low"]').tap();
-  await page.waitForTimeout(120);
-  await page.locator('#closePreBattleBtn').tap();
-  await page.waitForTimeout(150);
-  // Test rival weapon inspect modal
-  await page.locator('.rival-weapon-img').first().tap();
-  await page.waitForTimeout(180);
-  const rivalInspectOpen = await page.locator('#weaponInspectModal.open').count() === 1;
-  const rivalInspectMatchup = await getText(page, '#wiMatchup');
-  await snap(page, '12b-weapon-inspect');
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(150);
-
-  // Select our Fizzy-mutated fighter via Fighter Picker modal
-  await page.locator('#eqSwitchBtn').tap();
-  await page.waitForSelector('#fighterPickerModal.open', { timeout: 3000 });
-  await page.waitForTimeout(150);
-  const fizzyRow = page.locator('#fighterPickerList .fp-row', { hasText: 'Fizzy' }).first();
-  if ((await fizzyRow.count()) > 0) {
-    await fizzyRow.tap();
-    await page.waitForTimeout(150);
-  } else {
-    await page.locator('#closeFighterPickerBtn').tap();
-    await page.waitForTimeout(120);
-  }
-  const mutChargesPre = await page.evaluate(() => {
-    const e = state.rack.find(x => x.mutationId === 'fizzy');
-    return e ? e.mutationCharges : null;
-  });
-
-  // Advance ladder to Gate Boss slot so this full playtest verifies both ladder unlock metadata & Tier 2 Gate Boss win!
-  await page.evaluate(() => {
-    state.tierLadderProgress = state.tierLadderProgress || {};
-    state.tierLadderProgress['1'] = 3;
-    saveState();
-    renderBattleScreen();
-  });
-  await page.waitForTimeout(150);
-
-  // Fight Tier 2 Gate Boss (or first available rival) using live ATB + Mutation Burn + QTE!
-  const gateFightBtn = page.locator('.rival-card.rival-gate-boss .rival-fight-btn:not(:disabled)').first();
-  const fightBtn = (await gateFightBtn.count()) > 0 ? gateFightBtn : page.locator('.rival-card .rival-fight-btn:not(:disabled)').first();
-  let battleResult = null;
-  let firedMutation = false;
-  let sawQteDeck = false;
-  let liveSnapped = false;
-  let qteSnapped = false;
-  let parryTested = false;
-  let counterTested = false;
-  let braceTested = false;
-  let midBattleInspectPaused = false;
-  if ((await fightBtn.count()) > 0) {
-    const coinsPreFight = parseInt(await getText(page, '#coinCount'), 10);
-    await fightBtn.tap();
-    await page.waitForSelector('#preBattleModal.open', { timeout: 3000 });
-    await page.waitForTimeout(150);
-    await page.locator('#pbFightBtn').tap();
-    await page.waitForSelector('#battleModal.open', { timeout: 4000 });
-    await page.waitForTimeout(300);
-
-    // Mid-battle weapon inspect pauses battle
-    await page.locator('#bRivalWeaponBtn').tap();
-    await page.waitForTimeout(160);
-    midBattleInspectPaused = await page.evaluate(() => !!(BattleSystem.debugGetMinigameState() && BattleSystem.debugGetMinigameState().paused));
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(150);
-
-    for (let step = 0; step < 320; step++) {
-      const done = await page.locator('#battleResultBox').isVisible();
-      if (done) break;
-
-      const mgState = await page.evaluate(() => BattleSystem.debugGetMinigameState());
-      if (mgState && mgState.phase === 'PARRY_SWIPE' && mgState.target && mgState.nodes) {
-        if (!parryTested) { parryTested = true; await snap(page, '13c-parry-minigame'); }
-        const box = await page.locator('#minigameCanvas').boundingBox();
-        if (box) {
-          const sx = box.width / mgState.logicalW;
-          const sy = box.height / mgState.logicalH;
-          const pts = mgState.target.map(id => {
-            const n = mgState.nodes[id];
-            return { x: box.x + n.x * sx, y: box.y + n.y * sy };
-          });
-          await page.mouse.move(pts[0].x, pts[0].y);
-          await page.mouse.down();
-          for (let i = 1; i < pts.length; i++) {
-            await page.mouse.move(pts[i].x, pts[i].y, { steps: 4 });
-            await page.waitForTimeout(45);
-          }
-          await page.mouse.up();
-        }
-        await page.waitForTimeout(220);
-        continue;
-      }
-      if (mgState && (mgState.phase === 'PARRY_WATCH' || mgState.phase === 'COUNTER_WATCH')) {
-        await page.waitForTimeout(35);
-        continue;
-      }
-      if (mgState && mgState.phase === 'COUNTER_TAP' && mgState.pads) {
-        if (!counterTested) { counterTested = true; await snap(page, '13d-counter-minigame'); }
-        const elapsedReplay = mgState.phaseTime - (mgState.leadInDur || 0);
-        const targetRel = (mgState.cueTimes && mgState.cueTimes.length > mgState.tapIndex)
-          ? (mgState.cueTimes[mgState.tapIndex] - mgState.cueTimes[0])
-          : 0;
-        if (elapsedReplay < targetRel - 0.04) {
-          await page.waitForTimeout(35);
-          continue;
-        }
-        const box = await page.locator('#minigameCanvas').boundingBox();
-        if (box && mgState.tapIndex < mgState.pads.length) {
-          const p = mgState.pads[mgState.tapIndex];
-          const sx = box.width / mgState.logicalW;
-          const sy = box.height / mgState.logicalH;
-          await page.mouse.click(box.x + p.x * sx, box.y + p.y * sy);
-        }
-        await page.waitForTimeout(35);
-        continue;
-      }
-      if (mgState && mgState.phase === 'BRACE_DIAL') {
-        if (!braceTested) { braceTested = true; await snap(page, '13e-brace-minigame'); }
-        if (mgState.ending || mgState.phaseGuardSec > 0) {
-          await page.waitForTimeout(35);
-          continue;
-        }
-        await page.keyboard.press('Space');
-        await page.waitForTimeout(180);
-        continue;
-      }
-
-      const qteVis = await page.locator('#qteDeck').isVisible();
-      if (qteVis) {
-        sawQteDeck = true;
-        const bDis = await page.locator('#qteBraceBtn').isDisabled();
-        if (!bDis) {
-          if (!qteSnapped) { qteSnapped = true; await snap(page, '13b-live-qte'); }
-          if (!parryTested && !(await page.locator('#qteParryBtn').isDisabled())) {
-            await page.locator('#qteParryBtn').tap();
-          } else if (!counterTested && !(await page.locator('#qteCounterBtn').isDisabled())) {
-            await page.locator('#qteCounterBtn').tap();
-          } else {
-            await page.locator('#qteBraceBtn').tap();
-          }
-          await page.waitForTimeout(220);
-          continue;
-        }
-      }
-
-      const mutBtn = page.locator('#mutBlastBtn');
-      if (!firedMutation && (await mutBtn.isVisible()) && !(await mutBtn.isDisabled())) {
-        if (!liveSnapped) { liveSnapped = true; await snap(page, '13-live-battle'); }
-        await mutBtn.tap();
-        firedMutation = true;
-        await page.waitForTimeout(260);
-        continue;
-      }
-
-      const sVis = await page.locator('#strikeBtn').isVisible();
-      const sDis = sVis ? await page.locator('#strikeBtn').isDisabled() : true;
-      if (sVis && !sDis) {
-        if (!liveSnapped) { liveSnapped = true; await snap(page, '13-live-battle'); }
-        await page.locator('#strikeBtn').tap();
-        await page.waitForTimeout(260);
-        continue;
-      }
-      await page.waitForTimeout(160);
-    }
-
-    await page.waitForTimeout(900);
-    const resTitle = await getText(page, '#bResultTitle');
-    const resSub = await getText(page, '#bResultSub');
-    const resRew = await getText(page, '#bResultReward');
-    await snap(page, '14-battle-result');
-    await page.locator('#bDoneBtn').tap();
-    await page.waitForTimeout(250);
-    // Step through 1-at-a-time stepped unlock reveal modal if queued
-    const steppedUnlocks = [];
-    for (let u = 0; u < 6; u++) {
-      if (!(await page.locator('#unlockStepBox').isVisible())) break;
-      const badge = await getText(page, '#unlockStepBadge');
-      const title = await getText(page, '#unlockStepTitle');
-      steppedUnlocks.push({ badge, title });
-      const backBtn = page.locator('#unlockSecondaryBtn');
-      if (await backBtn.isVisible()) {
-        await backBtn.tap();
-      } else {
-        await page.locator('#unlockNextBtn').tap();
-      }
-      await page.waitForTimeout(200);
-    }
-    const coinsPostFight = parseInt(await getText(page, '#coinCount'), 10);
-    battleResult = { resTitle, resSub, resRew, steppedUnlocks, firedMutation, sawQteDeck, parryTested, counterTested, braceTested, midBattleInspectPaused, coinsPreFight, coinsPostFight };
-  }
-  const mutChargesPost = await page.evaluate(() => {
-    const e = state.rack.find(x => x.mutationId === 'fizzy');
-    return e ? e.mutationCharges : null;
-  });
-  const unlockStatePost = await page.evaluate(() => ({
-    unlockedTiers: state.unlockedTiers,
-    unlockedMutations: state.unlockedMutations
-  }));
-  const t2Unlocked = unlockStatePost.unlockedTiers.includes(2);
-
-  // Milestone 5C deep crafting & swappable dummy checks!
-  await page.locator('.nav-btn[data-tab="forge"]').tap();
-  await page.waitForTimeout(200);
-  const c5Catalog = await page.evaluate(() => ({
-    itemsCount: ITEMS.length,
-    antiCount: Object.keys(ANTI_RECIPES).length,
-    eggCount: Object.keys(EASTER_EGG_RECIPES).length,
-    dummyCount: DummyArena.TARGET_DUMMIES.length
-  }));
-  // Grant test items & coins in-memory via game state so we can exercise T1/T2/T3 combos cleanly
-  await page.evaluate(() => {
-    ['glue', 'pan', 'guitaramp', 'battery', 'hammer'].forEach(id => {
-      if (!state.unlocked.includes(id)) state.unlocked.push(id);
-    });
-    state.coins = Math.max(state.coins, 500);
-    saveState(); renderHUD(); renderItemGrid(); renderSupplyShop();
-  });
-
-  // 1) Anti-Synergy: glue + pan -> Non-Stick Glue + Science Fail Grant
-  const preBlunderCoins = parseInt(await getText(page, '#coinCount'), 10);
-  await page.evaluate(() => {
-    const w = craftWeapon('glue', 'pan', null);
-    openWeaponModal(w, { isNew: true, startOnSell: false });
-  });
-  await page.waitForSelector('#weaponModal.open', { timeout: 3000 });
-  await page.waitForTimeout(300);
-  const blunderBadge = await getText(page, '#mSpecialBadge');
-  const postBlunderCoins = parseInt(await getText(page, '#coinCount'), 10);
-  const blunderState = await page.evaluate(() => ({
-    isAnti: currentWeapon && currentWeapon.isAntiSynergy,
-    blunders: state.discoveredBlunders
-  }));
-  await page.locator('#keepRackBtn').tap();
-  await page.waitForTimeout(180);
-
-  // 2) Booster: guitaramp + bat -> Amped Baseball Bat (WOOD type preserved!)
-  const boostCheck = await page.evaluate(() => {
-    const w = craftWeapon('guitaramp', 'bat', null);
-    return { name: w.name, isBoosted: w.isBoosted, battleType: w.battleType, boostTier: w.boostTier };
-  });
-
-  // 3) Easter Egg: battery + hammer -> Auto Hammer
-  await page.evaluate(() => {
-    const w = craftWeapon('battery', 'hammer', null);
-    openWeaponModal(w, { isNew: true, startOnSell: false });
-  });
-  await page.waitForSelector('#weaponModal.open', { timeout: 3000 });
-  await page.waitForTimeout(300);
-  const eggCheck = await page.evaluate(() => ({
-    name: currentWeapon && currentWeapon.name,
-    isEgg: currentWeapon && currentWeapon.isEasterEgg,
-    eggs: state.discoveredEasterEggs
-  }));
-  await page.locator('#keepRackBtn').tap();
-  await page.waitForTimeout(180);
-
-  // 4) Fill Rack to capacity (5/5), test Fuse Mode bypasses Rack-full lock & fuses 5 -> 4!
-  await page.evaluate(() => {
-    while (state.rack.length < state.rackCapacity) {
-      const w = craftWeapon('bat', 'pen', null);
-      state.rack.push({ uid: 'w_fill_' + state.rack.length + '_' + Date.now(), items: w.items.slice(), mutationId: null, wins: 0, insured: false, bestUpsetOdds: 100 });
-    }
-    saveState(); renderHUD(); renderSlots(); renderRack();
-  });
-  const rackCountBeforeFuse = await page.evaluate(() => state.rack.length);
-  await page.locator('#modeFuseBtn').tap();
-  await page.waitForTimeout(220);
-  await snap(page, '15-forge-fuse-mode');
-  await page.locator('#itemGrid .fuse-weapon-card').nth(0).tap();
-  await page.waitForTimeout(120);
-  await page.locator('#itemGrid .fuse-weapon-card').nth(1).tap();
-  await page.waitForTimeout(150);
-  const fuseBtnDisabled = await page.locator('#forgeBtn').isDisabled();
-  let hybridCheck = null;
-  if (!fuseBtnDisabled) {
-    await page.locator('#forgeBtn').tap();
-    await page.waitForSelector('#weaponModal.open', { timeout: 4000 });
-    await page.waitForTimeout(650);
-    await snap(page, '16-hybrid-modal');
-    hybridCheck = await page.evaluate(() => ({
-      rackAfter: state.rack.length,
-      name: currentWeapon && currentWeapon.name,
-      fusionDepth: currentWeapon && currentWeapon.fusionDepth,
-      secondaryType: currentWeapon && currentWeapon.secondaryType,
-      badge: document.getElementById('mSpecialBadge')?.textContent,
-      snapOk: (FusionRenderer.getWeaponSnapshotURL(currentWeapon) || '').startsWith('data:image/png')
-    }));
-    await page.locator('#keepRackBtn').tap();
-    await page.waitForTimeout(180);
-  }
-  await page.locator('#modeItemsBtn').tap();
-  await page.waitForTimeout(150);
-
-  // 5) Shop GEAR & DUMMIES tab: buy Parry/Counter kit + Tin Can Knight (METAL)
-  await page.locator('.nav-btn[data-tab="shop"]').tap();
-  await page.waitForTimeout(220);
-  await page.locator('#shopModeTabs [data-shop-tab="gear"]').tap();
-  await page.waitForTimeout(200);
-  const hasParryBuy = (await page.locator('#buyParryChargeBtn').count()) === 1;
-  const hasCounterBuy = (await page.locator('#buyCounterChargeBtn').count()) === 1;
-  if (hasParryBuy && !(await page.locator('#buyParryChargeBtn').isDisabled())) {
-    await page.locator('#buyParryChargeBtn').tap();
-    await page.waitForTimeout(120);
-  }
-  await page.locator('[data-dummy-buy="tincan"]').tap();
-  await page.waitForTimeout(200);
-  await snap(page, '17-shop-dummies');
-  await page.locator('#shopModeTabs [data-shop-tab="supplies"]').tap();
-  await page.waitForTimeout(120);
-  const dummyCheck = await page.evaluate(() => {
-    const w = craftWeapon('battery', 'hammer', null);
-    openWeaponModal(w, { isNew: false, startOnSell: false });
-    return { equipped: state.equippedDummy, unlocked: state.unlockedDummies };
-  });
-  await page.waitForSelector('#weaponModal.open', { timeout: 3000 });
-  await page.waitForTimeout(650);
-  const electricVsMetalLogged = await page.evaluate(() => !!(state.discoveredMatchups && state.discoveredMatchups['ELECTRIC>METAL']));
-  await page.locator('#swapDummyBtn').tap();
-  await page.waitForTimeout(250);
-  const swappedDummyId = await page.evaluate(() => state.equippedDummy);
-  await page.locator('#keepRackBtn').tap();
-  await page.waitForTimeout(180);
-
-  // Test DEX screen (Stars, Eggs, Blunders)
-  await page.locator('.nav-btn[data-tab="dex"]').tap();
-  await page.waitForTimeout(250);
-  const dexSub = await getText(page, '#dexCategoryTabs .dex-cat-tab.active');
-  await page.locator('#dexCategoryTabs [data-dex-cat="eggs"]').tap();
-  await page.waitForTimeout(200);
-  const dexEggsSub = await getText(page, '#dexCategoryTabs .dex-cat-tab.active');
-  await snap(page, '18-dex-eggs-blunders');
-  await page.locator('#dexCategoryTabs [data-dex-cat="blunders"]').tap();
-  await page.waitForTimeout(200);
-  const dexBlundersSub = await getText(page, '#dexCategoryTabs .dex-cat-tab.active');
-  const milestone5C = {
-    c5Catalog,
-    blunderCheck: { badge: blunderBadge, ...blunderState, grantReceived: postBlunderCoins >= preBlunderCoins + 25, preBlunderCoins, postBlunderCoins },
-    boostCheck,
-    eggCheck,
-    fusionCheck: { rackCountBeforeFuse, fuseBtnDisabled, hybridCheck },
-    dummyCheck: { ...dummyCheck, electricVsMetalLogged, swappedDummyId },
-    dexEggsSub,
-    dexBlundersSub
-  };
-  await page.locator('#dexCategoryTabs [data-dex-cat="stars"]').tap();
-  await page.waitForTimeout(120);
-
-  // Test INFO / Settings screen & Reset Confirmation Modal (Escape dismiss)
-  await page.locator('#infoBtn').tap();
-  await page.waitForTimeout(200);
-  await snap(page, '16-info-screen');
-  const settingsCheck = {
-    hasBack: (await page.locator('#infoBackBtn').count()) === 1,
-    hasSfx: (await page.locator('#settingSfxBtn').count()) === 1,
-    hasHaptics: (await page.locator('#settingHapticsBtn').count()) === 1,
-    hasMotion: (await page.locator('#settingMotionBtn').count()) === 1
-  };
-  await page.locator('#resetBtn').tap();
-  await page.waitForTimeout(200);
-  const resetModalOpened = await page.locator('#resetModal.open').count() === 1;
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(180);
-  const resetModalClosedByEsc = await page.locator('#resetModal.open').count() === 0;
-  await page.locator('#infoBackBtn').tap();
-  await page.waitForTimeout(200);
-  await page.locator('.nav-btn[data-tab="forge"]').tap();
-  await page.waitForTimeout(200);
-
-  // Milestone 5D: Personas, Booster Glow, Swimmer Battle Spectacle & Reaction Portrait!
-  await page.locator('.nav-btn[data-tab="forge"]').tap();
-  await page.waitForTimeout(180);
-  const personaCheck = await page.evaluate(() => ({
-    count: RivalPersonas.ALL_IDS.length,
-    swimmerHasSpeedo: RivalPersonas.getPersona('swimmer').signatureCombos.some(p => p[0] === 'banana' && p[1] === 'hammock'),
-    swimmerUrlOk: /^data:image\/(png|webp)/.test(AvatarRenderer.getPortraitURL('swimmer') || ''),
-    playerUrlOk: /^data:image\/(png|webp)/.test(AvatarRenderer.getPortraitURL('player') || '')
-  }));
-  // Check Booster Bench glow organic signifier
-  await page.evaluate(() => {
-    slots = ['guitaramp', null];
-    selectedMutationId = null;
-    setForgeMode('items');
-  });
-  await page.waitForTimeout(140);
-  const boosterGlowCheck = await page.evaluate(() => ({
-    hasGlow: !!document.querySelector('.bench.booster-glow'),
-    hint: document.getElementById('comboHint')?.textContent || ''
-  }));
-  await page.evaluate(() => { slots = [null, null]; renderSlots(); });
-
-  // Spawn Splashy Stan (Swimmer wielding The Swimmer's Speedo!) with strongest Rack fighter (Auto Hammer ELECTRIC > WATER!)
-  await page.evaluate(() => {
-    const rackList = state.rack.map(hydrateRackWeapon).filter(Boolean);
-    const f = rackList.find(w => w.battleType === 'ELECTRIC') || rackList.sort((a, b) => BattleSystem.getWeaponCombatPower(b) - BattleSystem.getWeaponCombatPower(a))[0] || craftWeapon('battery', 'hammer', null);
-    if (!f.uid) {
-      f.uid = 'w_5d_' + Date.now();
-      state.rack.push({ uid: f.uid, items: f.items.slice(), mutationId: null, wins: 0, insured: false, bestUpsetOdds: 100 });
-    }
-    const stan = BattleSystem.createThemedRival('swimmer', 2);
-    activeRivals.push(stan);
-    beginBattle(f, stan, null);
-  });
-  await page.waitForSelector('#battleModal.open', { timeout: 4000 });
-  await page.waitForTimeout(380);
-  await snap(page, '19-battle-spectacle-5d');
-  let battle5DResult = null;
-  for (let step = 0; step < 320; step++) {
-    if (await page.locator('#battleResultBox').isVisible()) break;
-    const mgState = await page.evaluate(() => BattleSystem.debugGetMinigameState());
-    if (mgState && (mgState.phase === 'PARRY_WATCH' || mgState.phase === 'COUNTER_WATCH')) {
-      await page.waitForTimeout(35);
-      continue;
-    }
-    if (mgState && mgState.phase === 'COUNTER_TAP' && mgState.pads) {
-      if (!counterTested) { counterTested = true; await snap(page, '13d-counter-minigame'); }
-      const elapsedReplay = mgState.phaseTime - (mgState.leadInDur || 0);
-      const targetRel = (mgState.cueTimes && mgState.cueTimes.length > mgState.tapIndex)
-        ? (mgState.cueTimes[mgState.tapIndex] - mgState.cueTimes[0])
-        : 0;
-      if (elapsedReplay < targetRel - 0.04) {
-        await page.waitForTimeout(35);
-        continue;
-      }
-      const box = await page.locator('#minigameCanvas').boundingBox();
-      if (box && mgState.tapIndex < mgState.pads.length) {
-        const p = mgState.pads[mgState.tapIndex];
-        const sx = box.width / mgState.logicalW;
-        const sy = box.height / mgState.logicalH;
-        await page.mouse.click(box.x + p.x * sx, box.y + p.y * sy);
-      }
-      await page.waitForTimeout(35);
-      continue;
-    }
-    if (mgState && mgState.phase === 'BRACE_DIAL') {
-      if (!braceTested) { braceTested = true; await snap(page, '13e-brace-minigame'); }
-      if (mgState.ending || mgState.phaseGuardSec > 0) {
-        await page.waitForTimeout(35);
-        continue;
-      }
-      await page.keyboard.press('Space');
-      await page.waitForTimeout(180);
-      continue;
-    }
-    if (await page.locator('#qteDeck').isVisible()) {
-      if (!(await page.locator('#qteBraceBtn').isDisabled())) {
-        if (!counterTested && !(await page.locator('#qteCounterBtn').isDisabled())) {
-          await page.locator('#qteCounterBtn').tap();
-        } else {
-          await page.locator('#qteBraceBtn').tap();
-        }
-        await page.waitForTimeout(200);
-        continue;
-      }
-    }
-    if ((await page.locator('#strikeBtn').isVisible()) && !(await page.locator('#strikeBtn').isDisabled())) {
-      await page.locator('#strikeBtn').tap();
-      await page.waitForTimeout(220);
-      continue;
-    }
-    await page.waitForTimeout(140);
-  }
-  await page.waitForTimeout(900);
-  await snap(page, '20-battle-result-5d');
-  battle5DResult = await page.evaluate(() => ({
-    title: document.getElementById('bResultTitle')?.textContent?.trim(),
-    quote: document.getElementById('bResultQuote')?.textContent?.trim(),
-    portraitOk: (document.getElementById('bResultPortrait')?.src || '').startsWith('data:image/png')
-  }));
-  await page.locator('#bDoneBtn').tap();
-  await page.waitForTimeout(220);
-  const milestone5D = { personaCheck, boosterGlowCheck, battle5DResult, counterTestedAfter5D: counterTested };
-
-  // Test reload persistence + POPULATED Start Screen & Save Slots modal bounds check (portrait & landscape!)
-  const coinsPreReload = await getText(page, '#coinCount');
-  const rankPreReload = await getText(page, '#rankLabel');
-  await page.reload({ waitUntil: 'load' });
-  await page.waitForTimeout(300);
-  await page.locator('#openSaveSlotsBtn').tap();
-  await page.waitForSelector('#saveSlotsModal.open', { timeout: 3000 });
-  await page.waitForTimeout(150);
-  const slotBoundsPortrait = await page.evaluate(() => {
-    const card = document.querySelector('#menuSlotsGrid .save-slot-card:not(.empty)');
-    if (!card) return { ok: false };
-    const cr = card.getBoundingClientRect();
-    const btns = Array.from(card.querySelectorAll('button')).map(b => {
-      const r = b.getBoundingClientRect();
-      return { txt: (b.textContent || '').trim(), left: Math.round(r.left), right: Math.round(r.right), inside: r.left >= cr.left - 1 && r.right <= cr.right + 1 };
-    });
-    return { cardW: Math.round(cr.width), btns, ok: btns.length >= 2 && btns.every(b => b.inside) };
-  });
-  await page.setViewportSize({ width: 844, height: 390 });
-  await page.waitForTimeout(220);
-  await snap(page, '00b-main-menu-landscape');
-  const slotBoundsLandscape = await page.evaluate(() => {
-    const card = document.querySelector('#menuSlotsGrid .save-slot-card:not(.empty)');
-    if (!card) return { ok: false };
-    const cr = card.getBoundingClientRect();
-    const btns = Array.from(card.querySelectorAll('button')).map(b => {
-      const r = b.getBoundingClientRect();
-      return { txt: (b.textContent || '').trim(), inside: r.left >= cr.left - 1 && r.right <= cr.right + 1 };
-    });
-    return { cardW: Math.round(cr.width), btns, ok: btns.length >= 2 && btns.every(b => b.inside) };
-  });
-  await page.locator('#closeSaveSlotsBtn').tap();
-  await page.waitForTimeout(150);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(200);
-  await page.locator('#menuContinueBtn').tap();
-  await page.waitForTimeout(700);
-  const coinsPostReload = await getText(page, '#coinCount');
-  const rankPostReload = await getText(page, '#rankLabel');
-
-  // Rotate to Landscape 844x390
-  await page.setViewportSize({ width: 844, height: 390 });
-  await page.waitForTimeout(250);
-  const landscapeMetrics = await measureViewport(page, 'landscape-844x390-forge');
-  await snap(page, '17-landscape-forge');
-
-  // v5 Trait & Direct Matchup checks (per-weapon, NO Field Notes modal)
-  const traitCheck = await page.evaluate(() => {
-    const batBanana = craftWeapon('bat', 'banana', null);
-    const highPrec = BattleSystem.computeCritWindow(craftWeapon('bat', 'pen', null), 0);
-    const lowPrec = BattleSystem.computeCritWindow(craftWeapon('banana', 'rocks', null), 0);
-    const dSum = TypeSystem.getDirectMatchupSummary('WATER', null);
-    return {
-      batBananaType: batBanana.battleType,
-      batBananaTraits: batBanana.traits,
-      highPrecGold: highPrec.goldWidth,
-      lowPrecGold: lowPrec.goldWidth,
-      highPrecWider: highPrec.goldWidth > lowPrec.goldWidth,
-      directRingOk: dSum.strongVs === 'FIRE' && dSum.weakTo === 'ELECTRIC'
-    };
-  });
-  // Dex row inspect check
-  await page.locator('.nav-btn[data-tab="dex"]').tap();
-  await page.waitForTimeout(200);
-  const dexRowInspectBtn = page.locator('#dexList .dex-row.inspectable-row').first();
-  let dexInspectOk = false;
-  if ((await dexRowInspectBtn.count()) > 0) {
-    await dexRowInspectBtn.tap();
-    await page.waitForTimeout(160);
-    dexInspectOk = await page.locator('#weaponInspectModal.open').count() === 1;
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(140);
-  }
-
-  // Desktop 1280x720
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await page.locator('.nav-btn[data-tab="forge"]').tap();
-  await page.waitForTimeout(250);
-  const desktopMetrics = await measureViewport(page, 'desktop-1280x720-forge');
-  await snap(page, '18-desktop-forge');
-
-  // Isolated v3 -> v4 save migration check!
-  const migCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  const migPage = await migCtx.newPage();
-  migPage.on('console', msg => { if (msg.type() === 'error') errors.consoleErrors.push('[mig] ' + msg.text()); });
-  migPage.on('pageerror', err => errors.pageErrors.push('[mig] ' + err.message));
-  await migPage.goto(GAME_URL, { waitUntil: 'load' });
-  await migPage.evaluate(() => {
-    localStorage.clear();
-    localStorage.setItem('silly_weapon_forge_v2', JSON.stringify({
-      coins: 333,
-      unlockedTiers: [1, 2],
-      discoveredStars: ['bat+pen'],
-      rack: [{ uid: 'w_v3', items: ['bat', 'banana'], mutationId: null, wins: 1, insured: false }]
-    }));
-  });
-  await migPage.reload({ waitUntil: 'load' });
-  await migPage.waitForTimeout(250);
-  const migContinueTxt = await getText(migPage, '#menuContinueBtn');
-  await migPage.locator('#openSaveSlotsBtn').tap();
-  await migPage.waitForSelector('#saveSlotsModal.open', { timeout: 3000 });
-  await migPage.waitForTimeout(150);
-  const migMenuBadge = await getText(migPage, '#menuSlotsGrid .save-slot-badge');
-  await migPage.locator('#closeSaveSlotsBtn').tap();
-  await migPage.waitForTimeout(150);
-  await migPage.locator('#menuContinueBtn').tap();
-  await migPage.waitForTimeout(700);
-  const migCoins = await getText(migPage, '#coinCount');
-  const migRackBadge = await getText(migPage, '#navRackBadge');
-  const migLadder = await migPage.evaluate(() => state.tierLadderProgress);
-  await migCtx.close();
-  const migrationCheck = { migMenuBadge, migContinueTxt, migCoins, migRackBadge, migLadder, ok: migCoins === '333' && migRackBadge === '1/5' && migLadder && migLadder['1'] === 4 && migLadder['2'] === 0 };
-
-  // Cold-start Organic Onboarding QA (zero blocking tutorials, no Field Notes modal)
-  const coldCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  const coldPage = await coldCtx.newPage();
-  coldPage.on('console', msg => { if (msg.type() === 'error') errors.consoleErrors.push('[cold] ' + msg.text()); });
-  coldPage.on('pageerror', err => errors.pageErrors.push('[cold] ' + err.message));
-  await coldPage.goto(GAME_URL, { waitUntil: 'load' });
-  await coldPage.evaluate(() => localStorage.clear());
-  await coldPage.reload({ waitUntil: 'load' });
-  await coldPage.waitForTimeout(250);
-  await coldPage.locator('#menuContinueBtn').tap();
-  await coldPage.waitForTimeout(220);
-  const noBlockingModals = await coldPage.evaluate(() => !document.querySelector('.modal-backdrop.open'));
-  const noFieldNotes = await coldPage.evaluate(() => !document.getElementById('fieldNotesModal'));
-  await coldCtx.close();
-  const coldStartCheck = { noBlockingModals, noFieldNotes, ok: noBlockingModals && noFieldNotes };
-
-  await browser.close();
-
-  const report = {
-    url: GAME_URL,
-    loadMs,
-    initial: { initialCoins, initialRank, initialInv, initialItemCount },
-    cycles,
-    rerollTest,
-    shop: { shopCoinsBefore, gateBtnVisible, gateBtnLabel, t2Unlocked, shopCoinsAfter, hasParryBuy, hasCounterBuy },
-    arenaAudit: { ...arenaAudit, wagerMidActive, rivalInspectOpen, rivalInspectMatchup },
-    slotBounds: { slotBoundsPortrait, slotBoundsLandscape },
-    mutationBurnCheck: { mutChargesPre, mutChargesPost, burned: mutChargesPre === 2 && mutChargesPost === 1 },
-    unlockStatePost,
-    battleResult,
-    dexSub,
-    settingsCheck: { ...settingsCheck, resetModalOpened, resetModalClosedByEsc },
-    persistence: { coinsPreReload, coinsPostReload, rankPreReload, rankPostReload, persisted: coinsPreReload === coinsPostReload && rankPreReload === rankPostReload },
-    milestone5A: { traitCheck, dexInspectOk, migrationCheck },
-    milestone5C,
-    milestone5D,
-    coldStartCheck,
-    viewports: { portraitMenuMetrics, portraitMetrics, rackMetrics, battleMetrics, landscapeMetrics, desktopMetrics },
-    errors
-  };
-  fs.writeFileSync(path.join(OUT_DIR, 'report.json'), JSON.stringify(report, null, 2));
-  console.log(JSON.stringify(report, null, 2));
+function assert(cond, msg) {
+  if (!cond) throw new Error(`ASSERTION FAILED: ${msg}`);
 }
 
-run().catch(e => { console.error(e); process.exit(1); });
+function waitForHttp(url, timeoutMs = 15000) {
+  const start = Date.now();
+  return new Promise((resolve, reject) => {
+    const attempt = () => {
+      const req = http.get(url, (res) => {
+        res.resume();
+        if (res.statusCode && res.statusCode < 400) resolve();
+        else retry();
+      });
+      req.on('error', retry);
+      req.setTimeout(1500, () => {
+        req.destroy();
+        retry();
+      });
+    };
+    const retry = () => {
+      if (Date.now() - start >= timeoutMs) {
+        reject(new Error(`Server did not respond at ${url} within ${timeoutMs}ms`));
+      } else {
+        setTimeout(attempt, 150);
+      }
+    };
+    attempt();
+  });
+}
+
+function startDistServer() {
+  return spawn(process.execPath, [path.join(ROOT, 'tools', 'serve_dist.mjs')], {
+    cwd: ROOT,
+    env: { ...process.env, PORT: String(PORT) },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+}
+
+function attachListeners(page, bucket, label) {
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') bucket.consoleErrors.push(`[${label}] ${msg.text()}`);
+  });
+  page.on('pageerror', (err) => {
+    bucket.pageErrors.push(`[${label}] ${err.message}`);
+  });
+  page.on('requestfailed', (req) => {
+    const u = req.url() || '';
+    if (!u.startsWith('data:')) {
+      bucket.failedRequests.push({ label, url: u, reason: req.failure()?.errorText || 'failed' });
+    }
+  });
+}
+
+async function snap(page, name) {
+  const p = path.join(OUT_DIR, `${name}.png`);
+  await page.screenshot({ path: p, fullPage: false });
+  return p;
+}
+
+async function sampleAudioRMS(page, durationMs = 300, stepMs = 50) {
+  return await page.evaluate(async ({ dur, step }) => {
+    const analyser = typeof SFX !== 'undefined' && SFX.getDebugAnalyser ? SFX.getDebugAnalyser() : null;
+    if (!analyser) return { ok: false, reason: 'No analyser', maxRms: 0, maxPeak: 0 };
+    const buf = new Float32Array(analyser.fftSize);
+    const rmsSamples = [];
+    let maxPeak = 0;
+    const end = performance.now() + dur;
+    while (performance.now() < end) {
+      analyser.getFloatTimeDomainData(buf);
+      let sumSq = 0;
+      for (let i = 0; i < buf.length; i++) {
+        const s = buf[i];
+        sumSq += s * s;
+        const a = Math.abs(s);
+        if (a > maxPeak) maxPeak = a;
+      }
+      rmsSamples.push(Math.sqrt(sumSq / buf.length));
+      await new Promise((r) => setTimeout(r, step));
+    }
+    return {
+      ok: true,
+      maxRms: Math.max(...rmsSamples),
+      avgRms: rmsSamples.reduce((a, b) => a + b, 0) / Math.max(1, rmsSamples.length),
+      maxPeak
+    };
+  }, { dur: durationMs, step: stepMs });
+}
+
+async function checkGlobalHygiene(page, label, opts = {}) {
+  const stats = await page.evaluate(() => {
+    const rootStyle = getComputedStyle(document.documentElement);
+    const muted = rootStyle.getPropertyValue('--muted').trim().toLowerCase();
+    const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    const deletedIds = ['battleSubTabs', 'comboHint', 'forgeCravingChip', 'slotMut', 'pbWagerNote', 'battleLogLine', 'critWindowHint', 'minigameSub', 'mSillyNum', 'wiSilly'];
+    const presentDeleted = deletedIds.filter((id) => !!document.getElementById(id));
+    const smallFonts = [];
+    for (const sheet of document.styleSheets) {
+      let rules;
+      try { rules = sheet.cssRules; } catch { continue; }
+      for (const r of rules) {
+        if (r.style && r.style.fontSize && r.style.fontSize.endsWith('px')) {
+          const px = parseFloat(r.style.fontSize);
+          if (px > 0 && px < 12) smallFonts.push(`${r.selectorText}: ${r.style.fontSize}`);
+        }
+      }
+    }
+    const navBtns = Array.from(document.querySelectorAll('.nav .nav-btn'));
+    const navTabs = navBtns.map((b) => b.getAttribute('data-tab'));
+    const badgeInArsenal = !!document.querySelector('.nav-btn[data-tab="arsenal"] #navRackBadge');
+    const sillyText = /\bSILLY\b/i.test(document.body.innerText);
+
+    const smallTargets = [];
+    document.querySelectorAll('button, [role="button"], .item-card, .slot, .nav-btn, .av-swatch').forEach((el) => {
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none') return;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return;
+      if (r.width < 43.5 || r.height < 43.5) {
+        smallTargets.push({
+          id: el.id || '',
+          cls: (el.className || '').toString().slice(0, 32),
+          w: Math.round(r.width),
+          h: Math.round(r.height),
+          txt: (el.textContent || '').trim().slice(0, 20)
+        });
+      }
+    });
+    return {
+      muted,
+      overflow,
+      presentDeleted,
+      smallFontsCount: smallFonts.length,
+      smallFontsSample: smallFonts.slice(0, 5),
+      navTabs,
+      badgeInArsenal,
+      sillyText,
+      smallTargetsCount: smallTargets.length,
+      smallTargetsSample: smallTargets.slice(0, 12)
+    };
+  });
+  assert(stats.muted === '#bcc3db', `[${label}] --muted expected #bcc3db, got ${stats.muted}`);
+  assert(stats.overflow <= 1, `[${label}] Horizontal overflow detected: ${stats.overflow}px`);
+  assert(stats.presentDeleted.length === 0, `[${label}] Deleted IDs present: ${stats.presentDeleted.join(', ')}`);
+  assert(stats.smallFontsCount === 0, `[${label}] CSS font-size < 12px: ${stats.smallFontsSample.join(' | ')}`);
+  assert(stats.navTabs.join(',') === 'forge,arena,arsenal,shop,dex', `[${label}] Unexpected nav tabs: ${stats.navTabs.join(',')}`);
+  assert(stats.badgeInArsenal, `[${label}] #navRackBadge must live inside ARSENAL tab`);
+  assert(!stats.sillyText, `[${label}] Forbidden 'SILLY' text found in rendered UI`);
+  if (!opts.allowSmallTargets) {
+    assert(stats.smallTargetsCount === 0, `[${label}] Touch targets <44px: ${JSON.stringify(stats.smallTargetsSample)}`);
+  }
+  return stats;
+}
+
+async function checkForgeFold(page, label) {
+  const m = await page.evaluate(() => {
+    const nav = document.querySelector('.nav').getBoundingClientRect();
+    const forgeBtn = document.getElementById('forgeBtn').getBoundingClientRect();
+    const swapBtn = document.getElementById('swapSlotsBtn').getBoundingClientRect();
+    const elBtns = Array.from(document.querySelectorAll('#invElFilterRow .el-filter-btn')).map((b) => Math.round(b.getBoundingClientRect().height));
+    return {
+      clearance: Math.round(nav.top - forgeBtn.bottom),
+      swapW: Math.round(swapBtn.width),
+      swapH: Math.round(swapBtn.height),
+      minElBtnH: elBtns.length ? Math.min(...elBtns) : 0
+    };
+  });
+  assert(m.clearance >= 8, `[${label}] #forgeBtn clearance above .nav expected >=8px, got ${m.clearance}px`);
+  assert(m.swapW >= 44 && m.swapH >= 44, `[${label}] #swapSlotsBtn too small: ${m.swapW}x${m.swapH}`);
+  assert(m.minElBtnH >= 44, `[${label}] Element filter height < 44px: ${m.minElBtnH}`);
+  return m;
+}
+
+async function checkArenaFold(page, label) {
+  const m = await page.evaluate(() => {
+    const nav = document.querySelector('.nav').getBoundingClientRect();
+    const fight = document.getElementById('arenaFightCtaBtn').getBoundingClientRect();
+    const rungs = document.getElementById('arenaRungCarousel').getBoundingClientRect();
+    const screen = document.getElementById('screen-arena');
+    return {
+      navTop: Math.round(nav.top),
+      fightBottom: Math.round(fight.bottom),
+      rungsBottom: Math.round(rungs.bottom),
+      screenScrollH: screen.scrollHeight,
+      screenClientH: screen.clientHeight
+    };
+  });
+  assert(m.fightBottom <= m.navTop + 1, `[${label}] FIGHT! (${m.fightBottom}) overlaps .nav (${m.navTop})`);
+  assert(m.rungsBottom <= m.navTop + 1, `[${label}] Rung carousel (${m.rungsBottom}) overlaps .nav (${m.navTop})`);
+  assert(m.screenScrollH <= m.screenClientH + 2, `[${label}] #screen-arena scrolls (${m.screenScrollH} > ${m.screenClientH})`);
+  return m;
+}
+
+async function playBattleUntilResult(page, opts = {}) {
+  let sawRaceTrack = false;
+  let sawCritGauge = false;
+  let sawPausedInInspect = false;
+  let sawKeepPausedAfterZoom = false;
+  let sawPixelsFrozen = false;
+  let sawCutin = false;
+  let snappedLive = false;
+  let didInspect = false;
+  const maxSteps = opts.maxSteps || 450;
+
+  for (let i = 0; i < maxSteps; i++) {
+    if (await page.locator('#battleResultBox').isVisible().catch(() => false)) break;
+
+    const probe = await page.evaluate(() => {
+      const mg = BattleSystem.debugGetMinigameState ? BattleSystem.debugGetMinigameState() : null;
+      const ci = BattleSystem.debugGetCutinState ? BattleSystem.debugGetCutinState() : null;
+      const rc = document.getElementById('turnRaceCanvas');
+      let racePixels = 0;
+      if (rc) {
+        const d = rc.getContext('2d').getImageData(0, 0, rc.width, rc.height).data;
+        for (let k = 3; k < d.length; k += 4) { if (d[k] > 0) racePixels++; }
+      }
+      const cg = document.getElementById('critGaugeCanvas');
+      let critOk = false;
+      if (cg && cg.width > 360) {
+        const d2 = cg.getContext('2d').getImageData(0, 0, cg.width, cg.height).data;
+        let nz = 0;
+        for (let k = 3; k < d2.length; k += 4) { if (d2[k] > 0) nz++; }
+        critOk = nz > 1000;
+      }
+      return { mg, ci, racePixels, rcH: rc ? Math.round(rc.getBoundingClientRect().height) : 0, critOk };
+    });
+
+    if (probe.racePixels > 400 && probe.rcH >= 28) sawRaceTrack = true;
+    if (probe.critOk) sawCritGauge = true;
+    if (probe.ci) sawCutin = true;
+
+    if (opts.checkMidBattleInspect && !didInspect && probe.mg && probe.mg.phase === 'READY_STRIKE') {
+      didInspect = true;
+      await snap(page, opts.liveShotName || '06-battle-live-390');
+      snappedLive = true;
+      await page.locator('#bRivalWeaponBtn').click();
+      await page.waitForSelector('#weaponInspectModal.open', { timeout: 3000 });
+      await page.waitForTimeout(80);
+      const p1 = await page.evaluate(() => {
+        const badge = document.getElementById('wiPausedBadge');
+        const mg = BattleSystem.debugGetMinigameState();
+        const c = document.getElementById('battleCanvas');
+        return {
+          pausedBadge: !!(badge && getComputedStyle(badge).display !== 'none' && mg && mg.paused),
+          snap: c ? c.toDataURL('image/png') : null
+        };
+      });
+      await page.waitForTimeout(260);
+      const p2 = await page.evaluate(() => {
+        const c = document.getElementById('battleCanvas');
+        return { snap: c ? c.toDataURL('image/png') : null };
+      });
+      sawPausedInInspect = p1.pausedBadge;
+      sawPixelsFrozen = !!(p1.snap && p2.snap && p1.snap === p2.snap);
+
+      await page.locator('#wiArtZoomBtn').click();
+      await page.waitForSelector('#artZoomModal.open', { timeout: 3000 });
+      await page.waitForTimeout(100);
+      await page.locator('#closeArtZoomBtn').click();
+      await page.waitForTimeout(120);
+      sawKeepPausedAfterZoom = await page.evaluate(() => {
+        const insp = document.getElementById('weaponInspectModal');
+        const mg = BattleSystem.debugGetMinigameState();
+        return !!(insp && insp.classList.contains('open') && mg && mg.paused);
+      });
+      await page.locator('#closeWeaponInspectBtn').click();
+      await page.waitForTimeout(100);
+      continue;
+    }
+
+    if (probe.mg && probe.mg.phase === 'READY_STRIKE') {
+      if (!snappedLive && opts.liveShotName) {
+        await snap(page, opts.liveShotName);
+        snappedLive = true;
+      }
+      await page.evaluate(() => new Promise((resolve) => {
+        let frames = 0;
+        function check() {
+          const s = BattleSystem.getSessionSnapshot ? BattleSystem.getSessionSnapshot() : null;
+          if (!s || s.phase !== 'READY_STRIKE') { resolve(); return; }
+          const cz = s.critZone || { center: 0.5, goldWidth: 0.1 };
+          if (Math.abs((s.markerPos ?? 0.5) - cz.center) <= Math.max(0.03, (cz.goldWidth || 0.1) * 0.45) || ++frames > 100) {
+            resolve(); return;
+          }
+          requestAnimationFrame(check);
+        }
+        requestAnimationFrame(check);
+      }));
+      await page.locator('#strikeBtn').click().catch(() => {});
+      await page.waitForTimeout(120);
+      continue;
+    }
+
+    if (await page.locator('#qteDeck').isVisible().catch(() => false)) {
+      if (await page.locator('#qteTakeHitBtn').isVisible().catch(() => false)) {
+        await page.locator('#qteTakeHitBtn').click().catch(() => {});
+      } else if (await page.locator('#qteBraceBtn').isEnabled().catch(() => false)) {
+        await page.locator('#qteBraceBtn').click().catch(() => {});
+      }
+      await page.waitForTimeout(120);
+      continue;
+    }
+
+    if (probe.mg && probe.mg.phase === 'BRACE_DIAL') {
+      if (!probe.mg.ending && probe.mg.phaseGuardSec <= 0) {
+        await page.keyboard.press('Space');
+      }
+      await page.waitForTimeout(100);
+      continue;
+    }
+
+    await page.waitForTimeout(80);
+  }
+
+  return { sawRaceTrack, sawCritGauge, sawPausedInInspect, sawPixelsFrozen, sawKeepPausedAfterZoom, sawCutin };
+}
+
+async function dismissSteppedUnlocks(page) {
+  const list = [];
+  for (let u = 0; u < 8; u++) {
+    if (!(await page.locator('#unlockStepBox').isVisible().catch(() => false))) break;
+    const badge = (await page.locator('#unlockStepBadge').textContent().catch(() => ''))?.trim();
+    const title = (await page.locator('#unlockStepTitle').textContent().catch(() => ''))?.trim();
+    list.push({ badge, title });
+    const sec = page.locator('#unlockSecondaryBtn');
+    if (await sec.isVisible().catch(() => false)) {
+      await sec.click();
+    } else {
+      await page.locator('#unlockNextBtn').click();
+    }
+    await page.waitForTimeout(180);
+  }
+  return list;
+}
+
+async function runSection(report, name, fn) {
+  try {
+    const data = await fn();
+    report.checks[name] = { ...(data || {}), pass: true };
+    console.log(`[PASS] ${name}`);
+  } catch (err) {
+    report.checks[name] = { pass: false, error: err && err.message ? err.message : String(err) };
+    console.error(`[FAIL] ${name}: ${err && err.message ? err.message : err}`);
+  }
+}
+
+async function run() {
+  const report = {
+    url: BASE_URL,
+    outDir: OUT_DIR,
+    checks: {},
+    errors: { consoleErrors: [], pageErrors: [], failedRequests: [] }
+  };
+
+  const serverProc = startDistServer();
+  let browserBlocked = null;
+  let browserMain = null;
+
+  try {
+    await waitForHttp(BASE_URL, 15000);
+
+    // 1. AUTOPLAY-BLOCKED BOOT CHECK
+    await runSection(report, 'autoplayBlocked', async () => {
+      browserBlocked = await chromium.launch({
+        headless: true,
+        args: ['--autoplay-policy=user-gesture-required']
+      });
+      const ctx = await browserBlocked.newContext({
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true
+      });
+      await ctx.addInitScript(() => {
+        let unlocked = false;
+        const mark = () => { unlocked = true; };
+        ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => {
+          window.addEventListener(ev, mark, { capture: true, passive: true });
+        });
+        const OrigAC = window.AudioContext || window.webkitAudioContext;
+        if (OrigAC && OrigAC.prototype) {
+          const stateDesc = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'state');
+          const origResume = OrigAC.prototype.resume;
+          Object.defineProperty(OrigAC.prototype, 'state', {
+            configurable: true,
+            get() { return unlocked ? stateDesc.get.call(this) : 'suspended'; }
+          });
+          OrigAC.prototype.resume = function () {
+            if (!unlocked) return Promise.resolve();
+            return origResume.call(this);
+          };
+        }
+      });
+      const page = await ctx.newPage();
+      attachListeners(page, report.errors, 'autoplay-blocked');
+      await page.goto(BASE_URL, { waitUntil: 'load' });
+      await page.waitForTimeout(450);
+
+      const before = await page.evaluate(() => {
+        const b = document.getElementById('menuSoundToggleBtn');
+        const st = Music.getDebugStats();
+        return { text: b?.textContent.trim(), prompt: b?.classList.contains('tap-music-prompt'), blocked: st.autoplayBlocked, muted: Music.muted };
+      });
+      assert(before.text === '♪ TAP FOR MUSIC' && before.prompt && before.blocked, `Expected tap-for-music prompt, got ${JSON.stringify(before)}`);
+      await page.locator('#menuSoundToggleBtn').click({ force: true });
+      await page.waitForTimeout(1400);
+      const after = await page.evaluate(() => {
+        const b = document.getElementById('menuSoundToggleBtn');
+        const st = Music.getDebugStats();
+        return { text: b?.textContent.trim(), prompt: b?.classList.contains('tap-music-prompt'), ctxState: st.ctxState, muted: Music.muted, track: st.activeTrackId };
+      });
+      assert(after.ctxState === 'running' && after.muted === false && after.text === 'SOUND: ON' && !after.prompt, `Autoplay unlock failed: ${JSON.stringify(after)}`);
+      await ctx.close();
+      await browserBlocked.close();
+      browserBlocked = null;
+      return { before, after };
+    });
+
+    // 2. MAIN BROWSER (AUTOPLAY ALLOWED)
+    browserMain = await chromium.launch({
+      headless: true,
+      args: ['--autoplay-policy=no-user-gesture-required']
+    });
+
+    const ctx = await browserMain.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true
+    });
+    const page = await ctx.newPage();
+    attachListeners(page, report.errors, '390x844');
+
+    await page.goto(BASE_URL, { waitUntil: 'load' });
+    await page.waitForFunction(() => {
+      const st = Music.getDebugStats();
+      return st.ctxState === 'running' && Music.isPlaying && !!st.activeTrackId;
+    }, null, { timeout: 8000 });
+    await page.waitForTimeout(350);
+    await snap(page, '00-main-menu');
+
+    // 2a. Audio autoplay + continuous playback across all 5 tabs
+    let bootAudio = null;
+    await runSection(report, 'audioContinuity390', async () => {
+      bootAudio = await page.evaluate(() => Music.getDebugStats());
+      const rms = await sampleAudioRMS(page, 300, 50);
+      assert(bootAudio.state === 'ambient' && rms.ok && rms.maxRms > 0.0004, `Landing ambient audio check failed: ${JSON.stringify({ bootAudio, rms })}`);
+      await page.locator('#menuContinueBtn').tap();
+      await page.waitForSelector('#screen-forge.active', { timeout: 8000 });
+      await page.waitForTimeout(250);
+      const states = {};
+      for (const tab of ['forge', 'arena', 'arsenal', 'shop', 'dex', 'forge']) {
+        await page.locator(`.nav-btn[data-tab="${tab}"]`).tap();
+        await page.waitForTimeout(180);
+        const st = await page.evaluate(() => Music.getDebugStats());
+        states[tab] = { state: st.state, track: st.activeTrackId, transitions: st.transitionCount };
+        assert(st.state === 'ambient', `Tab ${tab} left ambient: ${st.state}`);
+        assert(st.activeTrackId === bootAudio.activeTrackId, `Tab ${tab} switched track`);
+        assert(st.transitionCount === bootAudio.transitionCount, `Tab ${tab} increased transitionCount`);
+      }
+      return { bootTrack: bootAudio.activeTrackId, maxRms: +rms.maxRms.toFixed(5), transitionCount: bootAudio.transitionCount };
+    });
+
+    // 2b. Forge UI, preview, swap, element filter, pacing, trait popover, Option A Mutate
+    await runSection(report, 'forgeAndPacing390', async () => {
+      await page.locator('.nav-btn[data-tab="forge"]').tap();
+      await page.waitForTimeout(250);
+      const hygiene = await checkGlobalHygiene(page, '390x844-forge');
+      const fold = await checkForgeFold(page, '390x844-forge');
+      const elBadges = await page.locator('#itemGrid .item-el-badge svg').count();
+      assert(elBadges >= 6, `Expected >=6 element SVG badges, got ${elBadges}`);
+
+      await page.locator('#invElFilterRow .el-f-FIRE').tap();
+      await page.waitForTimeout(100);
+      const fireCnt = await page.locator('#itemGrid .item-card').count();
+      assert(fireCnt >= 1 && fireCnt < 6, `FIRE filter failed: ${fireCnt}`);
+      await page.locator('#invElFilterRow .el-filter-btn').first().tap();
+      await page.waitForTimeout(100);
+
+      // Select bat & rocks (undiscovered -> ??? preview)
+      await page.locator('#itemGrid .item-card', { hasText: 'Baseball Bat' }).first().tap();
+      await page.locator('#itemGrid .item-card', { hasText: 'Pocket Rocks' }).first().tap();
+      await page.waitForTimeout(160);
+      const previewBefore = (await page.locator('#slotPreview').textContent())?.trim();
+      assert(previewBefore && previewBefore.includes('???'), `Expected ??? output preview, got '${previewBefore}'`);
+      const s0Before = await page.locator('#slot0').innerText();
+      await page.locator('#swapSlotsBtn').tap();
+      await page.waitForTimeout(120);
+      const s0After = await page.locator('#slot0').innerText();
+      assert(s0Before !== s0After && s0After.includes('1'), 'Swap button failed to flip Slot 1 priority');
+      await snap(page, '01-forge-390');
+
+      // Unskipped normal forge >= 1900ms
+      const tNorm = Date.now();
+      await page.locator('#forgeBtn').tap();
+      await page.waitForSelector('#weaponModal.open', { timeout: 6000 });
+      const normalForgeMs = Date.now() - tNorm;
+      assert(normalForgeMs >= 1900 && normalForgeMs <= 3600, `Normal forge duration out of range: ${normalForgeMs}ms`);
+
+      // Reveal modal checks: no SILLY, 0-1 trait chip, Option A Mutate button
+      const revealInfo = await page.evaluate(() => ({
+        hasMutBtn: !!document.getElementById('mMutateBtn') && getComputedStyle(document.getElementById('mMutateBtn')).display !== 'none',
+        traitCount: document.querySelectorAll('#mTraitRow .trait-chip-btn').length,
+        hasSilly: /\bSILLY\b/i.test(document.getElementById('weaponModal')?.innerText || '')
+      }));
+      assert(revealInfo.hasMutBtn && revealInfo.traitCount <= 1 && !revealInfo.hasSilly, `Reveal checks failed: ${JSON.stringify(revealInfo)}`);
+
+      // Damage HD Dummy past 50% and KO (capture battered + wreckage + workshop BG)
+      await page.locator('#dummyCanvas').tap();
+      await page.waitForTimeout(600);
+      await page.evaluate(() => {
+        if (typeof DummyArena !== 'undefined' && DummyArena.debugSetHp) DummyArena.debugSetHp(35);
+      });
+      await page.waitForTimeout(150);
+      await snap(page, '03-dummy-modal-390');
+      await page.locator('#keepRackBtn').tap();
+      await page.waitForTimeout(200);
+
+      // Verify T0 free craft is unsellable & SCRAP (FREE) prevents 1/1 softlock
+      await page.locator('.nav-btn[data-tab="arsenal"]').tap();
+      await page.waitForTimeout(250);
+      await snap(page, '02-arsenal-390');
+      const scrapCheck = await page.evaluate(() => {
+        const e = state.rack[0];
+        const w = e ? hydrateRackWeapon(e) : null;
+        return { cap: state.rackCapacity, len: state.rack.length, isSellable: w ? w.isSellable : null, paidCraftCost: w ? w.paidCraftCost : null };
+      });
+      assert(scrapCheck.cap === 1 && scrapCheck.len === 1 && scrapCheck.isSellable === false && scrapCheck.paidCraftCost === 0, `Expected unsellable T0 on 1/1 slot: ${JSON.stringify(scrapCheck)}`);
+      const scrapBtn = page.locator('#arsenalCardsList [data-act="sell"], #arsenalCardsList [data-act="scrap"]').first();
+      const scrapTxt = (await scrapBtn.textContent())?.trim() || '';
+      assert(/SCRAP/i.test(scrapTxt), `Expected SCRAP (FREE) button on T0 weapon, got '${scrapTxt}'`);
+      const coinsBeforeScrap = await page.evaluate(() => state.coins);
+      await scrapBtn.tap();
+      await page.waitForTimeout(200);
+      const afterScrap = await page.evaluate(() => ({ len: state.rack.length, coins: state.coins }));
+      assert(afterScrap.len === 0 && afterScrap.coins === coinsBeforeScrap, `SCRAP (FREE) failed: ${JSON.stringify(afterScrap)}`);
+
+      // Verify 380ms skip guard on forge overlay + known output preview
+      await page.locator('.nav-btn[data-tab="forge"]').tap();
+      await page.waitForTimeout(200);
+      await page.locator('#itemGrid .item-card', { hasText: 'Pocket Rocks' }).first().tap();
+      await page.locator('#itemGrid .item-card', { hasText: 'Baseball Bat' }).first().tap();
+      await page.waitForTimeout(150);
+      const knownPrev = await page.evaluate(() => !!document.querySelector('#slotPreview.known img'));
+      assert(knownPrev, 'Expected known thumbnail preview for previously crafted combo');
+      await page.locator('#forgeBtn').tap();
+      await page.waitForSelector('#forgeStageOverlay.open', { timeout: 1500 });
+      await page.waitForTimeout(150);
+      await page.locator('#forgeStageOverlay').click();
+      await page.waitForTimeout(90);
+      const stillOpenAt240 = (await page.locator('#forgeStageOverlay.open').count()) === 1;
+      assert(stillOpenAt240, 'Forge skipped before 380ms guard!');
+      await page.waitForTimeout(190);
+      const tSkip = Date.now();
+      await page.locator('#forgeStageOverlay').click();
+      await page.waitForSelector('#weaponModal.open', { timeout: 1500 });
+      const skipDelayMs = Date.now() - tSkip;
+      assert(skipDelayMs < 500, `Skip took too long: ${skipDelayMs}ms`);
+      await page.locator('#keepRackBtn').tap();
+      await page.waitForTimeout(180);
+
+      // Verify trait popover opens on a trait weapon (glue/banana/etc.)
+      const traitOk = await page.evaluate(() => {
+        const w = craftWeapon('bat', 'pen', null);
+        openWeaponInspect(w);
+        return true;
+      });
+      await page.waitForSelector('#weaponInspectModal.open', { timeout: 2000 });
+      const wiHasSilly = await page.evaluate(() => /\bSILLY\b/i.test(document.getElementById('weaponInspectModal')?.innerText || ''));
+      assert(!wiHasSilly, 'Inspector contains forbidden SILLY text');
+      await page.locator('#closeWeaponInspectBtn').tap();
+      await page.waitForTimeout(150);
+
+      return { hygiene: hygiene.smallTargetsCount, fold, normalForgeMs, skipDelayMs, knownPrev, revealInfo, traitOk };
+    });
+
+    // 2c. Economy invariants: <=50% salvage cap, booster decrement, tier step-back shop anchor & exhibition guard
+    await runSection(report, 'economyInvariants', async () => {
+      const econ = await page.evaluate(() => {
+        // Seed T1 paid item & booster stock & T5 unlock
+        if (!state.unlocked.includes('cushion')) state.unlocked.push('cushion');
+        if (!state.unlocked.includes('guitaramp')) state.unlocked.push('guitaramp');
+        state.boosterStock = { guitaramp: 2, carturbo: 0, nitrokit: 0 };
+        state.unlockedTiers = [0, 1, 2, 3, 4, 5];
+        state.selectedArenaTier = 1;
+        state.coins = 5000;
+        saveState();
+
+        // Paid weapon <= 50% salvage cap
+        const paidW = craftWeapon('cushion', 'bat', null);
+        const capMax = Math.floor(paidW.paidCraftCost * 0.5);
+        const maxOfferSeen = CUSTOMERS.reduce((mx, c) => {
+          const ev = calcOffer(c, paidW, null, 1.0);
+          return Math.max(mx, ev.price);
+        }, 0);
+
+        // Shop prices anchored to maxUnlockedTier (T5), never discounted when Arena stepped back to T1
+        const gearCostT5 = BattleSystem.getBraceCost(5);
+        const gearCostT1 = BattleSystem.getBraceCost(1);
+
+        // Exhibition flag for T5 weapon vs T1 rival
+        const t5Item = ITEMS.find((it) => it.tier === 5 && !it.isWorkshopTool);
+        const t5Weapon = craftWeapon(t5Item.id, 'bat', null);
+        const t1Rival = BattleSystem.generateRivals(1)[0];
+        const wsEx = BattleSystem.computeWagerSpec(t5Weapon, t1Rival, 5000, 'low');
+
+        // Restore unlockedTiers to [0,1] after test
+        state.unlockedTiers = [0, 1];
+        state.selectedArenaTier = 1;
+        saveState();
+
+        return {
+          paidCraftCost: paidW.paidCraftCost,
+          capMax,
+          maxOfferSeen,
+          gearCostT5,
+          gearCostT1,
+          isExhibition: wsEx.isExhibition
+        };
+      });
+
+      assert(econ.paidCraftCost > 0 && econ.maxOfferSeen <= econ.capMax, `Paid salvage cap violated: ${JSON.stringify(econ)}`);
+      assert(econ.gearCostT5 > econ.gearCostT1, `Expected T5 gear anchor > T1: ${JSON.stringify(econ)}`);
+      assert(econ.isExhibition === true, `Expected Exhibition flag true when T5 fights T1: ${JSON.stringify(econ)}`);
+
+      // Live booster decrement through real Forge UI (ensure open rack slot)
+      await page.evaluate(() => {
+        state.rack = [];
+        slots = ['guitaramp', 'bat'];
+        renderHUD();
+        renderSlots();
+      });
+      await page.waitForTimeout(150);
+      await page.locator('#forgeBtn').tap();
+      await page.waitForSelector('#forgeStageOverlay.open', { timeout: 1500 });
+      await page.waitForTimeout(450);
+      await page.locator('#forgeStageOverlay').click();
+      await page.waitForSelector('#weaponModal.open', { timeout: 2500 });
+      const boosterAfter = await page.evaluate(() => state.boosterStock.guitaramp);
+      await page.locator('#keepRackBtn').tap();
+      await page.waitForTimeout(160);
+      assert(boosterAfter === 1, `Expected guitaramp stock 2 -> 1 after forge, got ${boosterAfter}`);
+
+      return { ...econ, boosterAfter };
+    });
+
+    // 2d. Arena Layout A, Persisted Rival Regression, Universal Tap-to-Inspect, Battle, Cut-In, Victory & Audio Carry-over
+    await runSection(report, 'arenaBattleVictory390', async () => {
+      // Seed coins & 2nd weapon so Fighter Picker + upsells + Switch work
+      await page.evaluate(() => {
+        state.coins = 800;
+        state.rackCapacity = 3;
+        state.braceCharges = 2;
+        state.parryCharges = 2;
+        state.counterCharges = 1;
+        const w = craftWeapon('bat', 'pen', 'fizzy');
+        w.uid = 'w_qa_fizzy';
+        state.rack = [{ uid: w.uid, items: w.items.slice(), mutationId: 'fizzy', mutationCharges: 2, wins: 0, insured: false, paidCraftCost: 20, isSellable: true }];
+        const w2 = craftWeapon('battery', 'torch', null);
+        w2.uid = 'w_qa_2';
+        state.rack.push({ uid: w2.uid, items: w2.items.slice(), mutationId: null, wins: 0, insured: false, paidCraftCost: 0, isSellable: false });
+        selectedFighterUid = w.uid;
+        state.tierLadderProgress = { '1': 0 };
+        state.tierProgress = { '1': { clearedRungs: 0, bossDefeated: false, supplyDropClaimed: false } };
+        delete state.tierRivals['1'];
+        activeRivals = ensureTierRivals(1);
+        saveState();
+        renderHUD();
+        renderRack();
+      });
+
+      await page.locator('.nav-btn[data-tab="arena"]').tap();
+      await page.waitForSelector('#screen-arena.active', { timeout: 4000 });
+      await page.waitForTimeout(300);
+      const arenaFold = await checkArenaFold(page, '390x844-arena');
+      await snap(page, '04-arena-390');
+
+      // Record exact promised Rung 2 rival BEFORE beating Rung 1
+      const promisedRung2 = await page.evaluate(() => {
+        const r2 = activeRivals[1];
+        return r2 ? { name: r2.name, customerId: r2.customerId, weaponKey: r2.weapon.key } : null;
+      });
+      assert(promisedRung2, 'Missing Rung 2 rival before battle');
+
+      // Two-way sync + Tier Jump Grid (20 cells)
+      await page.locator('#arenaRungCarousel [data-rung-idx="1"]').tap();
+      await page.waitForTimeout(160);
+      const activeAfterPill = await page.locator('#arenaRungCarousel .rung-pill.active').getAttribute('data-rung-idx');
+      assert(activeAfterPill === '1', 'Rung pill sync failed');
+      await page.locator('#arenaPrevRivalBtn').tap();
+      await page.waitForTimeout(160);
+      await page.locator('#arenaTierJumpBtn').tap();
+      await page.waitForSelector('#tierJumpModal.open', { timeout: 2500 });
+      const jumpCells = await page.locator('#tierJumpGrid .tier-jump-cell').count();
+      assert(jumpCells === 20, `Expected 20 tier jump cells, got ${jumpCells}`);
+      await page.locator('#closeTierJumpBtn').tap();
+      await page.waitForTimeout(120);
+
+      // Universal Tap-to-Inspect checks: Equipped Bar, Fighter Picker, Pre-Battle
+      await page.locator('#eqInspectArea').tap();
+      await page.waitForSelector('#weaponInspectModal.open', { timeout: 2500 });
+      await page.locator('#closeWeaponInspectBtn').tap();
+      await page.waitForTimeout(120);
+
+      await page.locator('#eqSwitchBtn').tap();
+      await page.waitForSelector('#fighterPickerModal.open', { timeout: 2500 });
+      await page.locator('#fighterPickerList .fp-inspect-btn').first().tap();
+      await page.waitForSelector('#weaponInspectModal.open', { timeout: 2500 });
+      await page.locator('#closeWeaponInspectBtn').tap();
+      await page.waitForTimeout(120);
+      await page.locator('#closeFighterPickerBtn').tap();
+      await page.waitForTimeout(120);
+
+      await page.locator('#arenaFightCtaBtn').tap();
+      await page.waitForSelector('#preBattleModal.open', { timeout: 3000 });
+      await page.waitForTimeout(160);
+      await snap(page, '05-prebattle-390');
+      await page.locator('#pbPlayerSide').tap();
+      await page.waitForSelector('#weaponInspectModal.open', { timeout: 2500 });
+      await page.locator('#closeWeaponInspectBtn').tap();
+      await page.waitForTimeout(100);
+      await page.locator('#pbRivalSide').tap();
+      await page.waitForSelector('#weaponInspectModal.open', { timeout: 2500 });
+      await page.locator('#closeWeaponInspectBtn').tap();
+      await page.waitForTimeout(100);
+
+      // Start live battle
+      const coinsPreWin = await page.evaluate(() => parseInt(document.getElementById('coinCount').textContent, 10));
+      await page.locator('#pbFightBtn').tap();
+      await page.waitForSelector('#battleModal.open', { timeout: 4000 });
+      await page.waitForTimeout(250);
+
+      const battleChecks = await playBattleUntilResult(page, { checkMidBattleInspect: true, liveShotName: '06-battle-live-390' });
+      assert(battleChecks.sawRaceTrack, 'Turn-Order Race Track did not paint');
+      assert(battleChecks.sawCritGauge, 'HiDPI Crit Gauge did not paint');
+      assert(battleChecks.sawPausedInInspect && battleChecks.sawPixelsFrozen && battleChecks.sawKeepPausedAfterZoom, `Mid-battle inspect pause check failed: ${JSON.stringify(battleChecks)}`);
+
+      await page.waitForSelector('#battleResultBox', { state: 'visible', timeout: 10000 });
+      const victoryAt = Date.now();
+      await page.waitForTimeout(260);
+      await snap(page, '07-victory-390');
+
+      const earlyVic = await page.evaluate(() => {
+        const ms = Music.getDebugStats();
+        return {
+          title: document.getElementById('bResultTitle')?.textContent?.trim(),
+          hudCoinsNow: parseInt(document.getElementById('coinCount')?.textContent || '0', 10),
+          stateCoinsNow: state.coins,
+          elevated: document.body.classList.contains('coin-flight-elevate'),
+          musicState: ms.state,
+          musicTrack: ms.activeTrackId
+        };
+      });
+      assert(/VICTORY/i.test(earlyVic.title || ''), `Expected VICTORY, got ${earlyVic.title}`);
+      assert(earlyVic.musicState === 'victory' && earlyVic.musicTrack === 'victory_01', `Expected victory_01 music, got ${JSON.stringify(earlyVic)}`);
+      assert(earlyVic.elevated && earlyVic.hudCoinsNow === coinsPreWin, `Expected coin HUD roll-up delayed until arrival: ${JSON.stringify({ coinsPreWin, earlyVic })}`);
+
+      // Verify pure floating 148-188px transparent portrait over sunburst
+      const portStats = await page.evaluate(() => {
+        const img = document.getElementById('bResultPortrait');
+        const sun = document.getElementById('bResSunburst');
+        const r = img.getBoundingClientRect();
+        const cs = getComputedStyle(img);
+        return {
+          w: Math.round(r.width), h: Math.round(r.height),
+          natW: img.naturalWidth, natH: img.naturalHeight,
+          border: cs.borderTopWidth, bg: cs.backgroundColor,
+          sunVisible: sun.getBoundingClientRect().width > 0
+        };
+      });
+      assert(portStats.w >= 148 && portStats.w <= 188 && portStats.border === '0px' && portStats.bg === 'rgba(0, 0, 0, 0)' && portStats.sunVisible, `Victory portrait check failed: ${JSON.stringify(portStats)}`);
+
+      // Wait until 4.05s to verify confetti stays alive at 4s
+      const rem = Math.max(0, 4050 - (Date.now() - victoryAt));
+      if (rem > 0) await page.waitForTimeout(rem);
+      const confettiAt4s = await page.locator('#bResConfetti .confetti-piece').count();
+      assert(confettiAt4s > 0, `Expected active confetti at 4s, found ${confettiAt4s}`);
+
+      // Verify victory_01 carries into Sell after Victory
+      await page.locator('#bSellAfterWinBtn').tap();
+      await page.waitForSelector('#weaponModal.open', { timeout: 3000 });
+      await page.waitForTimeout(250);
+      const sellMusic = await page.evaluate(() => Music.getDebugStats().state);
+      assert(sellMusic === 'victory', `Expected victory music carried into Sell, got ${sellMusic}`);
+      await page.locator('#backToTestBtn').tap();
+      await page.waitForTimeout(100);
+      await page.locator('#keepRackBtn').tap();
+      await page.waitForTimeout(250);
+      await dismissSteppedUnlocks(page);
+
+      // Verify Persisted Rival Fix: auto-focused on Rung 2 AND exact same rival!
+      const afterRung2 = await page.evaluate(() => {
+        const idx = UIArena.getFocusedRivalIndex();
+        const r2 = activeRivals[1];
+        return { idx, name: r2?.name, customerId: r2?.customerId, weaponKey: r2?.weapon?.key };
+      });
+      assert(afterRung2.idx === 1 && afterRung2.name === promisedRung2.name && afterRung2.customerId === promisedRung2.customerId && afterRung2.weaponKey === promisedRung2.weaponKey,
+        `Persisted Rung 2 mismatch! promised=${JSON.stringify(promisedRung2)} after=${JSON.stringify(afterRung2)}`);
+
+      return { arenaFold, battleChecks, portStats, confettiAt4s, sellMusic, promisedRung2, afterRung2 };
+    });
+
+    // 2e. Wave 4B: Opponent Dex, Shop Wardrobe, Avatar Creator & Cut-In Settings
+    await runSection(report, 'wave4bDexWardrobeAvatar', async () => {
+      // Opponent Dex
+      await page.locator('.nav-btn[data-tab="dex"]').tap();
+      await page.waitForSelector('#screen-dex.active', { timeout: 3000 });
+      await page.locator('#dexModeTabs [data-dex-mode="opponents"]').tap();
+      await page.waitForTimeout(250);
+      const oppCards = await page.locator('#oppDexGrid .opp-dex-card').count();
+      assert(oppCards === 20, `Expected 20 Opponent Dex cards, got ${oppCards}`);
+      const koStamps = await page.locator('#oppDexGrid .opp-ko-stamp').count();
+      assert(koStamps >= 1, 'Expected at least 1 KO\'d stamp after beating Rung 1');
+      await snap(page, '08-dex-opponents-390');
+
+      await page.locator('#oppDexGrid .opp-dex-card.defeated').first().tap();
+      await page.waitForSelector('#opponentDetailModal.open', { timeout: 2500 });
+      await page.waitForTimeout(200);
+      await page.locator('#oppPoseDefeatBtn').tap();
+      await page.waitForTimeout(150);
+      await snap(page, '09-opp-detail-390');
+      await page.locator('#oppDetailWeaponBtn').tap();
+      await page.waitForSelector('#weaponInspectModal.open', { timeout: 2500 });
+      await page.locator('#closeWeaponInspectBtn').tap();
+      await page.waitForTimeout(100);
+      await page.locator('#closeOppDetailBtn').tap();
+      await page.waitForTimeout(120);
+
+      // Shop Wardrobe
+      await page.locator('.nav-btn[data-tab="shop"]').tap();
+      await page.waitForSelector('#screen-shop.active', { timeout: 3000 });
+      await page.locator('#shopModeTabs [data-shop-tab="wardrobe"]').tap();
+      await page.waitForTimeout(250);
+      const wardCards = await page.locator('#shopWardrobePanel .wardrobe-card').count();
+      assert(wardCards === 24, `Expected 24 wardrobe cards (18 shop + 6 trophies), got ${wardCards}`);
+      await page.locator('#shopWardrobePanel [data-ward-id="eye_googly"]').tap();
+      await page.waitForTimeout(200);
+      const boughtGoogly = await page.evaluate(() => state.ownedCosmetics.includes('eye_googly') && state.avatarConfig.eyewear === 'eye_googly');
+      assert(boughtGoogly, 'Buying & equipping Googly Prank Glasses failed');
+      await snap(page, '10-shop-wardrobe-390');
+
+      // Avatar Creator via HUD Avatar button
+      await page.locator('#hudAvatarBtn').tap();
+      await page.waitForSelector('#avatarModal.open', { timeout: 2500 });
+      await page.waitForTimeout(250);
+      await page.locator('#avatarControls .av-swatch[data-av-field="hairColor"]').nth(5).tap();
+      await page.locator('#avatarMoodBtns [data-av-mood="attack"]').tap();
+      await page.waitForTimeout(200);
+      await snap(page, '11-avatar-creator-390');
+      await page.locator('#closeAvatarModalBtn').tap();
+      await page.waitForTimeout(150);
+
+      // Settings: Cut-In cycle + Reduced Motion toggle
+      await page.locator('#infoBtn').tap();
+      await page.waitForSelector('#screen-info.active', { timeout: 2500 });
+      await page.waitForTimeout(200);
+      const c1 = (await page.locator('#settingCutinBtn').textContent())?.trim();
+      await page.locator('#settingCutinBtn').tap();
+      const c2 = (await page.locator('#settingCutinBtn').textContent())?.trim();
+      await page.locator('#settingCutinBtn').tap();
+      const c3 = (await page.locator('#settingCutinBtn').textContent())?.trim();
+      await page.locator('#settingCutinBtn').tap();
+      const c4 = (await page.locator('#settingCutinBtn').textContent())?.trim();
+      assert(c1 === 'FULL' && c2 === 'COMPACT' && c3 === 'OFF' && c4 === 'FULL', `Cut-In toggle cycle broken: ${[c1, c2, c3, c4]}`);
+      await snap(page, '12-settings-390');
+      await page.locator('#infoBackBtn').tap();
+      await page.waitForTimeout(150);
+
+      return { oppCards, koStamps, wardCards, boughtGoogly, cutinCycle: [c1, c2, c3, c4] };
+    });
+
+    await ctx.close();
+
+    // 3. CROSSFADE RMS CHECK
+    await runSection(report, 'ambientCrossfadeRMS', async () => {
+      const xfCtx = await browserMain.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+      const xfPage = await xfCtx.newPage();
+      attachListeners(xfPage, report.errors, 'crossfade');
+      await xfPage.goto(BASE_URL, { waitUntil: 'load' });
+      await xfPage.waitForFunction(() => {
+        const st = Music.getDebugStats();
+        return st.ctxState === 'running' && Music.isPlaying && typeof st.nextSwitchCtxTime === 'number';
+      }, null, { timeout: 8000 });
+      const xf = await xfPage.evaluate(async () => {
+        const c = SFX.getContext();
+        const analyser = SFX.getDebugAnalyser();
+        const buf = new Float32Array(analyser.fftSize);
+        const startTrack = Music.getDebugStats().activeTrackId;
+        while (true) {
+          const st = Music.getDebugStats();
+          if ((st.nextSwitchCtxTime || 0) - c.currentTime <= 6.5) break;
+          await new Promise((r) => setTimeout(r, 250));
+        }
+        const samples = [];
+        let sawOverlap2 = false;
+        let returnedTo1 = false;
+        let postCnt = 0;
+        const deadline = performance.now() + 14000;
+        while (performance.now() < deadline) {
+          const st = Music.getDebugStats();
+          analyser.getFloatTimeDomainData(buf);
+          let sumSq = 0; let peak = 0;
+          for (let i = 0; i < buf.length; i++) { sumSq += buf[i] * buf[i]; const a = Math.abs(buf[i]); if (a > peak) peak = a; }
+          samples.push({ live: st.liveTrackCount, rms: Math.sqrt(sumSq / buf.length), peak });
+          if (st.liveTrackCount >= 2) sawOverlap2 = true;
+          if (sawOverlap2 && st.liveTrackCount === 1) { returnedTo1 = true; if (++postCnt >= 30) break; }
+          await new Promise((r) => setTimeout(r, 50));
+        }
+        const firstOv = samples.findIndex((x) => x.live >= 2);
+        const pre = firstOv > 0 ? samples.slice(Math.max(0, firstOv - 30), firstOv) : [];
+        const ov = samples.filter((x) => x.live >= 2);
+        const lastOv = samples.reduce((acc, x, i) => (x.live >= 2 ? i : acc), -1);
+        const post = lastOv >= 0 ? samples.slice(lastOv + 1, lastOv + 31) : [];
+        const mean = (arr) => arr.reduce((a, b) => a + b, 0) / Math.max(1, arr.length);
+        const refRms = Math.min(mean(pre.map((x) => x.rms)), mean(post.map((x) => x.rms)));
+        const winSize = Math.min(20, ov.length);
+        const winRms = [];
+        for (let i = 0; i <= ov.length - winSize; i++) winRms.push(mean(ov.slice(i, i + winSize).map((x) => x.rms)));
+        const minOvRms = winRms.length ? Math.min(...winRms) : mean(ov.map((x) => x.rms));
+        const dipDb = (refRms > 0 && minOvRms > 0) ? 20 * Math.log10(minOvRms / refRms) : -99;
+        return { startTrack, endTrack: Music.getDebugStats().activeTrackId, sawOverlap2, returnedTo1, dipDb: +dipDb.toFixed(2), maxPeak: +Math.max(...samples.map((x) => x.peak)).toFixed(4) };
+      });
+      await xfCtx.close();
+      assert(xf.sawOverlap2 && xf.returnedTo1 && xf.startTrack !== xf.endTrack && xf.dipDb >= -4.0 && xf.maxPeak <= 0.95, `Crossfade failed: ${JSON.stringify(xf)}`);
+      return xf;
+    });
+
+    // 4. VIEWPORT MATRIX: 375x667, 844x390, 1280x720
+    await runSection(report, 'viewport375x667', async () => {
+      const c = await browserMain.newContext({ viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      const p = await c.newPage();
+      attachListeners(p, report.errors, '375x667');
+      await p.goto(BASE_URL, { waitUntil: 'load' });
+      await p.locator('#menuContinueBtn').tap();
+      await p.waitForSelector('#screen-forge.active');
+      await p.waitForTimeout(250);
+      const h = await checkGlobalHygiene(p, '375x667');
+      const ff = await checkForgeFold(p, '375x667');
+      await snap(p, '13-forge-375');
+      await p.locator('.nav-btn[data-tab="arena"]').tap();
+      await p.waitForSelector('#screen-arena.active');
+      await p.waitForTimeout(250);
+      const af = await checkArenaFold(p, '375x667');
+      await snap(p, '14-arena-375');
+      await c.close();
+      return { overflow: h.overflow, forgeFold: ff, arenaFold: af };
+    });
+
+    await runSection(report, 'viewport844x390', async () => {
+      const c = await browserMain.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      const p = await c.newPage();
+      attachListeners(p, report.errors, '844x390');
+      await p.goto(BASE_URL, { waitUntil: 'load' });
+      await p.locator('#menuContinueBtn').tap();
+      await p.waitForSelector('#screen-forge.active');
+      await p.waitForTimeout(250);
+      const h = await checkGlobalHygiene(p, '844x390');
+      await p.locator('.nav-btn[data-tab="arena"]').tap();
+      await p.waitForSelector('#screen-arena.active');
+      await p.waitForTimeout(250);
+      const land = await p.evaluate(() => {
+        const meta = document.querySelector('.arena-meta-col').getBoundingClientRect();
+        const stage = document.querySelector('.arena-stage-col').getBoundingClientRect();
+        const nav = document.querySelector('.nav').getBoundingClientRect();
+        const fight = document.getElementById('arenaFightCtaBtn').getBoundingClientRect();
+        return { sideBySide: stage.left >= meta.right - 2, fightClearNav: fight.bottom <= nav.top + 1 };
+      });
+      assert(land.sideBySide && land.fightClearNav, `Landscape layout broken: ${JSON.stringify(land)}`);
+      await snap(p, '15-arena-844x390');
+      await c.close();
+      return { overflow: h.overflow, land };
+    });
+
+    await runSection(report, 'viewport1280x720', async () => {
+      const c = await browserMain.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+      const p = await c.newPage();
+      attachListeners(p, report.errors, '1280x720');
+      await p.goto(BASE_URL, { waitUntil: 'load' });
+      await p.locator('#menuContinueBtn').click();
+      await p.waitForSelector('#screen-forge.active');
+      await p.waitForTimeout(250);
+      const h = await checkGlobalHygiene(p, '1280x720');
+      await snap(p, '17-forge-1280x720');
+      await p.locator('.nav-btn[data-tab="arena"]').click();
+      await p.waitForSelector('#screen-arena.active');
+      await p.waitForTimeout(250);
+      await snap(p, '16-arena-1280x720');
+      await c.close();
+      return { overflow: h.overflow };
+    });
+
+    await browserMain.close();
+    browserMain = null;
+
+    const allPass = Object.values(report.checks).every((c) => c.pass === true);
+    const noErrs = report.errors.consoleErrors.length === 0 && report.errors.pageErrors.length === 0 && report.errors.failedRequests.length === 0;
+    report.passed = allPass && noErrs;
+    fs.writeFileSync(path.join(OUT_DIR, 'report.json'), JSON.stringify(report, null, 2));
+    console.log('\n=== WAVE 5 PLAYWRIGHT REPORT ===');
+    console.log(`Passed: ${report.passed} | ConsoleErrs: ${report.errors.consoleErrors.length} | PageErrs: ${report.errors.pageErrors.length} | FailedReqs: ${report.errors.failedRequests.length}`);
+    if (!noErrs) console.log(JSON.stringify(report.errors, null, 2));
+    if (!report.passed) process.exitCode = 1;
+  } finally {
+    if (browserBlocked) await browserBlocked.close().catch(() => {});
+    if (browserMain) await browserMain.close().catch(() => {});
+    if (serverProc && !serverProc.killed) serverProc.kill();
+  }
+}
+
+run().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

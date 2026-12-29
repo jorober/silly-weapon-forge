@@ -1443,7 +1443,40 @@ const DummyArena = (() => {
   }
 
   // ---- Drawing: Dojo Background ----
+  const dummyBgImgCache = {};
+  function getDummyWorkshopBgImg(dummyId) {
+    if (typeof HD_BG_ART === "undefined" || !HD_BG_ART || typeof Image === "undefined") return null;
+    const key = (dummyId === "splash" || dummyId === "bbq")
+      ? "bg_dummy_patio"
+      : (dummyId === "toasterbot" || dummyId === "goldtrophy")
+        ? "bg_dummy_vault"
+        : "bg_dummy_pegboard";
+    if (!HD_BG_ART[key]) return null;
+    let img = dummyBgImgCache[key];
+    if (!img) {
+      img = new Image();
+      img.src = HD_BG_ART[key];
+      dummyBgImgCache[key] = img;
+    }
+    return (img && img.complete && img.naturalWidth > 0) ? img : null;
+  }
+
   function drawBackground() {
+    const bgImg = getDummyWorkshopBgImg(activeDummy && activeDummy.id);
+    if (bgImg) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      const scale = Math.max(CW / bgImg.naturalWidth, CH / bgImg.naturalHeight);
+      const sw = CW / scale;
+      const sh = CH / scale;
+      const sx = (bgImg.naturalWidth - sw) / 2;
+      const sy = (bgImg.naturalHeight - sh) / 2;
+      ctx.drawImage(bgImg, sx, sy, sw, sh, 0, 0, CW, CH);
+      ctx.fillStyle = "rgba(18, 13, 29, 0.14)";
+      ctx.fillRect(0, 0, CW, CH);
+      ctx.restore();
+    } else {
     // Warm Saturday-Morning HD Cartoon Workshop Target Wall (replaces 8-bit dark-purple bricks!)
     const wallG = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
     wallG.addColorStop(0, "#2c2224");
@@ -1537,6 +1570,7 @@ const DummyArena = (() => {
       ctx.lineTo(topX + (topX - CW / 2) * 0.35, CH);
       ctx.stroke();
     }
+    }
 
     // Disco sweeping laser beams!
     if (discoTimer > 0) {
@@ -1598,7 +1632,22 @@ const DummyArena = (() => {
   // ---- Drawing: Smoking Broken Stump + Wreckage ----
   function drawObliteratedStump() {
     // Ground contact shadow
-    drawEllipse(ctx, DUMMY_X, DUMMY_BASE_Y + 3, 24, 5, "rgba(18,13,29,0.55)");
+    drawEllipse(ctx, DUMMY_X, DUMMY_BASE_Y + 3, 28, 6, "rgba(18,13,29,0.52)");
+
+    const wreckImg = (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage)
+      ? SpriteEngine.getUIArtImage("dummy_wreckage")
+      : null;
+    if (wreckImg) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(wreckImg, DUMMY_X - 46, DUMMY_BASE_Y - 58, 92, 70);
+      ctx.restore();
+      if (tick % 10 < 5) {
+        px(ctx, DUMMY_X - 1, DUMMY_BASE_Y - 22, 2, 2, col("o"));
+      }
+      return;
+    }
 
     // Fallen debris around stump
     for (let i = 0; i < stumpDebris.length; i++) {
@@ -1701,8 +1750,9 @@ const DummyArena = (() => {
     const baseX = Math.round(DUMMY_X + dummyPushX + grooveX);
     const baseY = Math.round(DUMMY_BASE_Y + bOffsetY);
     const skin = activeDummy.id;
+    const isBatteredHp = maxHp > 0 && (hp / maxHp) <= 0.5;
     const hdDummyImg = (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage)
-      ? SpriteEngine.getUIArtImage("dummy_" + skin)
+      ? ((isBatteredHp && SpriteEngine.getUIArtImage("dummy_" + skin + "_battered")) || SpriteEngine.getUIArtImage("dummy_" + skin))
       : null;
 
     // Draw legacy wooden stand base & snapped pixel arm only for procedural fallback

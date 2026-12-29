@@ -391,6 +391,36 @@
         "guitaramp+woodenspoon",
         "screwdriver+yoyo"
       ]
+    },
+    {
+      "file": "wave4a_recipes_1.jpg",
+      "grid": 3,
+      "keys": [
+        "sabretooth+torch",
+        "hedgehog+screwdriver",
+        "battery+hammer",
+        "banana+hammock",
+        "calipers+ruler",
+        "hammer+lightninghammer",
+        "battery+torch",
+        "hedgehog+skateboard",
+        "hammock+nunchucks"
+      ]
+    },
+    {
+      "file": "wave4a_recipes_2.jpg",
+      "grid": 3,
+      "keys": [
+        "screwdriver+toaster",
+        "firework+waterballoon",
+        "bowlingball+paperplane",
+        "freezegun+hotsauce",
+        "cushion+megaphone",
+        "sponge+vacuum",
+        "magnet+woodenspoon",
+        "acidflask+sponge",
+        "paperplane+vacuum"
+      ]
     }
   ]
 }

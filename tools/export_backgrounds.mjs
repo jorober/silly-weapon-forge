@@ -42,25 +42,32 @@ const ONLY_KEY = process.argv.includes('--only')
   ? process.argv[process.argv.indexOf('--only') + 1]
   : '';
 
+function pickAsset(...names) {
+  for (const name of names) {
+    const p = path.join(ROOT, 'assets', name);
+    if (fs.existsSync(p)) return p;
+  }
+  return path.join(ROOT, 'assets', names[names.length - 1]);
+}
+
 const SCENES = [
   {
     key: 'landing',
-    src: path.join(ROOT, 'assets', 'landing page.gif'),
+    src: pickAsset('landing_video.mp4', 'landing page.gif'),
     mode: 'overlap',
-    baseStart: 2,
-    loopLen: 18,
-    overlap: 8,
+    startSec: 1.0,
+    baseStart: 0,
+    loopLen: 21,
+    overlap: 9,
     frameMs: 100,
-    qBase: 0.78,
-    qDelta: 0.72,
-    diffThresh: 9,
-    lockThresh: 20
+    qBase: 0.84,
+    qDelta: 0.80,
+    diffThresh: 8,
+    lockThresh: 18
   },
   {
     key: 'forge',
-    src: fs.existsSync(path.join(ROOT, 'assets', 'forge_video.mp4'))
-      ? path.join(ROOT, 'assets', 'forge_video.mp4')
-      : path.join(ROOT, 'assets', 'forge.gif'),
+    src: pickAsset('forge_video1.mp4', 'forge_video.mp4', 'forge.gif'),
     mode: 'overlap',
     startSec: 1.0,
     baseStart: 0,
@@ -74,41 +81,47 @@ const SCENES = [
   },
   {
     key: 'battle',
-    src: path.join(ROOT, 'assets', 'arena.gif'),
-    mode: 'stabilize_overlap',
+    src: pickAsset('arena_video.mp4', 'arena.gif'),
+    mode: fs.existsSync(path.join(ROOT, 'assets', 'arena_video.mp4')) ? 'overlap' : 'stabilize_overlap',
+    startSec: 1.0,
     baseStart: 0,
     loopLen: 21,
     overlap: 9,
     frameMs: 100,
-    qBase: 0.78,
-    qDelta: 0.72,
-    diffThresh: 9,
-    lockThresh: 20
+    qBase: 0.84,
+    qDelta: 0.80,
+    diffThresh: 8,
+    lockThresh: 18
   },
   {
     key: 'shop',
-    src: path.join(ROOT, 'assets', 'shop.gif'),
-    mode: 'pendulum',
+    src: pickAsset('shop_video.mp4', 'shop.gif'),
+    mode: fs.existsSync(path.join(ROOT, 'assets', 'shop_video.mp4')) ? 'overlap' : 'pendulum',
+    startSec: 1.0,
+    baseStart: 0,
+    loopLen: 21,
+    overlap: 9,
     startIdx: 4,
     endIdx: 15,
     frameMs: 100,
-    qBase: 0.78,
-    qDelta: 0.70,
-    diffThresh: 9,
-    lockThresh: 22
+    qBase: 0.84,
+    qDelta: 0.80,
+    diffThresh: 8,
+    lockThresh: 18
   },
   {
     key: 'dex',
-    src: path.join(ROOT, 'assets', 'dex.gif'),
+    src: pickAsset('dex_video.mp4', 'dex.gif'),
     mode: 'overlap',
+    startSec: 1.0,
     baseStart: 0,
     loopLen: 21,
     overlap: 9,
     frameMs: 100,
-    qBase: 0.78,
-    qDelta: 0.72,
-    diffThresh: 9,
-    lockThresh: 20
+    qBase: 0.84,
+    qDelta: 0.80,
+    diffThresh: 8,
+    lockThresh: 18
   }
 ];
 

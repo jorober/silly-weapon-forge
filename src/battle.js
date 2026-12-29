@@ -773,7 +773,7 @@ const BattleSystem = (() => {
   const BRACE_SPEEDS = [3.05, 3.45, 3.90, 4.35, 4.85];
   const COUNTER_FREQS = [330, 392, 440, 523.25, 587.33, 659.25];
   const RACE_W = 360;
-  const RACE_H = 30;
+  const RACE_H = 32;
   let active = false;
   let paused = false;
   let rafId = null;
@@ -1082,7 +1082,17 @@ const BattleSystem = (() => {
       ? session.critZone
       : { center: 0.5, greenWidth: 0.34, goldWidth: 0.1 };
 
-    // 1. Forged gunmetal-iron housing with beveled metallic frame
+    // 1. Forged gunmetal-iron housing with beveled metallic frame (uses Wave 4A HD trim when loaded)
+    const critTrimImg = (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage)
+      ? SpriteEngine.getUIArtImage("crit_gauge_trim")
+      : null;
+    if (critTrimImg) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(critTrimImg, 0, 1, W, H - 2);
+      ctx.restore();
+    } else {
     const frameGrad = ctx.createLinearGradient(0, 3, 0, H - 3);
     frameGrad.addColorStop(0, "#4c546b");
     frameGrad.addColorStop(0.24, "#313649");
@@ -1127,6 +1137,7 @@ const BattleSystem = (() => {
       ctx.beginPath();
       ctx.arc(rx - 0.5, ry - 0.5, 0.65, 0, Math.PI * 2);
       ctx.fill();
+    }
     }
 
     // 2. Recessed dark track channel
@@ -1399,6 +1410,146 @@ const BattleSystem = (() => {
     });
   }
 
+  const _biomeBgCache = {};
+  const BIOME_BG_KEYS = {
+    1: "bg_biome_1_scrapyard",
+    2: "bg_biome_2_poolside",
+    3: "bg_biome_3_arcade",
+    4: "bg_biome_4_reactor",
+    5: "bg_biome_5_vault"
+  };
+  function getBiomeBgImg(arenaTier) {
+    if (typeof HD_BG_ART === "undefined" || !HD_BG_ART || typeof Image === "undefined") return null;
+    const key = BIOME_BG_KEYS[arenaTier] || BIOME_BG_KEYS[1];
+    if (!HD_BG_ART[key]) return null;
+    let img = _biomeBgCache[key];
+    if (!img) {
+      img = new Image();
+      img.src = HD_BG_ART[key];
+      _biomeBgCache[key] = img;
+    }
+    return (img && img.complete && img.naturalWidth > 0) ? img : null;
+  }
+
+  const _cutinImgCache = {};
+  function getCutinImg(key) {
+    if (typeof HD_CUTIN_ART === "undefined" || !HD_CUTIN_ART || !key || typeof Image === "undefined") return null;
+    if (!HD_CUTIN_ART[key]) return null;
+    let img = _cutinImgCache[key];
+    if (!img) {
+      img = new Image();
+      img.src = HD_CUTIN_ART[key];
+      _cutinImgCache[key] = img;
+    }
+    return (img && img.complete && img.naturalWidth > 0) ? img : null;
+  }
+
+  let _activeCutin = null;
+  function triggerCutin(opts) {
+    if (!opts) return;
+    const mode = (typeof SFX !== "undefined" && SFX.cutinMode) ? SFX.cutinMode : "full";
+    if (mode === "off") return;
+    _activeCutin = {
+      side: opts.side || "left",
+      key: opts.key || "",
+      fallbackId: opts.fallbackId || "",
+      usePlayerAvatar: !!opts.usePlayerAvatar,
+      accent: opts.accent || "#ffca3a",
+      label: opts.label || "",
+      mode: mode,
+      t: 0,
+      dur: Math.max(0.35, opts.dur || 0.62)
+    };
+  }
+
+  function debugGetCutinState() {
+    return _activeCutin ? Object.assign({}, _activeCutin) : null;
+  }
+
+  function drawActiveCutin(ctx, CW, CH, reduced) {
+    if (!_activeCutin) return;
+    const c = _activeCutin;
+    if (c.mode === "off") { _activeCutin = null; return; }
+    if (c.t >= c.dur) { _activeCutin = null; return; }
+    const isCompact = reduced || c.mode === "compact";
+    const p = c.t / c.dur;
+    const enterP = isCompact ? 1 : Math.min(1, p / 0.18);
+    const exitP = p > 0.78 ? (p - 0.78) / 0.22 : 0;
+    const ease = 1 - Math.pow(1 - enterP, 3);
+    const alpha = Math.max(0, Math.min(1, ease * (1 - exitP)));
+    const isRight = c.side === "right";
+    const slideDir = isRight ? 1 : -1;
+    const slideX = isCompact ? 0 : (slideDir * (1 - ease) * CW * 0.45 - slideDir * exitP * CW * 0.25);
+
+    ctx.save();
+    ctx.globalAlpha = alpha * (isCompact ? 0.90 : 0.94);
+    const bandY = isCompact ? 56 : 44;
+    const bandH = isCompact ? 66 : 104;
+    ctx.fillStyle = "rgba(18, 13, 29, 0.86)";
+    ctx.beginPath();
+    ctx.moveTo(0, bandY + (isCompact ? 6 : 12));
+    ctx.lineTo(CW, bandY - (isCompact ? 4 : 8));
+    ctx.lineTo(CW, bandY + bandH - (isCompact ? 5 : 10));
+    ctx.lineTo(0, bandY + bandH + (isCompact ? 5 : 10));
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = c.accent;
+    ctx.lineWidth = isCompact ? 2 : 3;
+    ctx.stroke();
+
+    // Parallax comic speedlines (skipped in compact / reduced-motion mode)
+    if (!isCompact) {
+      ctx.save();
+      ctx.clip();
+      ctx.strokeStyle = c.accent;
+      ctx.globalAlpha = alpha * 0.35;
+      ctx.lineWidth = 2;
+      for (let li = 0; li < 8; li++) {
+        const ly = bandY + 6 + li * 13;
+        const lx = ((c.t * 520 * -slideDir) + li * 73) % (CW + 120) - 60;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx + 68, ly - 3);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Transparent cut-in sprite (custom player avatar for player mutations)
+    const sw = isCompact ? 76 : 128;
+    const sh = isCompact ? 64 : 102;
+    const dx = (isRight ? (CW - sw - 26) : 26) + slideX;
+    const dy = bandY + (bandH - sh) / 2 - 2;
+    if (c.usePlayerAvatar && typeof AvatarComposer !== "undefined" && AvatarComposer.getComposedCanvas && session) {
+      const pCanvas = AvatarComposer.getComposedCanvas(session.playerAvatarConfig, "attack");
+      if (pCanvas) {
+        ctx.drawImage(pCanvas, dx + (sw - sh) / 2, dy, sh, sh);
+      } else if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.drawBattleAvatar) {
+        AvatarRenderer.drawBattleAvatar(ctx, "player", dx + (sw - sh) / 2, dy, sh, { outcome: null, reducedMotion: true });
+      }
+    } else {
+      const img = getCutinImg(c.key);
+      if (img) {
+        ctx.drawImage(img, dx, dy, sw, sh);
+      }
+    }
+
+    if (c.label) {
+      ctx.font = (isCompact ? "900 15px" : "900 18px") + " 'SwfDisplay', 'Trebuchet MS', sans-serif";
+      ctx.textAlign = isRight ? "left" : "right";
+      ctx.textBaseline = "middle";
+      const tx = (isRight ? 28 : (CW - 28)) + slideX * 0.4;
+      const ty = bandY + bandH / 2;
+      ctx.lineWidth = isCompact ? 4 : 5;
+      ctx.strokeStyle = "#120d1d";
+      ctx.strokeText(c.label, tx, ty);
+      ctx.fillStyle = c.accent;
+      ctx.fillText(c.label, tx, ty);
+    }
+    ctx.restore();
+  }
+
   function triggerBanner(text, sub, color, bg, durationSec) {
     if (!session) return;
     session.banner = {
@@ -1413,11 +1564,16 @@ const BattleSystem = (() => {
 
   function triggerBubble(text, durationSec) {
     if (!session || !text) return;
+    const str = String(text);
     session.bubble = {
-      text: String(text),
+      text: str,
       time: 0,
       dur: durationSec || 2.3
     };
+    if (!Array.isArray(session.quotesSeen)) session.quotesSeen = [];
+    if (session.quotesSeen.indexOf(str) === -1 && session.quotesSeen.length < 8) {
+      session.quotesSeen.push(str);
+    }
   }
 
   function checkRivalHurtBanter() {
@@ -1587,38 +1743,68 @@ const BattleSystem = (() => {
       ctx.fillText("»", rx - 9, rY + 0.5);
     }
 
-    // Player racer badge (cyan)
-    ctx.fillStyle = "#4fd1e8";
-    ctx.strokeStyle = "#0b0f1d";
+    // Player racer mini icon (cyan ring + weapon thumbnail fallback to P)
+    const pTokenImg = document.getElementById("bPlayerPortrait");
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(px, pY, 7.6, 0, Math.PI * 2);
+    ctx.fillStyle = "#102438";
+    ctx.fill();
+    if (pTokenImg && pTokenImg.complete && pTokenImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(px, pY, 6.2, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(pTokenImg, px - 6.2, pY - 6.2, 12.4, 12.4);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#4fd1e8";
+      ctx.font = "900 8px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("P", px, pY + 0.5);
+    }
+    ctx.strokeStyle = "#4fd1e8";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(px, pY, 6.2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(px, pY, 7.4, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = "#08121f";
-    ctx.font = "900 7px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("P", px, pY + 0.5);
+    ctx.restore();
 
-    // Rival racer badge (crimson) + Frost ice cube overlay
-    ctx.fillStyle = session.rivalFreezeTimer > 0 ? "#a8f9ff" : "#ff5c6c";
-    ctx.strokeStyle = "#0b0f1d";
+    // Rival racer mini icon (crimson ring + rival thumbnail fallback to R) + Frost ice cube
+    const rTokenImg = document.getElementById("bRivalPortrait");
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(rx, rY, 7.6, 0, Math.PI * 2);
+    ctx.fillStyle = session.rivalFreezeTimer > 0 ? "#184654" : "#38121b";
+    ctx.fill();
+    if (rTokenImg && rTokenImg.complete && rTokenImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(rx, rY, 6.2, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(rTokenImg, rx - 6.2, rY - 6.2, 12.4, 12.4);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = session.rivalFreezeTimer > 0 ? "#a8f9ff" : "#ff5c6c";
+      ctx.font = "900 8px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("R", rx, rY + 0.5);
+    }
+    ctx.strokeStyle = session.rivalFreezeTimer > 0 ? "#a8f9ff" : "#ff5c6c";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(rx, rY, 6.2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(rx, rY, 7.4, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = "#120d1d";
-    ctx.font = "900 7px sans-serif";
-    ctx.fillText("R", rx, rY + 0.5);
+    ctx.restore();
 
     if (session.rivalFreezeTimer > 0) {
       ctx.fillStyle = "rgba(168, 249, 255, 0.45)";
       ctx.strokeStyle = "#e8fdff";
       ctx.lineWidth = 1.5;
-      ctx.fillRect(rx - 8, rY - 8, 16, 16);
-      ctx.strokeRect(rx - 8, rY - 8, 16, 16);
+      ctx.fillRect(rx - 9, rY - 9, 18, 18);
+      ctx.strokeRect(rx - 9, rY - 9, 18, 18);
     }
   }
 
@@ -1649,9 +1835,22 @@ const BattleSystem = (() => {
       : ('<span>SPENT</span><span class="mut-pips">' + pips + '</span>');
   }
 
+  function renderMinigamePips(done, total, color) {
+    const el = document.getElementById("minigamePips");
+    if (!el) return;
+    const n = Math.max(0, Math.floor(total || 0));
+    const d = Math.max(0, Math.min(n, Math.floor(done || 0)));
+    let html = "";
+    for (let i = 0; i < n; i++) {
+      const lit = i < d;
+      html += '<span class="mg-pip' + (lit ? ' lit' : '') + '"' + (lit && color ? (' style="background:' + color + ';border-color:' + color + ';"') : '') + '></span>';
+    }
+    el.innerHTML = html;
+  }
+
   function setBattleLog(msg) {
-    const el = document.getElementById("battleLogLine");
-    if (el) el.textContent = msg;
+    // Removed verbose #battleLogLine narration bar in Wave 3 declutter.
+    void msg;
   }
 
   function showActionDeck(mode) {
@@ -1786,10 +1985,7 @@ const BattleSystem = (() => {
     const fBtn = document.getElementById("forfeitBattleBtn");
     if (fBtn) fBtn.disabled = false;
     updateMutButtonUI();
-    const hintEl = document.getElementById("critWindowHint");
-    if (hintEl) hintEl.style.display = session.firstBattle ? "block" : "none";
     if (typeof SFX !== "undefined" && SFX.atbReady) SFX.atbReady();
-    setBattleLog(session.firstBattle ? "Tap STRIKE in the gold zone!" : "Your turn");
   }
 
   function enterCombatCharge() {
@@ -1827,17 +2023,17 @@ const BattleSystem = (() => {
     if (bBtn) {
       const ok = enabled && bUsable > 0;
       bBtn.disabled = !ok;
-      bBtn.innerHTML = '<span>BRACE</span><small>' + (bUsable <= 0 ? 'NONE' : ('×' + bUsable + ' · -40%+')) + '</small>';
+      bBtn.innerHTML = '<span>&#128737; BRACE</span><small>&times;' + bUsable + '</small>';
     }
     if (pBtn) {
       const ok = enabled && pUsable > 0;
       pBtn.disabled = !ok;
-      pBtn.innerHTML = '<span>PARRY</span><small>' + (pUsable <= 0 ? 'NONE' : (pUsable + ' LEFT')) + '</small>';
+      pBtn.innerHTML = '<span>&#10022; PARRY</span><small>&times;' + pUsable + '</small>';
     }
     if (cBtn) {
       const ok = enabled && cUsable > 0;
       cBtn.disabled = !ok;
-      cBtn.innerHTML = '<span>COUNTER</span><small>' + (cUsable <= 0 ? 'NONE' : (cUsable + ' LEFT')) + '</small>';
+      cBtn.innerHTML = '<span>&#9889; COUNTER</span><small>&times;' + cUsable + '</small>';
     }
     if (skipBtn) {
       const hasAny = (bUsable + pUsable + cUsable) > 0;
@@ -1912,13 +2108,11 @@ const BattleSystem = (() => {
       canvas.style.aspectRatio = PARRY_W + " / " + PARRY_H;
     }
     const title = document.getElementById("minigameTitle");
-    const sub = document.getElementById("minigameSub");
-    if (title) title.textContent = "WATCH PATTERN (" + len + " DOTS)";
-    if (sub) sub.textContent = t >= 15 ? "Pure flash beacon — watch carefully!" : (t >= 5 ? "Trail fades — memorize jumps!" : "Remember the swipe order");
+    if (title) title.textContent = "WATCH";
+    renderMinigamePips(0, len, "#4fd1e8");
     const fill = document.getElementById("minigameTimerFill");
     if (fill) fill.style.width = "0%";
     showActionDeck("minigame");
-    setBattleLog("Memorize the " + len + "-dot Parry pattern");
     drawMinigameCanvas();
   }
 
@@ -1959,6 +2153,7 @@ const BattleSystem = (() => {
     mg.playerPath.push(nodeId);
     if (fromDrag && mg.playerPath.length >= 2) mg.draggedMulti = true;
     if (typeof SFX !== "undefined" && SFX.parryNode) SFX.parryNode(mg.playerPath.length - 1, true);
+    renderMinigamePips(mg.playerPath.length, mg.target.length, "#4fd1e8");
     if (mg.playerPath.length >= mg.target.length) {
       resolveParryMinigame();
     }
@@ -1999,13 +2194,11 @@ const BattleSystem = (() => {
       canvas.style.aspectRatio = COUNTER_W + " / " + COUNTER_H;
     }
     const title = document.getElementById("minigameTitle");
-    const sub = document.getElementById("minigameSub");
-    if (title) title.textContent = "LISTEN & WATCH (" + len + " TAPS)";
-    if (sub) sub.textContent = "Copy the rhythm and order";
+    if (title) title.textContent = "LISTEN";
+    renderMinigamePips(0, len, "#ffca3a");
     const fill = document.getElementById("minigameTimerFill");
     if (fill) fill.style.width = "0%";
     showActionDeck("minigame");
-    setBattleLog("Memorize the " + len + "-beat Counter rhythm");
     drawMinigameCanvas();
   }
 
@@ -2097,6 +2290,7 @@ const BattleSystem = (() => {
     mg.tapScores.push(tapVal);
     mg.tapFeedback.push({ x: expectedPad.x, y: expectedPad.y, text: label, color: col, time: 0 });
     mg.tapIndex++;
+    renderMinigamePips(mg.tapIndex, mg.pads.length, "#ffca3a");
     if (mg.tapIndex >= mg.pads.length) {
       resolveCounterMinigame();
     }
@@ -2154,14 +2348,11 @@ const BattleSystem = (() => {
       canvas.style.aspectRatio = BRACE_W + " / " + BRACE_H;
     }
     const title = document.getElementById("minigameTitle");
-    const sub = document.getElementById("minigameSub");
-    const maxPct = Math.round(40 + mg.defBonusMaxPct);
-    if (title) title.textContent = "BRACE DIAL · 0/" + BRACE_MAX_HITS + " (-0%)";
-    if (sub) sub.textContent = "Tap inside arc — max -" + maxPct + "% + 10% ATB";
+    if (title) title.textContent = "BRACE";
+    renderMinigamePips(0, BRACE_MAX_HITS, "#4ce08a");
     const fill = document.getElementById("minigameTimerFill");
     if (fill) fill.style.width = "0%";
     showActionDeck("minigame");
-    setBattleLog("Tap inside the glowing arc to build up to -" + maxPct + "% Brace");
     drawMinigameCanvas();
   }
 
@@ -2204,20 +2395,19 @@ const BattleSystem = (() => {
     const curAngle = mg.spawnAngle + mg.dir * mg.travel;
     const err = Math.abs(mg.travel - mg.targetDist);
     const title = document.getElementById("minigameTitle");
-    const sub = document.getElementById("minigameSub");
 
     if (err <= mg.halfArc) {
       mg.hits++;
       const redPct = calcBraceRedPct(mg, mg.hits);
       mg.flash = { type: "hit", angle: curAngle, time: 0, text: "+" + BRACE_PCT_PER_HIT + "%" };
-      if (title) title.textContent = "BRACE DIAL · " + mg.hits + "/" + mg.maxHits + " (-" + redPct + "%)";
+      if (title) title.textContent = "BRACE -" + redPct + "%";
+      renderMinigamePips(mg.hits, mg.maxHits, "#4ce08a");
       if (mg.hits >= mg.maxHits) {
         if (typeof SFX !== "undefined") {
           if (SFX.ironBrace) SFX.ironBrace();
           else if (SFX.parry) SFX.parry();
           else if (SFX.braceTick) SFX.braceTick(9);
         }
-        if (sub) sub.textContent = "MAX BRACE! -" + redPct + "% DMG · +10% ATB";
         finishBraceMinigame(true);
       } else {
         if (typeof SFX !== "undefined" && SFX.braceTick) SFX.braceTick(mg.hits * 2 - 1);
@@ -2226,14 +2416,12 @@ const BattleSystem = (() => {
         spawnBraceTarget(mg);
       }
     } else {
-      const redPct = calcBraceRedPct(mg, mg.hits);
       mg.flash = { type: "miss", angle: curAngle, time: 0, text: "MISS!" };
       if (typeof SFX !== "undefined") {
         if (SFX.braceMiss) SFX.braceMiss();
         else if (SFX.unslot) SFX.unslot();
         else if (SFX.denied) SFX.denied();
       }
-      if (sub) sub.textContent = mg.hits > 0 ? ("LOCKED AT -" + redPct + "% DMG") : "WHIFFED! FULL DAMAGE";
       finishBraceMinigame(false);
     }
   }
@@ -2629,6 +2817,8 @@ const BattleSystem = (() => {
     const rewEl = document.getElementById("bResultReward");
     const sellBtn = document.getElementById("bSellAfterWinBtn");
     const portEl = document.getElementById("bResultPortrait");
+    const forfeitBtn = document.getElementById("forfeitBattleBtn");
+    if (forfeitBtn) forfeitBtn.style.display = "none";
 
     showActionDeck("result");
     if (portEl && session.rival && session.rival.customerId) {
@@ -2685,19 +2875,18 @@ const BattleSystem = (() => {
         titleEl.style.color = "var(--gold)";
       }
       if (subEl) {
-        subEl.textContent = isExhibition
-          ? (session.playerWeapon.name + " dominated a lower tier (no streak/payout bump)")
-          : (session.playerWeapon.name + " · " + newWins + " win" + (newWins === 1 ? "" : "s") +
-            " (+" + Math.round((nextStreak.resaleMult - 1) * 100) + "% resale)");
+        subEl.innerHTML = isExhibition
+          ? ('<span class="b-res-streak-pill">EXHIBITION</span>')
+          : (session.playerWeapon.name + ' <span class="b-res-streak-pill">&#127942; ' + newWins + 'W</span>');
       }
       if (rewEl) {
         const extra = [];
-        if (discoBonus > 0) extra.push("Disco +★" + discoBonus);
-        if (royalBonus > 0) extra.push("Royal +★" + royalBonus);
-        const exTxt = extra.length ? (" (" + extra.join(", ") + ")") : "";
-        if (wager > 0) rewEl.textContent = "+★" + totalReward + " profit (★" + payout + " returned)" + exTxt;
-        else rewEl.textContent = "+★" + totalReward + exTxt;
-        rewEl.style.color = "var(--green)";
+        if (discoBonus > 0) extra.push("Disco +&#9733;" + discoBonus);
+        if (royalBonus > 0) extra.push("Royal +&#9733;" + royalBonus);
+        const exTxt = extra.length ? (' <span class="b-res-bonus-chip">' + extra.join(" &middot; ") + '</span>') : "";
+        rewEl.style.display = "block";
+        rewEl.innerHTML = "+&#9733;" + totalReward + exTxt;
+        rewEl.style.color = "var(--gold)";
       }
       if (sellBtn) {
         sellBtn.style.display = (session.playerWeapon && session.playerWeapon.isSellable === false) ? "none" : "inline-flex";
@@ -2705,35 +2894,50 @@ const BattleSystem = (() => {
     } else if (outcome === "GATE_DEFEAT") {
       if (typeof SFX !== "undefined" && SFX.defeat) SFX.defeat();
       if (titleEl) {
-        titleEl.textContent = "BOSS TOO TOUGH";
+        titleEl.textContent = "DEFEAT";
         titleEl.style.color = "var(--orange)";
       }
       if (subEl) {
-        const wInfo = getTypeInfo(m.rType);
-        const hintWeaks = typeof TypeSystem !== "undefined" ? TypeSystem.getWeaknesses(wInfo.id) : [];
-        const hintTxt = hintWeaks.length ? (" Try " + hintWeaks[0] + " weapons.") : " Try higher Precision or a Mutation.";
-        subEl.textContent = "Weapon returned safely." + hintTxt;
+        subEl.innerHTML = '<span class="b-res-safe-pill">&#128737; SAFE</span> ' + session.playerWeapon.name;
       }
       if (rewEl) {
-        rewEl.textContent = wager > 0 ? ("NO SHATTER · -★" + wager + " WAGER") : "NO SHATTER · ★0 LOST";
-        rewEl.style.color = wager > 0 ? "var(--red)" : "var(--cyan)";
+        if (wager > 0) {
+          rewEl.style.display = "block";
+          rewEl.textContent = "-★" + wager;
+          rewEl.style.color = "var(--red)";
+        } else {
+          rewEl.style.display = "none";
+          rewEl.textContent = "";
+        }
       }
       if (sellBtn) sellBtn.style.display = "none";
     } else if (outcome === "SHIELD_SAVE") {
-      if (titleEl) { titleEl.textContent = "DUCT-TAPE SAVE"; titleEl.style.color = "var(--cyan)"; }
-      if (subEl) subEl.textContent = "Shield saved " + session.playerWeapon.name + ".";
+      if (titleEl) { titleEl.textContent = "SAVED"; titleEl.style.color = "var(--cyan)"; }
+      if (subEl) subEl.innerHTML = '<span class="b-res-safe-pill">&#128737; SHIELD SAVE</span> ' + session.playerWeapon.name;
       if (rewEl) {
-        rewEl.textContent = wager > 0 ? ("WEAPON SAVED · -★" + wager + " WAGER") : "WEAPON SAVED";
-        rewEl.style.color = wager > 0 ? "var(--red)" : "var(--cyan)";
+        if (wager > 0) {
+          rewEl.style.display = "block";
+          rewEl.textContent = "-★" + wager;
+          rewEl.style.color = "var(--red)";
+        } else {
+          rewEl.style.display = "none";
+          rewEl.textContent = "";
+        }
       }
       if (sellBtn) sellBtn.style.display = "none";
     } else {
       if (typeof SFX !== "undefined" && SFX.defeat) SFX.defeat();
-      if (titleEl) { titleEl.textContent = "WEAPON SHATTERED"; titleEl.style.color = "var(--red)"; }
-      if (subEl) subEl.textContent = session.rival.name + " broke " + session.playerWeapon.name + ".";
+      if (titleEl) { titleEl.textContent = "SHATTERED"; titleEl.style.color = "var(--red)"; }
+      if (subEl) subEl.textContent = session.playerWeapon.name;
       if (rewEl) {
-        rewEl.textContent = wager > 0 ? ("WAGER LOST (-★" + wager + ")") : "SLOT FREED";
-        rewEl.style.color = wager > 0 ? "var(--red)" : "var(--muted)";
+        if (wager > 0) {
+          rewEl.style.display = "block";
+          rewEl.textContent = "-★" + wager;
+          rewEl.style.color = "var(--red)";
+        } else {
+          rewEl.style.display = "none";
+          rewEl.textContent = "";
+        }
       }
       if (sellBtn) sellBtn.style.display = "none";
     }
@@ -2763,7 +2967,10 @@ const BattleSystem = (() => {
         nextStageUnlocked: session.nextStageUnlocked,
         underdogBonus: outcome === "WIN" ? m.underdogBonus : 0,
         rookieFreshActive: !!session.rookieFreshActive,
-        bossMutationWitnessed: session.bossMutationWitnessed || null
+        bossMutationWitnessed: session.bossMutationWitnessed || null,
+        bestHit: session.bestPlayerHit || 0,
+        durationSec: Math.max(1, Math.round(((Date.now() - (session.startedAt || Date.now())) / 1000) * 10) / 10),
+        quotesSeen: Array.isArray(session.quotesSeen) ? session.quotesSeen.slice() : []
       });
     }
   }
@@ -2834,6 +3041,15 @@ const BattleSystem = (() => {
     if (fBtn) fBtn.disabled = true;
     updateMutButtonUI();
     setBattleLog(mut.abilityName + "!! Burning 1 permanent charge!");
+    triggerCutin({
+      side: "left",
+      key: (session.playerAvatarId || "player") + "_atk",
+      fallbackId: session.playerAvatarId || "player",
+      usePlayerAvatar: true,
+      accent: mut.color || "#4fd1e8",
+      label: (mut.abilityName || "MUTATION!").toUpperCase(),
+      dur: 0.65
+    });
   }
 
   function triggerQte(kind) {
@@ -2918,6 +3134,7 @@ const BattleSystem = (() => {
   function applyDmgToRival(amt) {
     if (!session || amt <= 0) return 0;
     let rem = Math.round(amt);
+    if (rem > (session.bestPlayerHit || 0)) session.bestPlayerHit = rem;
     if (session.rivalShieldHp > 0) {
       const abs = Math.min(session.rivalShieldHp, rem);
       session.rivalShieldHp -= abs;
@@ -3010,6 +3227,19 @@ const BattleSystem = (() => {
     session.phase = "RIVAL_ANIM";
     session.phaseTime = 0;
     session.rivalHitApplied = false;
+    session.pendingRivalCrit = !isBossEncounter() && (oc === "HIT" || oc === "GUARD_BREAK" || oc === "COUNTER_WHIFF") && Math.random() < 0.22;
+    if (session.rival && (session.pendingBossMut || (!isBossEncounter() && session.pendingRivalCrit))) {
+      const rId = session.rival.customerId || "knight";
+      triggerCutin({
+        side: "right",
+        key: rId + "_atk",
+        fallbackId: rId,
+        accent: session.pendingBossMut ? "#ff5964" : "#ff9f43",
+        label: session.pendingBossMut ? "BOSS SPECIAL!" : "CRITICAL!",
+        dur: session.pendingBossMut ? 0.62 : 0.58
+      });
+      session.pendingRivalCrit = false;
+    }
     showActionDeck("qte");
     updateDefenseDeckButtons(false);
   }
@@ -3021,6 +3251,28 @@ const BattleSystem = (() => {
     session.phaseTime = 0;
     session.pendingOutcome = outcome;
     session.koBeatDur = reduced ? 0.40 : 1.35;
+    if (session.rival) {
+      const rId = session.rival.customerId || "knight";
+      if (outcome === "WIN") {
+        triggerCutin({
+          side: "right",
+          key: rId + "_hit",
+          fallbackId: rId,
+          accent: "#ffd447",
+          label: "K.O.!!",
+          dur: 0.78
+        });
+      } else {
+        triggerCutin({
+          side: "right",
+          key: rId + "_atk",
+          fallbackId: rId,
+          accent: "#ff5c6c",
+          label: "DEFEATED!",
+          dur: 0.78
+        });
+      }
+    }
     if (outcome === "WIN" && typeof Music !== "undefined" && Music.prewarmState) {
       Music.prewarmState("victory");
     }
@@ -3087,6 +3339,26 @@ const BattleSystem = (() => {
       ? { sky0: "#2b1628", sky1: "#572438", floor0: "#40262b", floor1: "#221319", rail: "#ffca3a", spotL: "rgba(255, 202, 58, 0.18)", spotR: "rgba(255, 89, 100, 0.20)" }
       : (themes[arenaTier] || themes[1]);
 
+    const bgImg = getBiomeBgImg(arenaTier);
+    if (bgImg) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      const bScale = Math.max(CW / bgImg.naturalWidth, CH / bgImg.naturalHeight);
+      const bsw = CW / bScale;
+      const bsh = CH / bScale;
+      const bsx = (bgImg.naturalWidth - bsw) / 2;
+      const bsy = (bgImg.naturalHeight - bsh) / 2;
+      ctx.drawImage(bgImg, bsx, bsy, bsw, bsh, -8, -8, CW + 16, CH + 16);
+      if (isBossStage) {
+        ctx.fillStyle = "rgba(110, 18, 36, 0.24)";
+        ctx.fillRect(-8, -8, CW + 16, CH + 16);
+      } else {
+        ctx.fillStyle = "rgba(16, 12, 28, 0.14)";
+        ctx.fillRect(-8, -8, CW + 16, CH + 16);
+      }
+      ctx.restore();
+    } else {
     const bg = ctx.createLinearGradient(0, 0, 0, CH);
     bg.addColorStop(0, th.sky0);
     bg.addColorStop(0.71, th.sky1);
@@ -3132,6 +3404,7 @@ const BattleSystem = (() => {
     ctx.stroke();
     ctx.fillStyle = "rgba(255, 212, 71, 0.28)";
     ctx.fillRect(CW / 2 - 2, 162, 4, 52);
+    }
 
     // Floating Ambient Stage Motes
     if (!reduced) {
@@ -3475,9 +3748,24 @@ const BattleSystem = (() => {
     }
 
     // Embedded Live HD Avatars!
-    if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.drawBattleAvatar) {
+    if (typeof AvatarComposer !== "undefined" && AvatarComposer.drawPlayerAvatar) {
       const pOutcome = session.phase === "DONE" ? (session.outcome === "WIN" ? "win_gloat" : "ko_cry") : null;
-      const rOutcome = session.phase === "DONE" ? (session.outcome === "WIN" ? "ko_cry" : "win_gloat") : null;
+      const pMood = (session.playerFlash > 0 || pOutcome === "ko_cry") ? "hit" : ((session.phase === "PLAYER_ANIM" || session.phase === "PLAYER_MUT_ANIM") ? "attack" : "idle");
+      ctx.save();
+      if (session.playerFlash > 0 && Math.floor(session.playerFlash) % 2 === 0) ctx.globalAlpha = 0.65;
+      AvatarComposer.drawPlayerAvatar(ctx, 8, 8, 48, {
+        config: session.playerAvatarConfig,
+        mood: pMood,
+        hpPct: session.playerHp / Math.max(1, session.playerMaxHp),
+        outcome: pOutcome,
+        hitFlash: session.playerFlash,
+        tick: session.tick,
+        isRightSide: false,
+        reducedMotion: reduced
+      });
+      ctx.restore();
+    } else if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.drawBattleAvatar) {
+      const pOutcome = session.phase === "DONE" ? (session.outcome === "WIN" ? "win_gloat" : "ko_cry") : null;
       AvatarRenderer.drawBattleAvatar(ctx, session.playerAvatarId || "player", 8, 8, 48, {
         hpPct: session.playerHp / Math.max(1, session.playerMaxHp),
         outcome: pOutcome,
@@ -3486,6 +3774,9 @@ const BattleSystem = (() => {
         isRightSide: false,
         reducedMotion: reduced
       });
+    }
+    if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.drawBattleAvatar) {
+      const rOutcome = session.phase === "DONE" ? (session.outcome === "WIN" ? "ko_cry" : "win_gloat") : null;
       AvatarRenderer.drawBattleAvatar(ctx, session.rival.customerId || "knight", CW - 56, 8, 48, {
         hpPct: session.rivalHp / Math.max(1, session.rivalMaxHp),
         outcome: rOutcome,
@@ -3495,6 +3786,9 @@ const BattleSystem = (() => {
         reducedMotion: reduced
       });
     }
+
+    // Wave 4B Lightly Animated HD Battle Cut-In Overlay
+    drawActiveCutin(ctx, CW, CH, reduced);
 
     // Compact comic Rival Speech Bubble (clean multi-line wrap, zero mid-word clipping)
     if (session.bubble && session.bubble.text) {
@@ -3866,6 +4160,10 @@ const BattleSystem = (() => {
       session.bubble.time += dt;
       if (session.bubble.time >= session.bubble.dur) session.bubble = null;
     }
+    if (_activeCutin) {
+      _activeCutin.t += dt;
+      if (_activeCutin.t >= _activeCutin.dur) _activeCutin = null;
+    }
     stepArenaParticles(fScale);
 
     if (active && session.phase === "COMBAT_CHARGE") {
@@ -4200,10 +4498,8 @@ const BattleSystem = (() => {
         session.phaseTime = 0;
         if (typeof SFX !== "undefined" && SFX.minigameGo) SFX.minigameGo();
         const title = document.getElementById("minigameTitle");
-        const sub = document.getElementById("minigameSub");
-        if (title) title.textContent = "SWIPE THE PATTERN";
-        if (sub) sub.textContent = "Drag or tap the " + mg.target.length + " dots in order";
-        setBattleLog("Copy the Parry pattern");
+        if (title) title.textContent = "TRACE!";
+        renderMinigamePips(0, mg.target.length, "#4fd1e8");
         drawMinigameCanvas();
       }
     } else if (active && session.phase === "PARRY_SWIPE" && session.minigame) {
@@ -4233,10 +4529,8 @@ const BattleSystem = (() => {
         session.phaseTime = 0;
         if (typeof SFX !== "undefined" && SFX.minigameGo) SFX.minigameGo();
         const title = document.getElementById("minigameTitle");
-        const sub = document.getElementById("minigameSub");
-        if (title) title.textContent = "REPEAT THE RHYTHM";
-        if (sub) sub.textContent = "Tap the pads in order on the beat";
-        setBattleLog("Wait for lead-in, then tap in rhythm");
+        if (title) title.textContent = "TAP!";
+        renderMinigamePips(0, mg.pads.length, "#ffca3a");
         drawMinigameCanvas();
       }
     } else if (active && session.phase === "COUNTER_TAP" && session.minigame) {
@@ -4286,8 +4580,6 @@ const BattleSystem = (() => {
             else if (SFX.unslot) SFX.unslot();
             else if (SFX.denied) SFX.denied();
           }
-          const sub = document.getElementById("minigameSub");
-          if (sub) sub.textContent = mg.hits > 0 ? ("LOCKED AT -" + redPct + "% DMG") : "TOO LATE! FULL DAMAGE";
           finishBraceMinigame(false);
         }
         drawMinigameCanvas();
@@ -4691,6 +4983,10 @@ const BattleSystem = (() => {
       nextStageLabel: o.nextStageLabel || "",
       nextStageUnlocked: !!o.nextStageUnlocked,
       playerAvatarId: "player",
+      playerAvatarConfig: o.playerAvatarConfig || null,
+      bestPlayerHit: 0,
+      quotesSeen: (rival && rival.taunt) ? [String(rival.taunt)] : [],
+      pendingRivalCrit: false,
       discoBonusActive: rs ? !!rs.discoBonusActive : false,
       playerHitApplied: false,
       rivalHitApplied: false,
@@ -4728,9 +5024,23 @@ const BattleSystem = (() => {
     const rn = document.getElementById("bRivalName");
     const rt = document.getElementById("bRivalType");
     if (pn) pn.textContent = playerWeapon.name;
-    if (pt) { pt.textContent = matchup.pType; pt.className = "btype-pill btype-" + matchup.pType; }
+    if (pt) {
+      if (typeof TypeSystem !== "undefined" && TypeSystem.getElementSvg) {
+        pt.innerHTML = TypeSystem.getElementSvg(matchup.pType, 11) + " <span>" + matchup.pType + "</span>";
+      } else {
+        pt.textContent = matchup.pType;
+      }
+      pt.className = "btype-pill btype-" + matchup.pType;
+    }
     if (rn) rn.textContent = rival.weapon.name;
-    if (rt) { rt.textContent = matchup.rType; rt.className = "btype-pill btype-" + matchup.rType; }
+    if (rt) {
+      if (typeof TypeSystem !== "undefined" && TypeSystem.getElementSvg) {
+        rt.innerHTML = TypeSystem.getElementSvg(matchup.rType, 11) + " <span>" + matchup.rType + "</span>";
+      } else {
+        rt.textContent = matchup.rType;
+      }
+      rt.className = "btype-pill btype-" + matchup.rType;
+    }
     const pPort = document.getElementById("bPlayerPortrait");
     const rPort = document.getElementById("bRivalPortrait");
     if (pPort && typeof FusionRenderer !== "undefined" && FusionRenderer.getWeaponSnapshotURL) {
@@ -4744,6 +5054,7 @@ const BattleSystem = (() => {
 
     const forfeitBtn = document.getElementById("forfeitBattleBtn");
     if (forfeitBtn) {
+      forfeitBtn.style.display = "inline-flex";
       forfeitBtn.disabled = false;
       forfeitBtn.classList.remove("confirming");
       forfeitBtn.dataset.confirming = "0";
@@ -4798,6 +5109,7 @@ const BattleSystem = (() => {
     active = false;
     paused = false;
     session = null;
+    _activeCutin = null;
     detachMinigameListeners();
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (keyHandler) { window.removeEventListener("keydown", keyHandler); keyHandler = null; }
@@ -4862,6 +5174,7 @@ const BattleSystem = (() => {
     stopBattle: stopBattle,
     setPaused: setPaused,
     debugGetMinigameState: debugGetMinigameState,
+    debugGetCutinState: debugGetCutinState,
     isActive: function () { return !!active; },
     getActiveCombatants: function () { return session ? { playerWeapon: session.playerWeapon, rival: session.rival } : null; },
     getSessionSnapshot: getSessionSnapshot,

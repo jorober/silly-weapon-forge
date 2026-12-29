@@ -99,7 +99,7 @@ const RivalPersonas = (() => {
       title: "KITCHEN CHAMP",
       signatureCombos: [["spaghettipot", "woodenspoon"], ["pan", "toaster"]],
       preTaunts: [
-        "Stand tall, dearie — Grandma plays tough!",
+        "Stand tall, dearie! Grandma plays tough!",
         "Hope you ate a sturdy breakfast!",
         "Time for a proper kitchen smackdown!"
       ],
@@ -172,7 +172,7 @@ const RivalPersonas = (() => {
       ],
       winLines: [
         "Appraised at: TOTALLY WRECKED!",
-        "Sold to the highest winner — me!"
+        "Sold to the highest winner: me!"
       ],
       loseLines: [
         "NOOO! My bubble-wrap couldn't save me!",
@@ -193,7 +193,7 @@ const RivalPersonas = (() => {
       hurtLines: [
         "Fascinating! Pain level rising!",
         "My beaker just boiled over!",
-        "WHOA — recalibrating eyebrows!"
+        "WHOA! Recalibrating eyebrows!"
       ],
       bigHitLines: [
         "EUREKA! Take that data point!",
@@ -255,7 +255,7 @@ const RivalPersonas = (() => {
       ],
       bigHitLines: [
         "BROADSIDE BONK, MATEY!",
-        "Plundered straight from the seven sinks!"
+        "Plundered from the seven sinks!"
       ],
       winLines: [
         "YARR! Double doubloons fer me chest!",
@@ -273,7 +273,7 @@ const RivalPersonas = (() => {
       title: "HALL MONITOR",
       signatureCombos: [["bat", "pen"], ["megaphone", "whoopee"]],
       preTaunts: [
-        "Hand over that contraption — detention!",
+        "Hand over that contraption! Detention!",
         "No running, MAXIMUM SMACKDOWN!",
         "Your permanent record starts today!"
       ],
@@ -304,7 +304,7 @@ const RivalPersonas = (() => {
       preTaunts: [
         "Lane 4 belongs to Splashy Stan!",
         "Peak poolside aerodynamics, baby!",
-        "Watch out — I just oiled my goggles!"
+        "Watch out, I just oiled my goggles!"
       ],
       hurtLines: [
         "Hey! Water in my ear!",

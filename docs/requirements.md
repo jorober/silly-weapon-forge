@@ -2,7 +2,7 @@
 
 Structured requirements distilled from playtester feedback and owner feature specs.
 
-> **Status Summary:** Phase 5 (Milestones 5A–5D) is **implemented & verified** in v4/v5 (`REQ-COMBO-01..07`, `REQ-BATTLE-01..06`, `REQ-DUMMY-01`, `REQ-CHAR-01..03`, `REQ-ONBOARD-01`, `REQ-MENU-01`, `REQ-PWA-01`, `REQ-AUDIO-01`). **Silly Weapon Forge v6** is now in execution starting with **Wave 0 (Architecture & 4-Bible Sync)** — see **§5 (`REQ-V6-01` – `REQ-V6-26`)** and [plan_0_master_roadmap.md](file:///c:/Users/Josh/.gemini/antigravity/scratch/silly-weapon-forge/docs/v6_plans/plan_0_master_roadmap.md).
+> **Status Summary:** Phase 5 (Milestones 5A–5D) and **Silly Weapon Forge v6 (Waves 0–5: `REQ-V6-01` – `REQ-V6-26`)** are **implemented and signed off**. Governed by the 4 v6 Source-of-Truth Bibles and verified via `build.ps1`, `verify.ps1`, `tools/verify_transparency.mjs`, `tools/next_desc_batch.mjs --validate`, `tools/sim_combat.mjs`, and `playtest/playtest_full.mjs` — see **§5** and [plan_0_master_roadmap.md](file:///c:/Users/Josh/.gemini/antigravity/scratch/silly-weapon-forge/docs/v6_plans/plan_0_master_roadmap.md).
 
 ---
 

@@ -1220,7 +1220,7 @@ function fuseWeapons(wA, wB, mutationId, opts) {
 }
 
 const WEAPON_RARITIES = {
-  common:    { id: "common",    label: "COMMON",    cls: "rarity-common",    frameCls: "frame-rarity-common",    color: "#9aa5b4" },
+  common:    { id: "common",    label: "COMMON",    cls: "rarity-common",    frameCls: "frame-rarity-common",    color: "#dce3f2" },
   uncommon:  { id: "uncommon",  label: "UNCOMMON",  cls: "rarity-uncommon",  frameCls: "frame-rarity-uncommon",  color: "#4ce08a" },
   rare:      { id: "rare",      label: "RARE",      cls: "rarity-rare",      frameCls: "frame-rarity-rare",      color: "#4da6ff" },
   epic:      { id: "epic",      label: "EPIC",      cls: "rarity-epic",      frameCls: "frame-rarity-epic",      color: "#b366ff" },

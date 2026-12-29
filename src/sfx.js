@@ -10,6 +10,7 @@ const SFX = (() => {
   const VOL_KEY = "silly_weapon_forge_sfx_vol";
   const HAPTICS_KEY = "silly_weapon_forge_haptics";
   const MOTION_KEY = "silly_weapon_forge_reduce_motion";
+  const CUTIN_KEY = "silly_weapon_forge_cutin_mode";
   let ctx = null;
   let masterGain = null;
   let masterLimiter = null;
@@ -24,12 +25,15 @@ const SFX = (() => {
   let volume = 0.85;
   let hapticsEnabled = true;
   let reduceMotion = false;
+  let cutinMode = "full";
   try {
     muted = localStorage.getItem(MUTE_KEY) === "1";
     const savedVol = parseFloat(localStorage.getItem(VOL_KEY));
     if (!Number.isNaN(savedVol)) volume = Math.max(0, Math.min(1, savedVol));
     hapticsEnabled = localStorage.getItem(HAPTICS_KEY) !== "0";
     reduceMotion = localStorage.getItem(MOTION_KEY) === "1";
+    const savedCutin = localStorage.getItem(CUTIN_KEY);
+    if (savedCutin === "full" || savedCutin === "compact" || savedCutin === "off") cutinMode = savedCutin;
   } catch (_) {}
 
   function isReducedMotion() {
@@ -1455,6 +1459,26 @@ const SFX = (() => {
     },
     get reduceMotion() {
       return reduceMotion;
+    },
+    get cutinMode() {
+      return cutinMode;
+    },
+    setCutinMode(mode) {
+      const m = (mode === "compact" || mode === "off") ? mode : "full";
+      cutinMode = m;
+      try {
+        localStorage.setItem(CUTIN_KEY, cutinMode);
+      } catch (_) {}
+      return cutinMode;
+    },
+    cycleCutinMode() {
+      const next = cutinMode === "full" ? "compact" : (cutinMode === "compact" ? "off" : "full");
+      cutinMode = next;
+      try {
+        localStorage.setItem(CUTIN_KEY, cutinMode);
+      } catch (_) {}
+      tap();
+      return cutinMode;
     },
     isReducedMotion,
     getContext: getAudioContext,

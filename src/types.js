@@ -215,6 +215,37 @@ const TypeSystem = (() => {
     };
   }
 
+  function getElementSvg(typeId, size) {
+    const id = (typeId && TYPES[typeId]) ? typeId : "NEUTRAL";
+    const s = (typeof size === "number" && size > 0) ? size : 14;
+    let body = "";
+    if (id === "WATER") {
+      body = '<path d="M12 2.5C12 2.5 5 10.2 5 14.8C5 18.7 8.1 21.8 12 21.8C15.9 21.8 19 18.7 19 14.8C19 10.2 12 2.5 12 2.5Z" fill="#4fd1e8" stroke="#08242b" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 14.8C9.5 16.5 10.5 17.8 12 18.2" stroke="#d8fcff" stroke-width="2" stroke-linecap="round"/>';
+    } else if (id === "FIRE") {
+      body = '<path d="M12.6 2.4C13.6 6.2 17.5 8.8 17.5 14.2C17.5 18.4 15.1 21.6 12 21.6C8.5 21.6 6 18.6 6 14.7C6 11.7 7.6 9.5 8.8 8.3C8.8 10.3 9.7 11.2 10.5 11.2C10.5 8 11.2 4.6 12.6 2.4Z" fill="#ff6b4a" stroke="#2e0b03" stroke-width="2" stroke-linejoin="round"/><path d="M12 12.8C13.3 14.4 14 15.9 14 17.3C14 18.7 13.1 19.7 12 19.7C10.9 19.7 10 18.7 10 17.3C10 15.9 10.7 14.4 12 12.8Z" fill="#ffe066"/>';
+    } else if (id === "ELECTRIC") {
+      body = '<path d="M13.5 2L5.5 13H11.5L10.2 22L18.5 10.8H12.5L13.5 2Z" fill="#b388ff" stroke="#180836" stroke-width="2" stroke-linejoin="round"/><path d="M12.6 5.4L8.4 11.4H12.2" stroke="#f0e6ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    } else if (id === "METAL") {
+      body = '<path d="M12 3L20.5 19.5H3.5L12 3Z" fill="#ff9f43" stroke="#291200" stroke-width="2" stroke-linejoin="round"/><path d="M12 7.2L16.5 16.5H12V7.2Z" fill="#ffe0b2"/>';
+    } else if (id === "WOOD") {
+      body = '<path d="M19.5 4.5C12.5 4.2 6.5 8.5 5 15.5C4.6 17.5 5.4 19 6.5 19.5C13.5 19.8 19.2 14.8 19.8 7.5C19.9 6.2 19.7 5.2 19.5 4.5Z" fill="#8ce84b" stroke="#0d2403" stroke-width="2" stroke-linejoin="round"/><path d="M7.2 18.2L15.2 9.8" stroke="#dfffba" stroke-width="2" stroke-linecap="round"/>';
+    } else {
+      body = '<path d="M12 2.8L14.8 8.7L21.3 9.5L16.5 14L17.8 20.4L12 17.2L6.2 20.4L7.5 14L2.7 9.5L9.2 8.7L12 2.8Z" fill="#e6b88a" stroke="#291908" stroke-width="2" stroke-linejoin="round"/><path d="M12 6.4L13.5 9.8" stroke="#fff3e0" stroke-width="1.6" stroke-linecap="round"/>';
+    }
+    return '<svg class="el-svg el-svg-' + id + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" aria-hidden="true">' + body + '</svg>';
+  }
+
+  function renderElementPill(typeId, compact) {
+    const info = getTypeInfo(typeId);
+    const cls = "btype-pill btype-" + info.id + (compact ? " btype-compact" : "");
+    return '<span class="' + cls + '" title="' + info.label + '">' + getElementSvg(info.id, compact ? 13 : 12) + (compact ? "" : (" <span>" + info.label + "</span>")) + '</span>';
+  }
+
+  function renderElementBadge(typeId) {
+    const info = getTypeInfo(typeId);
+    return '<span class="item-el-badge el-badge-' + info.id + '" title="' + info.label + '" aria-label="' + info.label + '">' + getElementSvg(info.id, 12) + '</span>';
+  }
+
   function precisionBand(precision) {
     const p = typeof precision === "number" ? precision : 48;
     if (p >= 75) return { label: "WIDE", cls: "prec-wide" };
@@ -237,6 +268,9 @@ const TypeSystem = (() => {
     matchupKey: matchupKey,
     deriveWeaponType: deriveWeaponType,
     deriveWeaponTraits: deriveWeaponTraits,
-    precisionBand: precisionBand
+    precisionBand: precisionBand,
+    getElementSvg: getElementSvg,
+    renderElementPill: renderElementPill,
+    renderElementBadge: renderElementBadge
   };
 })();

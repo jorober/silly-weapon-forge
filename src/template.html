@@ -44,13 +44,9 @@
   <!-- TOP HUD -->
   <header class="hud">
     <div class="brand">
-      <div class="brand-crest" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
-          <path d="M16 3L27 7.5V15.5C27 22 22 26.5 16 29C10 26.5 5 22 5 15.5V7.5L16 3Z" fill="#ffca3a" stroke="#140e1a" stroke-width="2.6" stroke-linejoin="round"/>
-          <path d="M16 6.5L23.5 9.6V15.2C23.5 19.8 20.1 23 16 25C11.9 23 8.5 19.8 8.5 15.2V9.6L16 6.5Z" fill="#322845"/>
-          <path d="M16 10L17.8 13.8L22 14.3L18.9 17.2L19.7 21.3L16 19.3L12.3 21.3L13.1 17.2L10 14.3L14.2 13.8L16 10Z" fill="#ffca3a"/>
-        </svg>
-      </div>
+      <button type="button" class="brand-avatar-btn" id="hudAvatarBtn" aria-label="Customize Player Avatar" title="Customize Avatar">
+        <img id="hudAvatarImg" class="hud-avatar-img" alt="Your Avatar" />
+      </button>
       <div class="brand-text">
         <div class="brand-title" id="rankTitle">RANK 1</div>
         <div class="brand-sub" id="rankLabel">JUNK TINKERER</div>
@@ -90,30 +86,24 @@
 
       <div class="filter-bar" id="invFilterBar">
         <div class="tier-pills" id="invTierPills"></div>
+        <div class="el-filter-row" id="invElFilterRow" role="group" aria-label="Filter by element"></div>
       </div>
 
       <div class="item-grid" id="itemGrid"></div>
     </section>
 
     <section class="px-box bench bench-dock">
-      <div class="bench-header">
-        <span>ANVIL</span>
-        <span class="combo-hint" id="comboHint">Pick 2 items</span>
-      </div>
-
-      <button type="button" class="forge-craving-chip" id="forgeCravingChip" style="display:none;"></button>
-
-      <div class="slots-row">
-        <div class="slot active-target" id="slot0" role="button" tabindex="0">
+      <div class="slots-row preview-bench-row">
+        <div class="slot active-target" id="slot0" role="button" tabindex="0" aria-label="Slot 1">
           <div class="slot-empty">SLOT 1</div>
         </div>
-        <div class="plus-sign">+</div>
-        <div class="slot" id="slot1" role="button" tabindex="0">
+        <button type="button" class="swap-slots-btn" id="swapSlotsBtn" aria-label="Swap slot priority" disabled>+</button>
+        <div class="slot" id="slot1" role="button" tabindex="0" aria-label="Slot 2">
           <div class="slot-empty">SLOT 2</div>
         </div>
-        <div class="plus-sign">+</div>
-        <div class="slot mut-slot" id="slotMut" role="button" tabindex="0">
-          <div class="slot-empty">MUTATE</div>
+        <div class="eq-sign" aria-hidden="true">=</div>
+        <div class="slot preview-slot" id="slotPreview" role="button" tabindex="0" aria-label="Output preview">
+          <div class="slot-empty">OUTPUT</div>
         </div>
       </div>
 
@@ -121,69 +111,70 @@
         <button class="btn btn-gold btn-cta" id="forgeBtn" disabled>
           <span>FORGE WEAPON</span>
         </button>
-        <button class="btn btn-ghost btn-random" id="randomBtn" title="Pick a random combo">
-          RANDOM
+        <button class="btn btn-ghost btn-random" id="randomBtn" title="Pick a random combo" aria-label="Pick a random combo">
+          &#127922;
         </button>
       </div>
 
       <div class="rack-full-notice" id="rackFullNotice" style="display:none;">
-        <span id="rackFullText">Arsenal full (1/1). Free a slot to craft more.</span>
+        <span id="rackFullText">Arsenal full &middot; 1/1</span>
         <div class="rack-full-btns">
           <button class="btn btn-gold btn-sm" id="noticeBuySlotBtn">+1 SLOT</button>
-          <button class="btn btn-cyan btn-sm" id="noticeGoFuseBtn">SCRAP STARTER</button>
-          <button class="btn btn-red btn-sm" id="noticeGoBattleBtn">OPEN ARSENAL</button>
+          <button class="btn btn-cyan btn-sm" id="noticeGoFuseBtn">SCRAP</button>
+          <button class="btn btn-red btn-sm" id="noticeGoBattleBtn">ARSENAL</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- SCREEN 2: BATTLE & ARSENAL (ARENA DEFAULT ABOVE THE FOLD) -->
-  <main class="screen" id="screen-battle">
-    <div class="battle-mode-tabs" id="battleSubTabs" role="tablist" aria-label="Battle section">
-      <button class="mode-tab active" data-battle-tab="arena" role="tab" aria-selected="true">ARENA</button>
-      <button class="mode-tab" data-battle-tab="arsenal" role="tab" aria-selected="false" id="battleArsenalTabBtn">ARSENAL (0/5)</button>
-    </div>
+  <!-- SCREEN 2: ARENA (LAYOUT A - DUEL STAGE CAROUSEL) -->
+  <main class="screen" id="screen-arena">
+    <div class="arena-layout-a" id="arenaLayoutA">
+      <div class="arena-meta-col">
+        <div class="arena-top-bar">
+          <div class="arena-tier-stepper" id="arenaTierStepper">
+            <button type="button" class="btn btn-ghost btn-sm tier-step-btn" id="arenaTierPrevBtn" aria-label="Previous tier">&#9664;</button>
+            <button type="button" class="btn btn-ghost btn-sm tier-jump-trigger" id="arenaTierJumpBtn" aria-label="Choose tier">T1 &middot; CLASSROOM &#9662;</button>
+            <button type="button" class="btn btn-ghost btn-sm tier-step-btn" id="arenaTierNextBtn" aria-label="Next tier">&#9654;</button>
+          </div>
+          <button class="btn btn-ghost btn-sm arena-reroll-btn" id="rerollRivalsBtn" aria-label="Scout new rivals">&#8635; &#9733;20</button>
+        </div>
 
-    <div class="battle-grid-layout">
-      <!-- PANEL A: ARENA (OPPONENTS FIRST!) -->
-      <section class="battle-opponents-col" id="battleArenaPanel">
         <div class="px-box equipped-fighter-bar" id="equippedFighterBar"></div>
 
-        <div class="px-box ladder-progress" id="battleLadderProgress"></div>
+        <div class="arena-rung-carousel" id="arenaRungCarousel" role="tablist" aria-label="Tier rivals"></div>
+      </div>
 
-        <div class="rival-board" id="rivalBoard"></div>
-
-        <div class="arena-footer-row">
-          <button class="btn btn-ghost btn-sm" id="rerollRivalsBtn">SCOUT NEW RIVALS (&#9733;20)</button>
-        </div>
-      </section>
-
-      <!-- PANEL B: ARSENAL MANAGEMENT -->
-      <section class="battle-arsenal-col" id="battleArsenalPanel">
-        <div class="px-box rack-gear-strip" id="rackGearStrip"></div>
-
-        <div class="px-box fighter-picker-box">
-          <div class="section-title fighter-picker-head">
-            <span>YOUR WEAPONS</span>
-            <span class="section-sub" id="rackCapLabel">0 / 5 slots</span>
-          </div>
-          <div class="fighter-strip" id="battleFighterStrip"></div>
-        </div>
-
-        <div class="px-box arsenal-spotlight rack-card" id="arsenalSpotlight"></div>
-      </section>
+      <div class="arena-stage-col">
+        <div class="arena-hero-carousel" id="arenaHeroCarousel"></div>
+      </div>
     </div>
   </main>
 
-  <!-- SCREEN 3: SUPPLY SHOP -->
+  <!-- SCREEN 3: ARSENAL -->
+  <main class="screen" id="screen-arsenal">
+    <div class="px-box rack-gear-strip" id="rackGearStrip"></div>
+    <div class="section-title arsenal-head-row">
+      <span>YOUR ARSENAL</span>
+      <span class="section-sub" id="rackCapLabel">0 / 1</span>
+    </div>
+    <div class="arsenal-cards-list" id="arsenalCardsList"></div>
+  </main>
+
+  <!-- SCREEN 4: SUPPLY SHOP -->
   <main class="screen" id="screen-shop">
-    <div class="shop-mode-tabs" id="shopModeTabs" role="tablist" aria-label="Shop section">
+    <div class="shop-mode-tabs shop-mode-tabs-3" id="shopModeTabs" role="tablist" aria-label="Shop section">
       <button class="mode-tab active" data-shop-tab="supplies" role="tab" aria-selected="true">SUPPLIES</button>
-      <button class="mode-tab" data-shop-tab="gear" role="tab" aria-selected="false">GEAR &amp; DUMMIES</button>
+      <button class="mode-tab" data-shop-tab="gear" role="tab" aria-selected="false">GEAR</button>
+      <button class="mode-tab" data-shop-tab="wardrobe" role="tab" aria-selected="false">WARDROBE</button>
     </div>
 
     <div id="shopSuppliesPanel">
-      <div class="tier-pills" id="shopTierTabs"></div>
+      <div class="shop-tier-stepper" id="shopTierStepper">
+        <button type="button" class="btn btn-ghost btn-sm tier-step-btn" id="shopTierPrevBtn" aria-label="Previous tier">&#9664;</button>
+        <button type="button" class="btn btn-ghost btn-sm tier-jump-trigger" id="shopTierJumpBtn" aria-label="Choose tier">T1 &middot; CLASSROOM &#9662;</button>
+        <button type="button" class="btn btn-ghost btn-sm tier-step-btn" id="shopTierNextBtn" aria-label="Next tier">&#9654;</button>
+      </div>
       <div class="px-box tier-banner" id="shopTierBanner"></div>
       <div class="shop-grid" id="supplyGrid"></div>
     </div>
@@ -192,13 +183,21 @@
       <div class="px-box shop-upgrades-box" id="shopUpgradesBox"></div>
       <div class="px-box shop-dummies-box" id="shopDummiesBox"></div>
     </div>
+
+    <div id="shopWardrobePanel" style="display:none;"></div>
   </main>
 
   <!-- SCREEN 4: WEAPON DEX & RECORDS -->
   <main class="screen" id="screen-dex">
-    <div class="dex-mode-tabs" id="dexModeTabs" role="tablist" aria-label="Dex view">
+    <div class="dex-mode-tabs dex-mode-tabs-3" id="dexModeTabs" role="tablist" aria-label="Dex view">
       <button class="mode-tab active" data-dex-mode="recipes" role="tab" aria-selected="true">RECIPES</button>
+      <button class="mode-tab" data-dex-mode="opponents" role="tab" aria-selected="false">OPPONENTS</button>
       <button class="mode-tab" data-dex-mode="records" role="tab" aria-selected="false">RECORDS</button>
+    </div>
+
+    <div id="dexOpponentsPanel" style="display:none;">
+      <div class="opp-dex-summary" id="oppDexSummary"></div>
+      <div id="oppDexGrid"></div>
     </div>
 
     <div id="dexRecordsPanel" style="display:none;">
@@ -286,11 +285,12 @@
         <button class="btn btn-green btn-sm setting-toggle-btn" id="settingHapticsBtn" aria-pressed="true">ON</button>
       </div>
       <div class="setting-row">
-        <div>
-          <div class="setting-label">Reduce Shake &amp; Flash</div>
-          <div class="setting-sub">Tones down motion and flashes</div>
-        </div>
+        <div class="setting-label">Reduce Shake &amp; Flash</div>
         <button class="btn btn-ghost btn-sm setting-toggle-btn" id="settingMotionBtn" aria-pressed="false">OFF</button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">Battle Cut-Ins</div>
+        <button class="btn btn-cyan btn-sm setting-toggle-btn" id="settingCutinBtn">FULL</button>
       </div>
       <div class="setting-row">
         <div class="setting-label">Save Slots</div>
@@ -299,31 +299,30 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">Version</div>
-          <div class="setting-sub" id="settingsBuildVersion">v5</div>
+          <div class="setting-sub" id="settingsBuildVersion">v6</div>
         </div>
         <button class="btn btn-ghost btn-sm btn-inline" id="checkUpdatesBtn">CHECK</button>
       </div>
     </div>
 
-    <div class="px-box info-card">
-      <h3>HOW TO PLAY</h3>
-      <p><strong>1. Forge:</strong> Combine 2 items to craft silly weapons and discover Star Recipes.</p>
-      <p><strong>2. Sell or Keep:</strong> Negotiate with quirky buyers for coins, or keep weapons in your Arsenal.</p>
-      <p><strong>3. Battle:</strong> Challenge rivals on the Arena ladder, set your wager, and defeat Gate Bosses to unlock new Tiers and Mutations.</p>
+    <div class="px-box info-card how-to-pills">
+      <div class="how-to-pill"><span class="how-to-step">1</span><strong>FORGE</strong><span>Combine 2 items</span></div>
+      <div class="how-to-pill"><span class="how-to-step">2</span><strong>ARENA</strong><span>Clash &amp; climb</span></div>
+      <div class="how-to-pill"><span class="how-to-step">3</span><strong>UPGRADE</strong><span>Unlock T1-T20</span></div>
     </div>
 
     <div class="px-box danger-zone">
       <div class="danger-zone-title">DANGER ZONE</div>
-      <p class="danger-zone-desc">Clears coins, unlocked tiers, Arsenal, Hall of Fame, and Star Recipes.</p>
+      <p class="danger-zone-desc">Wipes coins, tiers, Arsenal, and Dex.</p>
       <button class="btn btn-red" id="resetBtn">RESET SAVE DATA</button>
     </div>
   </main>
 
-  <!-- BOTTOM NAV (4 TABS: FORGE | BATTLE | SHOP | DEX) -->
+  <!-- BOTTOM NAV (5 TABS: FORGE | ARENA | ARSENAL | SHOP | DEX) -->
   <nav class="nav">
     <button class="nav-btn active" data-tab="forge">
       <span class="nav-ico" aria-hidden="true">
-        <svg class="nav-svg" width="24" height="24" viewBox="0 0 28 28" fill="none">
+        <svg class="nav-svg" width="22" height="22" viewBox="0 0 28 28" fill="none">
           <path class="nav-fill-hi" d="M16.5 4.5L23.5 11.5L20 15L13 8L16.5 4.5Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
           <path d="M15.5 10.5L8 18" stroke="#140e1a" stroke-width="4.4" stroke-linecap="round"/>
           <path class="nav-accent" d="M15.5 10.5L8 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
@@ -332,20 +331,30 @@
       </span>
       <span>FORGE</span>
     </button>
-    <button class="nav-btn" data-tab="battle">
+    <button class="nav-btn" data-tab="arena">
       <span class="nav-ico" aria-hidden="true">
-        <svg class="nav-svg" width="24" height="24" viewBox="0 0 28 28" fill="none">
+        <svg class="nav-svg" width="22" height="22" viewBox="0 0 28 28" fill="none">
           <path class="nav-fill-hi" d="M5.5 5.5L11.5 7.5L21 17L17.5 20.5L8 11L5.5 5.5Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
           <path class="nav-fill-base" d="M22.5 5.5L16.5 7.5L7 17L10.5 20.5L20 11L22.5 5.5Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
           <path class="nav-accent" d="M5 20.5L8.5 24M19.5 24L23 20.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
         </svg>
-        <span class="nav-badge" id="navRackBadge">0/5</span>
       </span>
-      <span>BATTLE</span>
+      <span>ARENA</span>
+    </button>
+    <button class="nav-btn" data-tab="arsenal">
+      <span class="nav-ico" aria-hidden="true">
+        <svg class="nav-svg" width="22" height="22" viewBox="0 0 28 28" fill="none">
+          <path class="nav-fill-base" d="M14 3L24 7V14C24 20 19.5 24 14 26C8.5 24 4 20 4 14V7L14 3Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
+          <path class="nav-fill-hi" d="M14 6.5L20.5 9.2V13.8C20.5 18 17.5 21 14 22.6V6.5Z" fill="currentColor" opacity="0.45"/>
+          <path class="nav-accent" d="M14 9V19M9.5 13.5H18.5" stroke="#140e1a" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <span class="nav-badge" id="navRackBadge">0/1</span>
+      </span>
+      <span>ARSENAL</span>
     </button>
     <button class="nav-btn" data-tab="shop">
       <span class="nav-ico" aria-hidden="true">
-        <svg class="nav-svg" width="24" height="24" viewBox="0 0 28 28" fill="none">
+        <svg class="nav-svg" width="22" height="22" viewBox="0 0 28 28" fill="none">
           <path class="nav-fill-base" d="M5 10.5H23L21.5 24.5H6.5L5 10.5Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
           <path class="nav-fill-hi" d="M3.5 6.5H24.5L25.5 11.5C24 13 21.5 13 20 11.5C18.5 13 15.5 13 14 11.5C12.5 13 9.5 13 8 11.5C6.5 13 4 13 2.5 11.5L3.5 6.5Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
           <path class="nav-accent" d="M14 14.2L15.3 16.9L18.2 17.3L16.1 19.3L16.6 22.2L14 20.8L11.4 22.2L11.9 19.3L9.8 17.3L12.7 16.9L14 14.2Z" fill="#140e1a"/>
@@ -355,7 +364,7 @@
     </button>
     <button class="nav-btn" data-tab="dex">
       <span class="nav-ico" aria-hidden="true">
-        <svg class="nav-svg" width="24" height="24" viewBox="0 0 28 28" fill="none">
+        <svg class="nav-svg" width="22" height="22" viewBox="0 0 28 28" fill="none">
           <path class="nav-fill-base" d="M4.5 6.5C4.5 5.4 5.4 4.5 6.5 4.5H22.5V22.5H6.5C5.4 22.5 4.5 21.6 4.5 20.5V6.5Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
           <path class="nav-fill-hi" d="M8.5 4.5V22.5" stroke="#140e1a" stroke-width="2.2"/>
           <path class="nav-accent" d="M15.5 9.2L16.7 11.8L19.5 12.1L17.4 14L17.9 16.8L15.5 15.4L13.1 16.8L13.6 14L11.5 12.1L14.3 11.8L15.5 9.2Z" fill="#140e1a"/>
@@ -373,13 +382,14 @@
 <div class="toast" id="toast"></div>
 <div class="trait-popover" id="traitPopover" role="status" style="display:none;"></div>
 
-<!-- MODAL: MUTATION PICKER -->
+<!-- MODAL: MUTATION PICKER (OPTION A) -->
 <div class="modal-backdrop" id="mutModal">
   <div class="modal">
     <div class="modal-head-row">
       <span class="badge badge-mut">MUTATIONS</span>
       <button class="btn btn-ghost btn-sm btn-inline" id="closeMutBtn">CLOSE</button>
     </div>
+    <div class="mut-modal-craving" id="mutModalCraving" style="display:none;"></div>
     <div class="mut-list" id="mutList"></div>
   </div>
 </div>
@@ -396,14 +406,17 @@
     </div>
 
     <div class="pb-matchup-card">
-      <div class="pb-side" id="pbPlayerSide" role="button" tabindex="0" title="Switch weapon">
-        <img class="pb-weapon-img" id="pbPlayerImg" alt="Your weapon" />
+      <div class="pb-side">
+        <button type="button" class="pb-thumb-btn" id="pbPlayerSide" aria-label="Inspect your weapon">
+          <img class="pb-weapon-img" id="pbPlayerImg" alt="Your weapon" />
+          <span class="inspect-pip" aria-hidden="true">&#128269;</span>
+        </button>
         <div class="pb-weapon-name" id="pbPlayerName">Ink-Slugger Bat</div>
         <div class="pb-weapon-meta">
           <span class="btype-pill btype-WOOD" id="pbPlayerType">WOOD</span>
           <span class="pb-pwr" id="pbPlayerPwr">PWR 73</span>
         </div>
-        <button class="btn btn-ghost btn-xs pb-switch-btn" id="pbSwitchFighterBtn" type="button">SWITCH</button>
+        <button class="btn btn-cyan btn-sm pb-switch-btn" id="pbSwitchFighterBtn" type="button">SWITCH</button>
       </div>
 
       <div class="pb-vs-col">
@@ -412,21 +425,23 @@
         <div class="pb-odds-label" id="pbOddsLabel">EVEN</div>
       </div>
 
-      <div class="pb-side" id="pbRivalSide" role="button" tabindex="0" title="Inspect rival weapon">
-        <img class="pb-weapon-img" id="pbRivalImg" alt="Rival weapon" />
+      <div class="pb-side">
+        <button type="button" class="pb-thumb-btn" id="pbRivalSide" aria-label="Inspect rival weapon">
+          <img class="pb-weapon-img" id="pbRivalImg" alt="Rival weapon" />
+          <span class="inspect-pip" aria-hidden="true">&#128269;</span>
+        </button>
         <div class="pb-weapon-name" id="pbRivalWeaponName">Sporky Pooter</div>
         <div class="pb-weapon-meta">
           <span class="btype-pill btype-WOOD" id="pbRivalType">WOOD</span>
           <span class="pb-pwr" id="pbRivalPwr">PWR 40</span>
         </div>
-        <span class="pb-inspect-hint">Tap to inspect</span>
       </div>
     </div>
 
     <div class="pb-wager-section">
       <div class="pb-wager-head">
-        <span>SET WAGER</span>
-        <span class="pb-wager-summary" id="pbWagerSummary">Free · Win +★15</span>
+        <span class="pb-wager-summary" id="pbWagerSummary">FREE &rarr; +&#9733;15</span>
+        <div class="pb-wager-badges" id="pbWagerBadges"></div>
       </div>
       <div class="wager-bar pb-wager-bar" id="pbWagerBar" role="group" aria-label="Choose wager">
         <button class="wager-pill active" data-wager="low" type="button">SAFE</button>
@@ -434,7 +449,6 @@
         <button class="wager-pill" data-wager="high" type="button">BOLD</button>
         <button class="wager-pill" data-wager="max" type="button">MAX</button>
       </div>
-      <div class="pb-wager-note" id="pbWagerNote"></div>
     </div>
 
     <div class="pb-prep-row" id="pbPrepRow">
@@ -512,6 +526,7 @@
         <div class="arena-decision-row">
           <button class="btn btn-gold btn-cta-sm" id="goShopBtn">SELL</button>
           <button class="btn btn-red btn-cta-sm" id="goBattleBtn">BATTLE</button>
+          <button class="btn btn-cyan btn-cta-sm" id="mMutateBtn" type="button">&#129514; MUTATE</button>
           <button class="btn btn-ghost btn-cta-sm" id="keepRackBtn">KEEP</button>
         </div>
       </div>
@@ -590,6 +605,7 @@
           <div class="b-avatar-stack">
             <button class="b-weapon-icon-btn" id="bPlayerWeaponBtn" type="button" title="Inspect your weapon" aria-label="Inspect your weapon">
               <img class="b-hud-portrait hd-portrait" id="bPlayerPortrait" alt="You" />
+              <span class="inspect-pip" aria-hidden="true">&#128269;</span>
             </button>
             <span class="btype-pill btype-HEAVY b-mini-type" id="bPlayerType">HEAVY</span>
           </div>
@@ -612,6 +628,7 @@
           <div class="b-avatar-stack">
             <button class="b-weapon-icon-btn" id="bRivalWeaponBtn" type="button" title="Inspect rival weapon" aria-label="Inspect rival weapon">
               <img class="b-hud-portrait hd-portrait" id="bRivalPortrait" alt="Rival" />
+              <span class="inspect-pip" aria-hidden="true">&#128269;</span>
             </button>
             <span class="btype-pill btype-HEAVY b-mini-type" id="bRivalType">HEAVY</span>
           </div>
@@ -619,18 +636,15 @@
       </div>
 
       <div class="turn-race-wrap" id="turnRaceWrap">
-        <canvas class="turn-race-canvas" id="turnRaceCanvas" width="360" height="30" aria-label="Turn Order Race Track"></canvas>
+        <canvas class="turn-race-canvas" id="turnRaceCanvas" width="360" height="32" aria-label="Turn Order Race Track"></canvas>
       </div>
 
       <div class="arena-wrap battle-canvas-wrap">
         <canvas id="battleCanvas" width="360" height="220"></canvas>
       </div>
-
-      <div class="battle-log-line" id="battleLogLine">Tap STRIKE</div>
     </div>
 
     <div class="crit-bar-section" id="critBarSection">
-      <div class="crit-window-hint" id="critWindowHint">GOLD CRIT &middot; GREEN HIT</div>
       <canvas class="crit-gauge-canvas" id="critGaugeCanvas" width="360" height="52" aria-label="Strike Timing Gauge"></canvas>
       <div class="battle-action-row">
         <button class="btn btn-gold btn-cta" id="strikeBtn">STRIKE</button>
@@ -639,22 +653,22 @@
     </div>
 
     <div class="qte-deck" id="qteDeck" style="display:none;">
-      <div class="qte-prompt-text" id="qtePromptText">INCOMING ATTACK</div>
+      <div class="qte-prompt-text" id="qtePromptText">INCOMING</div>
       <div class="qte-track">
         <div class="qte-fill" id="qteBarFill" style="width:0%"></div>
       </div>
       <div class="qte-btn-row qte-btn-row-3">
-        <button class="btn qte-brace-btn" id="qteBraceBtn"><span>BRACE</span><small>&times;3 &middot; -40%+</small></button>
-        <button class="btn qte-parry-btn" id="qteParryBtn"><span>PARRY</span><small>2 LEFT</small></button>
-        <button class="btn qte-counter-btn" id="qteCounterBtn"><span>COUNTER</span><small>1 LEFT</small></button>
+        <button class="btn qte-brace-btn" id="qteBraceBtn"><span>&#128737; BRACE</span><small>&times;3</small></button>
+        <button class="btn qte-parry-btn" id="qteParryBtn"><span>&#10022; PARRY</span><small>&times;2</small></button>
+        <button class="btn qte-counter-btn" id="qteCounterBtn"><span>&#9889; COUNTER</span><small>&times;1</small></button>
       </div>
-      <button class="btn btn-ghost btn-sm qte-take-hit-btn" id="qteTakeHitBtn" type="button" style="display:none;">TAKE HIT (SAVE KITS)</button>
+      <button class="btn btn-ghost btn-sm qte-take-hit-btn" id="qteTakeHitBtn" type="button" style="display:none;">TAKE HIT</button>
     </div>
 
     <div class="minigame-deck" id="minigameDeck" style="display:none;">
       <div class="minigame-head">
-        <span class="minigame-title" id="minigameTitle">WATCH PATTERN</span>
-        <span class="minigame-sub" id="minigameSub">Remember the order</span>
+        <span class="minigame-title" id="minigameTitle">WATCH</span>
+        <div class="minigame-pips" id="minigamePips"></div>
       </div>
       <div class="qte-track minigame-track">
         <div class="qte-fill" id="minigameTimerFill" style="width:0%"></div>
@@ -676,7 +690,8 @@
         <div class="b-res-sub" id="bResultSub">Details</div>
       </div>
       <div class="b-res-quote" id="bResultQuote">"No fair, my duct tape slipped!"</div>
-      <div class="b-res-reward" id="bResultReward">+100 COINS</div>
+      <div class="b-res-reward" id="bResultReward">+&#9733;100</div>
+      <div class="b-res-defeat-counter" id="bResDefeatCounter" style="display:none;"></div>
       <div class="b-res-upsells" id="bResUpsellStrip" style="display:none;"></div>
       <div class="b-res-btns" id="bResBtns">
         <button class="btn btn-gold btn-cta" id="bDoneBtn">CONTINUE</button>
@@ -741,6 +756,9 @@
     <div class="menu-window-spacer" aria-hidden="true"></div>
 
     <div class="menu-dock px-box">
+      <div class="menu-avatar-wrap" id="menuAvatarWrap" style="display:none;">
+        <img id="menuAvatarImg" class="menu-avatar-img" alt="Your Avatar" />
+      </div>
       <div class="menu-active-summary" id="menuActiveSummary" style="display:none;"></div>
 
       <button class="btn btn-gold btn-cta menu-continue-btn" id="menuContinueBtn">
@@ -791,11 +809,23 @@
   </div>
 </div>
 
+<!-- MODAL: TIER JUMP GRID (T1-T20) -->
+<div class="modal-backdrop" id="tierJumpModal">
+  <div class="modal tier-jump-modal-box">
+    <div class="modal-head-row">
+      <span class="badge badge-star" id="tierJumpTitle">SELECT TIER</span>
+      <button class="btn btn-ghost btn-sm btn-inline" id="closeTierJumpBtn">CLOSE</button>
+    </div>
+    <div class="tier-jump-grid" id="tierJumpGrid"></div>
+  </div>
+</div>
+
 <!-- MODAL: UNIVERSAL WEAPON INSPECTOR -->
 <div class="modal-backdrop" id="weaponInspectModal">
   <div class="modal weapon-inspect-box">
     <div class="modal-head-row">
       <div class="badge-group">
+        <span class="badge badge-paused" id="wiPausedBadge" style="display:none;">&#9208; PAUSED</span>
         <span class="badge rarity-common" id="wiRarity">COMMON</span>
         <span class="badge badge-star-weapon" id="wiStarBadge" style="display:none;">&#9733; STAR</span>
         <span class="btype-pill btype-NEUTRAL" id="wiTypeBadge">NEUTRAL</span>
@@ -804,8 +834,9 @@
       <button class="btn btn-ghost btn-sm btn-inline" id="closeWeaponInspectBtn">CLOSE</button>
     </div>
     <div class="wi-hero-row">
-      <button class="wi-img-btn" id="wiArtZoomBtn" type="button" title="Zoom weapon art">
+      <button class="wi-img-btn" id="wiArtZoomBtn" type="button" title="Zoom weapon art" aria-label="Zoom weapon art">
         <img id="wiImg" alt="Weapon" />
+        <span class="inspect-pip" aria-hidden="true">&#128269;</span>
       </button>
       <div class="wi-meta">
         <div class="weapon-title" id="wiName">Weapon</div>
@@ -841,6 +872,61 @@
   </div>
 </div>
 
+<!-- MODAL: OPPONENT DEX DETAIL -->
+<div class="modal-backdrop" id="opponentDetailModal">
+  <div class="modal opp-detail-box">
+    <div class="modal-head-row">
+      <div class="badge-group">
+        <span class="badge badge-star" id="oppDetailTier">T1 BOSS</span>
+        <span class="weapon-title" id="oppDetailName">Rival</span>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-inline" id="closeOppDetailBtn" type="button">CLOSE</button>
+    </div>
+    <div class="opp-detail-stage">
+      <img id="oppDetailImg" class="opp-detail-img" alt="Opponent Portrait" />
+    </div>
+    <div class="opp-pose-toggle">
+      <button class="btn btn-cyan btn-sm" id="oppPoseNormalBtn" type="button">NORMAL</button>
+      <button class="btn btn-ghost btn-sm" id="oppPoseDefeatBtn" type="button">DEFEATED</button>
+    </div>
+    <div class="opp-detail-stats" id="oppDetailStats"></div>
+    <div class="opp-detail-bio" id="oppDetailBio"></div>
+    <button type="button" class="opp-detail-weapon-btn" id="oppDetailWeaponBtn" aria-label="Inspect signature weapon">
+      <img id="oppDetailWeaponImg" class="opp-wpn-thumb" alt="Signature Weapon" />
+      <span class="opp-wpn-meta">
+        <span class="opp-wpn-label">SIGNATURE WEAPON</span>
+        <span class="opp-wpn-name" id="oppDetailWeaponName">Weapon</span>
+      </span>
+      <span class="inspect-pip" aria-hidden="true">&#128269;</span>
+    </button>
+    <div class="opp-detail-quotes" id="oppDetailQuotes"></div>
+  </div>
+</div>
+
+<!-- MODAL: PLAYER AVATAR CREATOR -->
+<div class="modal-backdrop" id="avatarModal">
+  <div class="modal avatar-modal-box">
+    <div class="modal-head-row">
+      <span class="badge badge-star">PLAYER AVATAR</span>
+      <button class="btn btn-ghost btn-sm btn-inline" id="closeAvatarModalBtn" type="button">DONE</button>
+    </div>
+    <div class="avatar-preview-wrap">
+      <div class="avatar-preview-stage">
+        <img id="avatarPreviewImg" class="avatar-preview-img" alt="Avatar Preview" />
+      </div>
+      <div class="avatar-mood-col">
+        <div class="avatar-mood-btns" id="avatarMoodBtns">
+          <button class="btn btn-cyan btn-sm active" data-av-mood="idle" type="button">IDLE</button>
+          <button class="btn btn-ghost btn-sm" data-av-mood="attack" type="button">ATTACK</button>
+          <button class="btn btn-ghost btn-sm" data-av-mood="hit" type="button">HIT</button>
+        </div>
+        <button class="btn btn-gold btn-sm" id="avatarRandomBtn" type="button">RANDOMIZE</button>
+      </div>
+    </div>
+    <div class="avatar-controls" id="avatarControls"></div>
+  </div>
+</div>
+
 <!-- MODAL: RESET SAVE CONFIRMATION -->
 <div class="modal-backdrop" id="resetModal">
   <div class="modal reset-modal-box">
@@ -848,10 +934,10 @@
       <span class="badge rarity-mythic" style="background:var(--red);color:#fff;">DANGER ZONE</span>
     </div>
     <div class="weapon-title" style="color:var(--red);">RESET ALL SAVE DATA?</div>
-    <div class="weapon-desc">This permanently wipes your coins, tiers, Arsenal, Hall of Fame, unlocked items, and discovered Star Recipes.</div>
+    <div class="weapon-desc">Wipes coins, tiers, Arsenal, and Dex permanently.</div>
     <div class="b-res-btns">
       <button class="btn btn-ghost" id="cancelResetBtn">KEEP SAVE</button>
-      <button class="btn btn-red" id="confirmResetBtn">YES, RESET ALL</button>
+      <button class="btn btn-red" id="confirmResetBtn">RESET ALL</button>
     </div>
   </div>
 </div>

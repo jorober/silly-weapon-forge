@@ -7,6 +7,7 @@ const CUSTOMERS = [
     id: "knight",
     name: "Sir Clank",
     trait: "Loves high-power bruisers. Dislikes fluffy duds.",
+    prefs: [{ kind: "like", label: "PWR" }, { kind: "dislike", label: "SOFT" }],
     calcMult: function (w) {
       let m = 0.85 + (w.eff / 100) * 0.50;
       if (w.effect === "whack" || w.effect === "boom" || w.effect === "zap") m += 0.22;
@@ -29,6 +30,7 @@ const CUSTOMERS = [
     id: "clown",
     name: "Bobo the Clown",
     trait: "Loves silly prank gear, honks, slips & blunders.",
+    prefs: [{ kind: "like", label: "PRANK" }, { kind: "like", label: "HONK" }, { kind: "like", label: "BLUNDER" }],
     calcMult: function (w) {
       let m = 0.78 + (w.silly / 100) * 0.62;
       if (w.effect === "honk" || w.effect === "poof" || w.effect === "slip" || w.effect === "glitter") m += 0.25;
@@ -51,6 +53,7 @@ const CUSTOMERS = [
     id: "ninja",
     name: "Ninja Kev",
     trait: "Prefers stealthy spin & ranged weapons. Hates loud honks.",
+    prefs: [{ kind: "like", label: "STEALTH" }, { kind: "dislike", label: "LOUD" }],
     calcMult: function (w) {
       let m = 0.90 + (w.eff / 100) * 0.30;
       if (w.motion === "spin" || w.motion === "shoot") m += 0.22;
@@ -73,6 +76,7 @@ const CUSTOMERS = [
     id: "grandma",
     name: "Grandma Betty",
     trait: "Loves cozy kitchen & household crafts.",
+    prefs: [{ kind: "like", label: "KITCHEN" }, { kind: "like", label: "COZY" }],
     calcMult: function (w) {
       let m = 0.92;
       const kitchenIds = [
@@ -103,6 +107,7 @@ const CUSTOMERS = [
     id: "alien",
     name: "Zorp from Mars",
     trait: "Loves lasers, slime & high-tier tech. Baffled by plain wood.",
+    prefs: [{ kind: "like", label: "TECH" }, { kind: "like", label: "LASER" }, { kind: "dislike", label: "WOOD" }],
     calcMult: function (w) {
       let m = 0.85 + (w.maxTier * 0.08);
       if (w.effect === "laser" || w.effect === "void" || w.effect === "slime" || w.effect === "zap") m += 0.28;
@@ -124,6 +129,7 @@ const CUSTOMERS = [
     id: "collector",
     name: "Collector Carl",
     trait: "Pays top coin for Star Recipes, Secrets & Mutations.",
+    prefs: [{ kind: "like", label: "STARS" }, { kind: "like", label: "SECRETS" }, { kind: "like", label: "MUTATED" }],
     calcMult: function (w) {
       let m = 0.82;
       if (w.isStar) m += 0.45;
@@ -147,6 +153,7 @@ const CUSTOMERS = [
     id: "scientist",
     name: "Dr. Fizz",
     trait: "Loves Mutations, mad science & high-tier gear.",
+    prefs: [{ kind: "like", label: "MUTATED" }, { kind: "like", label: "SCIENCE" }],
     calcMult: function (w) {
       let m = 0.88;
       if (w.mutation) m += 0.32;
@@ -168,6 +175,7 @@ const CUSTOMERS = [
     id: "dj",
     name: "DJ Sparkles",
     trait: "Loves loud party gear, glitter & Disco mutations.",
+    prefs: [{ kind: "like", label: "LOUD" }, { kind: "like", label: "DISCO" }],
     calcMult: function (w) {
       let m = 0.86;
       if (w.effect === "sonic" || w.effect === "glitter" || w.effect === "honk") m += 0.34;
@@ -189,6 +197,7 @@ const CUSTOMERS = [
     id: "pirate",
     name: "Capt. Crunchbeard",
     trait: "Loves booming, splashy & golden plunder.",
+    prefs: [{ kind: "like", label: "BOOM" }, { kind: "like", label: "WATER" }, { kind: "like", label: "GOLD" }],
     calcMult: function (w) {
       let m = 0.88 + (w.eff / 100) * 0.25;
       if (w.effect === "boom" || w.effect === "water" || w.effect === "whack") m += 0.22;
@@ -209,6 +218,7 @@ const CUSTOMERS = [
     id: "principal",
     name: "Principal Strict",
     trait: "Pays extra to confiscate school & prank contraband.",
+    prefs: [{ kind: "like", label: "PRANK" }, { kind: "like", label: "SCHOOL" }],
     calcMult: function (w) {
       let m = 0.86;
       const prankIds = [

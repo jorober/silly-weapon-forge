@@ -1,8 +1,7 @@
 /* ============================================================================
-   SILLY WEAPON FORGE v6 - UNIVERSAL INSPECT & TRAIT POPOVER SEAM (WAVE 0)
+   SILLY WEAPON FORGE v6 - UNIVERSAL INSPECT & TRAIT POPOVER MODULE (WAVE 3)
    Canonical 7 Physical Trait micro-tooltips (docs/writing_and_comedy_bible.md)
-   and safe delegation hooks for Wave 3 universal tap-to-inspect extraction.
-   Zero DOM lookups or side effects on load.
+   with 0-1 tappable chip rendering and viewport-clamped popover.
    ============================================================================ */
 
 const UIInspect = (() => {
@@ -43,6 +42,7 @@ const UIInspect = (() => {
     openArtZoom: null,
     onTraitTap: null
   };
+  let popoverTimer = null;
 
   function init(overrides) {
     if (!overrides || typeof overrides !== "object") return;
@@ -56,6 +56,21 @@ const UIInspect = (() => {
     if (!traitId || typeof traitId !== "string") return null;
     const key = traitId.toUpperCase();
     return Object.prototype.hasOwnProperty.call(TRAIT_TOOLTIPS, key) ? TRAIT_TOOLTIPS[key] : null;
+  }
+
+  function renderTraitsHtml(traits) {
+    if (!Array.isArray(traits) || !traits.length || typeof TypeSystem === "undefined") return "";
+    return traits.slice(0, 1).map(function (tid) {
+      const info = TypeSystem.getTraitInfo(tid);
+      if (!info) return "";
+      const tip = getTraitTooltip(info.id);
+      const chipTxt = (tip && tip.chip) || info.chip || info.label;
+      return '<button type="button" class="trait-chip trait-chip-btn" data-trait-id="' + info.id + '" style="background:' + info.color + ';color:' + info.ink + ';">' +
+        (info.icon ? ('<span>' + info.icon + '</span> ') : '') +
+        '<span>' + chipTxt + '</span>' +
+        '<span class="trait-info-mark" aria-hidden="true">&#9432;</span>' +
+      '</button>';
+    }).join("");
   }
 
   function open(weapon, opts) {
@@ -73,11 +88,35 @@ const UIInspect = (() => {
   function showTraitPopover(anchorEl, traitId) {
     const info = getTraitTooltip(traitId);
     if (!info) return null;
-    if (deps.onTraitTap) deps.onTraitTap(anchorEl, traitId, info);
+    if (deps.onTraitTap) {
+      deps.onTraitTap(anchorEl, traitId, info);
+      return info;
+    }
+    const pop = document.getElementById("traitPopover");
+    if (!pop) return info;
+    const tInfo = (typeof TypeSystem !== "undefined" && TypeSystem.getTraitInfo) ? TypeSystem.getTraitInfo(String(traitId || "").toUpperCase()) : null;
+    const label = (tInfo && tInfo.label) || String(traitId || "").toUpperCase();
+    pop.textContent = label + ": " + info.text;
+    pop.style.display = "block";
+    if (anchorEl && anchorEl.getBoundingClientRect) {
+      const r = anchorEl.getBoundingClientRect();
+      const top = Math.max(12, Math.min(window.innerHeight - 72, r.bottom + 8));
+      const left = Math.max(12, Math.min(window.innerWidth - 332, r.left + r.width / 2 - 160));
+      pop.style.top = Math.round(top) + "px";
+      pop.style.left = Math.round(left) + "px";
+    } else {
+      pop.style.top = "20%";
+      pop.style.left = "50%";
+    }
+    clearTimeout(popoverTimer);
+    popoverTimer = setTimeout(function () { pop.style.display = "none"; }, 3200);
     return info;
   }
 
   function dismissTraitPopover() {
+    clearTimeout(popoverTimer);
+    const pop = document.getElementById("traitPopover");
+    if (pop) pop.style.display = "none";
     return true;
   }
 
@@ -85,6 +124,7 @@ const UIInspect = (() => {
     TRAIT_TOOLTIPS: TRAIT_TOOLTIPS,
     init: init,
     getTraitTooltip: getTraitTooltip,
+    renderTraitsHtml: renderTraitsHtml,
     open: open,
     close: close,
     showTraitPopover: showTraitPopover,

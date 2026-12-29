@@ -31,7 +31,9 @@ const GROUPS = [
   { name: 'items', dir: path.join(ROOT, 'assets', 'hd_items_cutout'), ext: '.png', mime: 'image/png' },
   { name: 'weapons', dir: path.join(ROOT, 'assets', 'hd_weapons_cutout'), ext: '.png', mime: 'image/png' },
   { name: 'customers', dir: path.join(ROOT, 'assets', 'hd_customers_cutout'), ext: '.png', mime: 'image/png' },
-  { name: 'ui', dir: path.join(ROOT, 'assets', 'hd_ui_cutout'), ext: '.png', mime: 'image/png' }
+  { name: 'ui', dir: path.join(ROOT, 'assets', 'hd_ui_cutout'), ext: '.png', mime: 'image/png' },
+  { name: 'cutins', dir: path.join(ROOT, 'assets', 'hd_cutins_cutout'), ext: '.png', mime: 'image/png' },
+  { name: 'avatar', dir: path.join(ROOT, 'assets', 'hd_avatar_cutout'), ext: '.png', mime: 'image/png' }
 ];
 
 const LOGO_PATH = path.join(ROOT, 'assets', 'webp', 'bg', 'logo.webp');

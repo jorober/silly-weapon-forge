@@ -90,9 +90,13 @@ $webpWeaponsDir = Join-Path $webpSrc "weapons"
 $webpCustDir = Join-Path $webpSrc "customers"
 $webpUiDir = Join-Path $webpSrc "ui"
 $webpBgDir = Join-Path $webpSrc "bg"
+$webpCutinsDir = Join-Path $webpSrc "cutins"
+$webpAvatarDir = Join-Path $webpSrc "avatar"
 $hasWebp = (Test-Path $webpItemsDir) -and (Test-Path $webpWeaponsDir) -and (Test-Path $webpCustDir)
 $hasWebpUi = Test-Path $webpUiDir
 $hasWebpBg = Test-Path $webpBgDir
+$hasWebpCutins = Test-Path $webpCutinsDir
+$hasWebpAvatar = Test-Path $webpAvatarDir
 
 function New-WebpMapJs([string]$ConstName, [string]$DirPath, [string]$RelPrefix) {
   $wFiles = Get-ChildItem -Path $DirPath -Filter "*.webp" | Sort-Object Name
@@ -130,9 +134,21 @@ if ($hasWebp) {
   if ($hasWebpBg) {
     $embeddedWebpMaps["hd_bg.js"] = (New-EmbeddedWebpMapJs "HD_BG_ART" $webpBgDir)
   }
+  if ($hasWebpCutins) {
+    $embeddedWebpMaps["__cutins__"] = (New-EmbeddedWebpMapJs "HD_CUTIN_ART" $webpCutinsDir)
+  }
+  if ($hasWebpAvatar) {
+    $embeddedWebpMaps["__avatar__"] = (New-EmbeddedWebpMapJs "HD_AVATAR_ART" $webpAvatarDir)
+  }
 }
 
 $jsParts = New-Object System.Collections.Generic.List[string]
+if ($embeddedWebpMaps -and $embeddedWebpMaps.ContainsKey("__cutins__")) {
+  $jsParts.Add("/* ===== hd_cutins.js (embedded WebP diet) ===== */`n" + $embeddedWebpMaps["__cutins__"])
+}
+if ($embeddedWebpMaps -and $embeddedWebpMaps.ContainsKey("__avatar__")) {
+  $jsParts.Add("/* ===== hd_avatar.js (embedded WebP diet) ===== */`n" + $embeddedWebpMaps["__avatar__"])
+}
 foreach ($file in $jsOrder) {
   if ($embeddedWebpMaps -and $embeddedWebpMaps.ContainsKey($file)) {
     $jsParts.Add("/* ===== $file (embedded WebP diet) ===== */`n" + $embeddedWebpMaps[$file])
@@ -170,8 +186,20 @@ if ($hasWebp) {
   if ($hasWebpBg) {
     $webpMaps["hd_bg.js"] = (New-WebpMapJs "HD_BG_ART" $webpBgDir "./assets/webp/bg/")
   }
+  if ($hasWebpCutins) {
+    $webpMaps["__cutins__"] = (New-WebpMapJs "HD_CUTIN_ART" $webpCutinsDir "./assets/webp/cutins/")
+  }
+  if ($hasWebpAvatar) {
+    $webpMaps["__avatar__"] = (New-WebpMapJs "HD_AVATAR_ART" $webpAvatarDir "./assets/webp/avatar/")
+  }
 
   $distJsParts = New-Object System.Collections.Generic.List[string]
+  if ($webpMaps.ContainsKey("__cutins__")) {
+    $distJsParts.Add("/* ===== hd_cutins.js (external WebP map) ===== */`n" + $webpMaps["__cutins__"])
+  }
+  if ($webpMaps.ContainsKey("__avatar__")) {
+    $distJsParts.Add("/* ===== hd_avatar.js (external WebP map) ===== */`n" + $webpMaps["__avatar__"])
+  }
   foreach ($file in $jsOrder) {
     if ($webpMaps.ContainsKey($file)) {
       $distJsParts.Add("/* ===== $file (external WebP map) ===== */`n" + $webpMaps[$file])

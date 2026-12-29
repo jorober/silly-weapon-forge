@@ -285,13 +285,14 @@ if (Test-Path -LiteralPath $hdItemPath) {
   Fail "src/hd_items.js does not exist!"
 }
 
-# 4d. HD CARTOON CUSTOMER PORTRAITS (src/hd_customers.js - 10 main + 10 defeat)
+# 4d. HD CARTOON CUSTOMER PORTRAITS (src/hd_customers.js - 20 main + 20 defeat)
 $hdCustPath = Join-Path $src "hd_customers.js"
 if (Test-Path -LiteralPath $hdCustPath) {
   $hdCustText = [System.IO.File]::ReadAllText($hdCustPath, [System.Text.Encoding]::UTF8)
   $hdCustMatches = [regex]::Matches($hdCustText, '"([a-z0-9_]+)"\s*:\s*"(data:image/png;base64,[A-Za-z0-9+/=]+)"')
+  $v6NewPersonas = @("swimmer", "coach", "chef", "hank", "zeke", "penny", "goop", "ronnie", "butterscotch", "wobble")
   $allowedCustKeys = @()
-  foreach ($cid in $custIds) {
+  foreach ($cid in ($custIds + $v6NewPersonas)) {
     $allowedCustKeys += $cid
     $allowedCustKeys += ($cid + "_defeat")
   }
@@ -304,8 +305,8 @@ if (Test-Path -LiteralPath $hdCustPath) {
   }
   $uniqueHdCustKeys = $hdCustKeys | Sort-Object -Unique
   $missingHdCust = $allowedCustKeys | Where-Object { $uniqueHdCustKeys -notcontains $_ }
-  if ($uniqueHdCustKeys.Count -eq 20 -and $badCustKeys.Count -eq 0 -and $missingHdCust.Count -eq 0) {
-    Pass "HD_CUSTOMER_ART: $($uniqueHdCustKeys.Count) / 20 valid HD Chibi customer portraits (10 main + 10 defeat)"
+  if ($uniqueHdCustKeys.Count -eq 40 -and $badCustKeys.Count -eq 0 -and $missingHdCust.Count -eq 0) {
+    Pass "HD_CUSTOMER_ART: $($uniqueHdCustKeys.Count) / 40 valid HD Chibi customer portraits (20 main + 20 defeat)"
   } else {
     Fail "HD_CUSTOMER_ART issues - count: $($uniqueHdCustKeys.Count), badKeys: $($badCustKeys -join ','), missing: $($missingHdCust -join ',')"
   }
@@ -471,7 +472,9 @@ $reqBgFiles = @(
   "forge_anim.webp",   "forge_still.webp",
   "battle_anim.webp",  "battle_still.webp",
   "shop_anim.webp",    "shop_still.webp",
-  "dex_anim.webp",     "dex_still.webp"
+  "dex_anim.webp",     "dex_still.webp",
+  "bg_biome_1_scrapyard.webp", "bg_biome_2_poolside.webp", "bg_biome_3_arcade.webp", "bg_biome_4_reactor.webp", "bg_biome_5_vault.webp",
+  "bg_dummy_pegboard.webp", "bg_dummy_patio.webp", "bg_dummy_vault.webp"
 )
 $missingBg = @()
 foreach ($bf in $reqBgFiles) {
@@ -481,9 +484,68 @@ foreach ($bf in $reqBgFiles) {
   if (-not (Test-Path -LiteralPath $dBg) -or (Get-Item $dBg).Length -le 0) { $missingBg += ("dist/assets/webp/bg/" + $bf) }
 }
 if ($missingBg.Count -eq 0 -and ($buildText -match '"hd_bg\.js"')) {
-  Pass "ANIMATED BACKGROUNDS: all $($reqBgFiles.Count) WebP scene/logo assets present in assets/webp/bg & dist/assets/webp/bg"
+  Pass "ANIMATED BACKGROUNDS & BIOMES: all $($reqBgFiles.Count) WebP scene/logo/biome assets present in assets/webp/bg & dist/assets/webp/bg"
 } else {
   Fail "ANIMATED BACKGROUNDS issues - missing: $($missingBg -join ', ')"
+}
+
+# 8e. WAVE 4A/4B UI, CUT-INS, AVATAR & 5-TAB NAV CHECKS
+$reqUiFiles = @(
+  "crit_gauge_trim.webp", "dummy_wreckage.webp", "gear_brace.webp",
+  "dummy_straw_battered.webp", "dummy_tincan_battered.webp", "dummy_splash_battered.webp",
+  "dummy_bbq_battered.webp", "dummy_toasterbot_battered.webp", "dummy_goldtrophy_battered.webp"
+)
+$missingUi = @()
+foreach ($uf in $reqUiFiles) {
+  foreach ($base in @("assets\webp\ui", "dist\assets\webp\ui")) {
+    $fp = Join-Path $root ($base + "\" + $uf)
+    if (-not (Test-Path -LiteralPath $fp) -or (Get-Item $fp).Length -le 0) { $missingUi += ($base + "/" + $uf) }
+  }
+}
+$cutinSrcCnt = (Get-ChildItem (Join-Path $root "assets\webp\cutins") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
+$cutinDstCnt = (Get-ChildItem (Join-Path $root "dist\assets\webp\cutins") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
+$avSrcCnt = (Get-ChildItem (Join-Path $root "assets\webp\avatar") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
+$avDstCnt = (Get-ChildItem (Join-Path $root "dist\assets\webp\avatar") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
+$hasBaseMannequin = (Test-Path (Join-Path $root "assets\webp\avatar\base_mannequin.webp")) -and (Test-Path (Join-Path $root "dist\assets\webp\avatar\base_mannequin.webp"))
+if ($missingUi.Count -eq 0 -and $cutinSrcCnt -eq 40 -and $cutinDstCnt -eq 40 -and $avSrcCnt -ge 40 -and $avDstCnt -ge 40 -and $hasBaseMannequin) {
+  Pass "WAVE 4A/4B ASSETS: 9 core UI/battered/wreckage WebPs, 40 cut-ins, $avSrcCnt avatar layers synced"
+} else {
+  Fail "WAVE 4A/4B ASSETS mismatch - missingUi=$($missingUi -join ','), cutins=$cutinSrcCnt/$cutinDstCnt, avatar=$avSrcCnt/$avDstCnt, baseMannequin=$hasBaseMannequin"
+}
+
+$navTabs = [regex]::Matches($tplCheck, 'class="nav-btn[^"]*"\s+data-tab="([^"]+)"') | ForEach-Object { $_.Groups[1].Value }
+$expectedNav = "forge,arena,arsenal,shop,dex"
+if (($navTabs -join ",") -eq $expectedNav) {
+  Pass "5-TAB NAV: $expectedNav verified in template.html"
+} else {
+  Fail "5-TAB NAV mismatch: expected $expectedNav, got $($navTabs -join ',')"
+}
+
+$cssText = [System.IO.File]::ReadAllText((Join-Path $src "styles.css"), [System.Text.Encoding]::UTF8)
+$smallFonts = @()
+foreach ($fm in [regex]::Matches($cssText, 'font-size:\s*([0-9.]+)px')) {
+  $val = [double]$fm.Groups[1].Value
+  if ($val -gt 0 -and $val -lt 12) { $smallFonts += $fm.Value }
+}
+if ($smallFonts.Count -eq 0) {
+  Pass "TYPOGRAPHY FLOOR: 0 CSS font-size declarations below 12px"
+} else {
+  Fail "TYPOGRAPHY FLOOR violation: $($smallFonts -join ', ')"
+}
+
+$nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+if ($nodeCmd) {
+  $prevEap2 = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  $pCheckJs = "const fs=require('fs');const rp=(new Function(fs.readFileSync('src/personas.js','utf8')+';return RivalPersonas;'))();const lim={preTaunts:48,hurtLines:42,bigHitLines:38,winLines:52,loseLines:54};const errs=[];if(rp.ALL_IDS.length!==20)errs.push('count='+rp.ALL_IDS.length);for(const id of rp.ALL_IDS){const p=rp.getPersona(id);for(const k of Object.keys(lim)){(p[k]||[]).forEach((l,i)=>{if(l.length>lim[k])errs.push(id+'.'+k+'['+i+']='+l.length+'>'+lim[k]);});}if(!p.dexBio||p.dexBio.length<70||p.dexBio.length>150)errs.push(id+'.dexBio='+(p.dexBio?p.dexBio.length:0));}if(errs.length){console.error(errs.join('; '));process.exit(1);}console.log('20 personas OK');"
+  $pCheckOut = & $nodeCmd.Source -e $pCheckJs 2>&1
+  $pCheckExit = $LASTEXITCODE
+  $ErrorActionPreference = $prevEap2
+  if ($pCheckExit -eq 0) {
+    Pass "PERSONA COPY & BIOS: 20 personas pass dexBio & banter length caps"
+  } else {
+    Fail "PERSONA COPY & BIOS issues: $($pCheckOut -join ' ')"
+  }
 }
 
 # 9. FAST BRACE/PAREN BALANCE CHECK ON ALL JS FILES
