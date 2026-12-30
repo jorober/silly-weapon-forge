@@ -72,8 +72,27 @@ function Get-DirectoryContentHash([string]$DirPath) {
 }
 
 $webpSrc = Join-Path $root "assets\webp"
-$assetHash = Get-DirectoryContentHash $webpSrc
-$buildMetaJs = 'window.__SWF_BUILD__ = { version: "' + $buildVersion + '", schemaVersion: ' + $schemaVersion + ', minCompatSchema: ' + $minCompatSchema + ', assetHash: "' + $assetHash + '", builtAt: "' + $builtAt + '" };'
+$audioSrc = Join-Path $root "assets\audio"
+$webpHash = Get-DirectoryContentHash $webpSrc
+$audioHash = Get-DirectoryContentHash $audioSrc
+$shaCombined = [System.Security.Cryptography.SHA256]::Create()
+try {
+  $combBytes = (New-Object System.Text.UTF8Encoding($false)).GetBytes($webpHash + "|" + $audioHash)
+  $assetHash = ([System.BitConverter]::ToString($shaCombined.ComputeHash($combBytes))).Replace("-", "").ToLowerInvariant().Substring(0, 12)
+} finally {
+  $shaCombined.Dispose()
+}
+$audioIdsList = @()
+if (Test-Path $audioSrc) {
+  $audioIdsList = @(
+    Get-ChildItem -Path $audioSrc -File |
+      Where-Object { $_.Extension -in @(".webm", ".m4a") -and $_.Length -gt 0 } |
+      ForEach-Object { [System.IO.Path]::GetFileNameWithoutExtension($_.Name) } |
+      Sort-Object -Unique
+  )
+}
+$audioFilesJson = "[" + (($audioIdsList | ForEach-Object { '"' + $_ + '"' }) -join ",") + "]"
+$buildMetaJs = 'window.__SWF_BUILD__ = { version: "' + $buildVersion + '", schemaVersion: ' + $schemaVersion + ', minCompatSchema: ' + $minCompatSchema + ', assetHash: "' + $assetHash + '", audioFiles: ' + $audioFilesJson + ', builtAt: "' + $builtAt + '" };'
 
 $template = [System.IO.File]::ReadAllText((Join-Path $src "template.html"), [System.Text.Encoding]::UTF8)
 $css      = [System.IO.File]::ReadAllText((Join-Path $src "styles.css"), [System.Text.Encoding]::UTF8)
@@ -98,21 +117,53 @@ $hasWebpBg = Test-Path $webpBgDir
 $hasWebpCutins = Test-Path $webpCutinsDir
 $hasWebpAvatar = Test-Path $webpAvatarDir
 
-function New-WebpMapJs([string]$ConstName, [string]$DirPath, [string]$RelPrefix) {
+function New-WebpMapJs([string]$ConstName, [string]$DirPath, [string]$RelPrefix, [string]$VersionTag = "") {
   $wFiles = Get-ChildItem -Path $DirPath -Filter "*.webp" | Sort-Object Name
+  $q = if ($VersionTag) { ".webp?v=" + $VersionTag } else { ".webp" }
+  if ($wFiles.Count -gt 200) {
+    $keys = New-Object System.Collections.Generic.List[string]
+    foreach ($wf in $wFiles) {
+      $keys.Add('"' + [System.IO.Path]::GetFileNameWithoutExtension($wf.Name) + '"')
+    }
+    return "const " + $ConstName + ' = (function(){const p="' + $RelPrefix + '",q="' + $q + '",o={},k=[' + ($keys -join ",") + '];for(let i=0;i<k.length;i++)o[k[i]]=p+k[i]+q;return o;})();' + "`n"
+  }
   $lines = New-Object System.Collections.Generic.List[string]
   foreach ($wf in $wFiles) {
     $key = [System.IO.Path]::GetFileNameWithoutExtension($wf.Name)
-    $lines.Add('  "' + $key + '": "' + $RelPrefix + $wf.Name + '"')
+    $lines.Add('  "' + $key + '": "' + $RelPrefix + $key + $q + '"')
   }
   return "const " + $ConstName + " = {`n" + ($lines -join ",`n") + "`n};`n"
 }
 
-function New-EmbeddedWebpMapJs([string]$ConstName, [string]$DirPath) {
+function Get-OfflineWeaponAllowSet([string]$SrcDir) {
+  $allow = New-Object 'System.Collections.Generic.HashSet[string]'
+  $itemsText = [System.IO.File]::ReadAllText((Join-Path $SrcDir "items.js"), [System.Text.Encoding]::UTF8)
+  $earlyIds = New-Object 'System.Collections.Generic.List[string]'
+  foreach ($m in [regex]::Matches($itemsText, 'id:\s*"([a-z0-9_]+)"[^}]+tier:\s*(\d+)')) {
+    if ([int]$m.Groups[2].Value -le 4) {
+      $earlyIds.Add($m.Groups[1].Value)
+    }
+  }
+  for ($i = 0; $i -lt $earlyIds.Count; $i++) {
+    for ($j = $i + 1; $j -lt $earlyIds.Count; $j++) {
+      $a = $earlyIds[$i]; $b = $earlyIds[$j]
+      $k = if ([string]::CompareOrdinal($a, $b) -lt 0) { "$a+$b" } else { "$b+$a" }
+      [void]$allow.Add($k)
+    }
+  }
+  $recipesText = [System.IO.File]::ReadAllText((Join-Path $SrcDir "recipes.js"), [System.Text.Encoding]::UTF8)
+  foreach ($m in [regex]::Matches($recipesText, '"([a-z0-9_]+\+[a-z0-9_]+)"\s*:')) {
+    [void]$allow.Add($m.Groups[1].Value)
+  }
+  return $allow
+}
+
+function New-EmbeddedWebpMapJs([string]$ConstName, [string]$DirPath, $AllowSet = $null) {
   $wFiles = Get-ChildItem -Path $DirPath -Filter "*.webp" | Sort-Object Name
   $lines = New-Object System.Collections.Generic.List[string]
   foreach ($wf in $wFiles) {
     $key = [System.IO.Path]::GetFileNameWithoutExtension($wf.Name)
+    if ($null -ne $AllowSet -and -not $AllowSet.Contains($key)) { continue }
     $bytes = [System.IO.File]::ReadAllBytes($wf.FullName)
     $b64 = [System.Convert]::ToBase64String($bytes)
     $lines.Add('  "' + $key + '": "data:image/webp;base64,' + $b64 + '"')
@@ -120,12 +171,13 @@ function New-EmbeddedWebpMapJs([string]$ConstName, [string]$DirPath) {
   return "const " + $ConstName + " = {`n" + ($lines -join ",`n") + "`n};`n"
 }
 
-# Build root single-file offline index.html (WebP base64 diet when assets/webp/ exists!)
+# Build root single-file offline index.html (WebP base64 diet; weapons capped to Flagship + T0-T4 so offline HTML stays <15MB)
 $embeddedWebpMaps = $null
 if ($hasWebp) {
+  $offlineWeaponAllow = Get-OfflineWeaponAllowSet $src
   $embeddedWebpMaps = @{
     "hd_items.js"     = (New-EmbeddedWebpMapJs "HD_ITEM_ART"     $webpItemsDir)
-    "hd_weapons.js"   = (New-EmbeddedWebpMapJs "HD_WEAPON_ART"   $webpWeaponsDir)
+    "hd_weapons.js"   = (New-EmbeddedWebpMapJs "HD_WEAPON_ART"   $webpWeaponsDir $offlineWeaponAllow)
     "hd_customers.js" = (New-EmbeddedWebpMapJs "HD_CUSTOMER_ART" $webpCustDir)
   }
   if ($hasWebpUi) {
@@ -176,21 +228,21 @@ if (-not (Test-Path $distDir)) {
 $distInfo = ""
 if ($hasWebp) {
   $webpMaps = @{
-    "hd_items.js"     = (New-WebpMapJs "HD_ITEM_ART"     $webpItemsDir   "./assets/webp/items/")
-    "hd_weapons.js"   = (New-WebpMapJs "HD_WEAPON_ART"   $webpWeaponsDir "./assets/webp/weapons/")
-    "hd_customers.js" = (New-WebpMapJs "HD_CUSTOMER_ART" $webpCustDir    "./assets/webp/customers/")
+    "hd_items.js"     = (New-WebpMapJs "HD_ITEM_ART"     $webpItemsDir   "./assets/webp/items/"     $assetHash)
+    "hd_weapons.js"   = (New-WebpMapJs "HD_WEAPON_ART"   $webpWeaponsDir "./assets/webp/weapons/"   $assetHash)
+    "hd_customers.js" = (New-WebpMapJs "HD_CUSTOMER_ART" $webpCustDir    "./assets/webp/customers/" $assetHash)
   }
   if ($hasWebpUi) {
-    $webpMaps["hd_ui.js"] = (New-WebpMapJs "HD_UI_ART" $webpUiDir "./assets/webp/ui/")
+    $webpMaps["hd_ui.js"] = (New-WebpMapJs "HD_UI_ART" $webpUiDir "./assets/webp/ui/" $assetHash)
   }
   if ($hasWebpBg) {
-    $webpMaps["hd_bg.js"] = (New-WebpMapJs "HD_BG_ART" $webpBgDir "./assets/webp/bg/")
+    $webpMaps["hd_bg.js"] = (New-WebpMapJs "HD_BG_ART" $webpBgDir "./assets/webp/bg/" $assetHash)
   }
   if ($hasWebpCutins) {
-    $webpMaps["__cutins__"] = (New-WebpMapJs "HD_CUTIN_ART" $webpCutinsDir "./assets/webp/cutins/")
+    $webpMaps["__cutins__"] = (New-WebpMapJs "HD_CUTIN_ART" $webpCutinsDir "./assets/webp/cutins/" $assetHash)
   }
   if ($hasWebpAvatar) {
-    $webpMaps["__avatar__"] = (New-WebpMapJs "HD_AVATAR_ART" $webpAvatarDir "./assets/webp/avatar/")
+    $webpMaps["__avatar__"] = (New-WebpMapJs "HD_AVATAR_ART" $webpAvatarDir "./assets/webp/avatar/" $assetHash)
   }
 
   $distJsParts = New-Object System.Collections.Generic.List[string]

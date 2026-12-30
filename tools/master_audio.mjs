@@ -16,14 +16,17 @@ function parseArgs(argv) {
     outBase: "",
     start: 0,
     duration: 0,
+    full: false,
     tail: 0.6,
+    tailSet: false,
     lufs: -16,
     tp: -1.0,
     lra: 9,
     eqFreq: 3200,
     eqGain: 0,
     fadeIn: 0.008,
-    fadeOut: 0.008
+    fadeOut: 0.008,
+    fadeOutSet: false
   };
 
   for (let i = 2; i < argv.length; i++) {
@@ -38,27 +41,48 @@ function parseArgs(argv) {
       case "--out-base": out.outBase = next(); break;
       case "--start": out.start = Number(next()); break;
       case "--duration": out.duration = Number(next()); break;
-      case "--tail": out.tail = Number(next()); break;
+      case "--full": out.full = true; break;
+      case "--tail": out.tail = Number(next()); out.tailSet = true; break;
       case "--lufs": out.lufs = Number(next()); break;
       case "--tp": out.tp = Number(next()); break;
       case "--lra": out.lra = Number(next()); break;
       case "--eq-freq": out.eqFreq = Number(next()); break;
       case "--eq-gain": out.eqGain = Number(next()); break;
       case "--fade-in": out.fadeIn = Number(next()); break;
-      case "--fade-out": out.fadeOut = Number(next()); break;
+      case "--fade-out": out.fadeOut = Number(next()); out.fadeOutSet = true; break;
       default:
         throw new Error("Unknown argument: " + a);
     }
   }
 
-  if (!out.inFile || !out.outBase || !(out.duration > 0)) {
+  if (!out.inFile || !out.outBase || (!out.full && !(out.duration > 0))) {
     throw new Error(
-      "Usage: node tools/master_audio.mjs --in <file> --out-base <path> --start <sec> --duration <sec> " +
+      "Usage: node tools/master_audio.mjs --in <file> --out-base <path> [--start <sec>] (--duration <sec> | --full) " +
       "[--ffmpeg <path>] [--tail <sec>] [--lufs <target>] [--eq-freq <hz>] [--eq-gain <db>] " +
       "[--fade-in <sec>] [--fade-out <sec>]"
     );
   }
+  if (out.full) {
+    if (!out.tailSet) out.tail = 0;
+    if (!out.fadeOutSet) out.fadeOut = 0.25;
+  }
   return out;
+}
+
+function probeDurationSec(ffmpeg, inFile) {
+  const res = spawnSync(ffmpeg, ["-hide_banner", "-i", inFile], {
+    encoding: "utf8",
+    maxBuffer: 8 * 1024 * 1024
+  });
+  if (res.error) {
+    throw new Error("probe duration failed to spawn: " + res.error.message);
+  }
+  const text = (res.stderr || "") + "\n" + (res.stdout || "");
+  const m = text.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
+  if (!m) {
+    throw new Error("Could not parse Duration from ffmpeg output:\n" + text.slice(-1200));
+  }
+  return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
 }
 
 function runFfmpeg(ffmpeg, args, label) {
@@ -131,6 +155,11 @@ function parseLoudnormJson(stderr) {
 
 function main() {
   const opts = parseArgs(process.argv);
+  if (opts.full && !(opts.duration > 0)) {
+    const totalSec = probeDurationSec(opts.ffmpeg, opts.inFile);
+    opts.duration = Math.max(0.1, totalSec - opts.start);
+    console.log(`Full-track mode [${path.basename(opts.outBase)}]: total=${totalSec.toFixed(2)}s, start=${opts.start.toFixed(2)}s -> duration=${opts.duration.toFixed(2)}s (tail=${opts.tail}s)`);
+  }
   const outDir = path.dirname(path.resolve(opts.outBase));
   fs.mkdirSync(outDir, { recursive: true });
 

@@ -121,8 +121,18 @@ async function main() {
           throw new Error(`Browser failed to encode WebP for ${item.file}`);
         }
         const outBuf = Buffer.from(dataUrl.slice('data:image/webp;base64,'.length), 'base64');
-        fs.writeFileSync(item.outPath, outBuf);
-        newWebpBytes += outBuf.length;
+        let written = false;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          try {
+            fs.writeFileSync(item.outPath, outBuf);
+            written = true;
+            break;
+          } catch (wErr) {
+            if (attempt === 4) throw wErr;
+            await new Promise(r => setTimeout(r, 80 * (attempt + 1)));
+          }
+        }
+        if (written) newWebpBytes += outBuf.length;
       }
 
       const webpBytes = existingWebpBytes + newWebpBytes;

@@ -1,5 +1,5 @@
-const SHELL_CACHE = "swf-shell-v6.20261229235144-a4acb84";
-const ASSET_CACHE = "swf-assets-c7793e3320f8";
+const SHELL_CACHE = "swf-shell-v6.20261230150843-d557136";
+const ASSET_CACHE = "swf-assets-ab561d072734";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -55,7 +55,7 @@ self.addEventListener("fetch", (event) => {
       caches.open(ASSET_CACHE).then((cache) =>
         cache.match(event.request).then((cached) => {
           if (cached) return cached;
-          return fetch(event.request).then((res) => {
+          return fetch(event.request, { cache: "no-cache" }).then((res) => {
             if (res && res.ok) cache.put(event.request, res.clone());
             return res;
           });

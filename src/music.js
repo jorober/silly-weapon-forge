@@ -19,6 +19,29 @@ const Music = (() => {
       fusion: "stinger_fusion"
     }
   };
+  const OPTIONAL_SLOTS = {
+    ambient: ["forge_04", "forge_05", "forge_06", "shop_02"],
+    battle: ["arena_02", "arena_03"],
+    boss: ["boss_01", "boss_02"],
+    victory: ["victory_02"]
+  };
+  MANIFEST.boss = [];
+  (function registerAvailableOptionalTracks() {
+    const avail = (typeof window !== "undefined" && window.__SWF_BUILD__ && Array.isArray(window.__SWF_BUILD__.audioFiles))
+      ? new Set(window.__SWF_BUILD__.audioFiles)
+      : null;
+    if (!avail) return;
+    Object.keys(OPTIONAL_SLOTS).forEach((stateKey) => {
+      const list = OPTIONAL_SLOTS[stateKey];
+      if (!Array.isArray(MANIFEST[stateKey])) MANIFEST[stateKey] = [];
+      for (let i = 0; i < list.length; i++) {
+        const id = list[i];
+        if (avail.has(id) && MANIFEST[stateKey].indexOf(id) === -1) {
+          MANIFEST[stateKey].push(id);
+        }
+      }
+    });
+  })();
 
   const CURVE_SAMPLES = 128;
   const UNIT_EQ_IN = new Float32Array(CURVE_SAMPLES);
@@ -76,8 +99,8 @@ const Music = (() => {
   const liveTracks = [];
   const activeVoices = new Set();
 
-  const bags = { ambient: [], battle: [], victory: [] };
-  const lastPlayedTrack = { ambient: null, battle: null, victory: null };
+  const bags = { ambient: [], battle: [], boss: [], victory: [] };
+  const lastPlayedTrack = { ambient: null, battle: null, boss: null, victory: null };
   let bootAmbientTrackId = null;
   let ambientResume = null; // { trackId, offset, duration }
 
@@ -93,6 +116,28 @@ const Music = (() => {
   const rawInFlight = new Map();
   const bufferCache = new Map();
   const decodeInFlight = new Map();
+  const ambientTrackSet = new Set(MANIFEST.ambient);
+
+  function pruneAmbientBufferCache(extraKeepId) {
+    // Keep all battle, victory, and stinger buffers permanently for instant transitions.
+    // For longer (~3 min) ambient tracks, keep only currently live/pending/resumable tracks
+    // in decoded PCM RAM so mobile Safari never hits memory pressure.
+    const keep = new Set();
+    if (extraKeepId) keep.add(extraKeepId);
+    if (activeTrack && activeTrack.id) keep.add(activeTrack.id);
+    if (activeTrack && activeTrack.nextId) keep.add(activeTrack.nextId);
+    if (pendingTrackLoad && pendingTrackLoad.trackId) keep.add(pendingTrackLoad.trackId);
+    if (ambientResume && ambientResume.trackId) keep.add(ambientResume.trackId);
+    if (bootAmbientTrackId) keep.add(bootAmbientTrackId);
+    for (let i = 0; i < liveTracks.length; i++) {
+      if (liveTracks[i] && liveTracks[i].id) keep.add(liveTracks[i].id);
+    }
+    bufferCache.forEach((_, id) => {
+      if (ambientTrackSet.has(id) && !keep.has(id)) {
+        bufferCache.delete(id);
+      }
+    });
+  }
 
   function dbToGain(db) {
     return Math.pow(10, db / 20);
@@ -107,6 +152,7 @@ const Music = (() => {
   }
 
   function normalizeState(s) {
+    if (s === "boss") return (MANIFEST.boss && MANIFEST.boss.length > 0) ? "boss" : "battle";
     if (s === "arena" || s === "battle") return "battle";
     if (s === "victory") return "victory";
     return "ambient"; // maps "forge", "shop", "ambient", or default
@@ -517,6 +563,9 @@ const Music = (() => {
         removeLiveTrack(track);
         try { src.disconnect(); } catch (_) {}
         try { gain.disconnect(); } catch (_) {}
+        if (track.state === "ambient") {
+          pruneAmbientBufferCache();
+        }
       };
 
       try {
@@ -553,6 +602,10 @@ const Music = (() => {
         transitionCount++;
       }
 
+      if (targetState === "ambient") {
+        pruneAmbientBufferCache(trackId);
+      }
+
       startScheduler();
       prefetchSecondaryAssets();
       return true;
@@ -566,11 +619,11 @@ const Music = (() => {
   function startDesiredState(fadeInSec) {
     if (!unlocked || muted || volume <= 0) return;
     if (pendingTrackLoad && pendingTrackLoad.state === desiredState) return;
-    if (desiredState === "battle") {
-      const id = MANIFEST.battle[0];
+    if (desiredState === "battle" || desiredState === "boss") {
+      const id = drawNextFromBag(desiredState);
       if (!id) return;
-      if (activeTrack && !activeTrack.stopping && activeTrack.id === id && activeTrack.state === "battle") return;
-      crossfadeToTrack(id, "battle", {
+      if (activeTrack && !activeTrack.stopping && activeTrack.state === desiredState) return;
+      crossfadeToTrack(id, desiredState, {
         fadeOutSec: 1.2,
         fadeInSec: fadeInSec == null ? 1.4 : fadeInSec,
         staggerSec: 0,
@@ -578,9 +631,9 @@ const Music = (() => {
         curveMode: "warm"
       });
     } else if (desiredState === "victory") {
-      const id = MANIFEST.victory[0];
+      const id = drawNextFromBag("victory");
       if (!id) return;
-      if (activeTrack && !activeTrack.stopping && activeTrack.id === id && activeTrack.state === "victory") return;
+      if (activeTrack && !activeTrack.stopping && activeTrack.state === "victory") return;
       crossfadeToTrack(id, "victory", {
         fadeOutSec: 1.1,
         fadeInSec: fadeInSec == null ? 0.85 : fadeInSec,
@@ -615,13 +668,13 @@ const Music = (() => {
   function applyStateTransition(target, prev) {
     if (!unlocked || muted || volume <= 0) return;
     if (pendingTrackLoad && pendingTrackLoad.state === target) return;
-    if (target === "battle") {
+    if (target === "battle" || target === "boss") {
       if (MANIFEST.stingers.battle) {
         playStinger("battle", -5);
       }
-      const id = MANIFEST.battle[0];
+      const id = drawNextFromBag(target);
       if (id) {
-        crossfadeToTrack(id, "battle", {
+        crossfadeToTrack(id, target, {
           fadeOutSec: 1.2,
           fadeInSec: 1.4,
           staggerSec: 0.45,
@@ -630,7 +683,7 @@ const Music = (() => {
         });
       }
     } else if (target === "victory") {
-      const id = MANIFEST.victory[0];
+      const id = drawNextFromBag("victory");
       if (id) {
         crossfadeToTrack(id, "victory", {
           fadeOutSec: 1.1,

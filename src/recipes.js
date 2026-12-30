@@ -731,11 +731,11 @@ const AUTO_POPUPS = {
 function computeDamage(eff, maxTier, isStar, mut, rawEff, isAntiSynergy) {
   if (isAntiSynergy) {
     const tAnti = Math.max(0, Math.min(20, maxTier || 0));
-    return Math.max(6, Math.round(210 * Math.pow(1.105, tAnti) * 0.065) + (mut ? 6 : 0));
+    return Math.max(6, Math.round(210 * Math.pow(1.16, tAnti) * 0.065) + (mut ? 6 : 0));
   }
   if (rawEff <= 12 && !mut) return 0;
   const t = Math.max(0, Math.min(20, maxTier || 0));
-  const hpRef = 210 * Math.pow(1.105, t);
+  const hpRef = 210 * Math.pow(1.16, t);
   let dmg = Math.round(hpRef * 0.14 * (0.60 + (eff || 20) / 100));
   if (mut) {
     dmg = Math.round(dmg * 1.15 + (mut.effBonus || 0));

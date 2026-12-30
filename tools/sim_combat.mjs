@@ -399,6 +399,289 @@ assert(st.braceCharges === 3, `Expected braceCharges === 3, got ${st.braceCharge
 assert(st.rack[0] && st.rack[0].paidCraftCost > 0 && st.rack[0].isSellable === true, `Expected migrated paid rack weapon paidCraftCost > 0, got ${st.rack[0] && st.rack[0].paidCraftCost}`);
 if (failures.length === 0) pass(`v5->v6 Migration: backup saved, tier scaled (>=T10), rackCapacity=5, fusionUnlocked, refund=+${st.coins - 120}, booster=2, brace=3, paidCraftCost=${st.rack[0].paidCraftCost}`);
 
+// ----------------------------------------------------------------------------
+// 6. WAVE 1 GATE: INTER-TIER SCALING, CROSS-TIER ELEMENTAL CAP, STAGE CURVE,
+//    ANTI-STREAK ELEMENT SELECTION, TIER-ENTRY GUARD & SAVE STAGE CLAMPING
+// ----------------------------------------------------------------------------
+function simulateWeaponVsRival(playerWeapon, rival, rng, kitsMode = "none") {
+  const m = BattleSystem.estimateMatchup(playerWeapon, rival);
+  const encTier = rival.ladderTier || rival.tierCap || 1;
+  const encRef = BattleSystem.tierHpRef(encTier);
+  let pHp = BattleSystem.getWeaponMaxHp(playerWeapon);
+  const rMaxHp = rival.maxHp;
+  let rHp = rMaxHp;
+  let pG = 35, rG = 20;
+  const pCd = BattleSystem.getCooldownSec(playerWeapon.speed);
+  const rCd = BattleSystem.getCooldownSec(rival.weapon.speed);
+  const pScalar = BattleSystem.getPerHitScalar(playerWeapon.speed);
+  const rScalar = BattleSystem.getPerHitScalar(rival.weapon.speed);
+  const atkMult = typeof rival.atkMult === "number" ? rival.atkMult : 1.12;
+  const isBoss = !!(rival.isGateBoss || rival.tierId === "boss");
+
+  let braceLeft = kitsMode === "none" ? 0 : (isBoss ? 4 : 2);
+  let parryLeft = kitsMode === "none" ? 0 : (isBoss ? 3 : 1);
+  let counterLeft = kitsMode === "none" ? 0 : (isBoss ? 2 : 0);
+
+  const dt = 0.05;
+  let guard = 0;
+  while (pHp > 0 && rHp > 0 && guard < 6000) {
+    guard++;
+    pG += (100 / pCd) * dt;
+    rG += (100 / rCd) * dt;
+    if (pG >= 100) {
+      pG = 0;
+      const roll = rng();
+      const critMult = kitsMode === "pro"
+        ? (roll < 0.50 ? 1.55 : (roll < 0.88 ? 1.05 : 0.65))
+        : (roll < 0.32 ? 1.55 : (roll < 0.82 ? 1.05 : 0.65));
+      const dmg = Math.max(6, Math.round(encRef * 0.135 * pScalar * BattleSystem.ratioFactor(m.pEff, m.rEff) * critMult * (0.94 + rng() * 0.12)));
+      rHp -= dmg;
+      if (playerWeapon.speed < 40 && critMult >= 1.05) rG = Math.max(0, rG - (critMult > 1.2 ? 24 : 12));
+    } else if (rG >= 100) {
+      rG = 0;
+      const raw = Math.max(6, Math.round(encRef * 0.132 * atkMult * rScalar * BattleSystem.ratioFactor(m.rEff, m.pEff) * (0.92 + rng() * 0.16)));
+      let dmg = raw;
+      if (kitsMode !== "none") {
+        if (parryLeft > 0) {
+          parryLeft--;
+          dmg = 0;
+          pG = Math.min(100, pG + 20);
+        } else if (counterLeft > 0) {
+          counterLeft--;
+          const baseP = Math.max(6, Math.round(encRef * 0.135 * pScalar * BattleSystem.ratioFactor(m.pEff, m.rEff)));
+          rHp -= Math.round(baseP * 1.45);
+          dmg = Math.round(raw * 0.15);
+          pG = Math.min(100, pG + 20);
+        } else if (braceLeft > 0) {
+          braceLeft--;
+          const pDef = playerWeapon.defense || 50;
+          const redPct = Math.min(48, 40 + Math.round(((pDef - 10) / 90) * 8));
+          dmg = Math.round(raw * (1 - redPct / 100));
+          pG = Math.min(100, pG + 10);
+        }
+      }
+      if (rHp > 0) pHp -= dmg;
+    }
+  }
+  return {
+    win: rHp <= 0,
+    enemyHpLeftFrac: Math.max(0, rHp) / Math.max(1, rMaxHp)
+  };
+}
+
+// 6A. Best Tier 1 weapon + elemental advantage vs. Tier 2 enemy = low win rate (close loss, not wipeout or reliable win)
+const t01Items = ITEMS.filter(it => !it.isWorkshopTool && it.tier <= 1);
+let bestT1Weapon = null;
+let bestT1Pwr = -1;
+for (let i = 0; i < t01Items.length; i++) {
+  for (let j = 0; j < t01Items.length; j++) {
+    if (i === j) continue;
+    const cand = craftWeapon(t01Items[i].id, t01Items[j].id, null);
+    if (!cand || cand.maxTier !== 1) continue;
+    const bt = BattleSystem.getWeaponBattleType(cand);
+    if (bt === "NEUTRAL") continue; // must be capable of elemental advantage
+    const pwr = BattleSystem.getWeaponCombatPower(cand);
+    if (pwr > bestT1Pwr) {
+      bestT1Pwr = pwr;
+      bestT1Weapon = cand;
+    }
+  }
+}
+assert(!!bestT1Weapon, "Failed to locate best Tier 1 elemental weapon");
+const bestT1El = BattleSystem.getWeaponBattleType(bestT1Weapon);
+const weakToBestT1 = TypeSystem.TYPE_ORDER.find(el => TypeSystem.getTypeMatchup(bestT1El, el).mult > 1.0);
+
+// Build a diverse cohort of 10 Tier 2 Contender rivals weak to bestT1Weapon
+const t2WeakRivals = [];
+for (let attempt = 0; attempt < 250 && t2WeakRivals.length < 10; attempt++) {
+  const ladder = BattleSystem.generateRivals(2);
+  const candRv = ladder[2]; // Stage 2 of 5 (mid Tier 2 Contender)
+  if (candRv && candRv.battleType === weakToBestT1) t2WeakRivals.push(candRv);
+}
+if (t2WeakRivals.length === 0) {
+  const baseLadder = BattleSystem.generateRivals(2);
+  const t2WeakItem = ITEMS.find(it => !it.isWorkshopTool && it.tier <= 2 && it.physicsType === weakToBestT1);
+  const t2Mate = ITEMS.find(it => !it.isWorkshopTool && it.tier === 2 && it.id !== t2WeakItem.id);
+  const rw = craftWeapon(t2WeakItem.id, t2Mate.id, null);
+  t2WeakRivals.push(Object.assign({}, baseLadder[2], { weapon: rw, battleType: weakToBestT1 }));
+}
+const t2WeakRival = t2WeakRivals[0];
+
+const crossMatch = BattleSystem.estimateMatchup(bestT1Weapon, t2WeakRival);
+assert(crossMatch.crossTierCapped === true && crossMatch.pMatch.mult < 1.5 && crossMatch.pMatch.mult > 1.0,
+  `Expected cross-tier elemental cap (1.0 < mult < 1.5) for T1 vs T2, got ${JSON.stringify(crossMatch.pMatch)}`);
+
+// Verify same-tier elemental advantage remains full 1.5x
+const sameTierCheck = BattleSystem.applyCrossTierElementCap({ mult: 1.5, cls: "super" }, { mult: 0.75, cls: "weak" }, bestT1Weapon, 1);
+assert(sameTierCheck.crossTierCapped === false && sameTierCheck.pMatch.mult === 1.5,
+  `Expected uncapped 1.5x elemental bonus within same tier, got ${JSON.stringify(sameTierCheck)}`);
+
+const rngCross = mulberry32(202601);
+let crossWins = 0;
+let lossRemHpSum = 0;
+let lossCount = 0;
+const NCROSS = 500;
+for (let i = 0; i < NCROSS; i++) {
+  const rv = t2WeakRivals[i % t2WeakRivals.length];
+  const res = simulateWeaponVsRival(bestT1Weapon, rv, rngCross, "none");
+  if (res.win) crossWins++;
+  else {
+    lossCount++;
+    lossRemHpSum += res.enemyHpLeftFrac;
+  }
+}
+const crossWinPct = (crossWins / NCROSS) * 100;
+const avgLossEnemyHpPct = lossCount > 0 ? (lossRemHpSum / lossCount) * 100 : 0;
+console.log(`  Cross-Tier Gate | Best T1 (${bestT1Weapon.name}, ${bestT1El}, PWR=${bestT1Pwr}) vs T2 ${t2WeakRival.tierLabel} (${t2WeakRival.battleType}) => WinRate=${crossWinPct.toFixed(1)}%, AvgEnemyHpLeftOnLoss=${avgLossEnemyHpPct.toFixed(1)}%`);
+assert(crossWinPct <= 28.0, `Best T1 + elemental advantage vs T2 enemy win rate too high (${crossWinPct.toFixed(1)}% > 28%) — should require T2 gear!`);
+assert(avgLossEnemyHpPct > 0 && avgLossEnemyHpPct <= 45.0, `Best T1 + elemental advantage vs T2 enemy was a wipeout (${avgLossEnemyHpPct.toFixed(1)}% HP left > 45%) instead of a close loss!`);
+
+// 6B. Entry Tier 2 weapon (neutral) vs. early Tier 2 enemy = >70% win rate
+const t2Supplies = ITEMS.filter(it => !it.isWorkshopTool && it.tier === 2);
+const t0Starters = ITEMS.filter(it => !it.isWorkshopTool && it.tier === 0);
+let entryT2Weapon = null;
+for (const s2 of t2Supplies) {
+  for (const s0 of t0Starters) {
+    const cand = craftWeapon(s2.id, s0.id, null);
+    if (cand && cand.maxTier === 2 && !cand.isStar && !cand.isEasterEgg && !cand.isAntiSynergy) {
+      entryT2Weapon = cand;
+      break;
+    }
+  }
+  if (entryT2Weapon) break;
+}
+assert(!!entryT2Weapon && entryT2Weapon.maxTier === 2, `Expected procedural Entry Tier 2 weapon, got ${entryT2Weapon && entryT2Weapon.name}`);
+const entryEl = BattleSystem.getWeaponBattleType(entryT2Weapon);
+
+// Find early Tier 2 Stage 0 (Rookie) and Stage 1 (Challenger) enemies with strictly 1.0x/1.0x neutral matchup vs entryT2Weapon
+let earlyT2Rookie = null;
+let earlyT2Stage1 = null;
+for (let attempt = 0; attempt < 120 && (!earlyT2Rookie || !earlyT2Stage1); attempt++) {
+  const lad = BattleSystem.generateRivals(2);
+  if (!earlyT2Rookie) {
+    const m0 = BattleSystem.estimateMatchup(entryT2Weapon, lad[0]);
+    if (m0.pMatch.mult === 1.0 && m0.rMatch.mult === 1.0) earlyT2Rookie = lad[0];
+  }
+  if (!earlyT2Stage1) {
+    const m1 = BattleSystem.estimateMatchup(entryT2Weapon, lad[1]);
+    if (m1.pMatch.mult === 1.0 && m1.rMatch.mult === 1.0) earlyT2Stage1 = lad[1];
+  }
+}
+assert(!!earlyT2Rookie && !!earlyT2Stage1, `Failed to roll neutral early Tier 2 rivals for ${entryEl}`);
+
+const rngT2Entry = mulberry32(202602);
+let entryVsRookieWins = 0;
+let entryVsStage1Wins = 0;
+for (let i = 0; i < NCROSS; i++) {
+  if (simulateWeaponVsRival(entryT2Weapon, earlyT2Rookie, rngT2Entry, "none").win) entryVsRookieWins++;
+  if (simulateWeaponVsRival(entryT2Weapon, earlyT2Stage1, rngT2Entry, "none").win) entryVsStage1Wins++;
+}
+const entryRookiePct = (entryVsRookieWins / NCROSS) * 100;
+const entryStage1Pct = (entryVsStage1Wins / NCROSS) * 100;
+console.log(`  Entry T2 Gate   | Entry T2 (${entryT2Weapon.name}, ${entryEl} vs neutral, PWR=${BattleSystem.getWeaponCombatPower(entryT2Weapon)}) => vs T2 Stage 0=${entryRookiePct.toFixed(1)}%, vs T2 Stage 1=${entryStage1Pct.toFixed(1)}%`);
+assert(entryRookiePct > 70.0 && entryStage1Pct > 70.0,
+  `Entry Tier 2 neutral weapon must exceed 70% win rate vs early Tier 2 enemies (got Stage0=${entryRookiePct.toFixed(1)}%, Stage1=${entryStage1Pct.toFixed(1)}%)`);
+
+// 6C. Stage Curve, Gold Normalization, Zero Consecutive Duplicate Elements & Tier-Entry Guard
+const expectedStageCounts = [0, 3, 5, 9, 10, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12];
+for (let t = 1; t <= 20; t++) {
+  const sc = BattleSystem.getStageCountForTier(t);
+  assert(sc === expectedStageCounts[t], `Tier ${t} expected ${expectedStageCounts[t]} stages, got ${sc}`);
+  const prizes = BattleSystem.getTierStagePrizes(t, sc);
+  assert(prizes.length === sc, `Tier ${t} prizes length ${prizes.length} !== ${sc}`);
+  for (let si = 1; si < sc; si++) {
+    assert(prizes[si] >= prizes[si - 1], `Tier ${t} prizes not monotonic at stage ${si}: ${JSON.stringify(prizes)}`);
+  }
+}
+const sumT1 = BattleSystem.getTierStagePrizes(1).reduce((a, b) => a + b, 0);
+const sumT2 = BattleSystem.getTierStagePrizes(2).reduce((a, b) => a + b, 0);
+const sumT3 = BattleSystem.getTierStagePrizes(3).reduce((a, b) => a + b, 0);
+assert(sumT1 === 100 && sumT2 === 143 && sumT3 === 223, `Unexpected tier prize budgets: T1=${sumT1}, T2=${sumT2}, T3=${sumT3}`);
+
+let streakDupes = 0;
+let weaponTypeMismatches = 0;
+let totalTransitionsChecked = 0;
+for (let roll = 0; roll < 40; roll++) {
+  for (let t = 1; t <= 20; t++) {
+    const lad = BattleSystem.generateRivals(t);
+    if (lad.length !== expectedStageCounts[t]) streakDupes++;
+    for (let si = 0; si < lad.length; si++) {
+      if (BattleSystem.getWeaponBattleType(lad[si].weapon) !== lad[si].battleType) weaponTypeMismatches++;
+      if (si > 0) {
+        totalTransitionsChecked++;
+        if (lad[si].battleType === lad[si - 1].battleType) streakDupes++;
+      }
+    }
+    // Also test single-rung refresh anti-streak on a random middle non-boss stage
+    const midStage = Math.floor((lad.length - 1) / 2);
+    const refreshed = BattleSystem.generateSingleRungRival(t, midStage, lad);
+    if (midStage > 0 && refreshed.battleType === lad[midStage - 1].battleType) streakDupes++;
+    if (midStage + 1 < lad.length && refreshed.battleType === lad[midStage + 1].battleType) streakDupes++;
+  }
+}
+assert(streakDupes === 0, `Detected ${streakDupes} consecutive duplicate elements across ${totalTransitionsChecked} transitions!`);
+assert(weaponTypeMismatches === 0, `Detected ${weaponTypeMismatches} rival weapon-element mismatches!`);
+
+// Tier-Entry Element Guard for partial loadouts + full-slot exception
+const woodStarter = craftWeapon("bat", "rocks", null); // WOOD
+const waterStarter = craftWeapon("sponge", "rocks", null); // WATER
+const fireStarter = craftWeapon("torch", "rocks", null); // FIRE
+const elecStarter = craftWeapon("battery", "rocks", null); // ELECTRIC
+const metalStarter = craftWeapon("pen", "rocks", null); // METAL
+
+let entryGuardViolations = 0;
+for (let r = 0; r < 120; r++) {
+  const lad1 = BattleSystem.generateRivals(2, [0, 1, 2], ["fizzy"], null, {
+    weapons: [woodStarter],
+    rackCapacity: 1
+  });
+  // WOOD beats WATER -> Stage 0 must never roll WATER
+  if (TypeSystem.getWeaponAttackMatchup(woodStarter, lad1[0].battleType).mult > 1.0) entryGuardViolations++;
+
+  const lad3 = BattleSystem.generateRivals(3, [0, 1, 2, 3], ["fizzy"], null, {
+    weapons: [waterStarter, fireStarter, elecStarter],
+    rackCapacity: 3
+  });
+  // WATER beats FIRE, FIRE beats METAL, ELECTRIC beats WATER -> Stage 0 must never roll FIRE, METAL, or WATER
+  if (["FIRE", "METAL", "WATER"].includes(lad3[0].battleType)) entryGuardViolations++;
+}
+assert(entryGuardViolations === 0, `Tier-entry element guard failed ${entryGuardViolations} times on partial loadouts!`);
+
+// Full-slot exception: rackCapacity === MAX_RACK_SLOTS (10) & all 5 cycle elements covered -> normal roll allowed
+let fullCoverCycleSeen = 0;
+for (let r = 0; r < 80; r++) {
+  const ladFull = BattleSystem.generateRivals(4, [0, 1, 2, 3, 4], ["fizzy"], null, {
+    weapons: [woodStarter, waterStarter, fireStarter, elecStarter, metalStarter],
+    rackCapacity: BattleSystem.MAX_RACK_SLOTS
+  });
+  if (ladFull[0].battleType !== "NEUTRAL") fullCoverCycleSeen++;
+  if (ladFull[0].battleType === ladFull[1].battleType) streakDupes++;
+}
+assert(fullCoverCycleSeen > 10 && streakDupes === 0, `Full-slot all-element exception failed to roll cycle elements (${fullCoverCycleSeen}/80) or caused streak dupes (${streakDupes})`);
+
+// Save Compatibility: out-of-bounds stage clamping & conquered 3-rung save upgrade
+const oobSave = SaveManager.normalizeState({
+  coins: 90,
+  unlockedTiers: [0, 1, 2, 3],
+  tierProgress: {
+    "1": { clearedRungs: 3, bossDefeated: true, supplyDropClaimed: true },
+    "2": { clearedRungs: 3, bossDefeated: true, supplyDropClaimed: true },
+    "3": { clearedRungs: 99, bossDefeated: false, supplyDropClaimed: false }
+  },
+  tierLadderProgress: { "1": 3, "2": 3, "3": 99 },
+  tierRivals: { "2": [{ id: "old0" }, { id: "old1" }, { id: "old2", isGateBoss: true }] },
+  pendingBattle: { rival: { ladderTier: 3, ladderStage: 42 } }
+}, testDefaultState);
+assert(oobSave.tierProgress["1"].clearedRungs === 3 && oobSave.tierProgress["1"].bossDefeated === true, "T1 conquered clamping failed");
+assert(oobSave.tierProgress["2"].clearedRungs === 5 && oobSave.tierLadderProgress["2"] === 5, `Expected conquered T2 mapped to 5/5 stages, got ${JSON.stringify(oobSave.tierProgress["2"])}`);
+assert(oobSave.tierProgress["3"].clearedRungs === 8 && oobSave.tierLadderProgress["3"] === 8, `Expected unconquered T3 clamped to 8 (<9), got ${oobSave.tierProgress["3"].clearedRungs}`);
+assert(!oobSave.tierRivals["2"], "Expected stale 3-rung tierRivals['2'] purged for 5-stage regeneration");
+assert(oobSave.pendingBattle.rival.ladderStage === 8, `Expected pendingBattle ladderStage clamped to 8, got ${oobSave.pendingBattle.rival.ladderStage}`);
+
+if (failures.length === 0) {
+  pass(`Wave 1 Gate: T1+Elem vs T2=${crossWinPct.toFixed(1)}% (close loss ${avgLossEnemyHpPct.toFixed(1)}% HP left), Entry T2 Neutral=${entryStage1Pct.toFixed(1)}% (>70%), ${totalTransitionsChecked} stage transitions w/ 0 element streaks, tier-entry guard & OOB save clamping verified`);
+}
+
 console.log("");
 if (failures.length > 0) {
   console.log(`SIMULATION FAILED WITH ${failures.length} ISSUE(S)!`);

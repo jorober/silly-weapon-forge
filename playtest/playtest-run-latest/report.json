@@ -14,13 +14,13 @@
         "prompt": false,
         "ctxState": "running",
         "muted": false,
-        "track": "shop_01"
+        "track": "forge_03"
       },
       "pass": true
     },
     "audioContinuity390": {
-      "bootTrack": "forge_03",
-      "maxRms": 0.02091,
+      "bootTrack": "forge_02",
+      "maxRms": 0.03866,
       "transitionCount": 0,
       "pass": true
     },
@@ -32,8 +32,8 @@
         "swapH": 44,
         "minElBtnH": 44
       },
-      "normalForgeMs": 2420,
-      "skipDelayMs": 39,
+      "normalForgeMs": 2380,
+      "skipDelayMs": 45,
       "knownPrev": true,
       "revealInfo": {
         "hasMutBtn": true,
@@ -78,18 +78,18 @@
         "bg": "rgba(0, 0, 0, 0)",
         "sunVisible": true
       },
-      "confettiAt4s": 56,
+      "confettiAt4s": 64,
       "sellMusic": "victory",
       "promisedRung2": {
-        "name": "Ninja Kev",
-        "customerId": "ninja",
-        "weaponKey": "plasticfork+sponge"
+        "name": "Collector Carl",
+        "customerId": "collector",
+        "weaponKey": "banana+pen"
       },
       "afterRung2": {
         "idx": 1,
-        "name": "Ninja Kev",
-        "customerId": "ninja",
-        "weaponKey": "plasticfork+sponge"
+        "name": "Collector Carl",
+        "customerId": "collector",
+        "weaponKey": "banana+pen"
       },
       "pass": true
     },
@@ -107,12 +107,12 @@
       "pass": true
     },
     "ambientCrossfadeRMS": {
-      "startTrack": "forge_02",
-      "endTrack": "forge_03",
+      "startTrack": "forge_03",
+      "endTrack": "shop_01",
       "sawOverlap2": true,
       "returnedTo1": true,
-      "dipDb": -1.19,
-      "maxPeak": 0.3136,
+      "dipDb": -2.1,
+      "maxPeak": 0.2895,
       "pass": true
     },
     "viewport375x667": {

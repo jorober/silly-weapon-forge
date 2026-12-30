@@ -1820,20 +1820,6 @@ const DummyArena = (() => {
         }
       } else {
         ctx.drawImage(hdDummyImg, -dw / 2, -dh + 4, dw, dh);
-        // Damage band-aid & scuff progression
-        if (st >= 1) {
-          ctx.fillStyle = "#ffe0a8";
-          ctx.strokeStyle = "#161020";
-          ctx.lineWidth = 1.6;
-          ctx.save(); ctx.translate(10, -56); ctx.rotate(-0.32);
-          ctx.beginPath(); ctx.roundRect(-8, -3.5, 16, 7, 2.5); ctx.fill(); ctx.stroke();
-          ctx.restore();
-        }
-        if (st >= 2) {
-          ctx.strokeStyle = "#161020";
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(-14, -44); ctx.lineTo(-6, -38); ctx.lineTo(-10, -32); ctx.stroke();
-        }
         if (scorched) {
           ctx.fillStyle = "rgba(20, 14, 18, 0.32)";
           ctx.beginPath(); ctx.arc(0, -34, 18, 0, Math.PI * 2); ctx.fill();

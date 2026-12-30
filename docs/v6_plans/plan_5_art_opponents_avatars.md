@@ -162,6 +162,7 @@ Fixed anchor alignment (head `(160,128)`, crown `y=66`, eyes `y=144`, hand grip 
 - **Wave 1 (Zero AI Calls · `\$0.00`):** Transparency fixes (`fusion_renderer.js`, `personas.js`, `styles.css`, defringe re-pack), `320×320` Victory Portraits, `verify_transparency.mjs`, `sw.js` hash cache, HiDPI Canvas Crit Gauge.
 - **Wave 2 (10 AG NB Scenes + 9 API Batch Sheets · `~\$0.24` Batch):** 5 Battle Biome BGs, 3 Dummy Workshop BGs, 1 Crit Trim, 1 Wreckage (Channel 1) + 19 missing recipes, 11 painted items, 13 painted UI icons, 6 HD dummies × 2 states (Channel 2).
 - **Wave 3 (20 API Batch Sheets · `~\$0.55` Batch):** Wave 3A: 10 painted personas (`5` sheets) + Opponent Dex → Wave 3B: 16 flagship Battle Cut-Ins (`8` sheets) → Wave 3C: Modular Player Avatar Creator + 24 Wardrobe cosmetics (`7` sheets).
+- **Wave 3 Asset Audit & HD Cleanup (`docs/wave3_gemini_prompt_pack.md`):** Replace the remaining 2 legacy pixel-art weapon cutouts (`hairbobble+rocks`, `cushion+rocks` from the retired Dec 20 sheet) with HD cartoon singletons, optionally upgrade the 4 flat vector UI avatar icons (`avatar_player`, `avatar_player_defeat`, `avatar_swimmer`, `avatar_swimmer_defeat`) to painted HD cartoon, and add the 3 HD Combat UI frames (`ui_brace_frame`, `ui_parry_frame`, `ui_counter_frame`), per-tier arena backgrounds (`bg_tier_01`–`20`), and Wave 3 music tracks.
 
 ---
 

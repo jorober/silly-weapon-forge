@@ -55,7 +55,7 @@ self.addEventListener("fetch", (event) => {
       caches.open(ASSET_CACHE).then((cache) =>
         cache.match(event.request).then((cached) => {
           if (cached) return cached;
-          return fetch(event.request).then((res) => {
+          return fetch(event.request, { cache: "no-cache" }).then((res) => {
             if (res && res.ok) cache.put(event.request, res.clone());
             return res;
           });

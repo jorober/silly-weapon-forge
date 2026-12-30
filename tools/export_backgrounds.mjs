@@ -55,15 +55,15 @@ const SCENES = [
     key: 'landing',
     src: pickAsset('landing_video.mp4', 'landing page.gif'),
     mode: 'overlap',
-    startSec: 1.0,
+    startSec: 0.0,
     baseStart: 0,
-    loopLen: 21,
-    overlap: 9,
-    frameMs: 100,
-    qBase: 0.84,
-    qDelta: 0.80,
-    diffThresh: 8,
-    lockThresh: 18
+    loopLen: 68,
+    overlap: 12,
+    frameMs: 95,
+    qBase: 0.72,
+    qDelta: 0.40,
+    diffThresh: 16,
+    lockThresh: 32
   },
   {
     key: 'forge',
@@ -1020,6 +1020,56 @@ async function processScene(page, cfg) {
   return { key: cfg.key, rawBytes: rawBuf.length, animBytes: animBuf.length, stillBytes: stillBuf.length };
 }
 
+/* ---------- Per-Tier Static 16:9 Battle Backgrounds (bg_tier_01 .. bg_tier_20 -> 720x440 WebP) ---------- */
+async function processTierBackgrounds(page) {
+  const rawDir = path.join(ROOT, 'assets', 'hd_stages_raw');
+  if (!fs.existsSync(rawDir)) {
+    console.log('[TIERS] assets/hd_stages_raw/ not found — skipping tier background export');
+    return 0;
+  }
+  const exts = ['.png', '.jpg', '.jpeg', '.webp'];
+  let exported = 0;
+  for (let t = 1; t <= 20; t++) {
+    const key = `bg_tier_${String(t).padStart(2, '0')}`;
+    let srcPath = '';
+    for (const ext of exts) {
+      const cand = path.join(rawDir, key + ext);
+      if (fs.existsSync(cand)) { srcPath = cand; break; }
+    }
+    if (!srcPath) continue;
+    const ext = path.extname(srcPath).toLowerCase();
+    const mime = ext === '.png' ? 'image/png' : (ext === '.webp' ? 'image/webp' : 'image/jpeg');
+    const b64 = fs.readFileSync(srcPath).toString('base64');
+    const webpB64 = await page.evaluate(async ({ src, targetW, targetH, quality }) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = targetW;
+      c.height = targetH;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      const scale = Math.max(targetW / img.naturalWidth, targetH / img.naturalHeight);
+      const sw = targetW / scale;
+      const sh = targetH / scale;
+      const sx = (img.naturalWidth - sw) / 2;
+      const sy = (img.naturalHeight - sh) / 2;
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      return c.toDataURL('image/webp', quality).split(',')[1];
+    }, { src: `data:${mime};base64,${b64}`, targetW: 720, targetH: 440, quality: 0.86 });
+    const outPath = path.join(OUT_DIR, `${key}.webp`);
+    const buf = Buffer.from(webpB64, 'base64');
+    fs.writeFileSync(outPath, buf);
+    console.log(`[TIER BG] ${path.basename(srcPath)} -> ${key}.webp (720x440, ${(buf.length / 1024).toFixed(1)} KB)`);
+    exported++;
+  }
+  if (exported === 0) {
+    console.log('[TIERS] No bg_tier_01..bg_tier_20 sources found in assets/hd_stages_raw/ yet.');
+  }
+  return exported;
+}
+
 async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const browser = await chromium.launch({ headless: true });
@@ -1028,12 +1078,17 @@ async function main() {
   await page.goto('https://local.encode/');
 
   try {
+    if (process.argv.includes('--tiers')) {
+      await processTierBackgrounds(page);
+      return;
+    }
     const logoInfo = await processLogo(page);
     const anvilInfo = await processCreamProp(page, 'anvil.jpeg', 'anvil.webp', 360, 0.88);
     const hammerInfo = await processCreamProp(page, 'hammer.jpeg', 'hammer.webp', 320, 0.88);
     if (process.argv.includes('--props-only')) {
       return;
     }
+    await processTierBackgrounds(page);
     let totRaw = 0, totAnim = 0, totStill = 0;
     const scenesToRun = ONLY_KEY ? SCENES.filter(s => s.key === ONLY_KEY) : SCENES;
     for (const cfg of scenesToRun) {

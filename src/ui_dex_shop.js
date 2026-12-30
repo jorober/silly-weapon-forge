@@ -79,8 +79,11 @@ const UIDexShop = (() => {
       const isCur = t.tier === selectedTier;
       let statusTxt = "";
       if (mode === "arena") {
+        const sc = (typeof BattleSystem !== "undefined" && BattleSystem.getStageCountForTier)
+          ? BattleSystem.getStageCountForTier(t.tier)
+          : 3;
         const cleared = ctx.getTierCleared ? ctx.getTierCleared(t.tier) : 0;
-        statusTxt = !unlocked ? "&#128274;" : (cleared >= 3 ? "&#10003; 3/3" : (cleared + "/3"));
+        statusTxt = !unlocked ? "&#128274;" : (cleared >= sc ? ("&#10003; " + sc + "/" + sc) : (cleared + "/" + sc));
       } else {
         const counts = ctx.getTierOwned ? ctx.getTierOwned(t.tier) : { owned: 0, total: 5 };
         statusTxt = !unlocked ? "&#128274;" : (counts.owned >= counts.total ? ("&#10003; " + counts.owned + "/" + counts.total) : (counts.owned + "/" + counts.total));
@@ -208,6 +211,161 @@ const UIDexShop = (() => {
     return false;
   }
 
+  function renderGuidePanel(containerId) {
+    if (typeof document === "undefined") return false;
+    const host = document.getElementById(containerId || "dexGuidePanel");
+    if (!host) return false;
+
+    // Build data-driven 5-element cycle strictly from TypeSystem
+    const ringOrder = [];
+    if (typeof TypeSystem !== "undefined" && TypeSystem.getStrengths) {
+      let cur = "WATER";
+      const seen = {};
+      for (let i = 0; i < 6; i++) {
+        if (!cur || seen[cur]) break;
+        seen[cur] = true;
+        ringOrder.push(cur);
+        const sList = TypeSystem.getStrengths(cur);
+        cur = (sList && sList.length) ? sList[0] : null;
+      }
+    }
+    const cycle = ringOrder.length === 5 ? ringOrder : ["WATER", "FIRE", "METAL", "WOOD", "ELECTRIC"];
+
+    // Compute live matchup rows from TypeSystem
+    const edges = cycle.map(function (atk, idx) {
+      const def = cycle[(idx + 1) % cycle.length];
+      const m = (typeof TypeSystem !== "undefined" && TypeSystem.getTypeMatchup)
+        ? TypeSystem.getTypeMatchup(atk, def)
+        : { mult: 1.5, verb: "beats" };
+      return { atk: atk, def: def, mult: m.mult || 1.5, verb: m.verb || "beats" };
+    });
+
+    const sameTierMult = edges.length ? edges[0].mult : 1.5;
+    const crossTierCap = 1.15;
+
+    // SVG Pentagon Element Ring (320x236 viewBox)
+    const cx = 160, cy = 118, rad = 82;
+    const pts = cycle.map(function (el, i) {
+      const ang = -Math.PI / 2 + (i * 2 * Math.PI) / cycle.length;
+      return {
+        id: el,
+        info: (typeof TypeSystem !== "undefined" && TypeSystem.getTypeInfo) ? TypeSystem.getTypeInfo(el) : { id: el, label: el, color: "#cfa072" },
+        x: Math.round(cx + Math.cos(ang) * rad),
+        y: Math.round(cy + Math.sin(ang) * rad)
+      };
+    });
+
+    let svgArrows = "";
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % pts.length];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      const ux = dx / dist, uy = dy / dist;
+      const x1 = +(a.x + ux * 31).toFixed(1);
+      const y1 = +(a.y + uy * 31).toFixed(1);
+      const x2 = +(b.x - ux * 34).toFixed(1);
+      const y2 = +(b.y - uy * 34).toFixed(1);
+      svgArrows += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + a.info.color + '" stroke-width="3" stroke-linecap="round" marker-end="url(#guideArrowHead)" opacity="0.92"/>';
+    }
+
+    let svgNodes = "";
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const shortLbl = p.info.label === "ELECTRIC" ? "ELEC" : p.info.label;
+      svgNodes +=
+        '<g class="guide-ring-node">' +
+          '<circle cx="' + p.x + '" cy="' + p.y + '" r="26" fill="' + (p.info.dark || "#1a1625") + '" stroke="' + p.info.color + '" stroke-width="3"/>' +
+          '<text x="' + p.x + '" y="' + (p.y + 4) + '" text-anchor="middle" fill="' + p.info.color + '" font-size="12" font-weight="800" font-family="system-ui, sans-serif">' + shortLbl + '</text>' +
+        '</g>';
+    }
+
+    const neutralInfo = (typeof TypeSystem !== "undefined" && TypeSystem.getTypeInfo)
+      ? TypeSystem.getTypeInfo("NEUTRAL")
+      : { id: "NEUTRAL", label: "NEUTRAL", color: "#cfa072", desc: "Balanced everyday gear." };
+
+    const edgeRowsHtml = edges.map(function (e) {
+      const pillA = (typeof TypeSystem !== "undefined" && TypeSystem.renderElementPill) ? TypeSystem.renderElementPill(e.atk, false) : e.atk;
+      const pillB = (typeof TypeSystem !== "undefined" && TypeSystem.renderElementPill) ? TypeSystem.renderElementPill(e.def, false) : e.def;
+      return '<div class="guide-edge-row">' +
+        '<div class="guide-edge-pair">' + pillA + '<span class="guide-edge-arrow" aria-hidden="true">&rarr;</span>' + pillB + '</div>' +
+        '<span class="guide-edge-verb">' + e.verb + '</span>' +
+      '</div>';
+    }).join("");
+
+    const t1Stages = (typeof BattleSystem !== "undefined" && BattleSystem.getStageCountForTier) ? BattleSystem.getStageCountForTier(1) : 3;
+    const t20Stages = (typeof BattleSystem !== "undefined" && BattleSystem.getStageCountForTier) ? BattleSystem.getStageCountForTier(20) : 12;
+
+    host.innerHTML =
+      '<div class="guide-stack">' +
+        '<section class="px-box guide-card">' +
+          '<div class="guide-card-head">' +
+            '<span class="guide-card-title">ELEMENT CYCLE</span>' +
+            '<span class="badge badge-star">' + sameTierMult + 'x SAME-TIER</span>' +
+          '</div>' +
+          '<div class="guide-ring-wrap">' +
+            '<svg class="guide-ring-svg" viewBox="0 0 320 236" role="img" aria-label="Element advantage ring">' +
+              '<defs>' +
+                '<marker id="guideArrowHead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
+                  '<path d="M 0 1 L 10 5 L 0 9 z" fill="#ffe066"/>' +
+                '</marker>' +
+              '</defs>' +
+              svgArrows +
+              svgNodes +
+              '<text x="160" y="114" text-anchor="middle" fill="#ffe066" font-size="14" font-weight="900">' + sameTierMult + 'x</text>' +
+              '<text x="160" y="130" text-anchor="middle" fill="#b8b2cc" font-size="12" font-weight="700">BEATS</text>' +
+            '</svg>' +
+          '</div>' +
+          '<div class="guide-edge-list">' + edgeRowsHtml + '</div>' +
+          '<div class="guide-neutral-note">' +
+            ((typeof TypeSystem !== "undefined" && TypeSystem.renderElementPill) ? TypeSystem.renderElementPill("NEUTRAL", false) : "NEUTRAL") +
+            '<span>' + (neutralInfo.desc || "No elemental weakness or bonus.") + ' Deals 1.0x vs all types.</span>' +
+          '</div>' +
+          '<div class="guide-callout">' +
+            '<strong>Cross-Tier Cap:</strong> Same-tier Super Effective deals <strong>' + sameTierMult + 'x</strong> damage. Against higher-tier enemies, elemental bonus caps at <strong>' + crossTierCap + 'x</strong> &mdash; forge current-tier supplies to overpower tougher tiers.' +
+          '</div>' +
+        '</section>' +
+
+        '<section class="px-box guide-card">' +
+          '<div class="guide-card-head">' +
+            '<span class="guide-card-title">WEAPON STATS</span>' +
+            '<span class="guide-card-tag">FORGE &amp; GEAR</span>' +
+          '</div>' +
+          '<div class="guide-grid">' +
+            '<div class="guide-tile"><strong>PWR</strong><span>Core hit damage. Scales sharply with weapon Tier, Star/Secret recipes, Fusion, and Veteran Rank.</span></div>' +
+            '<div class="guide-tile"><strong>DEF</strong><span>Raises Max HP in battle and boosts incoming damage reduction when you Brace.</span></div>' +
+            '<div class="guide-tile"><strong>SPD</strong><span>Sets turn cooldown (FAST / MED / HEAVY) and adjusts per-hit weight.</span></div>' +
+            '<div class="guide-tile"><strong>PREC</strong><span>Widens the Gold Crit and Green Hit timing windows on the Strike bar.</span></div>' +
+          '</div>' +
+          '<div class="guide-sub-note"><strong>Traits &amp; Mutations:</strong> Slot 1 controls element &amp; trait priority. Mutations add finite charges of bonus HP, power, and elemental specials.</div>' +
+        '</section>' +
+
+        '<section class="px-box guide-card">' +
+          '<div class="guide-card-head">' +
+            '<span class="guide-card-title">TIER PROGRESSION</span>' +
+            '<span class="guide-card-tag">T1 &ndash; T20</span>' +
+          '</div>' +
+          '<p class="guide-copy">Each Arena Tier climbs from Rookie challengers to the Tier Gate Boss (' + t1Stages + ' stages in T1, expanding up to ' + t20Stages + ' stages in T9&ndash;T20). Defeating a Gate Boss unlocks the next Tier of Shop supplies. Power and HP grow exponentially per tier, so crafting with newly unlocked supplies is the key to breaking into the next bracket.</p>' +
+        '</section>' +
+
+        '<section class="px-box guide-card">' +
+          '<div class="guide-card-head">' +
+            '<span class="guide-card-title">COMBAT ACTIONS</span>' +
+            '<span class="guide-card-tag">ACTIVE ATB</span>' +
+          '</div>' +
+          '<div class="guide-action-list">' +
+            '<div class="guide-action-row"><span class="guide-act-pill act-strike">STRIKE</span><span>Tap the moving bar: <strong>Gold Crit</strong> deals peak damage, <strong>Green</strong> lands solid hits, outer zones <strong>Glance</strong>.</span></div>' +
+            '<div class="guide-action-row"><span class="guide-act-pill act-brace">BRACE</span><span>Hit the 5-tap rotating arc to soak heavy enemy blows and gain bonus ATB charge.</span></div>' +
+            '<div class="guide-action-row"><span class="guide-act-pill act-parry">PARRY</span><span>Precision timing block that negates the incoming hit and surges your ATB counter-momentum.</span></div>' +
+            '<div class="guide-action-row"><span class="guide-act-pill act-counter">COUNTER</span><span>High-risk clash reversal that turns a rival strike straight back for heavy counter damage.</span></div>' +
+          '</div>' +
+        '</section>' +
+      '</div>';
+
+    return true;
+  }
+
   return {
     BIOME_ERAS: BIOME_ERAS,
     init: init,
@@ -217,6 +375,7 @@ const UIDexShop = (() => {
     openTierJumpModal: openTierJumpModal,
     renderOpponentDex: renderOpponentDex,
     renderShopWardrobe: renderShopWardrobe,
-    renderPostBattleUpsells: renderPostBattleUpsells
+    renderPostBattleUpsells: renderPostBattleUpsells,
+    renderGuidePanel: renderGuidePanel
   };
 })();

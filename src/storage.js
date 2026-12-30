@@ -14,7 +14,16 @@ const SaveManager = (() => {
   const V5_STARTER_IDS = ["cushion", "nunchucks", "hairbobble", "ducttape", "banana"];
   const V6_NEW_FREE_STARTER_REFUNDS = { sponge: 25, torch: 22, battery: 26 };
   const V6_BOOSTER_IDS = ["guitaramp", "carturbo", "nitrokit"];
+  const TIER_STAGE_COUNTS = [0, 3, 5, 9, 10, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12];
   const migrationHooks = [];
+
+  function getTierStageCount(tier) {
+    const t = Math.max(1, Math.min(20, Math.floor(typeof tier === "number" ? tier : 1)));
+    if (typeof BattleSystem !== "undefined" && BattleSystem && typeof BattleSystem.getStageCountForTier === "function") {
+      return BattleSystem.getStageCountForTier(t);
+    }
+    return TIER_STAGE_COUNTS[t] || 12;
+  }
 
   let activeSlotId = null;
   let indexData = null;
@@ -82,8 +91,59 @@ const SaveManager = (() => {
     if (!merged.tierProgress || typeof merged.tierProgress !== "object" || Array.isArray(merged.tierProgress)) {
       merged.tierProgress = {};
     }
+    if (!merged.tierLadderProgress || typeof merged.tierLadderProgress !== "object" || Array.isArray(merged.tierLadderProgress)) {
+      merged.tierLadderProgress = {};
+    }
     if (!merged.tierRivals || typeof merged.tierRivals !== "object" || Array.isArray(merged.tierRivals)) {
       merged.tierRivals = {};
+    }
+
+    // Clamp & reconcile stage progress and persisted rival arrays across expanded stage curve (T1..T20)
+    for (let t = 1; t <= 20; t++) {
+      const k = String(t);
+      const sc = getTierStageCount(t);
+      const hasTp = merged.tierProgress[k] && typeof merged.tierProgress[k] === "object" && !Array.isArray(merged.tierProgress[k]);
+      const hasLdr = typeof merged.tierLadderProgress[k] === "number" && !isNaN(merged.tierLadderProgress[k]);
+      const nextTierUnlocked = Array.isArray(merged.unlockedTiers) && merged.unlockedTiers.indexOf(t + 1) !== -1;
+      const bossRecorded = Array.isArray(merged.defeatedTierBosses) && merged.defeatedTierBosses.indexOf(t + 1) !== -1;
+      if (hasTp || hasLdr || t <= maxT) {
+        const tp = hasTp ? merged.tierProgress[k] : {};
+        const rawLdr = hasLdr ? Math.floor(merged.tierLadderProgress[k]) : 0;
+        const rawCr = typeof tp.clearedRungs === "number" && !isNaN(tp.clearedRungs) ? Math.floor(tp.clearedRungs) : rawLdr;
+        const hasExplicitBossFlag = typeof tp.bossDefeated === "boolean";
+        const conquered = hasExplicitBossFlag
+          ? (tp.bossDefeated || nextTierUnlocked || bossRecorded)
+          : (nextTierUnlocked || bossRecorded || rawCr >= sc || rawLdr >= sc);
+        const clampedCr = conquered ? sc : Math.max(0, Math.min(sc - 1, Math.max(rawCr, rawLdr)));
+        merged.tierProgress[k] = {
+          clearedRungs: clampedCr,
+          rookieCleared: clampedCr >= 1 || !!tp.rookieCleared,
+          contenderCleared: clampedCr >= 2 || !!tp.contenderCleared,
+          bossDefeated: conquered,
+          supplyDropClaimed: typeof tp.supplyDropClaimed === "boolean" ? tp.supplyDropClaimed : conquered
+        };
+        merged.tierLadderProgress[k] = clampedCr;
+      }
+      if (Object.prototype.hasOwnProperty.call(merged.tierRivals, k)) {
+        const list = merged.tierRivals[k];
+        if (!Array.isArray(list) || list.length !== sc || !list[sc - 1] || !list[sc - 1].isGateBoss) {
+          delete merged.tierRivals[k];
+        } else {
+          for (let si = 0; si < list.length; si++) {
+            if (list[si] && typeof list[si] === "object") {
+              list[si].ladderStage = si;
+              list[si].ladderTier = t;
+            }
+          }
+        }
+      }
+    }
+    if (merged.pendingBattle && merged.pendingBattle.rival && typeof merged.pendingBattle.rival === "object") {
+      const pbTier = Math.max(1, Math.min(20, Math.floor(merged.pendingBattle.rival.ladderTier || merged.pendingBattle.rival.tierCap || 1)));
+      const pbSc = getTierStageCount(pbTier);
+      if (typeof merged.pendingBattle.rival.ladderStage === "number") {
+        merged.pendingBattle.rival.ladderStage = Math.max(0, Math.min(pbSc - 1, Math.floor(merged.pendingBattle.rival.ladderStage)));
+      }
     }
     if (typeof merged.fusionUnlocked !== "boolean") {
       merged.fusionUnlocked = false;
@@ -111,7 +171,7 @@ const SaveManager = (() => {
         hairColor: "espresso",
         faceStyle: "classic",
         outfit: "forge_apron",
-        eyewear: "brass_goggles",
+        eyewear: null,
         hat: null,
         aura: null
       };
@@ -181,19 +241,25 @@ const SaveManager = (() => {
     stateObj.unlockedTiers = newTiers;
     stateObj.selectedArenaTier = Math.min(newMaxTier, Math.max(1, mappedFloor));
 
-    // Populate 3-rung tierProgress for migrated tiers
+    // Populate tierProgress across expanded stage curve for migrated tiers
     if (!stateObj.tierProgress || typeof stateObj.tierProgress !== "object") {
       stateObj.tierProgress = {};
     }
+    if (!stateObj.tierLadderProgress || typeof stateObj.tierLadderProgress !== "object") {
+      stateObj.tierLadderProgress = {};
+    }
     for (let t = 1; t <= newMaxTier; t++) {
+      const sc = getTierStageCount(t);
       if (t < newMaxTier) {
-        stateObj.tierProgress[String(t)] = { clearedRungs: 3, bossDefeated: true, supplyDropClaimed: true };
+        stateObj.tierProgress[String(t)] = { clearedRungs: sc, rookieCleared: true, contenderCleared: true, bossDefeated: true, supplyDropClaimed: true };
+        stateObj.tierLadderProgress[String(t)] = sc;
       } else {
         const oldProg = (payload && payload.tierLadderProgress && typeof payload.tierLadderProgress[String(oldMaxTier)] === "number")
           ? payload.tierLadderProgress[String(oldMaxTier)]
           : 0;
-        const cl = Math.max(0, Math.min(2, oldProg));
-        stateObj.tierProgress[String(t)] = { clearedRungs: cl, bossDefeated: false, supplyDropClaimed: false };
+        const cl = Math.max(0, Math.min(sc - 1, Math.floor(oldProg)));
+        stateObj.tierProgress[String(t)] = { clearedRungs: cl, rookieCleared: cl >= 1, contenderCleared: cl >= 2, bossDefeated: false, supplyDropClaimed: false };
+        stateObj.tierLadderProgress[String(t)] = cl;
       }
     }
 
@@ -392,7 +458,9 @@ const SaveManager = (() => {
     if (!parsed.tierLadderProgress || typeof parsed.tierLadderProgress !== "object" || Array.isArray(parsed.tierLadderProgress)) {
       merged.tierLadderProgress = {};
       merged.unlockedTiers.forEach(t => {
-        merged.tierLadderProgress[String(t)] = merged.unlockedTiers.indexOf(t + 1) !== -1 ? 4 : 0;
+        if (t >= 1) {
+          merged.tierLadderProgress[String(t)] = merged.unlockedTiers.indexOf(t + 1) !== -1 ? getTierStageCount(t) : 0;
+        }
       });
     }
     if (typeof merged.rookieFarmStreak !== "number" || merged.rookieFarmStreak < 0) {
@@ -443,6 +511,10 @@ const SaveManager = (() => {
       merged.equippedDummy = "straw";
     }
     if (typeof merged.fusedCount !== "number") merged.fusedCount = 0;
+    const meta = getBuildMeta();
+    if (!meta || typeof meta.schemaVersion !== "number" || meta.schemaVersion >= 6) {
+      normalizeV6Fields(merged, parsed);
+    }
     return merged;
   }
 
@@ -672,6 +744,7 @@ const SaveManager = (() => {
     createV5Backup: createV5Backup,
     hasV5Backup: hasV5Backup,
     getV5BackupJSON: getV5BackupJSON,
+    normalizeState: normalizeState,
     normalizeV6Fields: normalizeV6Fields,
     migrateV5ToV6: migrateV5ToV6,
     registerMigrationHook: registerMigrationHook

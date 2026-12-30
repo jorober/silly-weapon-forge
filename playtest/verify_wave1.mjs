@@ -273,7 +273,7 @@ async function playBattleUntil(page, opts = {}) {
             function check() {
               const st = BattleSystem.debugGetMinigameState();
               if (!st || st.phase !== 'BRACE_DIAL' || st.ending) { resolve(false); return; }
-              if (st.phaseGuardSec <= 0 && st.travel >= st.targetDist - st.halfArc * 0.8 && st.travel <= st.targetDist + st.halfArc * 0.15) {
+              if (st.phaseGuardSec <= 0 && st.travel >= st.targetDist - st.halfArc * 0.95 && st.travel <= st.targetDist - st.halfArc * 0.05) {
                 resolve(true);
                 return;
               }
@@ -304,10 +304,16 @@ async function playBattleUntil(page, opts = {}) {
       continue;
     }
 
-    if (await page.locator('#qteDeck').isVisible()) {
+    if (mg && mg.phase === 'RIVAL_QTE' && await page.locator('#qteDeck').isVisible()) {
       const braceDisabled = await page.locator('#qteBraceBtn').isDisabled();
       if (!braceDisabled) {
-        await page.locator('#qteBraceBtn').tap();
+        await page.locator('#qteBraceBtn').tap({ timeout: 800 }).catch(() => {});
+        await page.waitForTimeout(160);
+        continue;
+      }
+      const thDisabled = await page.locator('#qteTakeHitBtn').isDisabled().catch(() => true);
+      if (!thDisabled) {
+        await page.locator('#qteTakeHitBtn').tap({ timeout: 800 }).catch(() => {});
         await page.waitForTimeout(160);
         continue;
       }
@@ -485,13 +491,14 @@ async function run() {
       await page.locator('.nav-btn[data-tab="dex"]').tap();
       await page.waitForTimeout(250);
       const stDex = await page.evaluate(() => Music.getDebugStats());
-      await page.locator('.nav-btn[data-tab="battle"]').tap();
+      await page.locator('.nav-btn[data-tab="arena"]').tap();
       await page.waitForTimeout(180);
-      await page.locator('#battleSubTabs [data-battle-tab="arsenal"]').tap();
+      const stArena = await page.evaluate(() => Music.getDebugStats());
+      await page.locator('.nav-btn[data-tab="arsenal"]').tap();
       await page.waitForTimeout(250);
       const stCollection = await page.evaluate(() => Music.getDebugStats());
 
-      for (const [label, st] of [['workshop', stWorkshop], ['shop', stShop], ['dex', stDex], ['collection', stCollection]]) {
+      for (const [label, st] of [['workshop', stWorkshop], ['shop', stShop], ['dex', stDex], ['arena', stArena], ['collection', stCollection]]) {
         assert(st.state === 'ambient', `Continuity ${label}: expected ambient, got ${st.state}`);
         assert(st.activeTrackId === bootAudio.activeTrackId, `Continuity ${label}: track changed from ${bootAudio.activeTrackId} to ${st.activeTrackId}`);
         assert(st.transitionCount === bootAudio.transitionCount, `Continuity ${label}: transitionCount changed ${bootAudio.transitionCount} -> ${st.transitionCount}`);
@@ -520,9 +527,15 @@ async function run() {
       await page.waitForTimeout(200);
       await page.locator('.nav-btn[data-tab="forge"]').tap();
       await page.waitForTimeout(200);
+      await page.evaluate(() => {
+        state.rackCapacity = 4;
+        saveState();
+        renderHUD();
+        renderRack();
+      });
 
       await tapItem('Baseball Bat');
-      await tapItem('Couch Cushion');
+      await tapItem('Soggy Sponge');
       const tNormStart = Date.now();
       await page.locator('#forgeBtn').tap();
       await page.waitForSelector('#weaponModal.open', { timeout: 5000 });
@@ -582,19 +595,18 @@ async function run() {
     });
 
     await runSection(report, 'battlePauseCritAndBrace', async () => {
-      await page.locator('.nav-btn[data-tab="battle"]').tap();
-      await page.waitForTimeout(200);
-      await page.locator('#battleSubTabs [data-battle-tab="arena"]').tap();
+      await page.locator('.nav-btn[data-tab="arena"]').tap();
+      await page.waitForSelector('#screen-arena.active', { timeout: 3000 });
       await page.waitForTimeout(200);
       await page.evaluate(() => {
-        const weak = state.rack.map(hydrateRackWeapon).find((w) => w && w.key === 'bat+cushion');
+        const weak = state.rack.map(hydrateRackWeapon).find((w) => w && w.key === 'bat+sponge');
         if (weak) selectedFighterUid = weak.uid;
         saveState();
         renderBattleScreen();
       });
       await page.waitForTimeout(150);
 
-      await page.locator('.rival-card .rival-fight-btn:not(:disabled)').first().tap();
+      await page.locator('#arenaFightCtaBtn').tap();
       await page.waitForSelector('#preBattleModal.open', { timeout: 3000 });
       await page.locator('#pbFightBtn').tap();
       await page.waitForSelector('#battleModal.open', { timeout: 4000 });
@@ -645,15 +657,20 @@ async function run() {
       }
 
       await page.evaluate(() => {
-        const strong = state.rack.map(hydrateRackWeapon).find((w) => w && w.key === 'bat+pen');
-        if (strong) selectedFighterUid = strong.uid;
+        const idx = state.rack.findIndex((e) => e && Array.isArray(e.items) && e.items.slice().sort().join('+') === 'bat+pen');
+        if (idx !== -1) {
+          state.rack[idx].paidCraftCost = 20;
+          state.rack[idx].isSellable = true;
+          selectedFighterUid = state.rack[idx].uid;
+        }
         saveState();
+        renderRack();
         renderBattleScreen();
       });
       await page.waitForTimeout(150);
       const coinsPreWinHud = parseInt(await page.locator('#coinCount').textContent(), 10);
 
-      await page.locator('.rival-card .rival-fight-btn:not(:disabled)').first().tap();
+      await page.locator('#arenaFightCtaBtn').tap();
       await page.waitForSelector('#preBattleModal.open', { timeout: 3000 });
       await page.locator('#pbFightBtn').tap();
       await page.waitForSelector('#battleModal.open', { timeout: 4000 });
@@ -807,7 +824,7 @@ async function run() {
       await page.locator('#goBattleBtn').tap();
       await page.waitForTimeout(200);
 
-      await page.locator('.rival-card .rival-fight-btn:not(:disabled)').first().tap();
+      await page.locator('#arenaFightCtaBtn').tap();
       await page.waitForSelector('#preBattleModal.open', { timeout: 3000 });
       await page.locator('#pbFightBtn').tap();
       await page.waitForSelector('#battleModal.open', { timeout: 4000 });
@@ -827,7 +844,64 @@ async function run() {
       }
       const rmDoneClosed = (await page.locator('#battleModal.open').count()) === 0;
       assert(rmDoneClosed, `Reduced-motion battle (${rmTitle}) did not close cleanly`);
-      return { rmActive, rmForgeMs, rmTitle, rmDoneClosed };
+
+      // Verify Wave 1 Momentum Scroll-Snap Carousel (Tier 3 = 9 stages on 390x844 mobile) + Press-and-Hold Opacity
+      await page.locator('.nav-btn[data-tab="arena"]').tap();
+      await page.waitForSelector('#screen-arena.active', { timeout: 3000 });
+      const snapAudit = await page.evaluate(async () => {
+        state.unlockedTiers = [0, 1, 2, 3];
+        state.selectedArenaTier = 3;
+        delete state.tierRivals['3'];
+        activeRivals = ensureTierRivals(3);
+        UIArena.setFocusedRivalIndex(0, activeRivals.length);
+        renderBattleScreen();
+
+        const track = document.getElementById('arenaHeroTrack');
+        const cards = Array.from(track.querySelectorAll('.arena-hero-poster'));
+        const trackCs = getComputedStyle(track);
+        const cardCs = getComputedStyle(cards[0]);
+        const docOverflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+
+        // Test press-and-hold pointerdown opacity feedback
+        cards[0].dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+        const hasPressClass = cards[0].classList.contains('is-pressing');
+        await new Promise((r) => setTimeout(r, 160));
+        const pressedOpacity = parseFloat(getComputedStyle(cards[0]).opacity);
+        cards[0].dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+        await new Promise((r) => setTimeout(r, 160));
+        const releasedOpacity = parseFloat(getComputedStyle(cards[0]).opacity);
+
+        // Simulate momentum scroll to final card (Stage 9 / index 8)
+        const lastCard = cards[cards.length - 1];
+        track.scrollLeft = Math.max(0, Math.round(lastCard.offsetLeft - (track.clientWidth - lastCard.offsetWidth) / 2));
+        track.dispatchEvent(new Event('scroll'));
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        const focusedAfterScroll = UIArena.getFocusedRivalIndex();
+        const activeRung = document.querySelector('#arenaRungCarousel .rung-pill.active')?.getAttribute('data-rung-idx');
+
+        return {
+          cardCount: cards.length,
+          snapType: trackCs.scrollSnapType,
+          snapAlign: cardCs.scrollSnapAlign,
+          snapStop: cardCs.scrollSnapStop,
+          docOverflow,
+          hasPressClass,
+          pressedOpacity,
+          releasedOpacity,
+          focusedAfterScroll,
+          activeRung
+        };
+      });
+      assert(snapAudit.cardCount === 9, `Expected 9 stages in Tier 3 carousel, got ${snapAudit.cardCount}`);
+      assert(snapAudit.snapType.includes('x') && snapAudit.snapType.includes('mandatory'), `Expected scroll-snap-type x mandatory, got ${snapAudit.snapType}`);
+      assert(snapAudit.snapAlign.includes('center'), `Expected scroll-snap-align center, got ${snapAudit.snapAlign}`);
+      assert(snapAudit.snapStop === 'normal', `Expected scroll-snap-stop normal, got ${snapAudit.snapStop}`);
+      assert(snapAudit.docOverflow <= 1, `Horizontal overflow on 9-stage Tier 3 carousel: ${snapAudit.docOverflow}px`);
+      assert(snapAudit.hasPressClass && snapAudit.pressedOpacity <= 0.86 && snapAudit.releasedOpacity >= 0.98, `Press-and-hold opacity feedback failed: ${JSON.stringify(snapAudit)}`);
+      assert(snapAudit.focusedAfterScroll === 8 && snapAudit.activeRung === '8', `Momentum scroll-snap sync to card 8 failed: ${JSON.stringify(snapAudit)}`);
+
+      return { rmActive, rmForgeMs, rmTitle, rmDoneClosed, snapAudit };
     });
 
     await ctx.close();

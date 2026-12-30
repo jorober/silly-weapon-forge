@@ -128,7 +128,7 @@ const AvatarComposer = (() => {
       hairColor: "espresso",
       faceStyle: "classic",
       outfit: "forge_apron",
-      eyewear: "brass_goggles",
+      eyewear: null,
       hat: null,
       aura: null
     };
@@ -301,6 +301,160 @@ const AvatarComposer = (() => {
     wide: "face_style_chaotic"
   };
 
+  const OUTFIT_CUFF_ANCHORS = {
+    outfit_apron:     { lx: 50, ly: 245, la: 2.05, rx: 266, ry: 221, ra: -0.32 },
+    outfit_hoodie:    { lx: 46, ly: 277, la: 1.88, rx: 269, ry: 226, ra: -0.22 },
+    outfit_ducttape:  { lx: 43, ly: 271, la: 1.65, rx: 269, ry: 242, ra: 0.34 },
+    outfit_sweater:   { lx: 49, ly: 275, la: 1.85, rx: 269, ry: 240, ra: 0.28 },
+    outfit_pirate:    { lx: 49, ly: 256, la: 1.78, rx: 267, ry: 231, ra: 0.34 },
+    outfit_ninja:     { lx: 42, ly: 271, la: 1.72, rx: 267, ry: 233, ra: 0.34 },
+    outfit_hazmat:    { lx: 49, ly: 258, la: 1.78, rx: 267, ry: 236, ra: 0.34 },
+    outfit_goldarmor: { lx: 46, ly: 256, la: 1.74, rx: 267, ry: 236, ra: 0.38 }
+  };
+
+  function adjustHex(hex, amount) {
+    const clean = String(hex || "#f5c7a3").replace("#", "");
+    const num = parseInt(clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean, 16);
+    if (isNaN(num)) return "#d99f78";
+    const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+    const r = clamp(((num >> 16) & 255) + amount);
+    const g = clamp(((num >> 8) & 255) + amount);
+    const b = clamp((num & 255) + amount);
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+
+  function maskMannequinLowerArms(img) {
+    if (!img || typeof document === "undefined") return img;
+    const mc = document.createElement("canvas");
+    mc.width = GRID.width;
+    mc.height = GRID.height;
+    const mctx = mc.getContext("2d");
+    mctx.imageSmoothingEnabled = true;
+    mctx.imageSmoothingQuality = "high";
+    mctx.drawImage(img, 0, 0, GRID.width, GRID.height);
+    // Erase bare lower arms/hands so raw mannequin limbs never poke awkwardly out of sleeves
+    mctx.globalCompositeOperation = "destination-out";
+    mctx.fillStyle = "#000";
+    // Left bare forearm & hanging hand
+    mctx.beginPath();
+    mctx.moveTo(0, 198);
+    mctx.lineTo(106, 210);
+    mctx.lineTo(102, 320);
+    mctx.lineTo(0, 320);
+    mctx.closePath();
+    mctx.fill();
+    // Right bare forearm & raised fist
+    mctx.beginPath();
+    mctx.moveTo(192, 186);
+    mctx.lineTo(320, 180);
+    mctx.lineTo(320, 290);
+    mctx.lineTo(196, 276);
+    mctx.closePath();
+    mctx.fill();
+    mctx.globalCompositeOperation = "source-over";
+    return mc;
+  }
+
+  function drawChibiCuffHand(ctx, x, y, angle, skinHex, side, mood, isFrontGrip) {
+    const base = skinHex || "#f5c7a3";
+    const shade = adjustHex(base, -30);
+    const hi = adjustHex(base, 24);
+    const ink = "#2b1612";
+    const isAttack = mood === "attack";
+    const isHit = mood === "hit" || mood === "defeat";
+
+    ctx.save();
+    ctx.translate(x, y);
+    const moodRot = isAttack ? (side === "right" ? -0.18 : 0.14) : (isHit ? (side === "right" ? 0.22 : -0.20) : 0);
+    ctx.rotate(angle + moodRot);
+
+    if (isFrontGrip) {
+      // Compact front-of-handle grip fingers over held weapon
+      ctx.fillStyle = base;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(6, 2, 10.5, 8.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = shade;
+      ctx.beginPath();
+      ctx.ellipse(6, 5.2, 8.5, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.beginPath();
+      ctx.ellipse(6, 2, 10.5, 8.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // Subtle wrist connector tucked inside cuff opening
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.ellipse(-3, 0, 7.5, 7.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Main rounded chibi hand / fist silhouette
+    const rx = side === "right" ? 13.5 : 12.2;
+    const ry = side === "right" ? 11.2 : 10.2;
+    ctx.beginPath();
+    ctx.ellipse(6.5, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = base;
+    ctx.fill();
+
+    // 2-tone cel shadow on underside
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.ellipse(7, ry * 0.62, rx * 1.05, ry * 0.72, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Soft warm top highlight
+    ctx.fillStyle = hi;
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.ellipse(5, -ry * 0.42, rx * 0.48, ry * 0.28, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Bold dark ink outline matching base_mannequin style
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 3.2;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.ellipse(6.5, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Chibi thumb + knuckle creases
+    const thumbY = side === "right" ? -ry * 0.78 : -ry * 0.72;
+    ctx.beginPath();
+    ctx.ellipse(4.5, thumbY, 5.2, 4.0, side === "right" ? -0.35 : 0.35, 0, Math.PI * 2);
+    ctx.fillStyle = base;
+    ctx.fill();
+    ctx.stroke();
+
+    // Finger/knuckle notches for clean chibi readability
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    if (side === "right" || isAttack) {
+      ctx.moveTo(11, -4.2);
+      ctx.lineTo(17.2, -3.4);
+      ctx.moveTo(11.5, 0.8);
+      ctx.lineTo(18.0, 1.2);
+      ctx.moveTo(10.5, 5.4);
+      ctx.lineTo(16.2, 5.6);
+    } else {
+      ctx.moveTo(10.5, -3.4);
+      ctx.lineTo(16.0, -2.8);
+      ctx.moveTo(10.5, 2.2);
+      ctx.lineTo(15.8, 2.6);
+    }
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   function getComposedCanvas(config, mood, weapon) {
     if (typeof document === "undefined") return null;
     const cfg = normalizeConfig(config);
@@ -319,22 +473,30 @@ const AvatarComposer = (() => {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
+    const skinHex = getSkinHex(cfg.skin);
+
     // L0: Aura / Cape
     if (cfg.aura && AURA_KEY_MAP[cfg.aura]) {
       const auraImg = getAvatarLayerImg(AURA_KEY_MAP[cfg.aura]);
       if (auraImg) ctx.drawImage(auraImg, 0, 0, GRID.width, GRID.height);
     }
 
-    // L2a/L3: Base Mannequin (tinted gently by selected skin tone)
+    // L2a/L3: Base Mannequin (lower bare arms/hands masked out, tinted gently by selected skin tone)
+    const maskedBase = maskMannequinLowerArms(baseImg);
     const skinDraw = (cfg.skin && cfg.skin !== "peach")
-      ? tintImageToCanvas(baseImg, getSkinHex(cfg.skin), 0.34)
-      : baseImg;
+      ? tintImageToCanvas(maskedBase, skinHex, 0.34)
+      : maskedBase;
     ctx.drawImage(skinDraw, 0, 0, GRID.width, GRID.height);
 
-    // L2b: Outfit
+    // L2b: Outfit + clean cel-shaded chibi hands anchored at sleeve cuffs
     const outKey = OUTFIT_KEY_MAP[cfg.outfit] || "outfit_apron";
     const outImg = getAvatarLayerImg(outKey);
+    const cuff = OUTFIT_CUFF_ANCHORS[outKey] || OUTFIT_CUFF_ANCHORS.outfit_apron;
     if (outImg) ctx.drawImage(outImg, 12, 134, 286, 188);
+
+    // Draw skin-tone-matched cel-shaded hands cleanly attached to sleeve cuffs
+    drawChibiCuffHand(ctx, cuff.lx, cuff.ly, cuff.la, skinHex, "left", m, false);
+    drawChibiCuffHand(ctx, cuff.rx, cuff.ry, cuff.ra, skinHex, "right", m, false);
 
     // L4: Face (aligned to 3/4 head center of base_mannequin)
     const faceKey = m === "hit" ? "face_hit" : (m === "attack" ? "face_attack" : (FACE_KEY_MAP[cfg.faceStyle] || "face_idle"));
@@ -363,7 +525,8 @@ const AvatarComposer = (() => {
       if (hatImg) ctx.drawImage(hatImg, 36, -18, 228, 156);
     }
 
-    // L8a: Optional held weapon anchored at canonical right-hand grip
+    // L8a: Optional held weapon anchored at right-hand cuff grip
+    let drewWeapon = false;
     if (weapon && typeof FusionRenderer !== "undefined" && FusionRenderer.getWeaponSnapshotURL) {
       const wUrl = FusionRenderer.getWeaponSnapshotURL(weapon);
       if (wUrl && typeof Image !== "undefined") {
@@ -375,11 +538,17 @@ const AvatarComposer = (() => {
         }
         if (wImg.complete && wImg.naturalWidth > 0) {
           const wSize = 112;
-          const drawX = GRID.gripX - wSize * GRID.weaponHandleX;
-          const drawY = GRID.gripY - wSize * GRID.weaponHandleY;
+          const drawX = cuff.rx - wSize * GRID.weaponHandleX;
+          const drawY = cuff.ry - wSize * GRID.weaponHandleY;
           ctx.drawImage(wImg, drawX, drawY, wSize, wSize);
+          drewWeapon = true;
         }
       }
+    }
+
+    // L8b: Front grip fingers over weapon handle
+    if (drewWeapon) {
+      drawChibiCuffHand(ctx, cuff.rx, cuff.ry, cuff.ra, skinHex, "right", m, true);
     }
 
     _avatarCompCache[cacheKey] = c;

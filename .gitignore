@@ -4,8 +4,14 @@ node_modules/
 Thumbs.db
 *.log
 assets/*_qa.png
+assets/*_qa_page*.png
+assets/hd_weapons_sheets/.batch_jobs/
+assets/hd_weapons_sheets/pilot*.jpg
+assets/hd_weapons_sheets/w*.jpg
+assets/hd_weapons_cutout/
 playtest/playtest-run-v5/
 playtest/ui-audit-run/
 playtest/ui-audit-after/
 playtest/ui-polish-qa/
 playtest/ui-polish-after/
+repo_bundle.md

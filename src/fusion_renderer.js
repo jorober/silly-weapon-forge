@@ -1815,12 +1815,13 @@ const FusionRenderer = (function () {
     const cachedSnap = lruGet(snapshotURLCache, snapshotURLOrder, cacheKey);
     if (cachedSnap) return cachedSnap;
 
-    const dim = isHD ? 144 : 96;
+    const dim = isHD ? 272 : 96;
     const c = document.createElement("canvas");
     c.width = dim;
     c.height = dim;
     const ctx = c.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = isHD;
+    if (isHD) ctx.imageSmoothingQuality = "high";
 
     // Determine backdrop glow color from mutation -> hybrid -> special -> Star -> fused item power
     let glowA = "#464d63";
@@ -1873,9 +1874,9 @@ const FusionRenderer = (function () {
     ctx.restore();
     ctx.globalAlpha = 1;
 
-    // Draw native 128x128 HD weapon (centered at 8,8) OR 24x24 sprite scaled 3x (72x72 at 12,12)
+    // Draw native 256x256 HD weapon (centered at 8,8) OR 24x24 sprite scaled 3x (72x72 at 12,12)
     if (isHD) {
-      drawAnimatedWeapon(ctx, weapon, 8, 8, 128, 22);
+      drawAnimatedWeapon(ctx, weapon, 8, 8, 256, 22);
     } else {
       drawAnimatedWeapon(ctx, weapon, 12, 12, 72, 22);
     }

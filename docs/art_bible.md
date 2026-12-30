@@ -27,7 +27,7 @@ Upload these two reference sheets once per batch session (e.g., Gemini Files API
 
 | Domain | Verified Anchor File | Covers |
 |---|---|---|
-| **Props / Weapons / Items / UI / Dummies** | `assets/hd_weapons_sheets/bat+pen__hairbobble+rocks__banana+bat__cushion+rocks.jpg` | Weapons, recipes, base items, UI/mutation/gear icons, target dummies |
+| **Props / Weapons / Items / UI / Dummies** | `assets/hd_weapons_sheets/banana+nunchucks__bat+ducttape__bubblewrap+sponge__cushion+ducttape.jpg` | Weapons, recipes, base items, UI/mutation/gear icons, target dummies |
 | **Chibi Characters / Personas / Cut-Ins / Avatars** | `assets/hd_customers_sheets/knight__knight_defeat__grandma__principal.jpg` | Chibi personas, defeat states, battle cut-ins, player avatar layers & wardrobe |
 
 ### Master `2×2` Sheet Prompt Template (`2K` `2048×2048` — Portraits, Cut-Ins, Dummies, Base Avatar)

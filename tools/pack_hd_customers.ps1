@@ -251,46 +251,110 @@ public static class HdCustomerPacker
 
             // Gentle 1-pass fringe cleanup against warm cream background edges
             List<int> fringeClear = new List<int>();
+            // 3. Smooth Alpha Matting + Color Un-Premultiplication on 2px rim adjacent to #F6F3EC bg
+            bool[] ring1 = new bool[w * h];
             for (int y = 0; y < h; y++)
             {
                 for (int x = 0; x < w; x++)
                 {
                     int p = y * w + x;
                     if (isBg[p]) continue;
-                    bool touchesBg =
-                        (x > 0 && isBg[p - 1]) || (x < w - 1 && isBg[p + 1]) ||
-                        (y > 0 && isBg[p - w]) || (y < h - 1 && isBg[p + w]);
-                    if (!touchesBg) continue;
-
-                    int idx = y * stride + x * 4;
-                    int b = buf[idx], g = buf[idx + 1], r = buf[idx + 2];
-                    double dist = ColorDist(r, g, b, bgR, bgG, bgB);
-                    double lum = Luma(r, g, b);
-                    int sat = SatSpan(r, g, b);
-                    if (dist <= 52.0 && sat < 34 && lum > 168.0)
+                    if ((x > 0 && isBg[p - 1]) || (x < w - 1 && isBg[p + 1]) ||
+                        (y > 0 && isBg[p - w]) || (y < h - 1 && isBg[p + w]))
                     {
-                        bool touchesDark = false;
-                        for (int oy = -1; oy <= 1 && !touchesDark; oy++)
-                        {
-                            for (int ox = -1; ox <= 1; ox++)
-                            {
-                                int nx = x + ox, ny = y + oy;
-                                if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
-                                int np = ny * w + nx;
-                                if (isBg[np]) continue;
-                                int nidx = ny * stride + nx * 4;
-                                if (Luma(buf[nidx + 2], buf[nidx + 1], buf[nidx]) < 95.0)
-                                {
-                                    touchesDark = true;
-                                    break;
-                                }
-                            }
-                        }
-                        if (touchesDark) fringeClear.Add(p);
+                        ring1[p] = true;
                     }
                 }
             }
-            foreach (int p in fringeClear)
+            bool[] ring2 = new bool[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    int p = y * w + x;
+                    if (isBg[p] || ring1[p]) continue;
+                    if ((x > 0 && ring1[p - 1]) || (x < w - 1 && ring1[p + 1]) ||
+                        (y > 0 && ring1[p - w]) || (y < h - 1 && ring1[p + w]))
+                    {
+                        ring2[p] = true;
+                    }
+                }
+            }
+
+            byte[] origBuf = (byte[])buf.Clone();
+            List<int> clearToBg = new List<int>();
+            for (int pass = 0; pass < 2; pass++)
+            {
+                bool[] targetRing = (pass == 0) ? ring2 : ring1;
+                for (int y = 0; y < h; y++)
+                {
+                    for (int x = 0; x < w; x++)
+                    {
+                        int p = y * w + x;
+                        if (!targetRing[p] || isBg[p]) continue;
+                        int idx = y * stride + x * 4;
+                        int b = origBuf[idx], g = origBuf[idx + 1], r = origBuf[idx + 2];
+                        double distBg = ColorDist(r, g, b, bgR, bgG, bgB);
+                        double lum = Luma(r, g, b);
+                        int sat = SatSpan(r, g, b);
+
+                        int bestDistSq = int.MaxValue;
+                        int fgR = r, fgG = g, fgB = b;
+                        bool foundInterior = false;
+                        int darkDistSq = int.MaxValue;
+                        int dkR = r, dkG = g, dkB = b;
+                        bool foundDark = false;
+
+                        for (int oy = -2; oy <= 2; oy++)
+                        {
+                            int ny = y + oy;
+                            if (ny < 0 || ny >= h) continue;
+                            for (int ox = -2; ox <= 2; ox++)
+                            {
+                                int nx = x + ox;
+                                if (nx < 0 || nx >= w) continue;
+                                int np = ny * w + nx;
+                                if (isBg[np] || ring1[np]) continue;
+                                if (pass == 0 && ring2[np]) continue;
+                                int dSq = ox * ox + oy * oy;
+                                int nidx = ny * stride + nx * 4;
+                                int nb = origBuf[nidx], ng = origBuf[nidx + 1], nr = origBuf[nidx + 2];
+                                if (dSq < bestDistSq) { bestDistSq = dSq; fgR = nr; fgG = ng; fgB = nb; foundInterior = true; }
+                                if (Luma(nr, ng, nb) < 105.0 && dSq < darkDistSq) { darkDistSq = dSq; dkR = nr; dkG = ng; dkB = nb; foundDark = true; }
+                            }
+                        }
+
+                        if (!foundInterior) { if (distBg <= 52.0 && sat < 36 && lum > 160.0) clearToBg.Add(p); continue; }
+                        if (foundDark && darkDistSq <= 4 && sat < 48 && lum > 65.0) { fgR = dkR; fgG = dkG; fgB = dkB; }
+
+                        double vR = fgR - bgR, vG = fgG - bgG, vB = fgB - bgB;
+                        double vLenSq = vR * vR + vG * vG + vB * vB;
+                        if (vLenSq < 900.0) continue;
+
+                        double dR = r - bgR, dG = g - bgG, dB = b - bgB;
+                        double t = (dR * vR + dG * vG + dB * vB) / vLenSq;
+                        double projR = bgR + Math.Max(0.0, Math.Min(1.0, t)) * vR;
+                        double projG = bgG + Math.Max(0.0, Math.Min(1.0, t)) * vG;
+                        double projB = bgB + Math.Max(0.0, Math.Min(1.0, t)) * vB;
+                        double resid = ColorDist(r, g, b, (int)Math.Round(projR), (int)Math.Round(projG), (int)Math.Round(projB));
+
+                        if (t < 0.94 && resid <= 42.0)
+                        {
+                            if (pass == 0 && t > 0.78) continue;
+                            if (t <= 0.14) clearToBg.Add(p);
+                            else
+                            {
+                                buf[idx]     = (byte)fgB;
+                                buf[idx + 1] = (byte)fgG;
+                                buf[idx + 2] = (byte)fgR;
+                                buf[idx + 3] = (byte)Math.Round(Math.Max(0.0, Math.Min(1.0, t)) * 255.0);
+                            }
+                        }
+                        else if (pass == 1 && distBg <= 58.0 && sat < 38 && lum > 158.0 && foundDark) clearToBg.Add(p);
+                    }
+                }
+            }
+            foreach (int p in clearToBg)
             {
                 isBg[p] = true;
                 int idx = (p / w) * stride + (p % w) * 4;
@@ -375,7 +439,7 @@ public static class HdCustomerPacker
             for (int x = 0; x < size; x++)
             {
                 int idx = y * stride + x * 4;
-                if (oBuf[idx + 3] < 70)
+                if (oBuf[idx + 3] < 40)
                 {
                     oBuf[idx] = 0; oBuf[idx + 1] = 0; oBuf[idx + 2] = 0; oBuf[idx + 3] = 0;
                 }
@@ -491,7 +555,7 @@ public static class HdCustomerPacker
                     sbuf[dstIdx]     = buf[srcIdx];
                     sbuf[dstIdx + 1] = buf[srcIdx + 1];
                     sbuf[dstIdx + 2] = buf[srcIdx + 2];
-                    sbuf[dstIdx + 3] = 255;
+                    sbuf[dstIdx + 3] = buf[srcIdx + 3];
                 }
             }
             Marshal.Copy(sbuf, 0, sd.Scan0, sbuf.Length);

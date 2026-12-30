@@ -11,7 +11,7 @@
 ### Source Asset Standards (`assets/audio/`, external only — ZERO `data:audio/` inlines)
 - **Format:** 48 kHz stereo dual-encoded `.webm` (Opus primary) + `.m4a` (Safari/iOS fallback), mastered at `-16 LUFS` source level.
 - **Measured Catalog:**
-  - **Ambient Pool (`199.93s` / ~`3m 20s`):** `forge_01` (`41.30s`), `forge_02` (`62.61s`), `forge_03` (`64.00s`), `shop_01` (`32.02s`).
+  - **Ambient Pool (`432.70s` / ~`7m 13s`):** `forge_01` (`41.30s`), `forge_02` (`162.60s`), `forge_03` (`177.20s`), `shop_01` (`51.60s`).
   - **Battle / Victory:** `arena_01` (`69.81s`), `victory_01` (`62.92s`).
   - **Stingers:** `stinger_battle` (`2.14s`), `stinger_shop` (`4.75s`), `stinger_fusion` (`5.05s`).
 
@@ -50,6 +50,7 @@ Collapse legacy `"forge"` and `"shop"` into one **`ambient`** state (keeping ali
 3. **Dual-Stage Audio-Clock Lookahead (`250ms` heartbeat reading `ctx.currentTime`):**
    - At `remaining <= 12.0s`: pre-decode `nextTrackId` into `bufferCache`.
    - At `remaining <= 3.75s`: schedule `nextSrc.start(blendStartTime, 0)` with equal-power curves at identical `blendStartTime` and `outSrc.stop(trackEndTime + 0.04)`.
+   - **Mobile RAM Pruning:** Because full ambient tracks run up to ~3 minutes (`~69 MB` decoded Float32 PCM each), `pruneAmbientBufferCache()` keeps only live/pending/resumable ambient tracks decoded in `bufferCache` while keeping `battle`, `victory`, and `stingers` permanently hot for 0ms transitions.
    - **Resume Guard:** If saved `ambientResumeOffset` has `< 8.0s` remaining when exiting Battle, advance cleanly to the next shuffled track at `0:00` instead of firing a double crossfade.
 4. **Exponential Ducking:** Use `setTargetAtTime` (never linear ramps that pump audibly).
 

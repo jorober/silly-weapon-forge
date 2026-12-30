@@ -301,16 +301,16 @@ async function playBattleUntilResult(page, opts = {}) {
         }
         requestAnimationFrame(check);
       }));
-      await page.locator('#strikeBtn').click().catch(() => {});
+      await page.locator('#strikeBtn').click({ timeout: 600 }).catch(() => {});
       await page.waitForTimeout(120);
       continue;
     }
 
-    if (await page.locator('#qteDeck').isVisible().catch(() => false)) {
-      if (await page.locator('#qteTakeHitBtn').isVisible().catch(() => false)) {
-        await page.locator('#qteTakeHitBtn').click().catch(() => {});
+    if (probe.mg && probe.mg.phase === 'RIVAL_QTE' && await page.locator('#qteDeck').isVisible().catch(() => false)) {
+      if (await page.locator('#qteTakeHitBtn').isEnabled().catch(() => false)) {
+        await page.locator('#qteTakeHitBtn').click({ timeout: 600 }).catch(() => {});
       } else if (await page.locator('#qteBraceBtn').isEnabled().catch(() => false)) {
-        await page.locator('#qteBraceBtn').click().catch(() => {});
+        await page.locator('#qteBraceBtn').click({ timeout: 600 }).catch(() => {});
       }
       await page.waitForTimeout(120);
       continue;

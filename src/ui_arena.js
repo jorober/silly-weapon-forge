@@ -148,82 +148,184 @@ const UIArena = (() => {
       }
     }
 
-    // 3. Swipeable Hero Fight Poster
+    // 3. Native Momentum Scroll-Snap Enemy Carousel + Press-and-Hold Transparency Feedback
     const heroWrap = document.getElementById("arenaHeroCarousel");
-    if (heroWrap) {
-      const rv = activeRv;
-      if (typeof FusionRenderer !== "undefined" && FusionRenderer.preloadWeapon) FusionRenderer.preloadWeapon(rv.weapon);
-      if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.preloadPortrait) AvatarRenderer.preloadPortrait(rv.customerId);
-      const lock = ctx.getLockStatus ? ctx.getLockStatus(rv) : { unlocked: true, isCleared: false, isCurrent: true, shortBtn: "LOCKED", reasons: [] };
-      const wsLow = ctx.getWagerSpec ? ctx.getWagerSpec(fighter, rv) : { wagerAmount: 0, totalWinGain: rv.baseReward || 20 };
-      const canEnter = !!(fighter && lock.unlocked);
-      const rRarity = ctx.getRarity ? ctx.getRarity(rv.weapon) : { color: "var(--gold)", frameCls: "" };
-      const rIsHD = (typeof FusionRenderer !== "undefined" && FusionRenderer.hasHDArt && FusionRenderer.hasHDArt(rv.weapon.key));
-      const rIsHDSmooth = !rIsHD && (typeof FusionRenderer !== "undefined" && FusionRenderer.hasHDVisual && FusionRenderer.hasHDVisual(rv.weapon));
-      const rPortraitSrc = (typeof AvatarRenderer !== "undefined" && AvatarRenderer.getPortraitURL)
-        ? AvatarRenderer.getPortraitURL(rv.customerId)
-        : SpriteEngine.getCustomerURL(rv.customerId);
-      const rPortraitHd = rv.customerId === "swimmer" || !!(typeof SpriteEngine !== "undefined" && SpriteEngine.hasHDCustomer && SpriteEngine.hasHDCustomer(rv.customerId));
+    const rungWrap = document.getElementById("arenaRungCarousel");
+    let programmaticScrollUntil = 0;
 
-      const weakList = (typeof TypeSystem !== "undefined" && TypeSystem.getWeaknesses) ? TypeSystem.getWeaknesses(rv.battleType) : [];
-      const weakEl = weakList.length ? weakList[0] : null;
-      let counterActionHtml = "";
-      if (!weakEl) {
-        counterActionHtml = '<div class="arena-counter-bar"><span class="arena-weak-lbl">NEUTRAL MATCH</span></div>';
-      } else {
-        const fighterHasCounter = !!(fighter && (fighter.battleType === weakEl || fighter.secondaryType === weakEl));
-        const ownedCounter = rackWeapons.find(function (w) { return w && (w.battleType === weakEl || w.secondaryType === weakEl); });
-        let rightBtn = "";
-        if (fighterHasCounter) {
-          rightBtn = '<span class="counter-ready-pill">&#10003; READY</span>';
-        } else if (ownedCounter) {
-          rightBtn = '<button type="button" class="btn btn-cyan btn-sm counter-act-btn" id="arenaEquipCounterBtn">EQUIP ' + elSvgHtml(weakEl, 13) + '</button>';
+    function centerActiveRungPill(idx, behavior) {
+      if (!rungWrap) return;
+      const pill = rungWrap.querySelector('[data-rung-idx="' + idx + '"]');
+      if (!pill) return;
+      if (rungWrap.scrollWidth > rungWrap.clientWidth + 2) {
+        const targetL = Math.max(0, Math.round(pill.offsetLeft - (rungWrap.clientWidth - pill.offsetWidth) / 2));
+        if (behavior === "smooth" && typeof rungWrap.scrollTo === "function") {
+          rungWrap.scrollTo({ left: targetL, behavior: "smooth" });
         } else {
-          rightBtn = '<button type="button" class="btn btn-gold btn-sm counter-act-btn" id="arenaForgeCounterBtn">FORGE ' + elSvgHtml(weakEl, 13) + '</button>';
+          rungWrap.scrollLeft = targetL;
         }
-        counterActionHtml =
-          '<div class="arena-counter-bar">' +
-            '<div class="arena-weak-side"><span class="arena-weak-lbl">WEAK TO</span> ' + elPillHtml(weakEl, false) + '</div>' +
-            rightBtn +
-          '</div>';
+      } else if (rungWrap.scrollHeight > rungWrap.clientHeight + 2) {
+        const targetT = Math.max(0, Math.round(pill.offsetTop - (rungWrap.clientHeight - pill.offsetHeight) / 2));
+        if (behavior === "smooth" && typeof rungWrap.scrollTo === "function") {
+          rungWrap.scrollTo({ top: targetT, behavior: "smooth" });
+        } else {
+          rungWrap.scrollTop = targetT;
+        }
+      }
+    }
+
+    function scrollTrackToIndex(trackEl, idx, behavior) {
+      if (!trackEl) return;
+      const card = trackEl.querySelector('[data-card-idx="' + idx + '"]');
+      if (!card) return;
+      const targetLeft = Math.max(0, Math.round(card.offsetLeft - (trackEl.clientWidth - card.offsetWidth) / 2));
+      if (behavior === "smooth" && typeof trackEl.scrollTo === "function") {
+        trackEl.scrollTo({ left: targetLeft, behavior: "smooth" });
+      } else {
+        trackEl.scrollLeft = targetLeft;
+      }
+    }
+
+    function syncActiveCardInPlace(nextIdx, syncOpts) {
+      const opts = syncOpts || {};
+      const clamped = setFocusedRivalIndex(nextIdx, rivals.length);
+      const curRv = rivals[clamped] || rivals[0];
+
+      if (heroWrap) {
+        const cards = heroWrap.querySelectorAll(".arena-hero-poster");
+        cards.forEach(function (card) {
+          const cIdx = parseInt(card.getAttribute("data-card-idx"), 10);
+          const isAct = cIdx === clamped;
+          card.classList.toggle("is-active-snap", isAct);
+          if (isAct) card.id = "arenaHeroPoster";
+          else if (card.id === "arenaHeroPoster") card.removeAttribute("id");
+
+          const nameEl = card.querySelector(".hero-card-name");
+          if (nameEl) nameEl.classList.toggle("hero-rival-name", isAct);
+
+          const wpnBtn = card.querySelector('[data-act="inspect-wpn"]');
+          if (wpnBtn) {
+            if (isAct) wpnBtn.id = "arenaInspectRivalWpnBtn";
+            else if (wpnBtn.id === "arenaInspectRivalWpnBtn") wpnBtn.removeAttribute("id");
+          }
+          const eqCBtn = card.querySelector('[data-act="equip-counter"]');
+          if (eqCBtn) {
+            if (isAct) eqCBtn.id = "arenaEquipCounterBtn";
+            else if (eqCBtn.id === "arenaEquipCounterBtn") eqCBtn.removeAttribute("id");
+          }
+          const fgCBtn = card.querySelector('[data-act="forge-counter"]');
+          if (fgCBtn) {
+            if (isAct) fgCBtn.id = "arenaForgeCounterBtn";
+            else if (fgCBtn.id === "arenaForgeCounterBtn") fgCBtn.removeAttribute("id");
+          }
+          const fBtn = card.querySelector('[data-act="fight-rival"]');
+          if (fBtn) {
+            if (isAct) fBtn.id = "arenaFightCtaBtn";
+            else if (fBtn.id === "arenaFightCtaBtn") fBtn.removeAttribute("id");
+          }
+        });
+
+        const prevRBtn = document.getElementById("arenaPrevRivalBtn");
+        const nextRBtn = document.getElementById("arenaNextRivalBtn");
+        if (prevRBtn) prevRBtn.disabled = clamped <= 0;
+        if (nextRBtn) nextRBtn.disabled = clamped >= rivals.length - 1;
       }
 
-      const rankBadgeCls = rv.isGateBoss ? "hero-rank-boss" : (rv.isRoamingBoss ? "hero-rank-roamer" : "hero-rank-std");
-      const statusChipHtml = !lock.unlocked
-        ? '<span class="rival-status-chip locked">&#128274; ' + (lock.shortBtn || 'LOCKED') + '</span>'
-        : (lock.isCleared
-          ? '<span class="rival-status-chip done">&#10003; CLEARED</span>'
-          : (rv.isGateBoss
-            ? ('<span class="rival-status-chip boss-unlock">' + (rv.isFinalBoss ? 'FINALE' : ('&#128275; T' + rv.unlocksTier)) + '</span>')
-            : '<span class="rival-status-chip cur">NEXT</span>'));
+      if (eqBar && fighter && curRv) {
+        const pillEl = eqBar.querySelector(".eq-match-pill");
+        if (pillEl) {
+          const muNow = formatMatchPill(fighter, curRv);
+          pillEl.className = "eq-match-pill eq-match-" + muNow.cls;
+          pillEl.innerHTML = muNow.txt;
+        }
+      }
 
-      const fightLabel = !fighter
-        ? "FORGE WEAPON FIRST"
-        : (!lock.unlocked
-          ? (lock.shortBtn || "LOCKED")
-          : (wsLow.wagerAmount > 0 ? ('FIGHT! &middot; &#9733;' + wsLow.wagerAmount + '+') : 'FIGHT! &middot; FREE'));
+      if (rungWrap) {
+        rungWrap.querySelectorAll("[data-rung-idx]").forEach(function (btn) {
+          const rIdx = parseInt(btn.getAttribute("data-rung-idx"), 10);
+          const sel = rIdx === clamped;
+          btn.classList.toggle("active", sel);
+          btn.setAttribute("aria-selected", sel ? "true" : "false");
+        });
+        centerActiveRungPill(clamped, isReduced ? "auto" : "smooth");
+      }
 
-      const isPrevDisabled = focusedRivalIndex <= 0;
-      const isNextDisabled = focusedRivalIndex >= rivals.length - 1;
+      if (!opts.silent && ctx.onFocusChange) {
+        ctx.onFocusChange(clamped, { inPlace: true });
+      }
+    }
 
-      heroWrap.innerHTML =
-        '<button type="button" class="arena-arrow-btn" id="arenaPrevRivalBtn" aria-label="Previous rival"' + (isPrevDisabled ? ' disabled' : '') + '>&#8249;</button>' +
-        '<div class="px-box arena-hero-poster' + (rv.isGateBoss ? ' is-boss' : '') + (lock.unlocked ? '' : ' is-locked') + '" id="arenaHeroPoster">' +
+    if (heroWrap) {
+      const cardsHtml = rivals.map(function (rv, i) {
+        const isAct = i === focusedRivalIndex;
+        if (typeof FusionRenderer !== "undefined" && FusionRenderer.preloadWeapon) FusionRenderer.preloadWeapon(rv.weapon);
+        if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.preloadPortrait) AvatarRenderer.preloadPortrait(rv.customerId);
+        const lock = ctx.getLockStatus ? ctx.getLockStatus(rv) : { unlocked: true, isCleared: false, isCurrent: i === 0, shortBtn: "LOCKED", reasons: [] };
+        const wsLow = ctx.getWagerSpec ? ctx.getWagerSpec(fighter, rv) : { wagerAmount: 0, totalWinGain: rv.basePrize || 20 };
+        const canEnter = !!(fighter && lock.unlocked);
+        const rRarity = ctx.getRarity ? ctx.getRarity(rv.weapon) : { color: "var(--gold)", frameCls: "" };
+        const rIsHD = (typeof FusionRenderer !== "undefined" && FusionRenderer.hasHDArt && FusionRenderer.hasHDArt(rv.weapon.key));
+        const rIsHDSmooth = !rIsHD && (typeof FusionRenderer !== "undefined" && FusionRenderer.hasHDVisual && FusionRenderer.hasHDVisual(rv.weapon));
+        const rPortraitSrc = (typeof AvatarRenderer !== "undefined" && AvatarRenderer.getPortraitURL)
+          ? AvatarRenderer.getPortraitURL(rv.customerId)
+          : SpriteEngine.getCustomerURL(rv.customerId);
+        const rPortraitHd = rv.customerId === "swimmer" || !!(typeof SpriteEngine !== "undefined" && SpriteEngine.hasHDCustomer && SpriteEngine.hasHDCustomer(rv.customerId));
+
+        const weakList = (typeof TypeSystem !== "undefined" && TypeSystem.getWeaknesses) ? TypeSystem.getWeaknesses(rv.battleType) : [];
+        const weakEl = weakList.length ? weakList[0] : null;
+        let counterActionHtml = "";
+        if (!weakEl) {
+          counterActionHtml = '<div class="arena-counter-bar"><span class="arena-weak-lbl">NEUTRAL MATCH</span></div>';
+        } else {
+          const fighterHasCounter = !!(fighter && (fighter.battleType === weakEl || fighter.secondaryType === weakEl));
+          const ownedCounter = rackWeapons.find(function (w) { return w && (w.battleType === weakEl || w.secondaryType === weakEl); });
+          let rightBtn = "";
+          if (fighterHasCounter) {
+            rightBtn = '<span class="counter-ready-pill">&#10003; READY</span>';
+          } else if (ownedCounter) {
+            rightBtn = '<button type="button" class="btn btn-cyan btn-sm counter-act-btn" data-act="equip-counter" data-weak-el="' + weakEl + '"' + (isAct ? ' id="arenaEquipCounterBtn"' : '') + '>EQUIP ' + elSvgHtml(weakEl, 13) + '</button>';
+          } else {
+            rightBtn = '<button type="button" class="btn btn-gold btn-sm counter-act-btn" data-act="forge-counter" data-weak-el="' + weakEl + '"' + (isAct ? ' id="arenaForgeCounterBtn"' : '') + '>FORGE ' + elSvgHtml(weakEl, 13) + '</button>';
+          }
+          counterActionHtml =
+            '<div class="arena-counter-bar">' +
+              '<div class="arena-weak-side"><span class="arena-weak-lbl">WEAK TO</span> ' + elPillHtml(weakEl, false) + '</div>' +
+              rightBtn +
+            '</div>';
+        }
+
+        const rankBadgeCls = rv.isGateBoss ? "hero-rank-boss" : (rv.isRoamingBoss ? "hero-rank-roamer" : "hero-rank-std");
+        const statusChipHtml = !lock.unlocked
+          ? '<span class="rival-status-chip locked">&#128274; ' + (lock.shortBtn || 'LOCKED') + '</span>'
+          : (lock.isCleared
+            ? '<span class="rival-status-chip done">&#10003; CLEARED</span>'
+            : (rv.isGateBoss
+              ? ('<span class="rival-status-chip boss-unlock">' + (rv.isFinalBoss ? 'FINALE' : ('&#128275; T' + rv.unlocksTier)) + '</span>')
+              : '<span class="rival-status-chip cur">NEXT</span>'));
+
+        const fightLabel = !fighter
+          ? "FORGE WEAPON FIRST"
+          : (!lock.unlocked
+            ? (lock.shortBtn || "LOCKED")
+            : (wsLow.wagerAmount > 0 ? ('FIGHT! &middot; &#9733;' + wsLow.wagerAmount + '+') : 'FIGHT! &middot; FREE'));
+
+        return '<div class="px-box arena-hero-poster' + (isAct ? ' is-active-snap' : '') + (rv.isGateBoss ? ' is-boss' : '') + (lock.unlocked ? '' : ' is-locked') + '" data-card-idx="' + i + '"' + (isAct ? ' id="arenaHeroPoster"' : '') + '>' +
           '<div class="hero-poster-top">' +
             '<div class="hero-rank-group">' +
               '<span class="rival-tier-tag ' + rv.tierCls + ' ' + rankBadgeCls + '">' + (rv.isGateBoss ? '&#128081; ' : '') + rv.tierLabel + '</span>' +
               statusChipHtml +
+              '<span class="hero-stage-ind">' + (i + 1) + '/' + rivals.length + '</span>' +
             '</div>' +
             '<span class="hero-prize">+&#9733;' + wsLow.totalWinGain + '</span>' +
           '</div>' +
 
           '<div class="hero-poster-center">' +
             '<div class="hero-portrait-wrap">' +
-              '<img class="hero-portrait' + (rPortraitHd ? ' hd-portrait' : '') + '" src="' + rPortraitSrc + '" alt="' + rv.name + '" />' +
+              '<img class="hero-portrait' + (rPortraitHd ? ' hd-portrait' : '') + '" src="' + rPortraitSrc + '" alt="' + rv.name + '" draggable="false" />' +
             '</div>' +
-            '<div class="hero-rival-name">' + rv.name + '</div>' +
-            '<button type="button" class="hero-weapon-pill" id="arenaInspectRivalWpnBtn" aria-label="Inspect ' + rv.weapon.name + '">' +
-              '<img class="hero-wpn-thumb ' + rRarity.frameCls + (rIsHD ? ' hd-art' : (rIsHDSmooth ? ' hd-smooth' : '')) + '" src="' + FusionRenderer.getWeaponSnapshotURL(rv.weapon) + '" alt="' + rv.weapon.name + '" />' +
+            '<div class="hero-card-name' + (isAct ? ' hero-rival-name' : '') + '">' + rv.name + '</div>' +
+            '<button type="button" class="hero-weapon-pill" data-act="inspect-wpn"' + (isAct ? ' id="arenaInspectRivalWpnBtn"' : '') + ' aria-label="Inspect ' + rv.weapon.name + '">' +
+              '<img class="hero-wpn-thumb ' + rRarity.frameCls + (rIsHD ? ' hd-art' : (rIsHDSmooth ? ' hd-smooth' : '')) + '" src="' + FusionRenderer.getWeaponSnapshotURL(rv.weapon) + '" alt="' + rv.weapon.name + '" draggable="false" />' +
               '<span class="hero-wpn-name" style="color:' + rRarity.color + ';">' + (rv.weapon.isStar ? '&#9733; ' : '') + rv.weapon.name + '</span>' +
               elPillHtml(rv.battleType, true) +
               '<span class="hero-wpn-pip" aria-hidden="true">&#128269;</span>' +
@@ -232,58 +334,121 @@ const UIArena = (() => {
 
           counterActionHtml +
 
-          '<button type="button" class="btn ' + (canEnter ? 'btn-red' : 'btn-ghost') + ' btn-cta arena-fight-cta" id="arenaFightCtaBtn"' + (canEnter ? '' : ' disabled') + '>' + fightLabel + '</button>' +
-        '</div>' +
-        '<button type="button" class="arena-arrow-btn" id="arenaNextRivalBtn" aria-label="Next rival"' + (isNextDisabled ? ' disabled' : '') + '>&#8250;</button>';
+          '<button type="button" class="btn ' + (canEnter ? 'btn-red' : 'btn-ghost') + ' btn-cta arena-fight-cta" data-act="fight-rival"' + (isAct ? ' id="arenaFightCtaBtn"' : '') + (canEnter ? '' : ' disabled') + '>' + fightLabel + '</button>' +
+        '</div>';
+      }).join("");
 
+      const isPrevDisabled = focusedRivalIndex <= 0;
+      const isNextDisabled = focusedRivalIndex >= rivals.length - 1;
+
+      heroWrap.innerHTML =
+        '<button type="button" class="arena-arrow-btn arena-arrow-prev" id="arenaPrevRivalBtn" aria-label="Previous rival"' + (isPrevDisabled ? ' disabled' : '') + '>&#8249;</button>' +
+        '<div class="arena-hero-track" id="arenaHeroTrack" role="region" aria-label="Enemy stages">' +
+          cardsHtml +
+        '</div>' +
+        '<button type="button" class="arena-arrow-btn arena-arrow-next" id="arenaNextRivalBtn" aria-label="Next rival"' + (isNextDisabled ? ' disabled' : '') + '>&#8250;</button>';
+
+      const trackEl = document.getElementById("arenaHeroTrack");
       const prevRBtn = document.getElementById("arenaPrevRivalBtn");
       const nextRBtn = document.getElementById("arenaNextRivalBtn");
-      if (prevRBtn && !isPrevDisabled) {
+
+      if (prevRBtn) {
         prevRBtn.addEventListener("click", function () {
-          setFocusedRivalIndex(focusedRivalIndex - 1, rivals.length);
-          if (ctx.onFocusChange) ctx.onFocusChange(focusedRivalIndex);
+          if (focusedRivalIndex <= 0) return;
+          const nextI = focusedRivalIndex - 1;
+          programmaticScrollUntil = (typeof performance !== "undefined" ? performance.now() : Date.now()) + 380;
+          syncActiveCardInPlace(nextI);
+          scrollTrackToIndex(trackEl, nextI, isReduced ? "auto" : "smooth");
         });
       }
-      if (nextRBtn && !isNextDisabled) {
+      if (nextRBtn) {
         nextRBtn.addEventListener("click", function () {
-          setFocusedRivalIndex(focusedRivalIndex + 1, rivals.length);
-          if (ctx.onFocusChange) ctx.onFocusChange(focusedRivalIndex);
+          if (focusedRivalIndex >= rivals.length - 1) return;
+          const nextI = focusedRivalIndex + 1;
+          programmaticScrollUntil = (typeof performance !== "undefined" ? performance.now() : Date.now()) + 380;
+          syncActiveCardInPlace(nextI);
+          scrollTrackToIndex(trackEl, nextI, isReduced ? "auto" : "smooth");
         });
       }
-      const inspectRBtn = document.getElementById("arenaInspectRivalWpnBtn");
-      if (inspectRBtn && ctx.onInspectRivalWeapon) {
-        inspectRBtn.addEventListener("click", function () { ctx.onInspectRivalWeapon(rv); });
-      }
-      const eqCtrBtn = document.getElementById("arenaEquipCounterBtn");
-      if (eqCtrBtn && weakEl && ctx.onEquipWeapon) {
-        const ownedCounter = rackWeapons.find(function (w) { return w && (w.battleType === weakEl || w.secondaryType === weakEl); });
-        if (ownedCounter) {
-          eqCtrBtn.addEventListener("click", function () { ctx.onEquipWeapon(ownedCounter.uid); });
-        }
-      }
-      const fgCtrBtn = document.getElementById("arenaForgeCounterBtn");
-      if (fgCtrBtn && weakEl && ctx.onForgeElement) {
-        fgCtrBtn.addEventListener("click", function () { ctx.onForgeElement(weakEl); });
-      }
-      const fightBtn = document.getElementById("arenaFightCtaBtn");
-      if (fightBtn && canEnter && ctx.onChallengeRival) {
-        fightBtn.addEventListener("click", function () { ctx.onChallengeRival(rv); });
-      }
-      bindSwipeHandlers({
-        zoneEl: document.getElementById("arenaHeroPoster"),
-        count: rivals.length,
-        onStep: function (delta) {
-          const nextIdx = Math.max(0, Math.min(rivals.length - 1, focusedRivalIndex + delta));
-          if (nextIdx !== focusedRivalIndex) {
-            setFocusedRivalIndex(nextIdx, rivals.length);
-            if (ctx.onFocusChange) ctx.onFocusChange(focusedRivalIndex);
+
+      if (trackEl) {
+        // Press-and-Hold card transparency feedback + per-card actions
+        trackEl.querySelectorAll(".arena-hero-poster").forEach(function (card) {
+          const cIdx = parseInt(card.getAttribute("data-card-idx"), 10);
+          const cardRv = rivals[cIdx];
+          const clearPress = function () { card.classList.remove("is-pressing"); };
+          card.addEventListener("pointerdown", function () {
+            card.classList.add("is-pressing");
+          });
+          card.addEventListener("pointerup", clearPress);
+          card.addEventListener("pointercancel", clearPress);
+          card.addEventListener("pointerleave", clearPress);
+
+          const wpnBtn = card.querySelector('[data-act="inspect-wpn"]');
+          if (wpnBtn && cardRv && ctx.onInspectRivalWeapon) {
+            wpnBtn.addEventListener("click", function () { ctx.onInspectRivalWeapon(cardRv); });
           }
-        }
-      });
+          const eqCBtn = card.querySelector('[data-act="equip-counter"]');
+          if (eqCBtn && ctx.onEquipWeapon) {
+            const wEl = eqCBtn.getAttribute("data-weak-el");
+            const ownedCounter = rackWeapons.find(function (w) { return w && (w.battleType === wEl || w.secondaryType === wEl); });
+            if (ownedCounter) {
+              eqCBtn.addEventListener("click", function () { ctx.onEquipWeapon(ownedCounter.uid); });
+            }
+          }
+          const fgCBtn = card.querySelector('[data-act="forge-counter"]');
+          if (fgCBtn && ctx.onForgeElement) {
+            const wEl2 = fgCBtn.getAttribute("data-weak-el");
+            fgCBtn.addEventListener("click", function () { ctx.onForgeElement(wEl2); });
+          }
+          const fBtn = card.querySelector('[data-act="fight-rival"]');
+          if (fBtn && cardRv && ctx.onChallengeRival) {
+            fBtn.addEventListener("click", function () {
+              if (fBtn.disabled) return;
+              if (cIdx !== focusedRivalIndex) {
+                syncActiveCardInPlace(cIdx, { silent: true });
+              }
+              ctx.onChallengeRival(cardRv);
+            });
+          }
+        });
+
+        // Native CSS scroll-snap observer (updates focused rival in-place without interrupting momentum!)
+        let scrollRaf = 0;
+        trackEl.addEventListener("scroll", function () {
+          const nowT = typeof performance !== "undefined" ? performance.now() : Date.now();
+          if (nowT < programmaticScrollUntil) return;
+          if (scrollRaf) return;
+          const schedule = typeof requestAnimationFrame === "function" ? requestAnimationFrame : function (fn) { return setTimeout(fn, 16); };
+          scrollRaf = schedule(function () {
+            scrollRaf = 0;
+            if (!trackEl.isConnected) return;
+            const nowInner = typeof performance !== "undefined" ? performance.now() : Date.now();
+            if (nowInner < programmaticScrollUntil) return;
+            const center = trackEl.scrollLeft + trackEl.clientWidth * 0.5;
+            const cards = trackEl.querySelectorAll(".arena-hero-poster");
+            let bestIdx = focusedRivalIndex;
+            let bestDist = Infinity;
+            cards.forEach(function (c) {
+              const idx = parseInt(c.getAttribute("data-card-idx"), 10);
+              const mid = c.offsetLeft + c.offsetWidth * 0.5;
+              const d = Math.abs(mid - center);
+              if (d < bestDist) {
+                bestDist = d;
+                bestIdx = idx;
+              }
+            });
+            if (!isNaN(bestIdx) && bestIdx !== focusedRivalIndex) {
+              syncActiveCardInPlace(bestIdx);
+            }
+          });
+        }, { passive: true });
+
+        scrollTrackToIndex(trackEl, focusedRivalIndex, "auto");
+      }
     }
 
     // 4. Synchronized Swipeable Bottom Rung Carousel
-    const rungWrap = document.getElementById("arenaRungCarousel");
     if (rungWrap) {
       rungWrap.innerHTML = rivals.map(function (rv, i) {
         const lock = ctx.getLockStatus ? ctx.getLockStatus(rv) : { unlocked: true, isCleared: false, isCurrent: i === 0 };
@@ -309,24 +474,19 @@ const UIArena = (() => {
         '</button>';
       }).join("");
 
+      const trackElForPills = document.getElementById("arenaHeroTrack");
       rungWrap.querySelectorAll("[data-rung-idx]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           const idx = parseInt(btn.getAttribute("data-rung-idx"), 10);
           if (!isNaN(idx) && idx !== focusedRivalIndex) {
-            setFocusedRivalIndex(idx, rivals.length);
-            if (ctx.onFocusChange) ctx.onFocusChange(focusedRivalIndex);
+            programmaticScrollUntil = (typeof performance !== "undefined" ? performance.now() : Date.now()) + 380;
+            syncActiveCardInPlace(idx);
+            scrollTrackToIndex(trackElForPills, idx, isReduced ? "auto" : "smooth");
           }
         });
       });
 
-      const activePill = rungWrap.querySelector('[data-rung-idx="' + focusedRivalIndex + '"]');
-      if (activePill && typeof activePill.scrollIntoView === "function") {
-        activePill.scrollIntoView({
-          behavior: isReduced ? "auto" : "smooth",
-          inline: "center",
-          block: "nearest"
-        });
-      }
+      centerActiveRungPill(focusedRivalIndex, "auto");
     }
     return true;
   }

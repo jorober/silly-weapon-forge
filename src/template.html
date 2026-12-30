@@ -189,11 +189,14 @@
 
   <!-- SCREEN 4: WEAPON DEX & RECORDS -->
   <main class="screen" id="screen-dex">
-    <div class="dex-mode-tabs dex-mode-tabs-3" id="dexModeTabs" role="tablist" aria-label="Dex view">
+    <div class="dex-mode-tabs dex-mode-tabs-4" id="dexModeTabs" role="tablist" aria-label="Dex view">
       <button class="mode-tab active" data-dex-mode="recipes" role="tab" aria-selected="true">RECIPES</button>
-      <button class="mode-tab" data-dex-mode="opponents" role="tab" aria-selected="false">OPPONENTS</button>
+      <button class="mode-tab" data-dex-mode="opponents" role="tab" aria-selected="false">RIVALS</button>
       <button class="mode-tab" data-dex-mode="records" role="tab" aria-selected="false">RECORDS</button>
+      <button class="mode-tab" data-dex-mode="guide" role="tab" aria-selected="false">GUIDE</button>
     </div>
+
+    <div id="dexGuidePanel" style="display:none;"></div>
 
     <div id="dexOpponentsPanel" style="display:none;">
       <div class="opp-dex-summary" id="oppDexSummary"></div>

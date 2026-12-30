@@ -27,13 +27,86 @@ const BattleSystem = (() => {
   const GATE_BOSS_PRIZES = [44, 44, 55, 68, 84, 104, 129, 160, 199, 246, 305, 378, 469, 582, 725, 907, 1123, 1391, 1724, 2136, 2646];
   const BASE_PRIZES_BY_TIER = CONTENDER_PRIZES;
 
+  // Stage-count curve across Tiers 1..20 (T1=3, T2=5, T3=9, T4=10, T5-8=11, T9-20=12)
+  const STAGE_COUNTS_BY_TIER = [0, 3, 5, 9, 10, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12];
+
   function clampNum(v, lo, hi) {
     return v < lo ? lo : (v > hi ? hi : v);
   }
 
+  function getStageCountForTier(tier) {
+    const t = clampNum(Math.floor(typeof tier === "number" ? tier : 1), 1, 20);
+    return STAGE_COUNTS_BY_TIER[t] || 3;
+  }
+
+  function getTierStagePrizes(tier, stageCountArg) {
+    const t = clampNum(Math.floor(typeof tier === "number" ? tier : 1), 1, 20);
+    const sc = Math.max(3, Math.floor(stageCountArg || getStageCountForTier(t)));
+    const r0 = ROOKIE_PRIZES[t] || 20;
+    const c0 = CONTENDER_PRIZES[t] || 36;
+    const b0 = GATE_BOSS_PRIZES[t] || 44;
+    if (sc === 3) return [r0, c0, b0];
+
+    const base3Sum = r0 + c0 + b0;
+    const targetSum = Math.round(base3Sum * (1 + 0.075 * (sc - 3)));
+    const weights = [];
+    let wSum = 0;
+    for (let i = 0; i < sc; i++) {
+      let w;
+      if (i === 0) {
+        w = 0.56;
+      } else if (i === sc - 1) {
+        w = 1.55;
+      } else {
+        const u = sc <= 3 ? 0.5 : (i - 1) / Math.max(1, sc - 3);
+        w = 0.78 + u * 0.44;
+      }
+      weights.push(w);
+      wSum += w;
+    }
+    const prizes = weights.map(w => Math.max(8, Math.round(targetSum * (w / wSum))));
+    for (let i = 1; i < sc; i++) {
+      if (prizes[i] < prizes[i - 1]) prizes[i] = prizes[i - 1];
+    }
+    const curSum = prizes.reduce((a, b) => a + b, 0);
+    const diff = targetSum - curSum;
+    if (diff !== 0) {
+      prizes[sc - 1] = Math.max(prizes[sc - 2], prizes[sc - 1] + diff);
+    }
+    return prizes;
+  }
+
+  function getStageBasePrize(tier, stageIdx, stageCountArg) {
+    const prizes = getTierStagePrizes(tier, stageCountArg);
+    const idx = clampNum(Math.floor(typeof stageIdx === "number" ? stageIdx : 0), 0, prizes.length - 1);
+    return prizes[idx];
+  }
+
+  function getStageArchetype(stageIdx, stageCountArg) {
+    const sc = Math.max(3, Math.floor(stageCountArg || 3));
+    const idx = clampNum(Math.floor(typeof stageIdx === "number" ? stageIdx : 0), 0, sc - 1);
+    if (idx === 0) return RIVAL_TIERS[0];
+    if (idx >= sc - 1) return RIVAL_TIERS[2];
+    if (sc === 3) return RIVAL_TIERS[1];
+    const midCount = sc - 2;
+    const u = midCount <= 1 ? 0.5 : (idx - 1) / (midCount - 1);
+    const label = u < 0.34 ? "CHALLENGER" : (u < 0.72 ? "CONTENDER" : "ELITE");
+    return {
+      id: "contender",
+      label: label,
+      cls: "tier-contender",
+      powerMult: +(0.88 + u * 0.16).toFixed(3),
+      hpMult: +(0.90 + u * 0.22).toFixed(3),
+      atkMult: +(0.94 + u * 0.24).toFixed(3),
+      prizeMult: 1.00,
+      tierOffset: 0
+    };
+  }
+
   function tierHpRef(tier) {
     const t = clampNum(Math.floor(typeof tier === "number" ? tier : 1), 0, 20);
-    return Math.round(210 * Math.pow(1.105, t));
+    if (t <= 0) return 210;
+    return Math.round(232 * Math.pow(1.42, t - 1));
   }
 
   function defHpMult(def) {
@@ -314,28 +387,72 @@ const BattleSystem = (() => {
     return { label: "DANGER ZONE!", cls: "bad", upsetLabel: "DANGER ZONE UPSET!" };
   }
 
+  function applyCrossTierElementCap(pMatchRaw, rMatchRaw, playerWeapon, encTier) {
+    const eTier = clampNum(Math.floor(typeof encTier === "number" ? encTier : 1), 0, 20);
+    const wTier = (playerWeapon && typeof playerWeapon.maxTier === "number")
+      ? clampNum(Math.floor(playerWeapon.maxTier), 0, 20)
+      : 0;
+    // T0 free starters are Tier 1 Arena's native entry kit; cross-tier cap applies when punching up into T2+ with lower-tier gear
+    const tierGap = eTier <= 1 ? 0 : Math.max(0, eTier - wTier);
+    if (tierGap <= 0) {
+      return { pMatch: pMatchRaw, rMatch: rMatchRaw, tierGap: 0, crossTierCapped: false };
+    }
+    const dampAdv = tierGap === 1 ? 0.30 : 0.16;
+    const dampRes = tierGap === 1 ? 0.36 : 0.20;
+    let pMatch = pMatchRaw;
+    let rMatch = rMatchRaw;
+    let capped = false;
+    if (pMatchRaw && typeof pMatchRaw.mult === "number" && pMatchRaw.mult > 1.0) {
+      const newMult = +(1.0 + (pMatchRaw.mult - 1.0) * dampAdv).toFixed(2);
+      pMatch = Object.assign({}, pMatchRaw, {
+        mult: newMult,
+        rawMult: pMatchRaw.mult,
+        crossTierCapped: true,
+        tierGap: tierGap
+      });
+      capped = true;
+    }
+    if (rMatchRaw && typeof rMatchRaw.mult === "number" && rMatchRaw.mult < 1.0) {
+      const newRMult = +(1.0 - (1.0 - rMatchRaw.mult) * dampRes).toFixed(2);
+      rMatch = Object.assign({}, rMatchRaw, {
+        mult: newRMult,
+        rawMult: rMatchRaw.mult,
+        crossTierCapped: true,
+        tierGap: tierGap
+      });
+    }
+    return { pMatch: pMatch, rMatch: rMatch, tierGap: tierGap, crossTierCapped: capped };
+  }
+
   function estimateMatchup(playerWeapon, rival) {
     const pType = getWeaponBattleType(playerWeapon);
     const rType = rival.battleType || getWeaponBattleType(rival.weapon);
-    const pMatch = (typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
+    const pMatchRaw = (typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
       ? TypeSystem.getWeaponAttackMatchup(playerWeapon, rType)
       : getTypeMatchup(pType, rType);
-    const rMatch = (typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
+    const rMatchRaw = (typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
       ? TypeSystem.getWeaponAttackMatchup(rival.weapon, pType)
       : getTypeMatchup(rType, pType);
-    const streak = getStreakChallenge(playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0);
     const encTier = clampNum((rival && (rival.ladderTier || rival.tierCap)) || 1, 0, 20);
+    const capped = applyCrossTierElementCap(pMatchRaw, rMatchRaw, playerWeapon, encTier);
+    const pMatch = capped.pMatch;
+    const rMatch = capped.rMatch;
+    const streak = getStreakChallenge(playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0);
     const isBossEnc = !!(rival && (rival.isGateBoss || rival.tierId === "boss"));
     const critWindow = computeCritWindow(playerWeapon, playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0, 1.0, encTier, isBossEnc);
 
     const pRaw = getWeaponCombatPower(playerWeapon);
     const rRaw = Math.max(24, Math.round((rival.power || 36) * (isBossEnc ? 1.0 : Math.min(1.35, 1 + (playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0) * 0.06))));
-    const pEff = pRaw * pMatch.mult;
+    const underTierMult = capped.tierGap > 0 ? Math.pow(0.84, capped.tierGap) : 1.0;
+    const pEff = pRaw * underTierMult * pMatch.mult;
     const rEff = rRaw * rMatch.mult;
     const ratio = pEff / Math.max(1, rEff);
-    const winChance = Math.max(8, Math.min(94, Math.round(100 / (1 + Math.exp(-3.4 * (ratio - 1.0))))));
-    const isUnderdog = ratio < 0.88;
-    const vibe = getScoutVibe(ratio, (playerWeapon ? playerWeapon.key : "x") + "|" + rival.id);
+    const pTier = (playerWeapon && typeof playerWeapon.maxTier === "number") ? clampNum(Math.floor(playerWeapon.maxTier), 0, 20) : 0;
+    const hpGapMult = capped.tierGap > 0 ? Math.pow(tierHpRef(pTier) / Math.max(1, tierHpRef(encTier)), 0.55) : 1.0;
+    const oddsRatio = ratio * hpGapMult;
+    const winChance = Math.max(6, Math.min(94, Math.round(100 / (1 + Math.exp(-3.4 * (oddsRatio - 1.0))))));
+    const isUnderdog = oddsRatio < 0.88;
+    const vibe = getScoutVibe(oddsRatio, (playerWeapon ? playerWeapon.key : "x") + "|" + rival.id);
     const baseReward = Math.round(rival.basePrize * (isBossEnc ? 1.0 : Math.min(1.5, streak.prizeMult)));
     const underdogBonus = isUnderdog ? Math.round(baseReward * 0.35) : 0;
 
@@ -344,13 +461,16 @@ const BattleSystem = (() => {
       rType: rType,
       pMatch: pMatch,
       rMatch: rMatch,
+      tierGap: capped.tierGap,
+      crossTierCapped: capped.crossTierCapped,
       streak: streak,
       critWindow: critWindow,
       pRaw: pRaw,
       rRaw: rRaw,
       pEff: pEff,
       rEff: rEff,
-      ratio: ratio,
+      ratio: oddsRatio,
+      dmgRatio: ratio,
       winChance: winChance,
       vibe: vibe,
       isUnderdog: isUnderdog,
@@ -362,31 +482,41 @@ const BattleSystem = (() => {
 
   function getMinAboveRookieWager(tierCap) {
     const tc = clampNum(Math.floor(tierCap || 1), 1, 20);
-    const tierRef = CONTENDER_PRIZES[tc] || 36;
-    return Math.max(5, Math.round(tierRef * 0.22));
+    const sc = getStageCountForTier(tc);
+    const stage1Ref = getStageBasePrize(tc, Math.min(1, sc - 1), sc);
+    return Math.max(5, Math.round(stage1Ref * 0.25));
   }
 
   function computeWagerSpec(playerWeapon, rival, playerCoins, wagerMode, opts) {
     const o = opts || {};
     const tierCap = clampNum(Math.floor((rival && (rival.ladderTier || rival.tierCap)) || 1), 1, 20);
-    const tierRef = CONTENDER_PRIZES[tierCap] || 36;
+    const tierRef = (rival && typeof rival.basePrize === "number" && rival.basePrize > 0)
+      ? rival.basePrize
+      : (CONTENDER_PRIZES[tierCap] || 36);
+    const wagerAnchorRef = CONTENDER_PRIZES[tierCap] || 36;
     const coins = Math.max(0, Math.floor(playerCoins || 0));
     const pType = playerWeapon ? getWeaponBattleType(playerWeapon) : "NEUTRAL";
     const rType = (rival && (rival.battleType || getWeaponBattleType(rival.weapon))) || "NEUTRAL";
-    const pMatch = (playerWeapon && typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
+    const pMatchRaw = (playerWeapon && typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
       ? TypeSystem.getWeaponAttackMatchup(playerWeapon, rType)
       : getTypeMatchup(pType, rType);
-    const rMatch = (rival && rival.weapon && typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
+    const rMatchRaw = (rival && rival.weapon && typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
       ? TypeSystem.getWeaponAttackMatchup(rival.weapon, pType)
       : getTypeMatchup(rType, pType);
+    const capped = applyCrossTierElementCap(pMatchRaw, rMatchRaw, playerWeapon, tierCap);
+    const pMatch = capped.pMatch;
+    const rMatch = capped.rMatch;
     const streak = getStreakChallenge(playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0);
     const pRaw = playerWeapon ? getWeaponCombatPower(playerWeapon) : 30;
     const isGate = !!(rival && rival.isGateBoss);
     const isRookie = !!(rival && rival.tierId === "rookie");
     const unscaledRivalPower = Math.max(24, Math.round(((rival && rival.power) || 36) * (isGate ? 1.0 : Math.min(1.35, 1 + (playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0) * 0.06))));
-    const pEff = pRaw * pMatch.mult;
+    const underTierMult = capped.tierGap > 0 ? Math.pow(0.84, capped.tierGap) : 1.0;
+    const pEff = pRaw * underTierMult * pMatch.mult;
     const rEff = unscaledRivalPower * rMatch.mult;
-    const ratio = pEff / Math.max(1, rEff);
+    const pTier = (playerWeapon && typeof playerWeapon.maxTier === "number") ? clampNum(Math.floor(playerWeapon.maxTier), 0, 20) : 0;
+    const hpGapMult = capped.tierGap > 0 ? Math.pow(tierHpRef(pTier) / Math.max(1, tierHpRef(tierCap)), 0.55) : 1.0;
+    const ratio = (pEff / Math.max(1, rEff)) * hpGapMult;
     const isAnti = !!(playerWeapon && playerWeapon.isAntiSynergy);
 
     let band = "even";
@@ -408,8 +538,8 @@ const BattleSystem = (() => {
 
     const freeLow = isRookie || isGate;
     const rawMin = getMinAboveRookieWager(tierCap);
-    let maxWager = Math.max(10, Math.round(tierRef * maxWagerMult));
-    if (isGate) maxWager = Math.max(maxWager, Math.round(tierRef * 1.35));
+    let maxWager = Math.max(10, Math.round(wagerAnchorRef * maxWagerMult));
+    if (isGate) maxWager = Math.max(maxWager, Math.round(wagerAnchorRef * 1.35));
     const minWager = freeLow ? 0 : Math.min(maxWager, rawMin);
     maxWager = Math.max(minWager, maxWager);
 
@@ -431,8 +561,8 @@ const BattleSystem = (() => {
 
     const rStreak = Math.max(0, Math.floor(o.rookieFarmStreak || 0));
     const rFresh = !!o.rookieFresh;
-    const rawScaledBase = Math.max(4, Math.round(((rival && rival.basePrize) || tierRef) * (isGate ? 1.0 : Math.min(1.5, streak.prizeMult)) * (isRookie ? Math.max(0.65, prizeScale) : prizeScale)));
-    const wagerProfitCap = Math.round(tierRef * 5.0);
+    const rawScaledBase = Math.max(4, Math.round(tierRef * (isGate ? 1.0 : Math.min(1.5, streak.prizeMult)) * (isRookie ? Math.max(0.65, prizeScale) : prizeScale)));
+    const wagerProfitCap = Math.round(wagerAnchorRef * 5.0);
     const rawWagerProfit = wagerAmount > 0 ? Math.min(wagerProfitCap, Math.round(wagerAmount * wagerMult)) : 0;
 
     let scaledBaseReward = rawScaledBase;
@@ -442,9 +572,9 @@ const BattleSystem = (() => {
     let rookieDecayPct = 0;
     const rookieFreshActive = isRookie && rFresh;
 
-    // Rookie comeback always keeps at least ★20 baseline at T1+ so broke players can never softlock
+    // Rookie comeback always keeps at least 50% of stage-0 basePrize (>=★8) so broke players can never softlock
     if (isRookie && !rFresh && rStreak >= 5) {
-      const floorPrize = Math.max(8, Math.round((ROOKIE_PRIZES[tierCap] || 20) * 0.50));
+      const floorPrize = Math.max(8, Math.round(tierRef * 0.50));
       scaledBaseReward = floorPrize;
       wagerProfit = 0;
       amounts = { low: 0, mid: 0, high: 0, max: 0 };
@@ -500,32 +630,75 @@ const BattleSystem = (() => {
     }
 
     // Regular rivals wield non-Star procedural contraptions from T0..targetTier (excl. workshop tools)
+    // Strictly enforce preferredType via Slot-1 physicsType so anti-streak & entry guards never drift!
     if (o.proceduralOnly) {
-      const allTierPool = ITEMS.filter(it => !it.isWorkshopTool && it.tier <= Math.max(1, targetTier));
+      const capT = Math.max(1, targetTier);
+      const allTierPool = ITEMS.filter(it => !it.isWorkshopTool && it.tier <= capT);
       const pool = allTierPool.length >= 4 ? allTierPool : ITEMS.filter(it => !it.isWorkshopTool);
-      const tierExact = pool.filter(it => it.tier === Math.max(1, targetTier));
-      let fallback = null;
-      for (let attempt = 0; attempt < 50; attempt++) {
-        const a = (tierExact.length && Math.random() < 0.72)
-          ? tierExact[Math.floor(Math.random() * tierExact.length)]
-          : pool[Math.floor(Math.random() * pool.length)];
-        const b = pool[Math.floor(Math.random() * pool.length)];
+      const slot1Pool = preferredType
+        ? pool.filter(it => it.physicsType === preferredType)
+        : pool;
+      const effectiveSlot1 = slot1Pool.length > 0 ? slot1Pool : pool;
+      const tierExactPool = pool.filter(it => it.tier === capT);
+      const tierExactSlot1 = effectiveSlot1.filter(it => it.tier === capT);
+      const nearTierSlot1 = effectiveSlot1.filter(it => it.tier >= Math.max(0, capT - 2));
+      const topSlot1 = tierExactSlot1.length > 0
+        ? tierExactSlot1
+        : (nearTierSlot1.length > 0 ? nearTierSlot1 : effectiveSlot1);
+      const recentPool = pool.filter(it => it.tier >= Math.max(0, capT - 1));
+      const slot2Pref = recentPool.length >= 2 ? recentPool : pool;
+
+      let matchedReuseFallback = null;
+      for (let attempt = 0; attempt < 90; attempt++) {
+        const a = (topSlot1.length && Math.random() < 0.85)
+          ? topSlot1[Math.floor(Math.random() * topSlot1.length)]
+          : effectiveSlot1[Math.floor(Math.random() * effectiveSlot1.length)];
+        // Ensure at least one component is from targetTier so Tier N rivals always wield genuine Tier N gear
+        const bSrc = (a && a.tier < capT && tierExactPool.length > 0)
+          ? tierExactPool
+          : ((Math.random() < 0.80) ? slot2Pref : pool);
+        const b = bSrc[Math.floor(Math.random() * bSrc.length)];
         if (!a || !b || a.id === b.id) continue;
         const k = pairKey(a.id, b.id);
-        if (STAR_RECIPES[k] || usedKeys[k]) continue;
+        if (STAR_RECIPES[k]) continue;
         if (typeof ANTI_RECIPES !== "undefined" && ANTI_RECIPES[k]) continue;
         if (typeof EASTER_EGG_RECIPES !== "undefined" && EASTER_EGG_RECIPES[k]) continue;
         const w = craftWeapon(a.id, b.id, null);
         if (!w) continue;
-        if (!fallback) fallback = w;
-        if (getWeaponBattleType(w) === preferredType) {
-          usedKeys[k] = true;
-          return w;
+        if (!preferredType || getWeaponBattleType(w) === preferredType) {
+          if (!matchedReuseFallback) matchedReuseFallback = w;
+          if (!usedKeys[k]) {
+            usedKeys[k] = true;
+            return w;
+          }
         }
       }
-      if (fallback) {
-        usedKeys[fallback.key] = true;
-        return fallback;
+      // Deterministic exhaustive scan guaranteeing exact preferredType match (preferring genuine targetTier combinations)
+      const orderedSlot1 = topSlot1.concat(effectiveSlot1.filter(it => topSlot1.indexOf(it) === -1));
+      const orderedPool = tierExactPool.concat(pool.filter(it => tierExactPool.indexOf(it) === -1));
+      for (let i = 0; i < orderedSlot1.length; i++) {
+        const a = orderedSlot1[i];
+        for (let j = 0; j < orderedPool.length; j++) {
+          const b = orderedPool[j];
+          if (!a || !b || a.id === b.id) continue;
+          const k = pairKey(a.id, b.id);
+          if (STAR_RECIPES[k]) continue;
+          if (typeof ANTI_RECIPES !== "undefined" && ANTI_RECIPES[k]) continue;
+          if (typeof EASTER_EGG_RECIPES !== "undefined" && EASTER_EGG_RECIPES[k]) continue;
+          const w = craftWeapon(a.id, b.id, null);
+          if (!w) continue;
+          if (!preferredType || getWeaponBattleType(w) === preferredType) {
+            if (!matchedReuseFallback) matchedReuseFallback = w;
+            if (!usedKeys[k]) {
+              usedKeys[k] = true;
+              return w;
+            }
+          }
+        }
+      }
+      if (matchedReuseFallback) {
+        usedKeys[matchedReuseFallback.key] = true;
+        return matchedReuseFallback;
       }
     }
 
@@ -579,6 +752,9 @@ const BattleSystem = (() => {
     const hpMult = spec.hpMult || 1.58;
     const maxHp = Math.round(tierHpRef(tCap) * defHpMult(wDef) * hpMult);
     const bossCleared = !!o.bossDefeated;
+    const sc = getStageCountForTier(tCap);
+    const bossStageIdx = typeof o.stageIdx === "number" ? o.stageIdx : (sc - 1);
+    const bossPrize = getStageBasePrize(tCap, bossStageIdx, sc);
     return {
       id: spec.id,
       tierId: "boss",
@@ -601,12 +777,12 @@ const BattleSystem = (() => {
       power: power,
       tierCap: tCap,
       ladderTier: tCap,
-      ladderStage: 2,
+      ladderStage: bossStageIdx,
       rtPowerMult: spec.powerMult || 1.08,
       atkMult: spec.atkMult || 1.30,
       rawWeaponPower: wPow,
       maxHp: maxHp,
-      basePrize: spec.basePrize || GATE_BOSS_PRIZES[tCap] || 44,
+      basePrize: bossPrize,
       wager: 0
     };
   }
@@ -660,18 +836,18 @@ const BattleSystem = (() => {
     };
   }
 
-  function makeStandardRivalForTier(tierCap, rt, slotIdx, custPool, typeOrder, usedKeys) {
+  function makeStandardRivalForTier(tierCap, rt, slotIdx, custPool, preferredType, usedKeys, stageCountArg) {
+    const sc = Math.max(3, Math.floor(stageCountArg || getStageCountForTier(tierCap)));
     const cust = custPool[slotIdx % custPool.length];
-    const w = pickRivalWeapon(tierCap, typeOrder[slotIdx % typeOrder.length], usedKeys, { proceduralOnly: true });
+    const targetType = preferredType || TYPE_RING_ORDER[slotIdx % TYPE_RING_ORDER.length];
+    const w = pickRivalWeapon(tierCap, targetType, usedKeys, { proceduralOnly: true });
     const bt = getWeaponBattleType(w);
     const tierPowRef = Math.round(tierHpRef(tierCap) * 0.36);
     const wPow = getWeaponCombatPower(w);
     const power = Math.max(24, Math.round((tierPowRef * 0.72 + wPow * 0.28) * rt.powerMult));
     const wDef = (w && typeof w.defense === "number") ? w.defense : 50;
     const maxHp = Math.round(tierHpRef(tierCap) * defHpMult(wDef) * (rt.hpMult || 1));
-    const basePrize = rt.id === "rookie"
-      ? (ROOKIE_PRIZES[tierCap] || 20)
-      : (CONTENDER_PRIZES[tierCap] || 36);
+    const basePrize = getStageBasePrize(tierCap, slotIdx, sc);
     const taunts = RIVAL_TAUNTS[cust.id] || ["Bring it on!"];
     return {
       id: "rv_t" + tierCap + "_s" + slotIdx + "_" + Date.now() + "_" + Math.floor(Math.random() * 999),
@@ -718,40 +894,162 @@ const BattleSystem = (() => {
     return pool.slice().sort(() => Math.random() - 0.5);
   }
 
-  function generateSingleRungRival(tierNum, stage, existingRivals) {
+  function getEntryAllowedElements(loadoutCtx) {
+    if (!loadoutCtx) return TYPE_RING_ORDER.slice();
+    const rawWeapons = Array.isArray(loadoutCtx)
+      ? loadoutCtx
+      : (Array.isArray(loadoutCtx.weapons) ? loadoutCtx.weapons.slice() : []);
+    if (loadoutCtx && loadoutCtx.equippedWeapon && rawWeapons.indexOf(loadoutCtx.equippedWeapon) === -1) {
+      rawWeapons.push(loadoutCtx.equippedWeapon);
+    }
+    const explicitEls = (loadoutCtx && Array.isArray(loadoutCtx.elements)) ? loadoutCtx.elements : [];
+    const playerWeapons = rawWeapons.filter(Boolean);
+    const coveredCycleEls = new Set();
+
+    for (let i = 0; i < playerWeapons.length; i++) {
+      const pw = playerWeapons[i];
+      const bt = getWeaponBattleType(pw);
+      if (bt && bt !== "NEUTRAL") coveredCycleEls.add(bt);
+      if (pw.secondaryType && pw.secondaryType !== "NEUTRAL") coveredCycleEls.add(pw.secondaryType);
+    }
+    for (let j = 0; j < explicitEls.length; j++) {
+      const el = explicitEls[j];
+      if (el && el !== "NEUTRAL" && TYPE_RING_ORDER.indexOf(el) !== -1) coveredCycleEls.add(el);
+    }
+
+    if (playerWeapons.length === 0 && coveredCycleEls.size === 0) {
+      return TYPE_RING_ORDER.slice();
+    }
+
+    const rackCap = (loadoutCtx && typeof loadoutCtx.rackCapacity === "number")
+      ? loadoutCtx.rackCapacity
+      : BASE_RACK_SLOTS;
+    const maxSlots = (loadoutCtx && typeof loadoutCtx.maxRackSlots === "number")
+      ? loadoutCtx.maxRackSlots
+      : MAX_RACK_SLOTS;
+
+    // Exception: if all weapon slots are unlocked and cover every element, allow a normal roll
+    if (rackCap >= maxSlots && coveredCycleEls.size >= 5) {
+      return TYPE_RING_ORDER.slice();
+    }
+
+    const allowed = TYPE_RING_ORDER.filter(enemyEl => {
+      for (let i = 0; i < playerWeapons.length; i++) {
+        const pw = playerWeapons[i];
+        const m = (typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
+          ? TypeSystem.getWeaponAttackMatchup(pw, enemyEl)
+          : getTypeMatchup(getWeaponBattleType(pw), enemyEl);
+        if (m && m.mult > 1.0) return false;
+      }
+      const cycleArr = Array.from(coveredCycleEls);
+      for (let j = 0; j < cycleArr.length; j++) {
+        const m2 = getTypeMatchup(cycleArr[j], enemyEl);
+        if (m2 && m2.mult > 1.0) return false;
+      }
+      return true;
+    });
+
+    return allowed.length > 0 ? allowed : ["NEUTRAL"];
+  }
+
+  function shuffleElementsBag() {
+    return TYPE_RING_ORDER.slice().sort(() => Math.random() - 0.5);
+  }
+
+  function rollTierStageElements(stageCount, bossElement, loadoutCtx) {
+    const sc = Math.max(3, Math.floor(stageCount || 3));
+    const els = new Array(sc);
+    const bossEl = bossElement || "NEUTRAL";
+    els[sc - 1] = bossEl;
+
+    const entryPool = getEntryAllowedElements(loadoutCtx);
+    els[0] = entryPool[Math.floor(Math.random() * entryPool.length)] || "NEUTRAL";
+
+    let bag = shuffleElementsBag();
+    for (let i = 1; i < sc - 1; i++) {
+      const prevEl = els[i - 1];
+      const prev2El = i >= 2 ? els[i - 2] : null;
+      const mustAvoidBoss = (i === sc - 2) ? bossEl : null;
+
+      let idx = bag.findIndex(e => e !== prevEl && e !== mustAvoidBoss && e !== prev2El);
+      if (idx === -1) {
+        idx = bag.findIndex(e => e !== prevEl && e !== mustAvoidBoss);
+      }
+      if (idx === -1) {
+        bag = shuffleElementsBag();
+        idx = bag.findIndex(e => e !== prevEl && e !== mustAvoidBoss && e !== prev2El);
+        if (idx === -1) idx = bag.findIndex(e => e !== prevEl && e !== mustAvoidBoss);
+      }
+      const picked = idx !== -1 ? bag.splice(idx, 1)[0] : TYPE_RING_ORDER.find(e => e !== prevEl && e !== mustAvoidBoss);
+      els[i] = picked || "NEUTRAL";
+    }
+    return els;
+  }
+
+  function generateSingleRungRival(tierNum, stage, existingRivals, loadoutCtx) {
     const tierCap = clampNum(Math.floor(tierNum || 1), 1, 20);
+    const sc = Array.isArray(existingRivals) && existingRivals.length >= 3
+      ? existingRivals.length
+      : getStageCountForTier(tierCap);
     const gateSpec = TIER_GATE_BOSSES.find(b => b.tier === tierCap) || TIER_GATE_BOSSES[0];
-    if (stage === 2) {
-      return buildSpecialBoss(gateSpec, tierCap, true, {});
+    if (stage >= sc - 1) {
+      return buildSpecialBoss(gateSpec, tierCap, true, {}, { stageIdx: sc - 1 });
     }
     const usedKeys = {};
     if (Array.isArray(existingRivals)) {
-      existingRivals.forEach(r => { if (r && r.weapon && r.weapon.key) usedKeys[r.weapon.key] = true; });
+      existingRivals.forEach((r, idx) => {
+        if (idx !== stage && r && r.weapon && r.weapon.key) usedKeys[r.weapon.key] = true;
+      });
     }
+    const prevEl = (stage > 0 && Array.isArray(existingRivals) && existingRivals[stage - 1])
+      ? existingRivals[stage - 1].battleType
+      : null;
+    const nextEl = (Array.isArray(existingRivals) && existingRivals[stage + 1])
+      ? existingRivals[stage + 1].battleType
+      : (stage === sc - 2 ? gateSpec.element : null);
+
+    const basePool = stage === 0 ? getEntryAllowedElements(loadoutCtx) : TYPE_RING_ORDER.slice();
+    let validEls = basePool.filter(e => e !== prevEl && e !== nextEl);
+    if (validEls.length === 0) {
+      validEls = TYPE_RING_ORDER.filter(e => e !== prevEl && e !== nextEl);
+    }
+    const chosenEl = validEls[Math.floor(Math.random() * validEls.length)] || "NEUTRAL";
+
     const custPool = getPersonaPoolForTier(tierCap, gateSpec.customerId);
-    const typeOrder = TYPE_RING_ORDER.slice().sort(() => Math.random() - 0.5);
-    const rt = stage === 0 ? RIVAL_TIERS[0] : RIVAL_TIERS[1];
-    const rv = makeStandardRivalForTier(tierCap, rt, stage, custPool, typeOrder, usedKeys);
-    rv.reqPrevLabel = stage === 0 ? "" : (existingRivals && existingRivals[0] ? existingRivals[0].tierLabel : "ROOKIE");
+    const rt = getStageArchetype(stage, sc);
+    const rv = makeStandardRivalForTier(tierCap, rt, stage, custPool, chosenEl, usedKeys, sc);
+    rv.reqPrevLabel = stage === 0 ? "" : (existingRivals && existingRivals[stage - 1] ? existingRivals[stage - 1].tierLabel : "PREVIOUS");
+    if (stage === 0) {
+      const hasLoadout = !!(loadoutCtx && ((Array.isArray(loadoutCtx.weapons) && loadoutCtx.weapons.length > 0) || loadoutCtx.equippedWeapon || (Array.isArray(loadoutCtx.elements) && loadoutCtx.elements.length > 0)));
+      rv._entryGuardedWithLoadout = hasLoadout;
+    }
     return rv;
   }
 
-  function generateRivals(arenaTier, unlockedTiersArr, unlockedMutsArr, tierProg) {
+  function generateRivals(arenaTier, unlockedTiersArr, unlockedMutsArr, tierProg, loadoutCtx) {
+    void unlockedTiersArr;
+    void unlockedMutsArr;
     const tierCap = clampNum(Math.floor(arenaTier || 1), 1, 20);
+    const sc = getStageCountForTier(tierCap);
     const gateSpec = TIER_GATE_BOSSES.find(b => b.tier === tierCap) || TIER_GATE_BOSSES[0];
     const custPool = getPersonaPoolForTier(tierCap, gateSpec.customerId);
-    const typeOrder = TYPE_RING_ORDER.slice().sort(() => Math.random() - 0.5);
+    const stageElements = rollTierStageElements(sc, gateSpec.element, loadoutCtx);
     const usedKeys = {};
     const rivals = [];
+    const hasLoadout = !!(loadoutCtx && ((Array.isArray(loadoutCtx) && loadoutCtx.length > 0) || (Array.isArray(loadoutCtx.weapons) && loadoutCtx.weapons.length > 0) || loadoutCtx.equippedWeapon || (Array.isArray(loadoutCtx.elements) && loadoutCtx.elements.length > 0)));
 
-    // Stage 0: ROOKIE (always ★0 free wager comeback!)
-    rivals.push(makeStandardRivalForTier(tierCap, RIVAL_TIERS[0], 0, custPool, typeOrder, usedKeys));
+    for (let i = 0; i < sc - 1; i++) {
+      const rt = getStageArchetype(i, sc);
+      const rv = makeStandardRivalForTier(tierCap, rt, i, custPool, stageElements[i], usedKeys, sc);
+      if (i === 0) rv._entryGuardedWithLoadout = hasLoadout;
+      rivals.push(rv);
+    }
 
-    // Stage 1: CONTENDER
-    rivals.push(makeStandardRivalForTier(tierCap, RIVAL_TIERS[1], 1, custPool, typeOrder, usedKeys));
-
-    // Stage 2: Tier Gate Boss (20 unique personas, 0 consecutive element repeats!)
-    rivals.push(buildSpecialBoss(gateSpec, tierCap, true, usedKeys, { bossDefeated: !!(tierProg && tierProg.bossDefeated) }));
+    // Final Stage (sc - 1): Tier Gate Boss
+    rivals.push(buildSpecialBoss(gateSpec, tierCap, true, usedKeys, {
+      bossDefeated: !!(tierProg && tierProg.bossDefeated),
+      stageIdx: sc - 1
+    }));
 
     return stampLadderMeta(rivals, tierCap);
   }
@@ -1418,10 +1716,70 @@ const BattleSystem = (() => {
     4: "bg_biome_4_reactor",
     5: "bg_biome_5_vault"
   };
-  function getBiomeBgImg(arenaTier) {
+  const COMBAT_UI_ART_KEYS = {
+    strike: "crit_gauge_trim",
+    brace: "ui_brace_frame",
+    parry: "ui_parry_frame",
+    counter: "ui_counter_frame"
+  };
+
+  function preloadCombatUIArt() {
+    if (typeof SpriteEngine === "undefined" || !SpriteEngine.getUIArtImage) return;
+    if (typeof HD_UI_ART === "undefined" || !HD_UI_ART) return;
+    Object.keys(COMBAT_UI_ART_KEYS).forEach((k) => {
+      const artKey = COMBAT_UI_ART_KEYS[k];
+      if (HD_UI_ART[artKey]) {
+        SpriteEngine.getUIArtImage(artKey);
+      }
+    });
+  }
+
+  function getCombatUIArtImage(kind) {
+    const artKey = COMBAT_UI_ART_KEYS[kind];
+    if (!artKey || typeof SpriteEngine === "undefined" || !SpriteEngine.getUIArtImage) return null;
+    if (typeof HD_UI_ART === "undefined" || !HD_UI_ART || !HD_UI_ART[artKey]) return null;
+    return SpriteEngine.getUIArtImage(artKey);
+  }
+
+  function formatTierBgKey(t) {
+    const n = Math.max(1, Math.min(20, Math.round(t || 1)));
+    return "bg_tier_" + (n < 10 ? "0" + n : "" + n);
+  }
+
+  function resolveTierBgKey(tierNum, bgMap) {
+    const map = bgMap || (typeof HD_BG_ART !== "undefined" ? HD_BG_ART : null);
+    if (!map) return null;
+    const t = Math.max(1, Math.min(20, Math.round(tierNum || 1)));
+    const exact = formatTierBgKey(t);
+    if (map[exact]) return exact;
+
+    const biomeIdx = Math.max(1, Math.min(5, Math.ceil(t / 4)));
+    const biomeStart = (biomeIdx - 1) * 4 + 1;
+    // Walk down within the current 4-tier biome for a nearest-lower per-tier bg
+    for (let k = t - 1; k >= biomeStart; k--) {
+      const cand = formatTierBgKey(k);
+      if (map[cand]) return cand;
+    }
+    // Fall back to the curated biome background if present
+    const biomeKey = BIOME_BG_KEYS[biomeIdx];
+    if (biomeKey && map[biomeKey]) return biomeKey;
+
+    // Walk down remaining lower tiers and biomes cleanly
+    for (let k = biomeStart - 1; k >= 1; k--) {
+      const cand = formatTierBgKey(k);
+      if (map[cand]) return cand;
+    }
+    for (let b = biomeIdx - 1; b >= 1; b--) {
+      const bk = BIOME_BG_KEYS[b];
+      if (bk && map[bk]) return bk;
+    }
+    return map[BIOME_BG_KEYS[1]] ? BIOME_BG_KEYS[1] : null;
+  }
+
+  function getTierBgImg(tierNum) {
     if (typeof HD_BG_ART === "undefined" || !HD_BG_ART || typeof Image === "undefined") return null;
-    const key = BIOME_BG_KEYS[arenaTier] || BIOME_BG_KEYS[1];
-    if (!HD_BG_ART[key]) return null;
+    const key = resolveTierBgKey(tierNum, HD_BG_ART);
+    if (!key || !HD_BG_ART[key]) return null;
     let img = _biomeBgCache[key];
     if (!img) {
       img = new Image();
@@ -1429,6 +1787,10 @@ const BattleSystem = (() => {
       _biomeBgCache[key] = img;
     }
     return (img && img.complete && img.naturalWidth > 0) ? img : null;
+  }
+
+  function getBiomeBgImg(arenaTier) {
+    return getTierBgImg(Math.max(1, Math.min(5, arenaTier || 1)) * 4 - 3);
   }
 
   const _cutinImgCache = {};
@@ -2509,6 +2871,14 @@ const BattleSystem = (() => {
           ctx.fillText(String(wIdx + 1), pt.x, pt.y);
         }
       }
+      const parryFrameImg = getCombatUIArtImage("parry");
+      if (parryFrameImg) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(parryFrameImg, 0, 0, PARRY_W, PARRY_H);
+        ctx.restore();
+      }
     } else if (mg.kind === "counter") {
       const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
       const cTier = typeof mg.tier === "number" ? mg.tier : getEncTier();
@@ -2596,6 +2966,14 @@ const BattleSystem = (() => {
         ctx.fillText(fb.text, fb.x, fb.y - 30 - fb.time * 22);
         ctx.globalAlpha = 1;
       }
+      const counterFrameImg = getCombatUIArtImage("counter");
+      if (counterFrameImg) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(counterFrameImg, 0, 0, COUNTER_W, COUNTER_H);
+        ctx.restore();
+      }
     } else if (mg.kind === "brace") {
       const cx = BRACE_W / 2;
       const cy = BRACE_H / 2;
@@ -2607,14 +2985,23 @@ const BattleSystem = (() => {
       const zoneColor = mg.hits >= BRACE_MAX_HITS - 1 ? "#ff79c6" : (mg.hits >= 3 ? "#ffd447" : "#4fd1e8");
       const redPct = calcBraceRedPct(mg, mg.hits);
 
-      // Outer shield rim & dark dial track
-      ctx.beginPath();
-      ctx.arc(cx, cy, R + 13, 0, Math.PI * 2);
-      ctx.fillStyle = "#191529";
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "#3c3361";
-      ctx.stroke();
+      // Outer shield rim & dark dial track (uses HD ui_brace_frame when dropped in, procedural fallback otherwise)
+      const braceFrameImg = getCombatUIArtImage("brace");
+      if (braceFrameImg) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(braceFrameImg, 0, 0, BRACE_W, BRACE_H);
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.arc(cx, cy, R + 13, 0, Math.PI * 2);
+        ctx.fillStyle = "#191529";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#3c3361";
+        ctx.stroke();
+      }
 
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
@@ -3339,7 +3726,7 @@ const BattleSystem = (() => {
       ? { sky0: "#2b1628", sky1: "#572438", floor0: "#40262b", floor1: "#221319", rail: "#ffca3a", spotL: "rgba(255, 202, 58, 0.18)", spotR: "rgba(255, 89, 100, 0.20)" }
       : (themes[arenaTier] || themes[1]);
 
-    const bgImg = getBiomeBgImg(arenaTier);
+    const bgImg = getTierBgImg(encTierRaw);
     if (bgImg) {
       ctx.save();
       ctx.imageSmoothingEnabled = true;
@@ -4854,7 +5241,9 @@ const BattleSystem = (() => {
     stopBattle();
     const o = opts || {};
     const rs = o.resumeState || null;
-    if (typeof Music !== "undefined" && Music.setState) Music.setState("arena");
+    const isBossFight = !!(rival.isGateBoss || rival.isRoamingBoss || rival.tierId === "boss");
+    if (typeof Music !== "undefined" && Music.setState) Music.setState(isBossFight ? "boss" : "arena");
+    preloadCombatUIArt();
     if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.preloadPortrait && rival && rival.customerId) {
       AvatarRenderer.preloadPortrait(rival.customerId);
     }
@@ -4865,7 +5254,6 @@ const BattleSystem = (() => {
     const matchup = estimateMatchup(playerWeapon, rival);
     const pMaxHp = getWeaponMaxHp(playerWeapon);
     const rMaxHp = rival.maxHp || 100;
-    const isBossFight = !!(rival.isGateBoss || rival.isRoamingBoss || rival.tierId === "boss");
     const wagerSpec = computeWagerSpec(playerWeapon, rival, o.playerCoins != null ? o.playerCoins : 999999, o.wagerMode || "low", o.wagerOpts || null);
     const wager = rs ? (rs.wagerEscrowed || 0) : (o.wagerAmount != null ? o.wagerAmount : wagerSpec.wagerAmount);
     const scaledBaseOverride = rs && typeof rs.scaledBaseReward === "number" && rs.scaledBaseReward > 0 ? rs.scaledBaseReward : wagerSpec.scaledBaseReward;
@@ -5134,6 +5522,14 @@ const BattleSystem = (() => {
     ROOKIE_PRIZES: ROOKIE_PRIZES,
     CONTENDER_PRIZES: CONTENDER_PRIZES,
     GATE_BOSS_PRIZES: GATE_BOSS_PRIZES,
+    STAGE_COUNTS_BY_TIER: STAGE_COUNTS_BY_TIER,
+    getStageCountForTier: getStageCountForTier,
+    getTierStagePrizes: getTierStagePrizes,
+    getStageBasePrize: getStageBasePrize,
+    getStageArchetype: getStageArchetype,
+    applyCrossTierElementCap: applyCrossTierElementCap,
+    getEntryAllowedElements: getEntryAllowedElements,
+    rollTierStageElements: rollTierStageElements,
     getBraceCost: getBraceCost,
     getParryCost: getParryCost,
     getCounterCost: getCounterCost,
@@ -5148,6 +5544,8 @@ const BattleSystem = (() => {
     TYPE_RING_ORDER: TYPE_RING_ORDER,
     TIER_GATE_BOSSES: TIER_GATE_BOSSES,
     ROAMING_MUTATION_BOSSES: ROAMING_MUTATION_BOSSES,
+    COMBAT_UI_ART_KEYS: COMBAT_UI_ART_KEYS,
+    resolveTierBgKey: resolveTierBgKey,
     get BATTLE_TYPES() {
       return (typeof TypeSystem !== "undefined") ? TypeSystem.TYPES : {};
     },

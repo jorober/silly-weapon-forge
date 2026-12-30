@@ -10,7 +10,7 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const PORT = 4179;
 const BASE_URL = `http://127.0.0.1:${PORT}/`;
-const SHOT_DIR = 'C:\\Users\\Josh\\.gemini\\antigravity\\brain\\332ccbda-f219-44f3-997d-312ff050bb91\\scratch\\wave3_shots';
+const SHOT_DIR = process.env.PW_OUT_DIR || path.join(__dirname, 'wave3-shots-latest');
 
 fs.mkdirSync(SHOT_DIR, { recursive: true });
 
@@ -219,20 +219,20 @@ async function playBattleUntilResult(page, opts = {}) {
         }
         requestAnimationFrame(step);
       }));
-      await page.locator('#strikeBtn').click().catch(() => {});
+      await page.locator('#strikeBtn').click({ timeout: 600 }).catch(() => {});
       await page.waitForTimeout(100);
       continue;
     }
 
-    if (await page.locator('#qteDeck').isVisible().catch(() => false)) {
+    if (snap.mg && snap.mg.phase === 'RIVAL_QTE' && await page.locator('#qteDeck').isVisible().catch(() => false)) {
       if (!sawCompactQte) {
         const qteTxt = await page.locator('#qteDeck').innerText();
         sawCompactQte = qteTxt.includes('BRACE') && qteTxt.includes('PARRY') && qteTxt.includes('COUNTER');
       }
-      if (await page.locator('#qteTakeHitBtn').isVisible().catch(() => false)) {
-        await page.locator('#qteTakeHitBtn').click().catch(() => {});
+      if (await page.locator('#qteTakeHitBtn').isEnabled().catch(() => false)) {
+        await page.locator('#qteTakeHitBtn').click({ timeout: 600 }).catch(() => {});
       } else if (await page.locator('#qteBraceBtn').isEnabled().catch(() => false)) {
-        await page.locator('#qteBraceBtn').click().catch(() => {});
+        await page.locator('#qteBraceBtn').click({ timeout: 600 }).catch(() => {});
       }
       await page.waitForTimeout(160);
       continue;
@@ -471,8 +471,17 @@ async function run() {
     assert(txt2.includes('(+2)'), `Upsell tap 2 should show (+2), got ${txt2}`);
     results.upsellRepeatable = true;
 
+    await page.waitForTimeout(350);
     await page.locator('#bDoneBtn').click();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(250);
+    for (let u = 0; u < 6; u++) {
+      if (!(await page.locator('#unlockStepBox').isVisible().catch(() => false))) break;
+      const sec = page.locator('#unlockSecondaryBtn');
+      if (await sec.isVisible().catch(() => false)) await sec.click();
+      else await page.locator('#unlockNextBtn').click();
+      await page.waitForTimeout(200);
+    }
+    await page.waitForTimeout(200);
 
     // Shop screenshot
     await page.locator('.nav-btn[data-tab="shop"]').click();

@@ -25,7 +25,7 @@ function defaultState() {
     ownedCosmetics: [],
     avatarConfig: (typeof AvatarComposer !== "undefined" && AvatarComposer.createDefaultConfig) ? AvatarComposer.createDefaultConfig() : {
       skin: "peach", hairStyle: "spiky", hairColor: "espresso", faceStyle: "classic",
-      outfit: "forge_apron", eyewear: "brass_goggles", hat: null, aura: null
+      outfit: "forge_apron", eyewear: null, hat: null, aura: null
     },
     upsellCounters: {},
     rookieFarmStreak: 0,
@@ -599,25 +599,45 @@ function getArenaTier() {
   return Math.max(1, Math.min(maxT, sel));
 }
 
+function getLoadoutGuardContext() {
+  const weapons = (state && Array.isArray(state.rack))
+    ? state.rack.map(hydrateRackWeapon).filter(Boolean)
+    : [];
+  const eq = selectedFighterUid ? getRackWeaponByUid(selectedFighterUid) : null;
+  return {
+    weapons: weapons,
+    equippedWeapon: eq,
+    rackCapacity: (state && typeof state.rackCapacity === "number") ? state.rackCapacity : BattleSystem.BASE_RACK_SLOTS,
+    maxRackSlots: BattleSystem.MAX_RACK_SLOTS
+  };
+}
+
 function ensureTierProgress(tier) {
   const t = Math.max(1, Math.min(20, Math.floor(tier || 1)));
+  const sc = BattleSystem.getStageCountForTier ? BattleSystem.getStageCountForTier(t) : 3;
   if (!state.tierProgress || typeof state.tierProgress !== "object") state.tierProgress = {};
   const k = String(t);
+  const nextUnlocked = Array.isArray(state.unlockedTiers) && state.unlockedTiers.indexOf(t + 1) !== -1;
+  const bossInList = Array.isArray(state.defeatedTierBosses) && state.defeatedTierBosses.indexOf(t + 1) !== -1;
   if (!state.tierProgress[k] || typeof state.tierProgress[k] !== "object") {
     const legacy = (state.tierLadderProgress && typeof state.tierLadderProgress[k] === "number") ? state.tierLadderProgress[k] : 0;
+    const conquered = legacy >= sc || nextUnlocked || bossInList;
+    const cr = conquered ? sc : Math.max(0, Math.min(sc - 1, Math.floor(legacy)));
     state.tierProgress[k] = {
-      clearedRungs: Math.max(0, Math.min(3, Math.floor(legacy))),
-      rookieCleared: legacy >= 1,
-      contenderCleared: legacy >= 2,
-      bossDefeated: legacy >= 3 || (Array.isArray(state.defeatedTierBosses) && state.defeatedTierBosses.indexOf(t + 1) !== -1),
-      supplyDropClaimed: legacy >= 3
+      clearedRungs: cr,
+      rookieCleared: cr >= 1,
+      contenderCleared: cr >= 2,
+      bossDefeated: conquered,
+      supplyDropClaimed: conquered
     };
   } else {
     const tp = state.tierProgress[k];
-    const cr = typeof tp.clearedRungs === "number" ? tp.clearedRungs : 0;
-    if (typeof tp.rookieCleared !== "boolean") tp.rookieCleared = cr >= 1;
-    if (typeof tp.contenderCleared !== "boolean") tp.contenderCleared = cr >= 2;
-    if (typeof tp.bossDefeated !== "boolean") tp.bossDefeated = cr >= 3;
+    const rawCr = typeof tp.clearedRungs === "number" && !isNaN(tp.clearedRungs) ? Math.floor(tp.clearedRungs) : 0;
+    const conquered = !!tp.bossDefeated || rawCr >= sc || nextUnlocked || bossInList;
+    tp.bossDefeated = conquered;
+    tp.clearedRungs = conquered ? sc : Math.max(0, Math.min(sc - 1, rawCr));
+    tp.rookieCleared = tp.clearedRungs >= 1 || !!tp.rookieCleared;
+    tp.contenderCleared = tp.clearedRungs >= 2 || !!tp.contenderCleared;
     if (typeof tp.supplyDropClaimed !== "boolean") tp.supplyDropClaimed = !!tp.bossDefeated;
   }
   return state.tierProgress[k];
@@ -625,14 +645,30 @@ function ensureTierProgress(tier) {
 
 function ensureTierRivals(tier) {
   const t = Math.max(1, Math.min(20, Math.floor(tier || getArenaTier())));
+  const sc = BattleSystem.getStageCountForTier ? BattleSystem.getStageCountForTier(t) : 3;
   if (!state.tierRivals || typeof state.tierRivals !== "object") state.tierRivals = {};
   const k = String(t);
   const existing = state.tierRivals[k];
   const tp = ensureTierProgress(t);
-  if (Array.isArray(existing) && existing.length === 3 && existing[0] && existing[1] && existing[2] && existing[2].isGateBoss) {
+  const guardCtx = getLoadoutGuardContext();
+  if (Array.isArray(existing) && existing.length === sc && existing.every(Boolean) && existing[sc - 1].isGateBoss) {
+    // If tier was pre-rolled while player had 0 weapons (fresh save boot) and Stage 0 is still untouched, enforce Tier-Entry Element Guard once player equips a weapon
+    if ((tp.clearedRungs || 0) === 0 && !tp.bossDefeated && !existing[0]._entryGuardedWithLoadout && guardCtx.weapons.length > 0 && BattleSystem.getEntryAllowedElements) {
+      const allowed = BattleSystem.getEntryAllowedElements(guardCtx);
+      if (allowed.indexOf(existing[0].battleType) === -1) {
+        const guardedR0 = BattleSystem.generateSingleRungRival(t, 0, existing, guardCtx);
+        if (guardedR0) {
+          guardedR0.ladderTier = t;
+          guardedR0.ladderStage = 0;
+          existing[0] = guardedR0;
+        }
+      } else {
+        existing[0]._entryGuardedWithLoadout = true;
+      }
+    }
     return existing;
   }
-  const gen = BattleSystem.generateRivals(t, state.unlockedTiers, state.unlockedMutations, tp);
+  const gen = BattleSystem.generateRivals(t, state.unlockedTiers, state.unlockedMutations, tp, guardCtx);
   state.tierRivals[k] = gen;
   return gen;
 }
@@ -1364,7 +1400,7 @@ function openShopGearTab() {
 }
 
 function setDexModeTab(mode) {
-  dexModeTab = (mode === "records" || mode === "opponents") ? mode : "recipes";
+  dexModeTab = (mode === "records" || mode === "opponents" || mode === "guide") ? mode : "recipes";
   document.querySelectorAll("#dexModeTabs .mode-tab").forEach(b => {
     const act = b.getAttribute("data-dex-mode") === dexModeTab;
     b.classList.toggle("active", act);
@@ -1373,10 +1409,15 @@ function setDexModeTab(mode) {
   const recP = document.getElementById("dexRecordsPanel");
   const listP = document.getElementById("dexRecipesPanel");
   const oppP = document.getElementById("dexOpponentsPanel");
+  const guideP = document.getElementById("dexGuidePanel");
   if (recP) recP.style.display = dexModeTab === "records" ? "block" : "none";
   if (listP) listP.style.display = dexModeTab === "recipes" ? "block" : "none";
   if (oppP) oppP.style.display = dexModeTab === "opponents" ? "block" : "none";
+  if (guideP) guideP.style.display = dexModeTab === "guide" ? "block" : "none";
   if (dexModeTab === "opponents") renderOpponentDex();
+  if (dexModeTab === "guide" && typeof UIDexShop !== "undefined" && UIDexShop.renderGuidePanel) {
+    UIDexShop.renderGuidePanel("dexGuidePanel");
+  }
 }
 
 function syncPlayerAvatarUI() {
@@ -2322,15 +2363,14 @@ function renderShopDummies() {
 
 function getTierLadderCleared(tier) {
   const t = Math.max(1, Math.min(20, Math.floor(tier || getArenaTier())));
+  const sc = BattleSystem.getStageCountForTier ? BattleSystem.getStageCountForTier(t) : 3;
   const tp = ensureTierProgress(t);
-  let cleared = 0;
-  if (tp.rookieCleared) cleared = 1;
-  if (tp.contenderCleared) cleared = 2;
-  if (tp.bossDefeated) cleared = 3;
+  if (tp.bossDefeated) return sc;
+  const cr = typeof tp.clearedRungs === "number" ? Math.floor(tp.clearedRungs) : 0;
   const legacy = (state.tierLadderProgress && typeof state.tierLadderProgress[String(t)] === "number")
-    ? Math.max(0, Math.min(3, Math.floor(state.tierLadderProgress[String(t)])))
+    ? Math.floor(state.tierLadderProgress[String(t)])
     : 0;
-  return Math.max(cleared, legacy);
+  return Math.max(0, Math.min(sc - 1, Math.max(cr, legacy)));
 }
 
 function isRookieFreshComeback(tierCap) {
@@ -3283,9 +3323,11 @@ function renderBattleScreen() {
         rookieFarmStreak: state.rookieFarmStreak || 0,
         rookieFresh: isRookieFreshComeback(rv.tierCap)
       }),
-      onFocusChange: () => {
+      onFocusChange: (_idx, opts) => {
         if (SFX.nav) SFX.nav(); else SFX.tap();
-        renderBattleScreen();
+        if (!opts || !opts.inPlace) {
+          renderBattleScreen();
+        }
       },
       onInspectWeapon: (w) => openWeaponInspect(w),
       onInspectRivalWeapon: (rv) => openWeaponInspect(rv.weapon, { maskUndiscoveredStar: true }),
@@ -3351,8 +3393,9 @@ function beginBattle(fighter, rival, resumeState, wagerSpecArg) {
     saveState();
   }
   const rvLadderTier = (rival && rival.ladderTier) || getArenaTier();
+  const rvStageCount = BattleSystem.getStageCountForTier ? BattleSystem.getStageCountForTier(rvLadderTier) : activeRivals.length;
   const ladderClearedBefore = getTierLadderCleared(rvLadderTier);
-  const nextStageRv = (typeof rival.ladderStage === "number" && rival.ladderStage < 2)
+  const nextStageRv = (typeof rival.ladderStage === "number" && rival.ladderStage < rvStageCount - 1)
     ? activeRivals.find(r => r.ladderStage === rival.ladderStage + 1)
     : null;
   const nextStageLabel = nextStageRv
@@ -3708,14 +3751,16 @@ function onBattleComplete(result) {
     }
     if (result.rival && typeof result.rival.ladderStage === "number") {
       const rvTier = result.rival.ladderTier || getArenaTier();
+      const sc = BattleSystem.getStageCountForTier ? BattleSystem.getStageCountForTier(rvTier) : 3;
+      const bossStage = sc - 1;
       const tp = ensureTierProgress(rvTier);
       const curCleared = getTierLadderCleared(rvTier);
       const stage = result.rival.ladderStage;
-      const nextCleared = Math.max(curCleared, stage + 1);
+      const nextCleared = Math.min(sc, Math.max(curCleared, stage + 1));
       state.tierLadderProgress[String(rvTier)] = nextCleared;
       if (stage === 0) tp.rookieCleared = true;
-      else if (stage === 1) tp.contenderCleared = true;
-      else if (stage === 2) tp.bossDefeated = true;
+      else if (stage < bossStage) tp.contenderCleared = true;
+      else if (stage >= bossStage) tp.bossDefeated = true;
       tp.clearedRungs = Math.max(tp.clearedRungs || 0, nextCleared);
 
       // One-time Boss Supply Drop per tier (+2 Brace, +1 Parry, +1 Counter)
@@ -3728,7 +3773,7 @@ function onBattleComplete(result) {
       }
 
       const tierList = ensureTierRivals(rvTier);
-      if (stage === curCleared && stage < 2 && !result.rival.unlocksTier) {
+      if (stage === curCleared && stage < bossStage && !result.rival.unlocksTier) {
         const nextRv = tierList.find(r => r && r.ladderStage === stage + 1);
         const nextLock = nextRv ? getRivalLockStatus(nextRv) : null;
         if (nextRv && nextLock && nextLock.unlocked) {
@@ -3742,9 +3787,9 @@ function onBattleComplete(result) {
             visualHtml: '<div class="unlock-rival-badge"><img class="unlock-portrait hd-portrait" src="' + pSrc + '" alt="' + nextRv.name + '" /></div>'
           });
         }
-      } else if (stage < curCleared && stage < 2) {
+      } else if (stage < curCleared && stage < bossStage) {
         // Only refresh a rematched already-cleared non-boss rung (preserve untouched/newly unlocked rungs & boss!)
-        const refreshed = BattleSystem.generateSingleRungRival(rvTier, stage, tierList);
+        const refreshed = BattleSystem.generateSingleRungRival(rvTier, stage, tierList, getLoadoutGuardContext());
         if (refreshed) {
           refreshed.ladderTier = rvTier;
           refreshed.ladderStage = stage;
@@ -3752,20 +3797,21 @@ function onBattleComplete(result) {
           state.tierRivals[String(rvTier)] = tierList;
         }
       }
-      if (stage === 2 && tierList[2]) {
-        tierList[2].bossDefeated = true;
+      if (stage >= bossStage && tierList[bossStage]) {
+        tierList[bossStage].bossDefeated = true;
         state.tierRivals[String(rvTier)] = tierList;
       }
     }
     // REQ-BATTLE-05: Gateway / Roaming Boss Tier & Mutation Unlocks -> Stepped 1-at-a-time Reveal!
     if (result.rival && result.rival.unlocksTier && state.unlockedTiers.indexOf(result.rival.unlocksTier) === -1) {
       const nextT = result.rival.unlocksTier;
+      const prevSc = BattleSystem.getStageCountForTier ? BattleSystem.getStageCountForTier(nextT - 1) : 3;
       newlyUnlockedTier = nextT;
       state.unlockedTiers.push(nextT);
       state.rookieFarmStreak = 0;
-      state.tierLadderProgress[String(nextT - 1)] = 3;
+      state.tierLadderProgress[String(nextT - 1)] = prevSc;
       const prevTp = ensureTierProgress(nextT - 1);
-      prevTp.rookieCleared = true; prevTp.contenderCleared = true; prevTp.bossDefeated = true;
+      prevTp.clearedRungs = prevSc; prevTp.rookieCleared = true; prevTp.contenderCleared = true; prevTp.bossDefeated = true;
       ensureTierProgress(nextT);
       if (typeof state.tierLadderProgress[String(nextT)] !== "number") {
         state.tierLadderProgress[String(nextT)] = 0;
@@ -5357,11 +5403,17 @@ document.getElementById("rerollRivalsBtn").addEventListener("click", () => {
   if (SFX.scoutRivals) SFX.scoutRivals(); else SFX.skip();
   state.coins -= rCost;
   const cur = ensureTierRivals(arenaTier);
-  // Reroll ONLY non-boss rungs 0 and 1, preserving the Gate Boss at index 2!
-  const newR0 = BattleSystem.generateSingleRungRival(arenaTier, 0, cur);
-  const newR1 = BattleSystem.generateSingleRungRival(arenaTier, 1, [newR0, cur[2]]);
-  cur[0] = newR0;
-  cur[1] = newR1;
+  const tp = ensureTierProgress(arenaTier);
+  const bossEntry = cur[cur.length - 1];
+  const freshList = BattleSystem.generateRivals(arenaTier, state.unlockedTiers, state.unlockedMutations, tp, getLoadoutGuardContext());
+  for (let si = 0; si < cur.length - 1; si++) {
+    cur[si] = freshList[si];
+  }
+  if (bossEntry && bossEntry.isGateBoss) {
+    bossEntry.ladderStage = cur.length - 1;
+    bossEntry.reqPrevLabel = cur.length >= 2 && cur[cur.length - 2] ? cur[cur.length - 2].tierLabel : "CONTENDER";
+    cur[cur.length - 1] = bossEntry;
+  }
   state.tierRivals[String(arenaTier)] = cur;
   activeRivals = cur;
   saveState();
@@ -6498,7 +6550,7 @@ if (_avRandBtn) {
       hairColor: pick(AvatarComposer.HAIR_COLORS).id,
       faceStyle: pick(AvatarComposer.FACE_STYLES).id,
       outfit: state.avatarConfig ? state.avatarConfig.outfit : "forge_apron",
-      eyewear: state.avatarConfig ? state.avatarConfig.eyewear : "brass_goggles",
+      eyewear: state.avatarConfig ? state.avatarConfig.eyewear : null,
       hat: state.avatarConfig ? state.avatarConfig.hat : null,
       aura: state.avatarConfig ? state.avatarConfig.aura : null
     });
