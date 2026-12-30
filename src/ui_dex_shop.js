@@ -11,7 +11,7 @@ const UIDexShop = (() => {
     { id: "E2", label: "Kitchen & Poolside", minTier: 5, maxTier: 8 },
     { id: "E3", label: "Neon Arcade & Garage", minTier: 9, maxTier: 12 },
     { id: "E4", label: "Mad Scientist Reactor", minTier: 13, maxTier: 16 },
-    { id: "E5", label: "Cosmic Chaos Vault", minTier: 17, maxTier: 20 }
+    { id: "E5", label: "Grand Championship", minTier: 17, maxTier: 20 }
   ];
 
   let deps = {

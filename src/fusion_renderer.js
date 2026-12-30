@@ -460,11 +460,11 @@ const FusionRenderer = (function () {
       drawRotatedItem(ctx, spec.sImg, 130 * u, 58 * u, 82 * u, 0.34 + jitter, false);
       drawDuctTapeX(ctx, 114 * u, 74 * u, 42 * u, 11 * u, 0.12);
     } else if (spec.arch === "chain_pair") {
-      drawCartoonChainArc(ctx, 56 * u, 52 * u, 136 * u, 52 * u, 28 * u);
-      drawRotatedItem(ctx, spec.pImg, 54 * u, 114 * u, 104 * u, -0.38 + jitter, false);
-      drawRotatedItem(ctx, spec.sImg, 138 * u, 114 * u, 102 * u, 0.38 - jitter, true);
-      drawDuctTapeStrip(ctx, 56 * u, 68 * u, 28 * u, 9 * u, -0.28);
-      drawDuctTapeStrip(ctx, 136 * u, 68 * u, 28 * u, 9 * u, 0.28);
+      drawCartoonChainArc(ctx, 64 * u, 50 * u, 128 * u, 50 * u, 24 * u);
+      drawRotatedItem(ctx, spec.pImg, 64 * u, 112 * u, 88 * u, -0.32 + jitter, false);
+      drawRotatedItem(ctx, spec.sImg, 128 * u, 112 * u, 88 * u, 0.32 - jitter, true);
+      drawDuctTapeStrip(ctx, 65 * u, 70 * u, 24 * u, 8 * u, -0.25);
+      drawDuctTapeStrip(ctx, 127 * u, 70 * u, 24 * u, 8 * u, 0.25);
     } else if (spec.arch === "sling_pouch") {
       // Elastic tension bands behind & across the payload
       ctx.save();

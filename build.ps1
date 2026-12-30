@@ -140,7 +140,7 @@ function Get-OfflineWeaponAllowSet([string]$SrcDir) {
   $itemsText = [System.IO.File]::ReadAllText((Join-Path $SrcDir "items.js"), [System.Text.Encoding]::UTF8)
   $earlyIds = New-Object 'System.Collections.Generic.List[string]'
   foreach ($m in [regex]::Matches($itemsText, 'id:\s*"([a-z0-9_]+)"[^}]+tier:\s*(\d+)')) {
-    if ([int]$m.Groups[2].Value -le 4) {
+    if ([int]$m.Groups[2].Value -le 1) {
       $earlyIds.Add($m.Groups[1].Value)
     }
   }
@@ -171,7 +171,18 @@ function New-EmbeddedWebpMapJs([string]$ConstName, [string]$DirPath, $AllowSet =
   return "const " + $ConstName + " = {`n" + ($lines -join ",`n") + "`n};`n"
 }
 
-# Build root single-file offline index.html (WebP base64 diet; weapons capped to Flagship + T0-T4 so offline HTML stays <15MB)
+function Get-OfflineBgAllowSet([string]$BgDir) {
+  $allow = New-Object 'System.Collections.Generic.HashSet[string]'
+  foreach ($wf in (Get-ChildItem -Path $BgDir -Filter "*.webp")) {
+    $key = [System.IO.Path]::GetFileNameWithoutExtension($wf.Name)
+    if ($key -notlike "*_anim") {
+      [void]$allow.Add($key)
+    }
+  }
+  return $allow
+}
+
+# Build root single-file offline index.html (WebP base64 diet; weapons capped to Flagship + T0-T1 & static BGs so offline HTML stays <15MB)
 $embeddedWebpMaps = $null
 if ($hasWebp) {
   $offlineWeaponAllow = Get-OfflineWeaponAllowSet $src
@@ -184,7 +195,8 @@ if ($hasWebp) {
     $embeddedWebpMaps["hd_ui.js"] = (New-EmbeddedWebpMapJs "HD_UI_ART" $webpUiDir)
   }
   if ($hasWebpBg) {
-    $embeddedWebpMaps["hd_bg.js"] = (New-EmbeddedWebpMapJs "HD_BG_ART" $webpBgDir)
+    $offlineBgAllow = Get-OfflineBgAllowSet $webpBgDir
+    $embeddedWebpMaps["hd_bg.js"] = (New-EmbeddedWebpMapJs "HD_BG_ART" $webpBgDir $offlineBgAllow)
   }
   if ($hasWebpCutins) {
     $embeddedWebpMaps["__cutins__"] = (New-EmbeddedWebpMapJs "HD_CUTIN_ART" $webpCutinsDir)

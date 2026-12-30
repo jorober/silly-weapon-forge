@@ -9,13 +9,18 @@ const AvatarComposer = (() => {
   const GRID = {
     width: 320,
     height: 320,
-    headX: 160,
-    headY: 128,
-    crownY: 66,
-    eyeY: 144,
-    neckY: 204,
-    gripX: 252,
-    gripY: 218,
+    headX: 162,
+    headY: 108,
+    crownY: 50,
+    browY: 84,
+    eyeY: 108,
+    earY: 132,
+    mouthY: 135,
+    neckY: 166,
+    shoulderY: 176,
+    gripX: 242,
+    gripY: 230,
+    groundY: 304,
     weaponHandleX: 0.24,
     weaponHandleY: 0.78
   };
@@ -113,7 +118,7 @@ const AvatarComposer = (() => {
     { id: "hat_arcade_phones", name: "Arcade Neon Headphones", slot: "hat", source: "trophy", milestone: "boss_t10_dj_or_dex10", milestoneLabel: "Beat DJ Sparkles (T10) or 10 KOs", tag: "Claimed from DJ Sparkles after surviving the bass." },
     { id: "hat_tesla_crown", name: "Tesla Coil Crown", slot: "hat", source: "trophy", milestone: "boss_t14_scientist", milestoneLabel: "Beat Dr. Fizz (T14)", tag: "Dr. Fizz's spare copper coils, still faintly buzzing." },
     { id: "set_golden_monarch", name: "Golden Duck Monarch Set", slot: "hat_outfit", source: "trophy", milestone: "boss_t18_butterscotch_or_dex18", milestoneLabel: "Beat Queen Butterscotch (T18) or 18 KOs", tag: "Royal duck crown plus gilded apron. Pure bragging rights." },
-    { id: "aura_supernova_wings", name: "Supernova Wings", slot: "aura", source: "trophy", milestone: "boss_t20_alien", milestoneLabel: "Beat Zorp from Mars (T20)", tag: "Radiant wings awarded for conquering the Cosmic Vault." }
+    { id: "aura_supernova_wings", name: "Supernova Wings", slot: "aura", source: "trophy", milestone: "boss_t20_alien", milestoneLabel: "Beat Zorp from Mars (T20)", tag: "Radiant wings awarded for defeating Zorp from Mars at Tier 20." }
   ];
 
   const VALID_SKINS = SKIN_TONES.map(function (x) { return x.id; });
@@ -151,6 +156,7 @@ const AvatarComposer = (() => {
 
   const _avatarImgCache = {};
   const _avatarCompCache = {};
+  const _avatarPreviewCache = {};
   const _avatarReadyListeners = [];
 
   function notifyAvatarReady() {
@@ -199,22 +205,86 @@ const AvatarComposer = (() => {
     return true;
   }
 
-  function tintImageToCanvas(img, hex, alpha) {
+  function parseHexRGB(hex) {
+    const clean = String(hex || "#f5c7a3").replace("#", "");
+    const full = clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean;
+    const num = parseInt(full, 16);
+    if (isNaN(num)) return [245, 199, 163];
+    return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+  }
+
+  function tintImageToCanvas(img, hex, alpha, mode) {
     if (!img || !hex || typeof document === "undefined") return img;
     const w = img.naturalWidth || img.width || 320;
     const h = img.naturalHeight || img.height || 320;
     const tc = document.createElement("canvas");
     tc.width = w;
     tc.height = h;
-    const tctx = tc.getContext("2d");
+    const tctx = tc.getContext("2d", { willReadFrequently: true });
     tctx.drawImage(img, 0, 0, w, h);
-    tctx.globalCompositeOperation = "source-atop";
-    tctx.fillStyle = hex;
-    tctx.globalAlpha = typeof alpha === "number" ? alpha : 0.42;
-    tctx.fillRect(0, 0, w, h);
-    tctx.globalCompositeOperation = "source-over";
-    tctx.globalAlpha = 1;
-    return tc;
+
+    // Luminance-aware pixel tinting: preserves crisp dark comic ink outlines & cel highlights
+    try {
+      const [tr, tg, tb] = parseHexRGB(hex);
+      const imgData = tctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const isHair = mode === "hair";
+      const isSkin = mode === "skin";
+      const strength = typeof alpha === "number" ? alpha : (isHair ? 0.94 : 0.88);
+
+      for (let i = 0; i < d.length; i += 4) {
+        const a = d[i + 3];
+        if (a === 0) continue;
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+        // Protect dark ink outlines (#2b1612 / #472318) from ever getting washed out
+        const inkLo = isSkin ? 72 : 62;
+        const inkHi = isSkin ? 112 : 102;
+        if (lum <= inkLo) continue;
+        const inkWeight = lum >= inkHi ? 1 : (lum - inkLo) / (inkHi - inkLo);
+        const eff = inkWeight * strength;
+
+        let nr, ng, nb;
+        if (isHair) {
+          // Hair sources are neutral cel-shaded grayscale: multiply by swatch color + crisp highlight lift
+          const shade = Math.min(1.12, lum / 216);
+          nr = tr * shade;
+          ng = tg * shade;
+          nb = tb * shade;
+          if (lum > 232) {
+            const spec = ((lum - 232) / 23) * 0.42;
+            nr = nr + (255 - nr) * spec;
+            ng = ng + (255 - ng) * spec;
+            nb = nb + (255 - nb) * spec;
+          }
+        } else if (isSkin) {
+          // Mannequin source is warm peach (#f5c7a3): re-map color ratios while preserving cel shading
+          nr = r * (tr / 245);
+          ng = g * (tg / 199);
+          nb = b * (tb / 163);
+        } else {
+          nr = tr;
+          ng = tg;
+          nb = tb;
+        }
+
+        d[i]     = Math.max(0, Math.min(255, Math.round(r + (nr - r) * eff)));
+        d[i + 1] = Math.max(0, Math.min(255, Math.round(g + (ng - g) * eff)));
+        d[i + 2] = Math.max(0, Math.min(255, Math.round(b + (nb - b) * eff)));
+      }
+      tctx.putImageData(imgData, 0, 0);
+      return tc;
+    } catch (_) {
+      // Safe fallback if canvas pixel read is unavailable
+      tctx.globalCompositeOperation = "source-atop";
+      tctx.fillStyle = hex;
+      tctx.globalAlpha = typeof alpha === "number" ? alpha : 0.42;
+      tctx.fillRect(0, 0, w, h);
+      tctx.globalCompositeOperation = "source-over";
+      tctx.globalAlpha = 1;
+      return tc;
+    }
   }
 
   function getWardrobeItem(id) {
@@ -242,7 +312,56 @@ const AvatarComposer = (() => {
   function getLayerPreviewURL(wardrobeId) {
     if (typeof HD_AVATAR_ART === "undefined" || !HD_AVATAR_ART) return null;
     const k = HAT_KEY_MAP[wardrobeId] || EYE_KEY_MAP[wardrobeId] || OUTFIT_KEY_MAP[wardrobeId] || AURA_KEY_MAP[wardrobeId] || HAIR_KEY_MAP[wardrobeId] || FACE_KEY_MAP[wardrobeId] || wardrobeId;
-    return HD_AVATAR_ART[k] || null;
+    if (!HD_AVATAR_ART[k]) return null;
+    if (_avatarPreviewCache[k]) return _avatarPreviewCache[k];
+    if (typeof document === "undefined") return HD_AVATAR_ART[k];
+    const img = getAvatarLayerImg(k);
+    if (!img) return HD_AVATAR_ART[k];
+    const backKey = BACK_LAYER_MAP[k] || null;
+    const backImg = backKey ? getAvatarLayerImg(backKey) : null;
+    if (backKey && !backImg) return HD_AVATAR_ART[k];
+
+    // Auto-crop canonical 320x320 registration layer into a clean centered 160x160 shop thumbnail
+    try {
+      const srcC = document.createElement("canvas");
+      srcC.width = GRID.width;
+      srcC.height = GRID.height;
+      const sctx = srcC.getContext("2d");
+      if (backImg) sctx.drawImage(backImg, 0, 0, GRID.width, GRID.height);
+      sctx.drawImage(img, 0, 0, GRID.width, GRID.height);
+      const d = sctx.getImageData(0, 0, GRID.width, GRID.height).data;
+      let x0 = GRID.width, y0 = GRID.height, x1 = -1, y1 = -1;
+      for (let y = 0; y < GRID.height; y++) {
+        for (let x = 0; x < GRID.width; x++) {
+          if (d[(y * GRID.width + x) * 4 + 3] > 16) {
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+          }
+        }
+      }
+      if (x1 > x0 && y1 > y0) {
+        const bw = x1 - x0 + 1;
+        const bh = y1 - y0 + 1;
+        const outSz = 160;
+        const pad = 12;
+        const scale = Math.min((outSz - pad * 2) / bw, (outSz - pad * 2) / bh);
+        const dw = bw * scale;
+        const dh = bh * scale;
+        const outC = document.createElement("canvas");
+        outC.width = outSz;
+        outC.height = outSz;
+        const octx = outC.getContext("2d");
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = "high";
+        octx.drawImage(srcC, x0, y0, bw, bh, (outSz - dw) * 0.5, (outSz - dh) * 0.5, dw, dh);
+        const url = outC.toDataURL("image/png");
+        _avatarPreviewCache[k] = url;
+        return url;
+      }
+    } catch (_) {}
+    return HD_AVATAR_ART[k];
   }
 
   const OUTFIT_KEY_MAP = {
@@ -301,16 +420,68 @@ const AvatarComposer = (() => {
     wide: "face_style_chaotic"
   };
 
-  const OUTFIT_CUFF_ANCHORS = {
-    outfit_apron:     { lx: 50, ly: 245, la: 2.05, rx: 266, ry: 221, ra: -0.32 },
-    outfit_hoodie:    { lx: 46, ly: 277, la: 1.88, rx: 269, ry: 226, ra: -0.22 },
-    outfit_ducttape:  { lx: 43, ly: 271, la: 1.65, rx: 269, ry: 242, ra: 0.34 },
-    outfit_sweater:   { lx: 49, ly: 275, la: 1.85, rx: 269, ry: 240, ra: 0.28 },
-    outfit_pirate:    { lx: 49, ly: 256, la: 1.78, rx: 267, ry: 231, ra: 0.34 },
-    outfit_ninja:     { lx: 42, ly: 271, la: 1.72, rx: 267, ry: 233, ra: 0.34 },
-    outfit_hazmat:    { lx: 49, ly: 258, la: 1.78, rx: 267, ry: 236, ra: 0.34 },
-    outfit_goldarmor: { lx: 46, ly: 256, la: 1.74, rx: 267, ry: 236, ra: 0.38 }
+  const BACK_LAYER_MAP = {
+    hair_bob: "hair_bob_back",
+    hair_ponytail: "hair_ponytail_back",
+    hat_headphones: "hat_headphones_back"
   };
+
+  // Optional per-asset draw-rect overrides on canonical 320x320 grid (default is 1:1 [0, 0, 320, 320])
+  const LAYER_TRANSFORMS = {};
+
+  // Per-hat hair interaction rules: "hide" (full helm), "tuck" (clips tall hair at brim), "none" (headbands)
+  const HAT_HAIR_MODE = {
+    hat_knight:     { mode: "hide" },
+    hat_bucket:     { mode: "tuck", cutY: 74, clipBack: true },
+    hat_toque:      { mode: "tuck", cutY: 72, clipBack: true },
+    hat_wizard:     { mode: "tuck", cutY: 74, clipBack: true },
+    hat_tricorne:   { mode: "tuck", cutY: 72, clipBack: true },
+    hat_cardboard:  { mode: "tuck", cutY: 60, clipBack: false },
+    hat_duckcrown:  { mode: "tuck", cutY: 64, clipBack: false },
+    hat_headphones: { mode: "none" },
+    hat_tesla:      { mode: "none" }
+  };
+
+  const OUTFIT_CUFF_ANCHORS = {
+    outfit_apron:     { lx: 70, ly: 233, la: 2.05, rx: 243, ry: 220, ra: -0.32 },
+    outfit_hoodie:    { lx: 67, ly: 265, la: 1.88, rx: 246, ry: 229, ra: -0.22 },
+    outfit_ducttape:  { lx: 72, ly: 248, la: 1.65, rx: 239, ry: 242, ra: 0.34 },
+    outfit_sweater:   { lx: 67, ly: 256, la: 1.85, rx: 246, ry: 243, ra: 0.28 },
+    outfit_pirate:    { lx: 77, ly: 239, la: 1.78, rx: 233, ry: 229, ra: 0.34 },
+    outfit_ninja:     { lx: 76, ly: 246, la: 1.72, rx: 235, ry: 230, ra: 0.34 },
+    outfit_hazmat:    { lx: 81, ly: 238, la: 1.78, rx: 231, ry: 234, ra: 0.34 },
+    outfit_goldarmor: { lx: 83, ly: 229, la: 1.74, rx: 230, ry: 234, ra: 0.38 }
+  };
+
+  function drawCanonicalLayer(ctx, key, img) {
+    if (!ctx || !img) return;
+    const t = LAYER_TRANSFORMS[key];
+    if (t && t.length === 4) {
+      ctx.drawImage(img, t[0], t[1], t[2], t[3]);
+    } else {
+      ctx.drawImage(img, 0, 0, GRID.width, GRID.height);
+    }
+  }
+
+  function applyHairHatTuck(img, cutY) {
+    if (!img || !cutY || typeof document === "undefined") return img;
+    const hc = document.createElement("canvas");
+    hc.width = GRID.width;
+    hc.height = GRID.height;
+    const hctx = hc.getContext("2d");
+    hctx.drawImage(img, 0, 0, GRID.width, GRID.height);
+    hctx.globalCompositeOperation = "destination-out";
+    // Softly erase upper spikes/rolls above the hat crown so tall hair never pokes through hats
+    const grad = hctx.createLinearGradient(0, cutY - 10, 0, cutY + 10);
+    grad.addColorStop(0, "rgba(0,0,0,1)");
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    hctx.fillStyle = "#000";
+    hctx.fillRect(0, 0, GRID.width, Math.max(0, cutY - 10));
+    hctx.fillStyle = grad;
+    hctx.fillRect(0, Math.max(0, cutY - 10), GRID.width, 20);
+    hctx.globalCompositeOperation = "source-over";
+    return hc;
+  }
 
   function adjustHex(hex, amount) {
     const clean = String(hex || "#f5c7a3").replace("#", "");
@@ -332,23 +503,23 @@ const AvatarComposer = (() => {
     mctx.imageSmoothingEnabled = true;
     mctx.imageSmoothingQuality = "high";
     mctx.drawImage(img, 0, 0, GRID.width, GRID.height);
-    // Erase bare lower arms/hands so raw mannequin limbs never poke awkwardly out of sleeves
+    // Erase bare lower arms/hands on canonical 320x320 mannequin so limbs never poke out of sleeves
     mctx.globalCompositeOperation = "destination-out";
     mctx.fillStyle = "#000";
     // Left bare forearm & hanging hand
     mctx.beginPath();
-    mctx.moveTo(0, 198);
-    mctx.lineTo(106, 210);
-    mctx.lineTo(102, 320);
+    mctx.moveTo(0, 190);
+    mctx.lineTo(124, 200);
+    mctx.lineTo(120, 320);
     mctx.lineTo(0, 320);
     mctx.closePath();
     mctx.fill();
     // Right bare forearm & raised fist
     mctx.beginPath();
-    mctx.moveTo(192, 186);
-    mctx.lineTo(320, 180);
-    mctx.lineTo(320, 290);
-    mctx.lineTo(196, 276);
+    mctx.moveTo(192, 180);
+    mctx.lineTo(320, 175);
+    mctx.lineTo(320, 275);
+    mctx.lineTo(196, 260);
     mctx.closePath();
     mctx.fill();
     mctx.globalCompositeOperation = "source-over";
@@ -365,6 +536,7 @@ const AvatarComposer = (() => {
 
     ctx.save();
     ctx.translate(x, y);
+    ctx.scale(0.84, 0.84);
     const moodRot = isAttack ? (side === "right" ? -0.18 : 0.14) : (isHit ? (side === "right" ? 0.22 : -0.20) : 0);
     ctx.rotate(angle + moodRot);
 
@@ -475,54 +647,85 @@ const AvatarComposer = (() => {
 
     const skinHex = getSkinHex(cfg.skin);
 
-    // L0: Aura / Cape
+    // L0: Aura / Cape (canonical 1:1 320x320)
     if (cfg.aura && AURA_KEY_MAP[cfg.aura]) {
-      const auraImg = getAvatarLayerImg(AURA_KEY_MAP[cfg.aura]);
-      if (auraImg) ctx.drawImage(auraImg, 0, 0, GRID.width, GRID.height);
+      const auraKey = AURA_KEY_MAP[cfg.aura];
+      const auraImg = getAvatarLayerImg(auraKey);
+      if (auraImg) drawCanonicalLayer(ctx, auraKey, auraImg);
     }
 
-    // L2a/L3: Base Mannequin (lower bare arms/hands masked out, tinted gently by selected skin tone)
+    // L1: Back Hair & Back Hat Planes (behind body, neck, collars, and head)
+    const hairKey = HAIR_KEY_MAP[cfg.hairStyle] || "hair_spiky";
+    const hatKey = (cfg.hat && HAT_KEY_MAP[cfg.hat]) ? HAT_KEY_MAP[cfg.hat] : null;
+    const hatHairRule = hatKey ? (HAT_HAIR_MODE[hatKey] || { mode: "none" }) : { mode: "none" };
+    const hideHair = hatHairRule.mode === "hide";
+
+    const backHairKey = BACK_LAYER_MAP[hairKey] || null;
+    if (backHairKey && !hideHair) {
+      const backHairImg = getAvatarLayerImg(backHairKey);
+      if (backHairImg) {
+        const clippedBack = (hatHairRule.mode === "tuck" && hatHairRule.clipBack && hatHairRule.cutY)
+          ? applyHairHatTuck(backHairImg, hatHairRule.cutY)
+          : backHairImg;
+        const backHairDraw = cfg.hairColor
+          ? tintImageToCanvas(clippedBack, getHairHex(cfg.hairColor), 0.94, "hair")
+          : clippedBack;
+        drawCanonicalLayer(ctx, backHairKey, backHairDraw);
+      }
+    }
+    const backHatKey = hatKey ? (BACK_LAYER_MAP[hatKey] || null) : null;
+    if (backHatKey) {
+      const backHatImg = getAvatarLayerImg(backHatKey);
+      if (backHatImg) drawCanonicalLayer(ctx, backHatKey, backHatImg);
+    }
+
+    // L2a/L3: Base Mannequin (lower bare arms/hands masked out, outline-preserving skin tone tint)
     const maskedBase = maskMannequinLowerArms(baseImg);
     const skinDraw = (cfg.skin && cfg.skin !== "peach")
-      ? tintImageToCanvas(maskedBase, skinHex, 0.34)
+      ? tintImageToCanvas(maskedBase, skinHex, 0.88, "skin")
       : maskedBase;
-    ctx.drawImage(skinDraw, 0, 0, GRID.width, GRID.height);
+    drawCanonicalLayer(ctx, "base_mannequin", skinDraw);
 
-    // L2b: Outfit + clean cel-shaded chibi hands anchored at sleeve cuffs
+    // L2b: Outfit + clean cel-shaded chibi hands anchored at canonical sleeve cuffs
     const outKey = OUTFIT_KEY_MAP[cfg.outfit] || "outfit_apron";
     const outImg = getAvatarLayerImg(outKey);
     const cuff = OUTFIT_CUFF_ANCHORS[outKey] || OUTFIT_CUFF_ANCHORS.outfit_apron;
-    if (outImg) ctx.drawImage(outImg, 12, 134, 286, 188);
+    if (outImg) drawCanonicalLayer(ctx, outKey, outImg);
 
     // Draw skin-tone-matched cel-shaded hands cleanly attached to sleeve cuffs
     drawChibiCuffHand(ctx, cuff.lx, cuff.ly, cuff.la, skinHex, "left", m, false);
     drawChibiCuffHand(ctx, cuff.rx, cuff.ry, cuff.ra, skinHex, "right", m, false);
 
-    // L4: Face (aligned to 3/4 head center of base_mannequin)
+    // L4: Face (canonical 1:1 320x320, unified eye-line)
     const faceKey = m === "hit" ? "face_hit" : (m === "attack" ? "face_attack" : (FACE_KEY_MAP[cfg.faceStyle] || "face_idle"));
     const faceImg = getAvatarLayerImg(faceKey);
-    if (faceImg) ctx.drawImage(faceImg, 106, 86, 108, 68);
+    if (faceImg) drawCanonicalLayer(ctx, faceKey, faceImg);
 
-    // L5: Hair (tinted by selected hair color, covers full upper cranium)
-    const hairKey = HAIR_KEY_MAP[cfg.hairStyle] || "hair_spiky";
-    const hairImg = getAvatarLayerImg(hairKey);
-    if (hairImg) {
-      const hairDraw = cfg.hairColor
-        ? tintImageToCanvas(hairImg, getHairHex(cfg.hairColor), 0.44)
-        : hairImg;
-      ctx.drawImage(hairDraw, 34, -22, 232, 206);
+    // L5: Front Hair (canonical 1:1 320x320, outline-preserving tint, respects HAT_HAIR_MODE hide/tuck/none)
+    if (!hideHair) {
+      const hairImg = getAvatarLayerImg(hairKey);
+      if (hairImg) {
+        const tuckedHair = (hatHairRule.mode === "tuck" && hatHairRule.cutY)
+          ? applyHairHatTuck(hairImg, hatHairRule.cutY)
+          : hairImg;
+        const hairDraw = cfg.hairColor
+          ? tintImageToCanvas(tuckedHair, getHairHex(cfg.hairColor), 0.94, "hair")
+          : tuckedHair;
+        drawCanonicalLayer(ctx, hairKey, hairDraw);
+      }
     }
 
-    // L6: Eyewear (centered over eyes line)
+    // L6: Eyewear (canonical 1:1 320x320, centered on unified eye-line)
     if (cfg.eyewear && EYE_KEY_MAP[cfg.eyewear]) {
-      const eyeImg = getAvatarLayerImg(EYE_KEY_MAP[cfg.eyewear]);
-      if (eyeImg) ctx.drawImage(eyeImg, 84, 70, 150, 84);
+      const eyeKey = EYE_KEY_MAP[cfg.eyewear];
+      const eyeImg = getAvatarLayerImg(eyeKey);
+      if (eyeImg) drawCanonicalLayer(ctx, eyeKey, eyeImg);
     }
 
-    // L7: Hat / Crown
-    if (cfg.hat && HAT_KEY_MAP[cfg.hat]) {
-      const hatImg = getAvatarLayerImg(HAT_KEY_MAP[cfg.hat]);
-      if (hatImg) ctx.drawImage(hatImg, 36, -18, 228, 156);
+    // L7: Hat / Crown (canonical 1:1 320x320)
+    if (hatKey) {
+      const hatImg = getAvatarLayerImg(hatKey);
+      if (hatImg) drawCanonicalLayer(ctx, hatKey, hatImg);
     }
 
     // L8a: Optional held weapon anchored at right-hand cuff grip
@@ -537,7 +740,7 @@ const AvatarComposer = (() => {
           _avatarImgCache["wpn:" + wKey] = wImg;
         }
         if (wImg.complete && wImg.naturalWidth > 0) {
-          const wSize = 112;
+          const wSize = 96;
           const drawX = cuff.rx - wSize * GRID.weaponHandleX;
           const drawY = cuff.ry - wSize * GRID.weaponHandleY;
           ctx.drawImage(wImg, drawX, drawY, wSize, wSize);
@@ -583,12 +786,18 @@ const AvatarComposer = (() => {
     for (const k in _avatarCompCache) {
       if (Object.prototype.hasOwnProperty.call(_avatarCompCache, k)) delete _avatarCompCache[k];
     }
+    for (const k in _avatarPreviewCache) {
+      if (Object.prototype.hasOwnProperty.call(_avatarPreviewCache, k)) delete _avatarPreviewCache[k];
+    }
     return true;
   }
 
   return {
     GRID: GRID,
     LAYERS: LAYERS,
+    LAYER_TRANSFORMS: LAYER_TRANSFORMS,
+    HAT_HAIR_MODE: HAT_HAIR_MODE,
+    OUTFIT_CUFF_ANCHORS: OUTFIT_CUFF_ANCHORS,
     SKIN_TONES: SKIN_TONES,
     HAIR_STYLES: HAIR_STYLES,
     HAIR_COLORS: HAIR_COLORS,

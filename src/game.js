@@ -59,7 +59,6 @@ function defaultState() {
 let state = defaultState();
 let pendingSlotConfirm = null;
 let slots = [null, null];
-let forgeMode = "items";
 let fuseSlots = [null, null];
 let selectedMutationId = null;
 let currentWeapon = null;
@@ -79,7 +78,7 @@ let prevMainTab = "forge";
 
 // Filter states
 let invTierFilter = -1; // -1 = ALL, 0 = T0 Free Starter, 1..20 = Paid Tiers
-let invElementFilter = "ALL"; // "ALL" | "WATER" | "FIRE" | "ELECTRIC" | "METAL" | "WOOD" | "NEUTRAL"
+let invElementFilters = []; // [] = ALL, else OR array of element IDs ("WATER" | "FIRE" | "ELECTRIC" | "METAL" | "WOOD" | "NEUTRAL")
 let shopTierTab = 1;
 let shopSectionTab = "supplies"; // "supplies" | "gear" | "wardrobe"
 let mutTargetUid = null;
@@ -287,6 +286,7 @@ function openWeaponInspect(weapon, opts) {
       if (o.hofMeta.fate === "SOLD") bits.push("Sold ★" + (o.hofMeta.soldPrice || 0));
       else if (o.hofMeta.fate === "SHATTERED") bits.push("Shattered");
       else if (o.hofMeta.fate === "FUSED") bits.push("Fused");
+      else if (o.hofMeta.fate === "SCRAPPED") bits.push("Scrapped");
     } else if (weapon.wins > 0) {
       bits.push(weapon.wins + "W streak");
     }
@@ -523,7 +523,6 @@ function enterGameWithSlot(slotId) {
     state.shopCravingId = sc ? sc.id : null;
   }
   slots = [null, null];
-  forgeMode = "items";
   fuseSlots = [null, null];
   selectedMutationId = null;
   currentWeapon = null;
@@ -532,7 +531,7 @@ function enterGameWithSlot(slotId) {
   state.selectedArenaTier = Math.max(1, Math.min(maxTInit, state.selectedArenaTier || maxTInit));
   activeRivals = ensureTierRivals(state.selectedArenaTier);
   invTierFilter = -1;
-  invElementFilter = "ALL";
+  invElementFilters = [];
   shopTierTab = pickDefaultShopTier();
   dexTierFilter = -1;
   dexCategory = "stars";
@@ -545,7 +544,6 @@ function enterGameWithSlot(slotId) {
   if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
   if (SFX.open) SFX.open(); else SFX.tap();
   syncSettingsUI();
-  setForgeMode("items");
   lastKnownRank = getRankNumber();
   lastMasteryEarnedCount = countEarnedMastery();
   renderHUD({ skipRankSfx: true });
@@ -953,9 +951,13 @@ const BackgroundStage = (() => {
     const bleedMenu = document.getElementById("menuBgBleedImg");
     if (bleedMenu) setImgUrl(bleedMenu, getSceneUrl("landing", false));
 
-    // Preload lightweight painted forge props (anvil & hammer) so first forge is instant
+    // Preload lightweight painted forge props & VFX so first forge is instant
     getPropImage("anvil");
     getPropImage("hammer");
+    getPropImage("bg_forge_hearth");
+    if (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage) {
+      ["forge_anvil_hot", "forge_burst_1", "forge_burst_2", "forge_burst_3", "forge_reveal_crest"].forEach(k => SpriteEngine.getUIArtImage(k));
+    }
 
     // Pre-populate active forge still immediately; warm other tiny stills gently on idle
     const forgeImg = document.getElementById(SCENE_IDS.forge);
@@ -1313,13 +1315,14 @@ function pickDefaultShopTier() {
 }
 
 function jumpToForgeElement(elId) {
-  forgeMode = "items";
   invTierFilter = -1;
-  invElementFilter = (elId && elId !== "ALL") ? String(elId).toUpperCase() : "ALL";
-  setForgeMode("items");
+  const norm = (elId && elId !== "ALL") ? String(elId).toUpperCase() : "";
+  invElementFilters = norm ? [norm] : [];
   switchTab("forge");
-  if (invElementFilter !== "ALL") {
-    showToast("Forge: " + invElementFilter);
+  renderInvFilters();
+  renderItemGrid();
+  if (norm) {
+    showToast("Forge: " + norm);
   }
 }
 
@@ -1349,7 +1352,10 @@ function switchTab(tab) {
   });
   window.scrollTo(0, 0);
   if (nextTab === "forge") {
-    applyStagger(document.getElementById("itemGrid"), ".item-card, .fuse-weapon-card", 12);
+    renderInvFilters();
+    renderItemGrid();
+    renderSlots();
+    applyStagger(document.getElementById("itemGrid"), ".item-card", 12);
   }
   if (nextTab === "arena") {
     renderBattleScreen();
@@ -1463,23 +1469,8 @@ function renderHUD(opts) {
   const fTitle = document.getElementById("forgeSectionTitle");
   const invEl = document.getElementById("invCount");
   const forgeSuppliesTotal = ITEMS.filter(i => !i.isWorkshopTool).length;
-  if (forgeMode === "fuse") {
-    if (fTitle) fTitle.textContent = "ARSENAL WEAPONS";
-    if (invEl) invEl.textContent = state.rack.length + " / " + state.rackCapacity;
-  } else {
-    if (fTitle) fTitle.textContent = "ITEMS";
-    if (invEl) invEl.textContent = state.unlocked.filter(id => { const it = getItem(id); return it && !it.isConsumableBooster; }).length + " / " + forgeSuppliesTotal;
-  }
-
-  const forgeToggle = document.getElementById("forgeModeToggle");
-  if (forgeToggle) {
-    forgeToggle.style.display = "grid";
-  }
-  const mFuseHud = document.getElementById("modeFuseBtn");
-  if (mFuseHud) {
-    mFuseHud.innerHTML = state.fusionUnlocked ? "FUSE WEAPONS" : "&#128274; FUSE &middot; T14";
-    mFuseHud.classList.toggle("locked-tab", !state.fusionUnlocked);
-  }
+  if (fTitle) fTitle.textContent = "ITEMS";
+  if (invEl) invEl.textContent = state.unlocked.filter(id => { const it = getItem(id); return it && !it.isConsumableBooster; }).length + " / " + forgeSuppliesTotal;
 
   const rackStr = state.rack.length + "/" + state.rackCapacity;
   const rackFull = state.rack.length >= state.rackCapacity;
@@ -1490,53 +1481,11 @@ function renderHUD(opts) {
   }
 }
 
-function setForgeMode(mode) {
-  forgeMode = mode === "fuse" ? "fuse" : "items";
-  const mItems = document.getElementById("modeItemsBtn");
-  const mFuse = document.getElementById("modeFuseBtn");
-  const filterBar = document.getElementById("invFilterBar");
-  const grid = document.getElementById("itemGrid");
-  if (mItems) { mItems.classList.toggle("active", forgeMode === "items"); mItems.setAttribute("aria-selected", forgeMode === "items" ? "true" : "false"); }
-  if (mFuse) { mFuse.classList.toggle("active", forgeMode === "fuse"); mFuse.setAttribute("aria-selected", forgeMode === "fuse" ? "true" : "false"); }
-  if (filterBar) {
-    filterBar.style.display = forgeMode === "items" ? "flex" : "none";
-  }
-  if (grid) grid.classList.toggle("fuse-mode", forgeMode === "fuse");
-  // Drop stale UIDs no longer on the rack
-  fuseSlots = fuseSlots.map(uid => (uid && getRackEntry(uid)) ? uid : null);
-  renderHUD({ skipRankSfx: true });
-  renderSlots();
-  renderItemGrid();
-}
-
 function renderSlots(popIndices) {
   const pops = Array.isArray(popIndices) ? popIndices : [];
-  const isFuse = forgeMode === "fuse";
-  if (isFuse) {
-    fuseSlots = fuseSlots.map(uid => (uid && getRackEntry(uid)) ? uid : null);
-  }
   [0, 1].forEach(idx => {
     const el = document.getElementById("slot" + idx);
     if (!el) return;
-    if (isFuse) {
-      const uid = fuseSlots[idx];
-      const w = uid ? getRackWeaponByUid(uid) : null;
-      const isTarget = !w && ((idx === 0 && !fuseSlots[0]) || (idx === 1 && fuseSlots[0] && !fuseSlots[1]));
-      el.className = "slot" + (w ? " filled" : "") + (isTarget ? " active-target" : "");
-      if (w) {
-        const genTxt = w.fusionDepth ? ("GEN " + w.fusionDepth) : "GEN 0";
-        el.innerHTML =
-          '<span class="slot-clear">&times;</span>' +
-          (idx === 0 ? '<span class="slot-prio-tag">1&deg;</span>' : '') +
-          '<img class="hd-item" src="' + FusionRenderer.getWeaponSnapshotURL(w) + '" alt="' + w.name + '" />' +
-          '<div class="slot-label">' + w.name + '</div>' +
-          '<div class="slot-fee">' + genTxt + '</div>';
-      } else {
-        el.innerHTML = '<div class="slot-empty">WPN ' + (idx + 1) + '</div>';
-      }
-      if (pops.indexOf(idx) !== -1) popElement(el, "slot-pop");
-      return;
-    }
     const id = slots[idx];
     const isTarget = !id && ((idx === 0 && !slots[0]) || (idx === 1 && slots[0] && !slots[1]));
     el.className = "slot" + (id ? " filled" : "") + (isTarget ? " active-target" : "");
@@ -1557,12 +1506,10 @@ function renderSlots(popIndices) {
     if (pops.indexOf(idx) !== -1) popElement(el, "slot-pop");
   });
 
-  // Swap Priority Button (+ -> tappable swap when 2 different elements/weapons slotted)
+  // Swap Priority Button (+ -> tappable swap when 2 different elements slotted)
   const swapBtn = document.getElementById("swapSlotsBtn");
   let canSwap = false;
-  if (isFuse) {
-    canSwap = !!(fuseSlots[0] && fuseSlots[1] && fuseSlots[0] !== fuseSlots[1]);
-  } else if (slots[0] && slots[1]) {
+  if (slots[0] && slots[1]) {
     const aIt = getItem(slots[0]);
     const bIt = getItem(slots[1]);
     const aEl = (aIt && aIt.physicsType) || "NEUTRAL";
@@ -1584,38 +1531,7 @@ function renderSlots(popIndices) {
     previewEl.dataset.previewState = "empty";
     previewEl.style.borderColor = "";
     previewEl.style.background = "";
-    if (isFuse) {
-      const wA = fuseSlots[0] ? getRackWeaponByUid(fuseSlots[0]) : null;
-      const wB = fuseSlots[1] ? getRackWeaponByUid(fuseSlots[1]) : null;
-      if (wA && wB && wA.uid !== wB.uid) {
-        const nextGen = Math.max(wA.fusionDepth || 0, wB.fusionDepth || 0) + 1;
-        if (nextGen <= MAX_FUSION_GEN) {
-          previewWeapon = fuseWeapons(wA, wB, null);
-          if (previewWeapon) {
-            predEl = previewWeapon.battleType || "NEUTRAL";
-            const pInfo = TypeSystem.getTypeInfo(predEl);
-            previewEl.className = "slot preview-slot filled known";
-            previewEl.dataset.previewState = "known";
-            previewEl.style.borderColor = pInfo.color;
-            previewEl.style.background = "radial-gradient(circle, " + pInfo.color + "30, rgba(14,12,24,0.62))";
-            previewEl.innerHTML =
-              '<span class="inspect-pip" aria-hidden="true">&#128269;</span>' +
-              '<img class="hd-item" src="' + FusionRenderer.getWeaponSnapshotURL(previewWeapon) + '" alt="' + previewWeapon.name + '" />' +
-              '<div class="preview-pills">' +
-                TypeSystem.renderElementPill(predEl, true) +
-                (previewWeapon.secondaryType ? TypeSystem.renderElementPill(previewWeapon.secondaryType, true) : '') +
-              '</div>' +
-              '<div class="slot-fee">GEN ' + previewWeapon.fusionDepth + '</div>';
-          }
-        } else {
-          previewEl.className = "slot preview-slot";
-          previewEl.innerHTML = '<div class="slot-empty" style="color:var(--red);">MAX II</div>';
-        }
-      } else {
-        previewEl.className = "slot preview-slot";
-        previewEl.innerHTML = '<div class="slot-empty">CHIMERA</div>';
-      }
-    } else if (slots[0] && slots[1]) {
+    if (slots[0] && slots[1]) {
       const it0 = getItem(slots[0]);
       const it1 = getItem(slots[1]);
       predEl = TypeSystem.deriveWeaponType ? TypeSystem.deriveWeaponType(it0, it1, null) : "NEUTRAL";
@@ -1664,7 +1580,7 @@ function renderSlots(popIndices) {
   // FORGE button & Arsenal-full swap
   const forgeBtn = document.getElementById("forgeBtn");
   const actionsRow = document.getElementById("benchActionsRow");
-  const rackFull = !isFuse && state.rack.length >= state.rackCapacity;
+  const rackFull = state.rack.length >= state.rackCapacity;
   const fullNotice = document.getElementById("rackFullNotice");
   const fullText = document.getElementById("rackFullText");
 
@@ -1700,37 +1616,10 @@ function renderSlots(popIndices) {
   forgeBtn.classList.remove("ready-pulse");
   const benchEl = document.querySelector(".bench");
   if (benchEl) {
-    const it0 = !isFuse && slots[0] ? getItem(slots[0]) : null;
-    const it1 = !isFuse && slots[1] ? getItem(slots[1]) : null;
-    const hasSingleBooster = !isFuse && (!!(it0 && it0.isBooster) !== !!(it1 && it1.isBooster));
+    const it0 = slots[0] ? getItem(slots[0]) : null;
+    const it1 = slots[1] ? getItem(slots[1]) : null;
+    const hasSingleBooster = !!(it0 && it0.isBooster) !== !!(it1 && it1.isBooster);
     benchEl.classList.toggle("booster-glow", hasSingleBooster);
-  }
-
-  if (isFuse) {
-    const wA = fuseSlots[0] ? getRackWeaponByUid(fuseSlots[0]) : null;
-    const wB = fuseSlots[1] ? getRackWeaponByUid(fuseSlots[1]) : null;
-    if (wA && wB && wA.uid !== wB.uid) {
-      const nextGen = Math.max(wA.fusionDepth || 0, wB.fusionDepth || 0) + 1;
-      if (nextGen > MAX_FUSION_GEN) {
-        forgeBtn.disabled = true;
-        forgeBtn.innerHTML = "<span>MAX GEN II</span>";
-      } else {
-        const fCost = getWeaponFusionCost(wA, wB, null);
-        if (state.coins >= fCost.total) {
-          forgeBtn.disabled = false;
-          forgeBtn.classList.add("ready-pulse");
-          forgeBtn.innerHTML = "<span>FUSE &middot; &#9733;" + fCost.total + "</span>";
-        } else {
-          const need = fCost.total - state.coins;
-          forgeBtn.disabled = true;
-          forgeBtn.innerHTML = "<span>NEED &#9733;" + need + "</span>";
-        }
-      }
-    } else {
-      forgeBtn.disabled = true;
-      forgeBtn.innerHTML = "<span>FUSE</span>";
-    }
-    return;
   }
 
   if (!rackFull && slots[0] && slots[1]) {
@@ -1767,7 +1656,7 @@ function renderInvFilters() {
   const elWrap = document.getElementById("invElFilterRow");
   const unlockedTiers = (state.unlockedTiers || [0, 1]).slice().sort((a, b) => a - b);
   if (filterBar) {
-    filterBar.style.display = forgeMode === "items" ? "flex" : "none";
+    filterBar.style.display = "flex";
   }
   if (wrap) {
     wrap.style.display = unlockedTiers.length > 1 ? "flex" : "none";
@@ -1785,7 +1674,7 @@ function renderInvFilters() {
       b.addEventListener("click", () => {
         if (SFX.nav) SFX.nav();
         else SFX.tap();
-        invTierFilter = tab.val;
+        invTierFilter = (invTierFilter === tab.val && tab.val !== -1) ? -1 : tab.val;
         renderInvFilters();
         renderItemGrid();
       });
@@ -1796,16 +1685,28 @@ function renderInvFilters() {
     elWrap.innerHTML = "";
     const elIds = ["ALL"].concat(TypeSystem.TYPE_ORDER);
     elIds.forEach(elId => {
+      const isAll = elId === "ALL";
+      const isActive = isAll ? invElementFilters.length === 0 : invElementFilters.indexOf(elId) !== -1;
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "el-filter-btn" + (invElementFilter === elId ? " active" : "") + (elId !== "ALL" ? (" el-f-" + elId) : "");
-      b.setAttribute("aria-label", elId === "ALL" ? "All elements" : elId);
+      b.className = "el-filter-btn" + (isActive ? " active" : "") + (!isAll ? (" el-f-" + elId) : "");
+      b.setAttribute("aria-label", isAll ? "All elements" : elId);
+      b.setAttribute("aria-pressed", isActive ? "true" : "false");
       b.title = elId;
-      b.innerHTML = elId === "ALL" ? "ALL" : TypeSystem.getElementSvg(elId, 16);
+      b.innerHTML = isAll ? "ALL" : TypeSystem.getElementSvg(elId, 16);
       b.addEventListener("click", () => {
         if (SFX.nav) SFX.nav();
         else SFX.tap();
-        invElementFilter = elId;
+        if (isAll) {
+          invElementFilters = [];
+        } else {
+          const pos = invElementFilters.indexOf(elId);
+          if (pos !== -1) {
+            invElementFilters.splice(pos, 1);
+          } else {
+            invElementFilters.push(elId);
+          }
+        }
         renderInvFilters();
         renderItemGrid();
       });
@@ -1817,56 +1718,32 @@ function renderInvFilters() {
 function renderItemGrid() {
   const grid = document.getElementById("itemGrid");
   grid.innerHTML = "";
-  if (forgeMode === "fuse") {
-    grid.classList.add("fuse-mode");
-    const rackWeapons = state.rack.map(hydrateRackWeapon).filter(Boolean);
-    if (!rackWeapons.length) {
-      grid.innerHTML = '<div class="empty-msg">No weapons in your Arsenal yet. Craft 2 weapons in ITEMS mode first.</div>';
-      return;
-    }
-    rackWeapons.forEach(w => {
-      const maxed = (w.fusionDepth || 0) >= MAX_FUSION_GEN;
-      const isSel = fuseSlots.indexOf(w.uid) !== -1;
-      const rarity = getWeaponRarity(w);
-      const genLabel = maxed ? "MAX GEN II" : ("GEN " + (w.fusionDepth || 0));
-      const pwr = BattleSystem.getWeaponCombatPower(w);
-      const card = document.createElement("div");
-      card.className = "fuse-weapon-card" + (isSel ? " selected" : "") + (maxed ? " max-gen" : "");
-      card.innerHTML =
-        '<img class="fuse-inspect-img ' + rarity.frameCls + '" src="' + FusionRenderer.getWeaponSnapshotURL(w) + '" alt="' + w.name + '" title="Tap to inspect weapon" />' +
-        '<div class="fuse-weapon-info">' +
-          '<div class="fuse-weapon-name" style="color:' + rarity.color + ';">' + w.name + '</div>' +
-          '<div class="fuse-weapon-meta">' +
-            '<span class="badge badge-gen' + (w.fusionDepth >= 2 ? ' apex' : '') + '">' + genLabel + '</span>' +
-            '<span class="btype-pill btype-' + w.battleType + '">' + w.battleType + '</span>' +
-            (w.secondaryType ? '<span class="btype-pill btype-' + w.secondaryType + '">' + w.secondaryType + '</span>' : '') +
-            '<span>PWR ' + pwr + '</span>' +
-            (w.wins > 0 ? '<span class="win-chip">' + w.wins + 'W</span>' : '') +
-            (w.insured ? '<span class="shield-chip">SHIELD</span>' : '') +
-          '</div>' +
-        '</div>';
-      const fImg = card.querySelector(".fuse-inspect-img");
-      if (fImg) {
-        fImg.addEventListener("click", (e) => {
-          e.stopPropagation();
-          openWeaponInspect(w);
-        });
-      }
-      card.addEventListener("click", () => selectFuseWeapon(w.uid, maxed));
-      grid.appendChild(card);
-    });
-    return;
-  }
   grid.classList.remove("fuse-mode");
   const list = ITEMS.filter(i => {
     if (!isForgeItemAvailable(i)) return false;
     if (invTierFilter >= 0 && i.tier !== invTierFilter) return false;
-    if (invElementFilter && invElementFilter !== "ALL" && (i.physicsType || "NEUTRAL") !== invElementFilter) return false;
+    if (invElementFilters.length > 0 && invElementFilters.indexOf(i.physicsType || "NEUTRAL") === -1) return false;
     return true;
   });
 
   if (!list.length) {
-    grid.innerHTML = '<div class="empty-msg">No items match this filter.</div>';
+    const tierTxt = invTierFilter >= 1 ? ("No Tier " + invTierFilter + " items owned yet.") : "No items match this filter.";
+    grid.innerHTML =
+      '<div class="empty-msg">' +
+        '<div>' + tierTxt + '</div>' +
+        '<button type="button" class="btn btn-gold empty-shop-cta" id="emptyForgeGoShopBtn">&#128722; GO TO SHOP</button>' +
+      '</div>';
+    const goBtn = document.getElementById("emptyForgeGoShopBtn");
+    if (goBtn) {
+      goBtn.addEventListener("click", () => {
+        if (SFX.tap) SFX.tap();
+        if (invTierFilter >= 1) {
+          shopTierTab = invTierFilter;
+        }
+        setShopSectionTab("supplies");
+        switchTab("shop");
+      });
+    }
     return;
   }
 
@@ -1908,8 +1785,162 @@ function selectFuseWeapon(uid, maxed) {
   else { fuseSlots[1] = uid; changedIdx = 1; }
   if (removed) { if (SFX.unslot) SFX.unslot(); else SFX.tap(); }
   else SFX.slot(changedIdx);
-  renderSlots(removed ? [] : [changedIdx]);
-  renderItemGrid();
+  renderFuseModal(removed ? [] : [changedIdx]);
+}
+
+function openFuseModal() {
+  if (!state.fusionUnlocked) {
+    openShopGearTab();
+    showToast("Unlock Master Fusion License in SHOP > GEAR at Tier 14!");
+    return;
+  }
+  clearToast();
+  fuseSlots = fuseSlots.map(uid => (uid && getRackEntry(uid)) ? uid : null);
+  if (SFX.open) SFX.open(); else SFX.tap();
+  const modal = document.getElementById("fuseModal");
+  if (modal) modal.classList.add("open");
+  syncModalBodyClass();
+  renderFuseModal();
+}
+
+function closeFuseModal() {
+  if (SFX.close) SFX.close(); else SFX.tap();
+  closeModalEl("fuseModal");
+  syncModalBodyClass();
+}
+
+function renderFuseModal(popIndices) {
+  const pops = Array.isArray(popIndices) ? popIndices : [];
+  fuseSlots = fuseSlots.map(uid => (uid && getRackEntry(uid)) ? uid : null);
+  [0, 1].forEach(idx => {
+    const el = document.getElementById("fuseSlot" + idx);
+    if (!el) return;
+    const uid = fuseSlots[idx];
+    const w = uid ? getRackWeaponByUid(uid) : null;
+    const isTarget = !w && ((idx === 0 && !fuseSlots[0]) || (idx === 1 && fuseSlots[0] && !fuseSlots[1]));
+    el.className = "slot" + (w ? " filled" : "") + (isTarget ? " active-target" : "");
+    if (w) {
+      const genTxt = w.fusionDepth ? ("GEN " + w.fusionDepth) : "GEN 0";
+      el.innerHTML =
+        '<span class="slot-clear">&times;</span>' +
+        (idx === 0 ? '<span class="slot-prio-tag">1&deg;</span>' : '') +
+        '<img class="hd-item" src="' + FusionRenderer.getWeaponSnapshotURL(w) + '" alt="' + w.name + '" />' +
+        '<div class="slot-label">' + w.name + '</div>' +
+        '<div class="slot-fee">' + genTxt + '</div>';
+    } else {
+      el.innerHTML = '<div class="slot-empty">WPN ' + (idx + 1) + '</div>';
+    }
+    if (pops.indexOf(idx) !== -1) popElement(el, "slot-pop");
+  });
+
+  const swapBtn = document.getElementById("fuseSwapBtn");
+  const canSwap = !!(fuseSlots[0] && fuseSlots[1] && fuseSlots[0] !== fuseSlots[1]);
+  if (swapBtn) {
+    swapBtn.disabled = !canSwap;
+    swapBtn.classList.toggle("can-swap", canSwap);
+    swapBtn.innerHTML = canSwap ? "&#8644;" : "+";
+  }
+
+  const prevEl = document.getElementById("fuseSlotPreview");
+  const confirmBtn = document.getElementById("confirmFuseBtn");
+  const wA = fuseSlots[0] ? getRackWeaponByUid(fuseSlots[0]) : null;
+  const wB = fuseSlots[1] ? getRackWeaponByUid(fuseSlots[1]) : null;
+  if (prevEl) {
+    prevEl.style.borderColor = "";
+    prevEl.style.background = "";
+    prevEl._previewWeapon = null;
+    if (wA && wB && wA.uid !== wB.uid) {
+      const nextGen = Math.max(wA.fusionDepth || 0, wB.fusionDepth || 0) + 1;
+      if (nextGen <= MAX_FUSION_GEN) {
+        const pw = fuseWeapons(wA, wB, null);
+        if (pw) {
+          const predEl = pw.battleType || "NEUTRAL";
+          const pInfo = TypeSystem.getTypeInfo(predEl);
+          prevEl.className = "slot preview-slot filled known";
+          prevEl.style.borderColor = pInfo.color;
+          prevEl.style.background = "radial-gradient(circle, " + pInfo.color + "30, rgba(14,12,24,0.62))";
+          prevEl.innerHTML =
+            '<span class="inspect-pip" aria-hidden="true">&#128269;</span>' +
+            '<img class="hd-item" src="' + FusionRenderer.getWeaponSnapshotURL(pw) + '" alt="' + pw.name + '" />' +
+            '<div class="preview-pills">' +
+              TypeSystem.renderElementPill(predEl, true) +
+              (pw.secondaryType ? TypeSystem.renderElementPill(pw.secondaryType, true) : '') +
+            '</div>' +
+            '<div class="slot-fee">GEN ' + pw.fusionDepth + '</div>';
+          prevEl._previewWeapon = pw;
+        }
+      } else {
+        prevEl.className = "slot preview-slot";
+        prevEl.innerHTML = '<div class="slot-empty" style="color:var(--red);">MAX II</div>';
+      }
+    } else {
+      prevEl.className = "slot preview-slot";
+      prevEl.innerHTML = '<div class="slot-empty">CHIMERA</div>';
+    }
+    if (pops.indexOf(2) !== -1) popElement(prevEl, "slot-pop");
+  }
+
+  if (confirmBtn) {
+    if (wA && wB && wA.uid !== wB.uid) {
+      const nextGen = Math.max(wA.fusionDepth || 0, wB.fusionDepth || 0) + 1;
+      if (nextGen > MAX_FUSION_GEN) {
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = "<span>MAX GEN II</span>";
+      } else {
+        const fCost = getWeaponFusionCost(wA, wB, null);
+        if (state.coins >= fCost.total) {
+          confirmBtn.disabled = false;
+          confirmBtn.innerHTML = "<span>&#9879; FUSE &middot; &#9733;" + fCost.total + "</span>";
+        } else {
+          confirmBtn.disabled = true;
+          confirmBtn.innerHTML = "<span>NEED &#9733;" + (fCost.total - state.coins) + "</span>";
+        }
+      }
+    } else {
+      confirmBtn.disabled = true;
+      confirmBtn.innerHTML = "<span>&#9879; SELECT 2 WEAPONS</span>";
+    }
+  }
+
+  const listEl = document.getElementById("fuseWeaponList");
+  if (!listEl) return;
+  listEl.innerHTML = "";
+  const rackWeapons = state.rack.map(hydrateRackWeapon).filter(Boolean);
+  if (!rackWeapons.length) {
+    listEl.innerHTML = '<div class="empty-msg">No weapons in your Arsenal yet. Forge 2 weapons first.</div>';
+    return;
+  }
+  rackWeapons.forEach(w => {
+    const maxed = (w.fusionDepth || 0) >= MAX_FUSION_GEN;
+    const isSel = fuseSlots.indexOf(w.uid) !== -1;
+    const rarity = getWeaponRarity(w);
+    const genLabel = maxed ? "MAX GEN II" : ("GEN " + (w.fusionDepth || 0));
+    const pwr = BattleSystem.getWeaponCombatPower(w);
+    const card = document.createElement("div");
+    card.className = "fuse-weapon-card" + (isSel ? " selected" : "") + (maxed ? " max-gen" : "");
+    card.innerHTML =
+      '<img class="fuse-inspect-img ' + rarity.frameCls + '" src="' + FusionRenderer.getWeaponSnapshotURL(w) + '" alt="' + w.name + '" title="Tap to inspect weapon" />' +
+      '<div class="fuse-weapon-info">' +
+        '<div class="fuse-weapon-name" style="color:' + rarity.color + ';">' + w.name + '</div>' +
+        '<div class="fuse-weapon-meta">' +
+          '<span class="badge badge-gen' + (w.fusionDepth >= 2 ? ' apex' : '') + '">' + genLabel + '</span>' +
+          '<span class="btype-pill btype-' + w.battleType + '">' + w.battleType + '</span>' +
+          (w.secondaryType ? '<span class="btype-pill btype-' + w.secondaryType + '">' + w.secondaryType + '</span>' : '') +
+          '<span>PWR ' + pwr + '</span>' +
+          (w.wins > 0 ? '<span class="win-chip">' + w.wins + 'W</span>' : '') +
+          (w.insured ? '<span class="shield-chip">SHIELD</span>' : '') +
+        '</div>' +
+      '</div>';
+    const fImg = card.querySelector(".fuse-inspect-img");
+    if (fImg) {
+      fImg.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openWeaponInspect(w);
+      });
+    }
+    card.addEventListener("click", () => selectFuseWeapon(w.uid, maxed));
+    listEl.appendChild(card);
+  });
 }
 
 function selectItem(id) {
@@ -2574,7 +2605,7 @@ function renderMasteryBadges() {
     { title: "Alchemist",     prog: distinctMuts + "/4 Elements", earned: distinctMuts >= 4 },
     { title: "Arena Champ",   prog: wins + "/5 Wins",           earned: wins >= 5 },
     { title: "Hot Streak",    prog: streak + "/3 Streak",       earned: streak >= 3 },
-    { title: "Chaos Vault",   prog: "Tier " + maxT + "/20",     earned: maxT >= 20 }
+    { title: "Grand Champion", prog: "Tier " + maxT + "/20",    earned: maxT >= 20 }
   ];
 
   let earnedCount = 0;
@@ -2830,12 +2861,22 @@ function renderRack() {
   const capLabel = document.getElementById("rackCapLabel");
   if (capLabel) capLabel.textContent = state.rack.length + " / " + state.rackCapacity;
 
+  const fuseBtn = document.getElementById("arsenalFuseBtn");
+  if (fuseBtn) {
+    if (state.fusionUnlocked) {
+      fuseBtn.innerHTML = "&#9879; FUSE WEAPONS";
+      fuseBtn.className = "btn btn-cyan btn-sm btn-inline arsenal-fuse-btn is-unlocked";
+    } else {
+      fuseBtn.innerHTML = "&#128274; FUSE &middot; T14";
+      fuseBtn.className = "btn btn-ghost btn-sm btn-inline arsenal-fuse-btn is-locked";
+    }
+  }
+
   const gearStrip = document.getElementById("rackGearStrip");
   if (gearStrip) {
     const bStk = typeof state.braceCharges === "number" ? state.braceCharges : 0;
     const pStk = typeof state.parryCharges === "number" ? state.parryCharges : 0;
     const cStk = typeof state.counterCharges === "number" ? state.counterCharges : 0;
-    const canFuse = !!state.fusionUnlocked && state.rack.length >= 2;
     gearStrip.innerHTML =
       '<div class="gear-counts">' +
         '<span class="gear-chip">&#128737; <strong>' + bStk + '</strong></span>' +
@@ -2844,14 +2885,8 @@ function renderRack() {
         '<span class="gear-chip gear-chip-sh">&#128737;&#xFE0E; <strong>' + state.shields + '</strong></span>' +
       '</div>' +
       '<div class="rack-gear-btns">' +
-        (canFuse ? '<button type="button" class="btn btn-gold btn-sm btn-inline" id="rackFuseBtn">&#9879; FUSE</button>' : '') +
         '<button type="button" class="btn btn-ghost btn-sm btn-inline" id="rackToShopBtn">GEAR</button>' +
       '</div>';
-    const rfb = document.getElementById("rackFuseBtn");
-    if (rfb) rfb.addEventListener("click", () => {
-      switchTab("forge");
-      setForgeMode("fuse");
-    });
     const rts = document.getElementById("rackToShopBtn");
     if (rts) rts.addEventListener("click", openShopGearTab);
   }
@@ -2963,6 +2998,7 @@ function renderRack() {
       card.querySelector('[data-act="sell"]').addEventListener("click", () => {
         if (fUnsellable) {
           if (SFX.unslot) SFX.unslot(); else SFX.tap();
+          if ((fighter.wins || 0) >= 1) recordHallOfFame(fighter, "SCRAPPED", 0);
           removeRackWeapon(fighter.uid);
           saveState();
           renderHUD();
@@ -3036,7 +3072,7 @@ function renderHallOfFame() {
       : (craftWeapon(h.items[0], h.items[1], h.mutationId || null) || { key: h.key, items: h.items, name: h.name, isStar: false, mutation: null, eff: 50, silly: 50 });
     const isHD = FusionRenderer.hasHDArt && FusionRenderer.hasHDArt(h.key);
     const isHDSmooth = !isHD && FusionRenderer.hasHDVisual && FusionRenderer.hasHDVisual(fakeW);
-    const fateTxt = h.fate === "SOLD" ? ("SOLD &#9733;" + (h.soldPrice || 0)) : (h.fate === "SHATTERED" ? "FELL IN GLORY" : (h.fate === "FUSED" ? "FUSED" : "ACTIVE"));
+    const fateTxt = h.fate === "SOLD" ? ("SOLD &#9733;" + (h.soldPrice || 0)) : (h.fate === "SHATTERED" ? "FELL IN GLORY" : (h.fate === "FUSED" ? "FUSED" : (h.fate === "SCRAPPED" ? "SCRAPPED" : "ACTIVE")));
     const card = document.createElement("div");
     card.className = "hof-card";
     card.innerHTML =
@@ -3245,7 +3281,7 @@ function renderPreBattleModal() {
     if (ws.wagerAmount > 0) {
       tags.push('<span class="pb-mini-tag mult">' + ws.wagerMult.toFixed(2).replace(/\.00$/, "") + 'x</span>');
     }
-    if (rv.isGateBoss || rv.noShatter) {
+    if (rv.noShatter) {
       tags.push('<span class="pb-mini-tag safe">&#128737; SAFE</span>');
     }
     if (rv.isGateBoss && rv.unlocksTier) {
@@ -3836,6 +3872,18 @@ function onBattleComplete(result) {
         visualHtml: '<div class="unlock-items-row">' + thumbsHtml + '</div>',
         shopTier: nextT
       });
+      if (nextT === 2 && (state.rackCapacity || 1) < 2) {
+        state.rackCapacity = 2;
+        const slotIconUrl = (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_slot")) || "";
+        pendingRewardQueue.push({
+          title: "ARSENAL SLOT #2 UNLOCKED!",
+          color: "#5ce1e6",
+          desc: "Free Tier 1 Boss bonus! Carry 2 weapons in your Arsenal and swap elements to counter rivals.",
+          visualHtml: slotIconUrl
+            ? '<div class="unlock-gear-row"><div class="unlock-gear-tile"><img class="unlock-gear-icon" src="' + slotIconUrl + '" alt="Arsenal Slot #2" /><strong style="color:var(--cyan);">SLOT #2</strong><span>Free Boss Bonus</span></div></div>'
+            : '<div class="unlock-gear-row"><div class="unlock-gear-tile"><strong style="color:var(--cyan);">2 SLOTS</strong><span>Free Boss Bonus</span></div></div>'
+        });
+      }
     }
     if (result.rival && result.rival.unlocksMutation) {
       if (!Array.isArray(state.unlockedMutations)) state.unlockedMutations = ["fizzy"];
@@ -4508,18 +4556,111 @@ function showBuyer() {
 /* ============================================================================
    EVENT WIRING
 ============================================================================ */
-document.getElementById("modeItemsBtn").addEventListener("click", () => {
-  if (SFX.nav) SFX.nav(); else SFX.tap();
-  setForgeMode("items");
-});
-document.getElementById("modeFuseBtn").addEventListener("click", () => {
+document.getElementById("arsenalFuseBtn").addEventListener("click", () => {
   if (!state.fusionUnlocked) {
-    if (SFX.denied) SFX.denied();
-    showToast("Unlock Master Fusion License in SHOP > GEAR at Tier 14 (2+ slots, ★8,500)");
+    if (SFX.tap) SFX.tap();
+    openShopGearTab();
+    showToast("Unlock Master Fusion License in SHOP > GEAR at Tier 14!");
     return;
   }
-  if (SFX.nav) SFX.nav(); else SFX.tap();
-  setForgeMode("fuse");
+  openFuseModal();
+});
+document.getElementById("closeFuseModalBtn").addEventListener("click", closeFuseModal);
+document.getElementById("fuseModal").addEventListener("click", (e) => {
+  if (e.target && e.target.id === "fuseModal") closeFuseModal();
+});
+document.getElementById("fuseSlot0").addEventListener("click", () => {
+  if (fuseSlots[0]) { if (SFX.unslot) SFX.unslot(); else SFX.tap(); fuseSlots[0] = null; renderFuseModal(); }
+});
+document.getElementById("fuseSlot1").addEventListener("click", () => {
+  if (fuseSlots[1]) { if (SFX.unslot) SFX.unslot(); else SFX.tap(); fuseSlots[1] = null; renderFuseModal(); }
+});
+document.getElementById("fuseSwapBtn").addEventListener("click", () => {
+  if (fuseSlots[0] && fuseSlots[1] && fuseSlots[0] !== fuseSlots[1]) {
+    fuseSlots = [fuseSlots[1], fuseSlots[0]];
+    SFX.slot(0);
+    renderFuseModal([0, 1, 2]);
+  }
+});
+document.getElementById("fuseSlotPreview").addEventListener("click", () => {
+  const el = document.getElementById("fuseSlotPreview");
+  const pw = el ? el._previewWeapon : null;
+  if (pw) openWeaponInspect(pw, { hideMutate: true });
+});
+document.getElementById("confirmFuseBtn").addEventListener("click", () => {
+  if (isForging) return;
+  const wA = fuseSlots[0] ? getRackWeaponByUid(fuseSlots[0]) : null;
+  const wB = fuseSlots[1] ? getRackWeaponByUid(fuseSlots[1]) : null;
+  if (!wA || !wB || wA.uid === wB.uid) return;
+  if (Math.max(wA.fusionDepth || 0, wB.fusionDepth || 0) + 1 > MAX_FUSION_GEN) {
+    if (SFX.denied) SFX.denied();
+    showToast("Max Gen II fusion reached!");
+    return;
+  }
+  const fCost = getWeaponFusionCost(wA, wB, null);
+  if (state.coins < fCost.total) {
+    if (SFX.denied) SFX.denied();
+    showToast("Need " + (fCost.total - state.coins) + " more coins to fuse!");
+    return;
+  }
+  const hybrid = fuseWeapons(wA, wB, null);
+  if (!hybrid) { renderFuseModal(); return; }
+  isForging = true;
+  closeModalEl("fuseModal");
+  syncModalBodyClass();
+  const leftUrl = FusionRenderer.getWeaponSnapshotURL(wA);
+  const rightUrl = FusionRenderer.getWeaponSnapshotURL(wB);
+  const resultUrl = FusionRenderer.getWeaponSnapshotURL(hybrid);
+  playForgeAnimation({ isFuse: true, isSpecial: true, leftUrl: leftUrl, rightUrl: rightUrl, resultUrl: resultUrl, accentColor: "#ff79c6" }, () => {
+    isForging = false;
+    state.coins = Math.max(0, state.coins - fCost.total);
+    let refunded = 0;
+    [wA, wB].forEach(pw => {
+      if (pw.insured) { state.shields = Math.min(BattleSystem.MAX_SHIELDS, state.shields + 1); refunded++; }
+      if ((pw.wins || 0) >= 1) recordHallOfFame(pw, "FUSED", 0);
+    });
+    removeRackWeapon(wA.uid);
+    removeRackWeapon(wB.uid);
+    const uid = "wf_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+    hybrid.uid = uid;
+    hybrid.wins = 0;
+    hybrid.insured = false;
+    hybrid.bestUpsetOdds = 100;
+    const freshBuyers = rollBuyerState(state.unlockedMutations || ["fizzy"], state.shopCravingId);
+    state.rack.push({
+      uid: uid,
+      kind: "fused",
+      fusionDepth: hybrid.fusionDepth,
+      parents: hybrid.parents,
+      items: hybrid.items.slice(),
+      veteranRank: hybrid.veteranRank || 0,
+      mutationId: hybrid.mutation ? hybrid.mutation.id : null,
+      mutationCharges: hybrid.mutation ? hybrid.mutationCharges : 0,
+      mutationMaxCharges: hybrid.mutation ? hybrid.mutationMaxCharges : 0,
+      paidCraftCost: typeof hybrid.paidCraftCost === "number" ? hybrid.paidCraftCost : fCost.total,
+      isSellable: hybrid.isSellable !== false,
+      wins: 0,
+      insured: false,
+      bestUpsetOdds: 100,
+      dummyStamp: null,
+      buyerIds: freshBuyers.buyerIds,
+      buyerIndex: freshBuyers.buyerIndex,
+      buyerJitters: freshBuyers.buyerJitters,
+      cravingId: freshBuyers.cravingId
+    });
+    selectedFighterUid = uid;
+    state.fusedCount = (state.fusedCount || 0) + 1;
+    state.craftedCount++;
+    fuseSlots = [null, null];
+    selectedMutationId = null;
+    saveState();
+    renderHUD();
+    renderSlots();
+    renderItemGrid();
+    renderRack();
+    showToast("FUSED GEN " + hybrid.fusionDepth + ": " + hybrid.name + (refunded ? (" (+" + refunded + " shield returned)") : ""));
+    openWeaponModal(hybrid, { isNew: true, alreadyPersisted: true, startOnSell: false, skipForgeSfx: true });
+  });
 });
 document.querySelectorAll("#dexCategoryTabs .dex-cat-tab").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -4530,10 +4671,6 @@ document.querySelectorAll("#dexCategoryTabs .dex-cat-tab").forEach(btn => {
 });
 
 document.getElementById("slot0").addEventListener("click", () => {
-  if (forgeMode === "fuse") {
-    if (fuseSlots[0]) { if (SFX.unslot) SFX.unslot(); else SFX.tap(); fuseSlots[0] = null; renderSlots(); renderItemGrid(); }
-    return;
-  }
   if (slots[0]) {
     if (SFX.unslot) SFX.unslot(); else SFX.tap();
     slots[0] = null;
@@ -4542,10 +4679,6 @@ document.getElementById("slot0").addEventListener("click", () => {
   }
 });
 document.getElementById("slot1").addEventListener("click", () => {
-  if (forgeMode === "fuse") {
-    if (fuseSlots[1]) { if (SFX.unslot) SFX.unslot(); else SFX.tap(); fuseSlots[1] = null; renderSlots(); renderItemGrid(); }
-    return;
-  }
   if (slots[1]) {
     if (SFX.unslot) SFX.unslot(); else SFX.tap();
     slots[1] = null;
@@ -4554,15 +4687,6 @@ document.getElementById("slot1").addEventListener("click", () => {
   }
 });
 document.getElementById("swapSlotsBtn").addEventListener("click", () => {
-  if (forgeMode === "fuse") {
-    if (fuseSlots[0] && fuseSlots[1] && fuseSlots[0] !== fuseSlots[1]) {
-      fuseSlots = [fuseSlots[1], fuseSlots[0]];
-      SFX.slot(0);
-      renderSlots([0, 1, 2]);
-      renderItemGrid();
-    }
-    return;
-  }
   if (slots[0] && slots[1]) {
     slots = [slots[1], slots[0]];
     SFX.slot(0);
@@ -4593,16 +4717,6 @@ document.getElementById("closeMutBtn").addEventListener("click", () => {
 
 document.getElementById("randomBtn").addEventListener("click", () => {
   if (SFX.randomize) SFX.randomize(); else SFX.slot();
-  if (forgeMode === "fuse") {
-    const elig = state.rack.map(hydrateRackWeapon).filter(w => w && (w.fusionDepth || 0) < MAX_FUSION_GEN);
-    if (elig.length < 2) { showToast("Need 2 Gen 0/I weapons to fuse!"); return; }
-    const a = elig.splice(Math.floor(Math.random() * elig.length), 1)[0];
-    const b = elig[Math.floor(Math.random() * elig.length)];
-    fuseSlots = [a.uid, b.uid];
-    renderSlots([0, 1]);
-    renderItemGrid();
-    return;
-  }
   const pool = state.unlocked.filter(id => {
     const it = typeof getItem === "function" ? getItem(id) : null;
     return it && !it.isConsumableBooster;
@@ -4670,11 +4784,11 @@ function playForgeAnimation(opts, onDone) {
   function triggerForgeSlam(finalImpact) {
     if (!slam1Played) {
       slam1Played = true;
-      if (typeof SFX !== "undefined" && SFX.forge) SFX.forge(isFuse);
+      if (typeof SFX !== "undefined" && SFX.forge) SFX.forge(isFuse, isSpecial);
     }
     if (finalImpact && !slam2Played) {
       slam2Played = true;
-      if (isSpecial && typeof SFX !== "undefined" && SFX.forge) SFX.forge(isFuse);
+      if (isSpecial && typeof SFX !== "undefined" && SFX.forge) SFX.forge(isFuse, isSpecial);
       if (isFuse) {
         if (typeof SFX !== "undefined" && SFX.fusionReveal) SFX.fusionReveal();
         if (typeof Music !== "undefined" && Music.playStinger) Music.playStinger("fusion", -6);
@@ -4708,6 +4822,14 @@ function playForgeAnimation(opts, onDone) {
 
   const anvilPropImg = (typeof BackgroundStage !== "undefined" && BackgroundStage.getPropImage) ? BackgroundStage.getPropImage("anvil") : null;
   const hammerPropImg = (typeof BackgroundStage !== "undefined" && BackgroundStage.getPropImage) ? BackgroundStage.getPropImage("hammer") : null;
+  const hearthBgImg = (typeof BackgroundStage !== "undefined" && BackgroundStage.getPropImage) ? BackgroundStage.getPropImage("bg_forge_hearth") : null;
+  const anvilHotImg = (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage) ? SpriteEngine.getUIArtImage("forge_anvil_hot") : null;
+  const burstImgs = [
+    (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage) ? SpriteEngine.getUIArtImage("forge_burst_1") : null,
+    (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage) ? SpriteEngine.getUIArtImage("forge_burst_2") : null,
+    (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage) ? SpriteEngine.getUIArtImage("forge_burst_3") : null
+  ];
+  const revealCrestImg = (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage) ? SpriteEngine.getUIArtImage("forge_reveal_crest") : null;
 
   function drawCartoonHammer(x, y, rot, sx, sy, swingBlur) {
     ctx.save();
@@ -4772,6 +4894,13 @@ function playForgeAnimation(opts, onDone) {
       ctx.shadowOffsetY = 6;
       ctx.drawImage(anvilPropImg, -aw * 0.50, -ah * 0.94, aw, ah);
       ctx.shadowColor = "transparent";
+      // Cross-fade bespoke incandescent red-hot anvil sprite as furnace heat builds & hammer lands
+      if (anvilHotImg && anvilHotImg.complete && anvilHotImg.naturalWidth > 0 && hotGlow > 0.08) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(0.95, (hotGlow - 0.08) * 1.05));
+        ctx.drawImage(anvilHotImg, -aw * 0.50, -ah * 0.94, aw, ah);
+        ctx.restore();
+      }
       // Subtle additive furnace heat bounce on the striking top face during windup/slam
       if (hotGlow > 0.25) {
         ctx.save();
@@ -4859,13 +4988,30 @@ function playForgeAnimation(opts, onDone) {
     ctx.save();
     ctx.translate(shakeX, shakeY);
 
-    // Warm Furnace Backdrop Glow
-    const glow = ctx.createRadialGradient(140, 118, 10, 140, 118, 122);
-    glow.addColorStop(0, "rgba(255, 198, 66, " + (0.16 + hotGlow * 0.36).toFixed(2) + ")");
-    glow.addColorStop(0.55, "rgba(255, 112, 42, " + (0.08 + hotGlow * 0.18).toFixed(2) + ")");
-    glow.addColorStop(1, "rgba(24, 16, 26, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(-10, -10, LW + 20, LH + 20);
+    // Cozy HD cartoon blacksmith hearth backdrop + breathing molten glow
+    if (hearthBgImg && hearthBgImg.complete && hearthBgImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(0, 0, LW, LH, 16);
+      ctx.clip();
+      ctx.globalAlpha = 0.88;
+      ctx.drawImage(hearthBgImg, -8, -8, LW + 16, LH + 16);
+      ctx.globalAlpha = 1;
+      const tint = ctx.createRadialGradient(140, 118, 12, 140, 118, 148);
+      tint.addColorStop(0, isFuse ? ("rgba(168, 100, 255, " + (0.14 + hotGlow * 0.28).toFixed(2) + ")") : ("rgba(255, 198, 66, " + (0.12 + hotGlow * 0.26).toFixed(2) + ")"));
+      tint.addColorStop(0.6, "rgba(22, 14, 34, 0.28)");
+      tint.addColorStop(1, "rgba(12, 9, 20, 0.62)");
+      ctx.fillStyle = tint;
+      ctx.fillRect(0, 0, LW, LH);
+      ctx.restore();
+    } else {
+      const glow = ctx.createRadialGradient(140, 118, 10, 140, 118, 122);
+      glow.addColorStop(0, "rgba(255, 198, 66, " + (0.16 + hotGlow * 0.36).toFixed(2) + ")");
+      glow.addColorStop(0.55, "rgba(255, 112, 42, " + (0.08 + hotGlow * 0.18).toFixed(2) + ")");
+      glow.addColorStop(1, "rgba(24, 16, 26, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(-10, -10, LW + 20, LH + 20);
+    }
 
     drawCartoonAnvil(anvilSquash, hotGlow);
 
@@ -4908,11 +5054,21 @@ function playForgeAnimation(opts, onDone) {
           drawCartoonHammer(196, 144, 0.82 - sk * 1.94, 1.08, 0.92, sk < 0.85 ? (1 - sk) : 0);
           if (elapsed >= slam1ImpactT) {
             const rp = Math.min(1, (elapsed - slam1ImpactT) / Math.max(1, slam1FreezeEnd - slam1ImpactT));
-            const r1 = 16 + rp * 76;
-            ctx.strokeStyle = "#fff7b2"; ctx.lineWidth = 4;
-            ctx.globalAlpha = Math.max(0, 1 - rp);
-            ctx.beginPath(); ctx.arc(140, 120, r1, 0, Math.PI * 2); ctx.stroke();
-            ctx.globalAlpha = 1;
+            const bIdx = rp < 0.34 ? 0 : (rp < 0.68 ? 1 : 2);
+            const bImg = burstImgs[bIdx];
+            if (bImg && bImg.complete && bImg.naturalWidth > 0) {
+              const bs = 112 + rp * 64;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0.15, 1 - rp * 0.55);
+              ctx.drawImage(bImg, 140 - bs / 2, 120 - bs / 2, bs, bs);
+              ctx.restore();
+            } else {
+              const r1 = 16 + rp * 76;
+              ctx.strokeStyle = "#fff7b2"; ctx.lineWidth = 4;
+              ctx.globalAlpha = Math.max(0, 1 - rp);
+              ctx.beginPath(); ctx.arc(140, 120, r1, 0, Math.PI * 2); ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
           }
         }
       } else if (elapsed < slamT) {
@@ -4930,14 +5086,23 @@ function playForgeAnimation(opts, onDone) {
         drawCartoonHammer(196, 144, 0.92 - sk * 2.06, 1.10, 0.90, sk < 0.85 ? (1 - sk) : 0);
         if (elapsed >= slamImpactT) {
           const rp = Math.min(1, (elapsed - slamImpactT) / Math.max(1, revealT - slamImpactT));
+          const bIdx = rp < 0.28 ? 0 : (rp < 0.62 ? 1 : 2);
+          const bImg = burstImgs[bIdx];
+          if (bImg && bImg.complete && bImg.naturalWidth > 0) {
+            const bs = (isSpecial ? 140 : 122) + rp * (isSpecial ? 92 : 74);
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, 1 - rp * 0.72);
+            ctx.drawImage(bImg, 140 - bs / 2, 120 - bs / 2, bs, bs);
+            ctx.restore();
+          }
           ctx.strokeStyle = accent; ctx.lineWidth = 5 * (1 - rp * 0.5);
           ctx.globalAlpha = Math.max(0, 1 - rp);
           ctx.beginPath(); ctx.arc(140, 120, 16 + rp * 98, 0, Math.PI * 2); ctx.stroke();
           // Crisp warm impact flash burst during hit-stop & spark burst
-          if (elapsed < slamFreezeEnd || rp < 0.55) {
-            const flashAlpha = elapsed < slamFreezeEnd ? 0.55 : ((1 - (rp - 0.35) / 0.65) * 0.48);
+          if (elapsed < slamFreezeEnd || rp < 0.45) {
+            const flashAlpha = elapsed < slamFreezeEnd ? 0.48 : ((1 - (rp - 0.25) / 0.75) * 0.36);
             ctx.fillStyle = "rgba(255, 250, 210, " + Math.max(0, flashAlpha).toFixed(2) + ")";
-            ctx.beginPath(); ctx.arc(140, 118, 72, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(140, 118, 66, 0, Math.PI * 2); ctx.fill();
           }
           ctx.globalAlpha = 1;
         }
@@ -4965,17 +5130,27 @@ function playForgeAnimation(opts, onDone) {
       });
       ctx.globalAlpha = 1;
 
-      // Spinning sunburst rays behind weapon
-      ctx.save();
-      ctx.translate(140, 98);
-      ctx.rotate(k * (isSpecial ? 2.2 : 1.1));
-      const rayCount = isSpecial ? 14 : 8;
-      for (let ri = 0; ri < rayCount; ri++) {
-        ctx.rotate((Math.PI * 2) / rayCount);
-        ctx.fillStyle = isSpecial ? "rgba(255, 218, 102, 0.30)" : "rgba(255, 218, 102, 0.14)";
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-10, -96); ctx.lineTo(10, -96); ctx.closePath(); ctx.fill();
+      // Bespoke HD golden sunburst reveal crest + spinning rays behind forged weapon
+      if (revealCrestImg && revealCrestImg.complete && revealCrestImg.naturalWidth > 0) {
+        const crestSize = (isSpecial ? 196 : 168) * Math.min(1.08, 0.55 + k * 0.85);
+        ctx.save();
+        ctx.translate(140, 98);
+        ctx.rotate(k * (isSpecial ? 1.45 : 0.72));
+        ctx.globalAlpha = Math.min(1, k * 2.2) * (isSpecial ? 0.96 : 0.78);
+        ctx.drawImage(revealCrestImg, -crestSize / 2, -crestSize / 2, crestSize, crestSize);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.translate(140, 98);
+        ctx.rotate(k * (isSpecial ? 2.2 : 1.1));
+        const rayCount = isSpecial ? 14 : 8;
+        for (let ri = 0; ri < rayCount; ri++) {
+          ctx.rotate((Math.PI * 2) / rayCount);
+          ctx.fillStyle = isSpecial ? "rgba(255, 218, 102, 0.30)" : "rgba(255, 218, 102, 0.14)";
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-10, -96); ctx.lineTo(10, -96); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
       }
-      ctx.restore();
 
       if (resultImg.complete && resultImg.naturalWidth > 0) {
         const s = 118 * pop;
@@ -4989,6 +5164,17 @@ function playForgeAnimation(opts, onDone) {
         ctx.roundRect(rx, ry, s, s, 14);
         ctx.clip();
         ctx.drawImage(resultImg, rx, ry, s, s);
+        // Sweeping white-gold specular sheen across the revealed weapon frame
+        if (k >= 0.16 && k <= 0.68) {
+          const sheenP = (k - 0.16) / 0.52;
+          const sx0 = rx - s * 0.4 + sheenP * s * 1.8;
+          const sg = ctx.createLinearGradient(sx0 - 18, ry, sx0 + 18, ry + s * 0.6);
+          sg.addColorStop(0, "rgba(255, 255, 255, 0)");
+          sg.addColorStop(0.5, "rgba(255, 250, 210, 0.48)");
+          sg.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = sg;
+          ctx.fillRect(rx, ry, s, s);
+        }
         ctx.restore();
         ctx.save();
         ctx.strokeStyle = isSpecial ? "#ffca3a" : "rgba(255, 226, 150, 0.72)";
@@ -5008,81 +5194,6 @@ function playForgeAnimation(opts, onDone) {
 
 document.getElementById("forgeBtn").addEventListener("click", () => {
   if (isForging) return;
-  if (forgeMode === "fuse") {
-    const wA = fuseSlots[0] ? getRackWeaponByUid(fuseSlots[0]) : null;
-    const wB = fuseSlots[1] ? getRackWeaponByUid(fuseSlots[1]) : null;
-    if (!wA || !wB || wA.uid === wB.uid) return;
-    if (Math.max(wA.fusionDepth || 0, wB.fusionDepth || 0) + 1 > MAX_FUSION_GEN) {
-      if (SFX.denied) SFX.denied();
-      showToast("Max Gen II fusion reached!");
-      return;
-    }
-    const fCost = getWeaponFusionCost(wA, wB, null);
-    if (state.coins < fCost.total) {
-      if (SFX.denied) SFX.denied();
-      showToast("Need " + (fCost.total - state.coins) + " more coins to fuse!");
-      return;
-    }
-    const hybrid = fuseWeapons(wA, wB, null);
-    if (!hybrid) { renderSlots(); return; }
-    isForging = true;
-    const forgeBtn = document.getElementById("forgeBtn");
-    if (forgeBtn) { forgeBtn.disabled = true; forgeBtn.innerHTML = "<span>FUSING...</span>"; }
-    const leftUrl = FusionRenderer.getWeaponSnapshotURL(wA);
-    const rightUrl = FusionRenderer.getWeaponSnapshotURL(wB);
-    const resultUrl = FusionRenderer.getWeaponSnapshotURL(hybrid);
-    playForgeAnimation({ isFuse: true, isSpecial: true, leftUrl: leftUrl, rightUrl: rightUrl, resultUrl: resultUrl, accentColor: "#ff79c6" }, () => {
-      isForging = false;
-      state.coins = Math.max(0, state.coins - fCost.total);
-      let refunded = 0;
-      [wA, wB].forEach(pw => {
-        if (pw.insured) { state.shields = Math.min(BattleSystem.MAX_SHIELDS, state.shields + 1); refunded++; }
-        if ((pw.wins || 0) >= 1) recordHallOfFame(pw, "FUSED", 0);
-      });
-      removeRackWeapon(wA.uid);
-      removeRackWeapon(wB.uid);
-      const uid = "wf_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
-      hybrid.uid = uid;
-      hybrid.wins = 0;
-      hybrid.insured = false;
-      hybrid.bestUpsetOdds = 100;
-      const freshBuyers = rollBuyerState(state.unlockedMutations || ["fizzy"], state.shopCravingId);
-      state.rack.push({
-        uid: uid,
-        kind: "fused",
-        fusionDepth: hybrid.fusionDepth,
-        parents: hybrid.parents,
-        items: hybrid.items.slice(),
-        veteranRank: hybrid.veteranRank || 0,
-        mutationId: hybrid.mutation ? hybrid.mutation.id : null,
-        mutationCharges: hybrid.mutation ? hybrid.mutationCharges : 0,
-        mutationMaxCharges: hybrid.mutation ? hybrid.mutationMaxCharges : 0,
-        paidCraftCost: typeof hybrid.paidCraftCost === "number" ? hybrid.paidCraftCost : fCost.total,
-        isSellable: hybrid.isSellable !== false,
-        wins: 0,
-        insured: false,
-        bestUpsetOdds: 100,
-        dummyStamp: null,
-        buyerIds: freshBuyers.buyerIds,
-        buyerIndex: freshBuyers.buyerIndex,
-        buyerJitters: freshBuyers.buyerJitters,
-        cravingId: freshBuyers.cravingId
-      });
-      selectedFighterUid = uid;
-      state.fusedCount = (state.fusedCount || 0) + 1;
-      state.craftedCount++;
-      fuseSlots = [null, null];
-      selectedMutationId = null;
-      saveState();
-      renderHUD();
-      renderSlots();
-      renderItemGrid();
-      renderRack();
-      showToast("FUSED GEN " + hybrid.fusionDepth + ": " + hybrid.name + (refunded ? (" (+" + refunded + " shield returned)") : ""));
-      openWeaponModal(hybrid, { isNew: true, alreadyPersisted: true, startOnSell: false, skipForgeSfx: true });
-    });
-    return;
-  }
   if (!slots[0] || !slots[1]) return;
   if (state.rack.length >= state.rackCapacity) {
     if (SFX.denied) SFX.denied();
@@ -5172,6 +5283,8 @@ document.getElementById("noticeGoFuseBtn").addEventListener("click", (e) => {
   if (act === "scrap") {
     const freeIdx = state.rack.findIndex(r => r && (r.isSellable === false || r.paidCraftCost === 0));
     if (freeIdx !== -1) {
+      const wFree = hydrateRackWeapon(state.rack[freeIdx]);
+      if (wFree && (wFree.wins || 0) >= 1) recordHallOfFame(wFree, "SCRAPPED", 0);
       removeRackWeapon(state.rack[freeIdx].uid);
       saveState();
       if (SFX.unslot) SFX.unslot(); else SFX.tap();
@@ -5188,8 +5301,8 @@ document.getElementById("noticeGoFuseBtn").addEventListener("click", (e) => {
     showToast("Master Fusion License unlocks at Tier 14 in SHOP > GEAR");
     return;
   }
-  switchTab("forge");
-  setForgeMode("fuse");
+  switchTab("arsenal");
+  openFuseModal();
 });
 document.getElementById("noticeGoBattleBtn").addEventListener("click", () => {
   switchTab("arsenal");
@@ -5619,6 +5732,7 @@ document.getElementById("nextBuyerBtn").addEventListener("click", () => {
 document.getElementById("acceptOfferBtn").addEventListener("click", () => {
   if (currentOfferMeta && currentOfferMeta.isUnsellable) {
     if (SFX.unslot) SFX.unslot(); else SFX.tap();
+    if (currentWeapon && (currentWeapon.wins || 0) >= 1) recordHallOfFame(currentWeapon, "SCRAPPED", 0);
     if (currentWeapon && currentWeapon.uid) removeRackWeapon(currentWeapon.uid);
     saveState();
     DummyArena.close();
@@ -5850,19 +5964,17 @@ document.getElementById("confirmResetBtn").addEventListener("click", () => {
   state.shopCravingId = scReset ? scReset.id : null;
   if (sid) SaveManager.overwriteSlot(sid, state);
   slots = [null, null];
-  forgeMode = "items";
   fuseSlots = [null, null];
   selectedMutationId = null;
   selectedFighterUid = null;
   activeRivals = ensureTierRivals(1);
   invTierFilter = -1;
-  invElementFilter = "ALL";
+  invElementFilters = [];
   shopTierTab = pickDefaultShopTier();
   dexTierFilter = -1;
   dexCategory = "stars";
   dexSearchQuery = "";
   DummyArena.setDummy("straw", false);
-  setForgeMode("items");
   document.getElementById("dexSearch").value = "";
   closeResetModal();
   syncSettingsUI();
@@ -6032,6 +6144,12 @@ window.addEventListener("keydown", (e) => {
       closeFighterPickerModal();
       return;
     }
+    const fuseModalEl = document.getElementById("fuseModal");
+    if (fuseModalEl && fuseModalEl.classList.contains("open")) {
+      e.preventDefault();
+      closeFuseModal();
+      return;
+    }
     const pbModal = document.getElementById("preBattleModal");
     if (pbModal && pbModal.classList.contains("open")) {
       e.preventDefault();
@@ -6127,7 +6245,7 @@ function checkWardrobeTrophies(result) {
     { id: "hat_arcade_phones", ok: isBeat("dj") || koCount >= 10 },
     { id: "hat_tesla_crown", ok: isBeat("scientist") },
     { id: "set_golden_monarch", ok: isBeat("butterscotch") || koCount >= 18 },
-    { id: "aura_supernova_wings", ok: isBeat("alien") }
+    { id: "aura_supernova_wings", ok: !!(result && result.outcome === "WIN" && result.rival && (result.rival.id === "gate_t20" || result.rival.isFinalBoss)) }
   ];
   rules.forEach(r => {
     if (!r.ok || owned.indexOf(r.id) !== -1) return;
@@ -6301,39 +6419,26 @@ function renderOpponentDex() {
     sumEl.innerHTML = '<span class="badge badge-star">' + seenCount + ' / ' + allIds.length + ' MET</span> <span class="badge badge-ok">' + koCount + ' / ' + allIds.length + ' KO\'D</span>';
   }
 
-  const eras = (typeof UIDexShop !== "undefined" && Array.isArray(UIDexShop.BIOME_ERAS))
-    ? UIDexShop.BIOME_ERAS.filter(e => e.minTier >= 1)
-    : [{ id: "E1", label: "All Rivals", minTier: 1, maxTier: 20 }];
-
-  let html = "";
-  eras.forEach(era => {
-    const list = allIds.filter(id => {
-      const t = (tierMap[id] && tierMap[id].tier) || 1;
-      return t >= era.minTier && t <= era.maxTier;
-    });
-    if (!list.length) return;
-    html += '<div class="section-title opp-era-title"><span>' + era.label.toUpperCase() + '</span><span class="section-sub">T' + era.minTier + '-T' + era.maxTier + '</span></div>';
-    html += '<div class="opp-dex-grid">';
-    list.forEach(id => {
-      const p = RivalPersonas.getPersona(id);
-      const tMeta = tierMap[id] || { tier: 1, battleType: "NEUTRAL", name: p.name };
-      const e = dex[id] || {};
-      const seen = !!e.seen;
-      const defeated = !!((e.wins || 0) > 0 || e.defeated);
-      const pSrc = (typeof AvatarRenderer !== "undefined" && AvatarRenderer.getPortraitURL)
-        ? AvatarRenderer.getPortraitURL(id, defeated ? "main" : "main")
-        : "";
-      html += '<button type="button" class="px-box opp-dex-card' + (seen ? ' seen' : ' unseen') + (defeated ? ' defeated' : '') + '" data-opp-id="' + id + '">' +
-        (defeated ? '<span class="opp-ko-stamp">KO\'d</span>' : '') +
-        '<span class="opp-tier-pill">T' + tMeta.tier + '</span>' +
-        '<div class="opp-card-port-wrap">' +
-          (pSrc ? '<img class="opp-card-port hd-portrait' + (seen ? '' : ' opp-silhouette') + '" src="' + pSrc + '" alt="' + (seen ? p.name : 'Unknown') + '" />' : '') +
-        '</div>' +
-        '<div class="opp-card-name">' + (seen ? p.name : '???') + '</div>' +
-      '</button>';
-    });
-    html += '</div>';
+  let html = '<div class="opp-dex-grid">';
+  allIds.forEach(id => {
+    const p = RivalPersonas.getPersona(id);
+    const tMeta = tierMap[id] || { tier: 1, battleType: "NEUTRAL", name: p.name };
+    const e = dex[id] || {};
+    const seen = !!e.seen;
+    const defeated = !!((e.wins || 0) > 0 || e.defeated);
+    const pSrc = (typeof AvatarRenderer !== "undefined" && AvatarRenderer.getPortraitURL)
+      ? AvatarRenderer.getPortraitURL(id, defeated ? "main" : "main")
+      : "";
+    html += '<button type="button" class="px-box opp-dex-card' + (seen ? ' seen' : ' unseen') + (defeated ? ' defeated' : '') + '" data-opp-id="' + id + '">' +
+      (defeated ? '<span class="opp-ko-stamp">KO\'d</span>' : '') +
+      '<span class="opp-tier-pill">T' + tMeta.tier + '</span>' +
+      '<div class="opp-card-port-wrap">' +
+        (pSrc ? '<img class="opp-card-port hd-portrait' + (seen ? '' : ' opp-silhouette') + '" src="' + pSrc + '" alt="' + (seen ? p.name : 'Unknown') + '" />' : '') +
+      '</div>' +
+      '<div class="opp-card-name">' + (seen ? p.name : '???') + '</div>' +
+    '</button>';
   });
+  html += '</div>';
 
   gridEl.innerHTML = html;
   gridEl.querySelectorAll("[data-opp-id]").forEach(btn => {
@@ -6583,8 +6688,7 @@ if (typeof UIInspect !== "undefined" && UIInspect.init) {
   UIInspect.init({
     openInspect: openWeaponInspect,
     closeInspect: closeWeaponInspect,
-    openArtZoom: openArtZoomModal,
-    onTraitTap: (anchorEl, traitId) => showTraitPopover(anchorEl, traitId)
+    openArtZoom: openArtZoomModal
   });
 }
 document.addEventListener("click", (e) => {

@@ -1827,6 +1827,10 @@ body.modal-open .toast {
 
 .empty-msg {
   grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   text-align: center;
   color: var(--muted);
   font-size: 12px;
@@ -1834,12 +1838,21 @@ body.modal-open .toast {
   background: var(--panel-dark);
   border: 2px dashed var(--border);
 }
+.empty-shop-cta {
+  min-height: 44px;
+  min-width: 160px;
+  width: auto;
+  padding: 0 18px;
+  font-size: 13px;
+}
 
 /* ============================================================================
    v3: PLAIN-ENGLISH 5-TYPE PILLS, WEAPON RACK, BATTLE ARENA & HALL OF FAME
    ============================================================================ */
 .btype-pill {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-size: 12px;
   font-weight: 700;
   padding: 2px 5px;
@@ -1848,6 +1861,21 @@ body.modal-open .toast {
   letter-spacing: 0.3px;
   line-height: 1.1;
   white-space: nowrap;
+}
+.el-img {
+  display: inline-block;
+  vertical-align: middle;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
+}
+.el-filter-btn .el-img {
+  width: 20px;
+  height: 20px;
+}
+.item-el-badge .el-img {
+  width: 14px;
+  height: 14px;
 }
 .btype-WATER    { background: #4fd1e8; color: #052226; }
 .btype-FIRE     { background: #ff6b4a; color: #2b0902; }
@@ -2855,6 +2883,8 @@ body.modal-open .toast {
 .fate-ACTIVE    { background: var(--green); color: #05240d; }
 .fate-SOLD      { background: var(--gold); color: #241800; }
 .fate-SHATTERED { background: var(--red); color: #29040a; }
+.fate-SCRAPPED  { background: #5a647d; color: #eef2ff; }
+.fate-FUSED     { background: #7f5af0; color: #f6f2ff; }
 
 /* HD Cartoon Base Items & Non-Star HD Contraptions render smoothly without pixel-snap shimmer */
 .slot img.hd-item,
@@ -6049,6 +6079,23 @@ body.coin-flight-elevate .hud {
   pointer-events: auto;
   text-align: center;
 }
+.trait-pop-head {
+  color: var(--gold);
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.trait-pop-desc {
+  color: var(--text);
+  font-size: 12px;
+}
+.trait-pop-note {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
 .b-res-upsells {
   display: flex;
   flex-wrap: wrap;
@@ -7010,6 +7057,60 @@ body.coin-flight-elevate #coinPill { z-index: 97; }
 }
 .gear-chip-sh { border-color: rgba(79, 209, 232, 0.65); color: var(--cyan); }
 .arsenal-head-row { margin-top: 2px; }
+.arsenal-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.arsenal-head-left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.arsenal-fuse-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.arsenal-fuse-btn.is-locked {
+  opacity: 0.88;
+}
+.fuse-modal-box {
+  max-width: 420px;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fuse-modal-sub {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.fuse-bench-row {
+  margin: 0;
+}
+.fuse-parent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 36dvh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.fuse-parent-list .fuse-weapon-card {
+  min-height: 58px;
+  cursor: pointer;
+}
+.fuse-parent-list .fuse-weapon-card.selected {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px var(--cyan), 0 0 12px rgba(79, 209, 232, 0.35);
+}
 .arsenal-cards-list {
   display: flex;
   flex-direction: column;

@@ -3453,24 +3453,12 @@
     },
     {
       "file": "w3_078.jpg",
-      "grid": 4,
+      "grid": 2,
       "keys": [
         "boomerang+laserpointer",
         "calipers+trafficlight",
         "slushie+trafficlight",
-        "boomerang+trafficlight",
-        "skip",
-        "skip",
-        "skip",
-        "skip",
-        "skip",
-        "skip",
-        "skip",
-        "skip",
-        "skip",
-        "skip",
-        "skip",
-        "skip"
+        "boomerang+trafficlight"
       ]
     },
     {

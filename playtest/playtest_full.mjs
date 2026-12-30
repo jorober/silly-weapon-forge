@@ -482,15 +482,35 @@ async function run() {
       await page.waitForTimeout(250);
       const hygiene = await checkGlobalHygiene(page, '390x844-forge');
       const fold = await checkForgeFold(page, '390x844-forge');
-      const elBadges = await page.locator('#itemGrid .item-el-badge svg').count();
-      assert(elBadges >= 6, `Expected >=6 element SVG badges, got ${elBadges}`);
+      const elBadgeInfo = await page.evaluate(() => {
+        const imgs = Array.from(document.querySelectorAll('#itemGrid .item-el-badge img.el-img'));
+        return {
+          count: imgs.length,
+          loaded: imgs.filter((im) => im.complete && im.naturalWidth > 0).length
+        };
+      });
+      assert(elBadgeInfo.count >= 6 && elBadgeInfo.loaded === elBadgeInfo.count, `Expected >=6 loaded HD element img badges, got ${JSON.stringify(elBadgeInfo)}`);
 
+      // Multi-select OR element filters + toggle deselect
       await page.locator('#invElFilterRow .el-f-FIRE').tap();
       await page.waitForTimeout(100);
       const fireCnt = await page.locator('#itemGrid .item-card').count();
       assert(fireCnt >= 1 && fireCnt < 6, `FIRE filter failed: ${fireCnt}`);
+      await page.locator('#invElFilterRow .el-f-WATER').tap();
+      await page.waitForTimeout(100);
+      const fireWaterCnt = await page.locator('#itemGrid .item-card').count();
+      assert(fireWaterCnt >= fireCnt, `Multi-select OR filter (FIRE+WATER) failed: ${fireWaterCnt} vs ${fireCnt}`);
+      // Toggle FIRE off (leaving WATER), then tap ALL to clear
+      await page.locator('#invElFilterRow .el-f-FIRE').tap();
+      await page.waitForTimeout(80);
+      const onlyWaterCnt = await page.locator('#itemGrid .item-card').count();
+      assert(onlyWaterCnt >= 1 && onlyWaterCnt < fireWaterCnt, `Toggle-off FIRE failed: ${onlyWaterCnt} vs ${fireWaterCnt}`);
       await page.locator('#invElFilterRow .el-filter-btn').first().tap();
       await page.waitForTimeout(100);
+
+      // Verify #forgeModeToggle was removed from Forge
+      const hasLegacyToggle = await page.locator('#forgeModeToggle').count();
+      assert(hasLegacyToggle === 0, 'Expected #forgeModeToggle to be removed from #screen-forge');
 
       // Select bat & rocks (undiscovered -> ??? preview)
       await page.locator('#itemGrid .item-card', { hasText: 'Baseball Bat' }).first().tap();
@@ -519,6 +539,118 @@ async function run() {
         hasSilly: /\bSILLY\b/i.test(document.getElementById('weaponModal')?.innerText || '')
       }));
       assert(revealInfo.hasMutBtn && revealInfo.traitCount <= 1 && !revealInfo.hasSilly, `Reveal checks failed: ${JSON.stringify(revealInfo)}`);
+
+      // v6.1 regression suite (trait popover, boss shatter, T20 trophy gate, dex flatten, SCRAPPED HoF, Arsenal Fuse CTA, empty-tier Shop CTA)
+      const v61Check = await page.evaluate(() => {
+        const errors = [];
+        const assertEq = (cond, msg) => { if (!cond) errors.push(msg); };
+
+        // 1. Trait popover (no infinite recursion + inheritance note)
+        const popBtn = document.getElementById('mMutateBtn') || document.body;
+        try {
+          UIInspect.showTraitPopover(popBtn, 'BOUNCY');
+          const pop = document.getElementById('traitPopover');
+          assertEq(!!pop && pop.classList.contains('open'), 'traitPopover did not open');
+          assertEq((pop?.innerText || '').includes('Inherited from forged item'), 'traitPopover missing inheritance note: ' + (pop?.innerText || ''));
+          UIInspect.dismissTraitPopover();
+        } catch (err) {
+          errors.push('traitPopover threw: ' + (err && err.message ? err.message : String(err)));
+        }
+
+        // 2. Boss shatter rules
+        const g1Un = BattleSystem.generateRivals(1, [1], [], { bossDefeated: false });
+        const g1Cl = BattleSystem.generateRivals(1, [1], [], { bossDefeated: true });
+        const b1Un = g1Un[g1Un.length - 1];
+        const b1Cl = g1Cl[g1Cl.length - 1];
+        assertEq(b1Un && b1Un.isGateBoss && b1Un.noShatter === false, 'Tier 1 boss (first) must have noShatter === false');
+        assertEq(b1Cl && b1Cl.isGateBoss && b1Cl.noShatter === false, 'Tier 1 boss (cleared) must have noShatter === false');
+
+        // 3. Dex flatten + Vault renames
+        renderOpponentDex();
+        const dexCards = document.querySelectorAll('#screen-dex .opp-dex-card').length;
+        const dexGrids = document.querySelectorAll('#screen-dex .opp-dex-grid').length;
+        const eraTitles = document.querySelectorAll('#screen-dex .opp-era-title').length;
+        assertEq(dexCards === 20 && dexGrids === 1 && eraTitles === 0, `Expected 20 cards / 1 grid / 0 era headers, got ${dexCards}/${dexGrids}/${eraTitles}`);
+        const dexText = document.getElementById('screen-dex')?.innerText || '';
+        assertEq(!/Cosmic Vault|Chaos Vault/i.test(dexText), 'Dex still contains Cosmic/Chaos Vault text');
+        if (typeof renderMasteryBadges === 'function') renderMasteryBadges();
+        const masteryText = document.getElementById('masteryBadges')?.innerText || document.getElementById('screen-dex')?.innerText || '';
+        assertEq(!/Cosmic Vault|Chaos Vault/i.test(masteryText), 'Mastery still contains Cosmic/Chaos Vault text');
+        const allAvatarTags = (AvatarComposer.ITEMS || []).map(x => x.tag || '').join(' | ');
+        assertEq(!/Cosmic Vault|Chaos Vault/i.test(allAvatarTags), 'AvatarComposer tags still contain Cosmic/Chaos Vault');
+
+        // 4. Non-destructive state checks (T20 trophy gate, SCRAPPED HoF, Arsenal Fuse CTA, empty-tier Shop CTA)
+        const snapState = JSON.parse(JSON.stringify(state));
+        const qLenBefore = Array.isArray(pendingRewardQueue) ? pendingRewardQueue.length : 0;
+        try {
+          // 4a. T20 trophy gate
+          const ownedBefore = ensureOwnedCosmetics().slice();
+          state.ownedCosmetics = ownedBefore.filter(id => id !== 'aura_supernova_wings');
+          if (!state.opponentDex) state.opponentDex = {};
+          state.opponentDex.alien = { seen: true, wins: 1, losses: 0, defeated: true };
+          checkWardrobeTrophies({ outcome: 'WIN', rival: { id: 'alien', tier: 2 } });
+          assertEq(!ensureOwnedCosmetics().includes('aura_supernova_wings'), 'aura_supernova_wings unlocked prematurely on alien win');
+          checkWardrobeTrophies({ outcome: 'WIN', rival: { id: 'gate_t20', isFinalBoss: true, tier: 20 } });
+          assertEq(ensureOwnedCosmetics().includes('aura_supernova_wings'), 'aura_supernova_wings failed to unlock on gate_t20 win');
+          if (Array.isArray(pendingRewardQueue)) pendingRewardQueue.length = qLenBefore;
+
+          // 4b. SCRAPPED Hall of Fame status
+          const tmpW = state.rack && state.rack[0] ? Object.assign(hydrateRackWeapon(state.rack[0]), { wins: 2, uid: 'v61_scrap_test' }) : null;
+          if (tmpW) {
+            recordHallOfFame(tmpW, 'SCRAPPED', 0);
+            renderHallOfFame();
+            const hofHtml = document.getElementById('hofList')?.innerHTML || '';
+            assertEq(hofHtml.includes('fate-SCRAPPED') && hofHtml.includes('SCRAPPED'), 'Hall of Fame missing SCRAPPED badge');
+          }
+
+          // 4c. Arsenal Fuse CTA locked vs unlocked
+          state.fusionUnlocked = false;
+          renderRack();
+          const fuseBtn = document.getElementById('arsenalFuseBtn');
+          assertEq(!!fuseBtn, 'Missing #arsenalFuseBtn in Arsenal');
+          assertEq(/FUSE.*T14/i.test(fuseBtn?.textContent || ''), 'Expected locked FUSE T14 text, got: ' + (fuseBtn?.textContent || ''));
+          state.fusionUnlocked = true;
+          renderRack();
+          fuseBtn.click();
+          const fuseModal = document.getElementById('fuseModal');
+          assertEq(!!fuseModal && fuseModal.classList.contains('open'), '#fuseModal did not open when unlocked');
+          const closeFuse = document.getElementById('closeFuseModalBtn');
+          if (closeFuse) closeFuse.click();
+
+          // 4d. Forge tier pill click-to-deselect + empty-tier GO TO SHOP CTA
+          state.unlockedTiers = [0, 1, 19];
+          invTierFilter = 19;
+          invElementFilters = [];
+          renderInvFilters();
+          renderItemGrid();
+          const shopCta = document.getElementById('emptyForgeGoShopBtn');
+          assertEq(!!shopCta && /GO TO SHOP/i.test(shopCta.textContent || ''), 'Missing #emptyForgeGoShopBtn for empty T19 tier');
+          const activeTierPill = document.querySelector('#invTierPills .tier-pill.active');
+          assertEq(!!activeTierPill, 'Missing active tier pill for T19');
+          if (activeTierPill) {
+            activeTierPill.click();
+            assertEq(invTierFilter === -1, 'Clicking active tier pill did not deselect to -1 (got ' + invTierFilter + ')');
+          }
+        } finally {
+          Object.keys(state).forEach(k => delete state[k]);
+          Object.assign(state, snapState);
+          if (Array.isArray(pendingRewardQueue)) pendingRewardQueue.length = qLenBefore;
+          invTierFilter = -1;
+          invElementFilters = [];
+          renderHUD();
+          renderInvFilters();
+          renderItemGrid();
+          renderRack();
+          renderHallOfFame();
+          renderOpponentDex();
+          renderMasteryBadges();
+          if (document.getElementById('weaponModal')?.classList.contains('open')) {
+            document.body.classList.add('modal-open');
+          }
+        }
+        return errors;
+      });
+      assert(v61Check.length === 0, `v6.1 regression checks failed: ${v61Check.join(' | ')}`);
 
       // Damage HD Dummy past 50% and KO (capture battered + wreckage + workshop BG)
       await page.locator('#dummyCanvas').tap();
@@ -767,7 +899,7 @@ async function run() {
         };
       });
       assert(/VICTORY/i.test(earlyVic.title || ''), `Expected VICTORY, got ${earlyVic.title}`);
-      assert(earlyVic.musicState === 'victory' && earlyVic.musicTrack === 'victory_01', `Expected victory_01 music, got ${JSON.stringify(earlyVic)}`);
+      assert(earlyVic.musicState === 'victory' && /^victory_0[12]$/.test(earlyVic.musicTrack || ''), `Expected victory_01/victory_02 music, got ${JSON.stringify(earlyVic)}`);
       assert(earlyVic.elevated && earlyVic.hudCoinsNow === coinsPreWin, `Expected coin HUD roll-up delayed until arrival: ${JSON.stringify({ coinsPreWin, earlyVic })}`);
 
       // Verify pure floating 148-188px transparent portrait over sunburst

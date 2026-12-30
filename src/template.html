@@ -79,11 +79,6 @@
         <span class="section-sub" id="invCount">8 / 111</span>
       </div>
 
-      <div class="forge-mode-toggle" id="forgeModeToggle" role="tablist" aria-label="Forge mode">
-        <button class="mode-tab active" id="modeItemsBtn" role="tab" aria-selected="true">ITEMS</button>
-        <button class="mode-tab" id="modeFuseBtn" role="tab" aria-selected="false">&#128274; FUSE &middot; T14</button>
-      </div>
-
       <div class="filter-bar" id="invFilterBar">
         <div class="tier-pills" id="invTierPills"></div>
         <div class="el-filter-row" id="invElFilterRow" role="group" aria-label="Filter by element"></div>
@@ -154,9 +149,12 @@
   <!-- SCREEN 3: ARSENAL -->
   <main class="screen" id="screen-arsenal">
     <div class="px-box rack-gear-strip" id="rackGearStrip"></div>
-    <div class="section-title arsenal-head-row">
-      <span>YOUR ARSENAL</span>
-      <span class="section-sub" id="rackCapLabel">0 / 1</span>
+    <div class="section-title arsenal-head-row arsenal-top-bar">
+      <div class="arsenal-head-left">
+        <span>YOUR ARSENAL</span>
+        <span class="section-sub" id="rackCapLabel">0 / 1</span>
+      </div>
+      <button type="button" class="btn btn-cyan btn-sm btn-inline arsenal-fuse-btn" id="arsenalFuseBtn">&#128274; FUSE &middot; T14</button>
     </div>
     <div class="arsenal-cards-list" id="arsenalCardsList"></div>
   </main>
@@ -394,6 +392,32 @@
     </div>
     <div class="mut-modal-craving" id="mutModalCraving" style="display:none;"></div>
     <div class="mut-list" id="mutList"></div>
+  </div>
+</div>
+
+<!-- MODAL: WEAPON FUSION LAB (ARSENAL) -->
+<div class="modal-backdrop" id="fuseModal">
+  <div class="modal fuse-modal-box">
+    <div class="modal-head-row">
+      <span class="prebattle-title">&#9879; WEAPON FUSION LAB</span>
+      <button class="btn btn-ghost btn-sm btn-inline" id="closeFuseModalBtn" type="button">CLOSE</button>
+    </div>
+    <div class="fuse-modal-sub">Combine 2 Gen 0/I Arsenal weapons into a higher-generation hybrid (+18% stats, dual traits).</div>
+    <div class="slots-row preview-bench-row fuse-bench-row">
+      <div class="slot active-target" id="fuseSlot0" role="button" tabindex="0" aria-label="Parent weapon 1">
+        <div class="slot-empty">WPN 1</div>
+      </div>
+      <button type="button" class="swap-slots-btn" id="fuseSwapBtn" aria-label="Swap parent priority" disabled>+</button>
+      <div class="slot" id="fuseSlot1" role="button" tabindex="0" aria-label="Parent weapon 2">
+        <div class="slot-empty">WPN 2</div>
+      </div>
+      <div class="eq-sign" aria-hidden="true">=</div>
+      <div class="slot preview-slot" id="fuseSlotPreview" role="button" tabindex="0" aria-label="Hybrid preview">
+        <div class="slot-empty">CHIMERA</div>
+      </div>
+    </div>
+    <div class="fuse-parent-list" id="fuseWeaponList"></div>
+    <button class="btn btn-cyan btn-cta" id="confirmFuseBtn" type="button" disabled>&#9879; FUSE HYBRID!</button>
   </div>
 </div>
 

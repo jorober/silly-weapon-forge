@@ -14,13 +14,13 @@
         "prompt": false,
         "ctxState": "running",
         "muted": false,
-        "track": "forge_03"
+        "track": "forge_04"
       },
       "pass": true
     },
     "audioContinuity390": {
-      "bootTrack": "forge_02",
-      "maxRms": 0.03866,
+      "bootTrack": "forge_04",
+      "maxRms": 0.05208,
       "transitionCount": 0,
       "pass": true
     },
@@ -32,8 +32,8 @@
         "swapH": 44,
         "minElBtnH": 44
       },
-      "normalForgeMs": 2380,
-      "skipDelayMs": 45,
+      "normalForgeMs": 2413,
+      "skipDelayMs": 51,
       "knownPrev": true,
       "revealInfo": {
         "hasMutBtn": true,
@@ -78,17 +78,17 @@
         "bg": "rgba(0, 0, 0, 0)",
         "sunVisible": true
       },
-      "confettiAt4s": 64,
+      "confettiAt4s": 59,
       "sellMusic": "victory",
       "promisedRung2": {
-        "name": "Collector Carl",
-        "customerId": "collector",
+        "name": "Sir Clank",
+        "customerId": "knight",
         "weaponKey": "banana+pen"
       },
       "afterRung2": {
         "idx": 1,
-        "name": "Collector Carl",
-        "customerId": "collector",
+        "name": "Sir Clank",
+        "customerId": "knight",
         "weaponKey": "banana+pen"
       },
       "pass": true
@@ -107,12 +107,12 @@
       "pass": true
     },
     "ambientCrossfadeRMS": {
-      "startTrack": "forge_03",
-      "endTrack": "shop_01",
+      "startTrack": "shop_01",
+      "endTrack": "forge_05",
       "sawOverlap2": true,
       "returnedTo1": true,
-      "dipDb": -2.1,
-      "maxPeak": 0.2895,
+      "dipDb": -2.36,
+      "maxPeak": 0.3808,
       "pass": true
     },
     "viewport375x667": {

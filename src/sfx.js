@@ -1,8 +1,8 @@
 /* ============================================================================
-   SILLY WEAPON FORGE v5 - LAYERED ARCADE / CHIPTUNE WEB AUDIO SYNTHESIZER
+   SILLY WEAPON FORGE v6.1 - WORKSHOP / CARTOON WEB AUDIO SYNTHESIZER
    Bus dynamics (SFX compressor + master safety limiter), stereo panning,
-   FM metallic bells, soft-clipped sub-punch, randomized noise transients,
-   and expressive SFX across Battle, Forge, Dummy Arena, and Shop.
+   FM metallic bells, soft-clipped body thuds, cast-iron wrench chimes,
+   spring coils, and expressive DIY workshop SFX across all game scenes.
    ============================================================================ */
 
 const SFX = (() => {
@@ -21,6 +21,9 @@ const SFX = (() => {
   let noiseBuffer = null;
   let softClipCurve = null;
   let voiceMod = null;
+  let lastSlotSwitchCtx = null;
+  let lastSlotSwitchTime = -1;
+  const SLOT_ANTIMASH_SEC = 0.045;
   let muted = false;
   let volume = 0.85;
   let hapticsEnabled = true;
@@ -283,6 +286,15 @@ const SFX = (() => {
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
 
     const lpFreq = o.filterFreq != null ? o.filterFreq : (voiceMod && voiceMod.lowpassHz ? voiceMod.lowpassHz : null);
+    let chain = osc;
+    if (o.highpassHz != null && typeof c.createBiquadFilter === "function") {
+      const hp = c.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(Math.max(20, o.highpassHz), t0);
+      hp.Q.setValueAtTime(0.707, t0);
+      chain.connect(hp);
+      chain = hp;
+    }
     if (lpFreq != null && typeof c.createBiquadFilter === "function") {
       const flt = c.createBiquadFilter();
       flt.type = o.filterType || "lowpass";
@@ -293,11 +305,10 @@ const SFX = (() => {
       if (o.filterQ != null) {
         flt.Q.setValueAtTime(o.filterQ, t0);
       }
-      osc.connect(flt);
-      flt.connect(gain);
-    } else {
-      osc.connect(gain);
+      chain.connect(flt);
+      chain = flt;
     }
+    chain.connect(gain);
 
     connectOut(c, gain, o.pan);
     osc.start(t0);
@@ -353,7 +364,7 @@ const SFX = (() => {
     const pMult = (voiceMod && voiceMod.pitchMult) ? voiceMod.pitchMult : 1;
     const vMult = (voiceMod && voiceMod.volMult) ? voiceMod.volMult : 1;
     const t0 = c.currentTime + (delay || 0);
-    const d = Math.max(0.015, dur || 0.12);
+    const d = Math.max(0.009, dur || 0.12);
     const v = Math.max(0.001, (vol == null ? 0.16 : vol) * vMult);
     const buf = getNoiseBuffer(c);
     const src = c.createBufferSource();
@@ -486,24 +497,253 @@ const SFX = (() => {
     }
   }
 
-  // ---- UI & Flow Sounds ----
+  function allowSlotSwitch(c) {
+    if (!c) return false;
+    if (lastSlotSwitchCtx !== c) {
+      lastSlotSwitchCtx = c;
+      lastSlotSwitchTime = -1;
+    }
+    const now = c.currentTime;
+    if (lastSlotSwitchTime >= 0 && (now - lastSlotSwitchTime) < SLOT_ANTIMASH_SEC) {
+      return false;
+    }
+    lastSlotSwitchTime = now;
+    return true;
+  }
+
+  function softBodyTone(f0, f1, dur, vol, delay, opts) {
+    const c = ensureContext();
+    if (!c) return;
+    const o = opts || {};
+    const pMult = (voiceMod && voiceMod.pitchMult) ? voiceMod.pitchMult : 1;
+    const vMult = (voiceMod && voiceMod.volMult) ? voiceMod.volMult : 1;
+    const t0 = c.currentTime + (delay || 0);
+    const d = Math.max(0.02, dur || 0.072);
+    const v = Math.max(0.001, (vol == null ? 0.18 : vol) * vMult);
+    const startFreq = Math.max(24, (f0 || 148) * pMult);
+    const endFreq = Math.max(24, (f1 || 60) * pMult);
+
+    const osc = c.createOscillator();
+    osc.type = o.type || "sine";
+    osc.frequency.setValueAtTime(startFreq, t0);
+    if (endFreq !== startFreq) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + d);
+    }
+
+    const gain = c.createGain();
+    const atk = o.attack != null ? Math.max(0.001, Math.min(d * 0.35, o.attack)) : 0.002;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(v, t0 + atk);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+
+    osc.connect(gain);
+    let tail = gain;
+    if (typeof c.createWaveShaper === "function") {
+      const shaper = c.createWaveShaper();
+      shaper.curve = getSoftClipCurve();
+      shaper.oversample = "2x";
+      tail.connect(shaper);
+      tail = shaper;
+    }
+    if (o.highpassHz != null && typeof c.createBiquadFilter === "function") {
+      const hp = c.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(Math.max(20, o.highpassHz), t0);
+      hp.Q.setValueAtTime(0.707, t0);
+      tail.connect(hp);
+      tail = hp;
+    }
+    if (o.filterFreq != null && typeof c.createBiquadFilter === "function") {
+      const flt = c.createBiquadFilter();
+      flt.type = o.filterType || "lowpass";
+      flt.frequency.setValueAtTime(Math.max(40, o.filterFreq), t0);
+      if (o.filterEnd != null) {
+        flt.frequency.exponentialRampToValueAtTime(Math.max(40, o.filterEnd), t0 + d);
+      }
+      tail.connect(flt);
+      tail = flt;
+    }
+    connectOut(c, tail, o.pan);
+    osc.start(t0);
+    osc.stop(t0 + d + 0.018);
+  }
+
+  function tapeRipNoise(dur, f0, f1, vol, delay, opts) {
+    // Sticky vinyl tear: bandpass noise sweep modulated by irregular 28-44Hz AM grit
+    const c = ensureContext();
+    if (!c) return;
+    const o = opts || {};
+    const pMult = (voiceMod && voiceMod.pitchMult) ? voiceMod.pitchMult : 1;
+    const vMult = (voiceMod && voiceMod.volMult) ? voiceMod.volMult : 1;
+    const t0 = c.currentTime + (delay || 0);
+    const d = Math.max(0.025, dur || 0.09);
+    const v = Math.max(0.001, (vol == null ? 0.14 : vol) * vMult);
+    const buf = getNoiseBuffer(c);
+    const src = c.createBufferSource();
+    src.buffer = buf;
+
+    const flt = c.createBiquadFilter();
+    flt.type = "bandpass";
+    flt.Q.setValueAtTime(o.q == null ? 1.9 : o.q, t0);
+    flt.frequency.setValueAtTime(Math.max(120, (f0 || 1400) * pMult), t0);
+    if (f1 != null) {
+      flt.frequency.exponentialRampToValueAtTime(Math.max(120, f1 * pMult), t0 + d);
+    }
+
+    // Irregular dual-rate AM wobble (28-44Hz primary + non-harmonic secondary flutter)
+    const amGain = c.createGain();
+    amGain.gain.setValueAtTime(0.72, t0);
+    const am1 = c.createOscillator();
+    am1.type = "triangle";
+    am1.frequency.setValueAtTime(vary(34, 0.16), t0);
+    const am1Depth = c.createGain();
+    am1Depth.gain.setValueAtTime(0.28, t0);
+    am1.connect(am1Depth);
+    am1Depth.connect(amGain.gain);
+
+    const am2 = c.createOscillator();
+    am2.type = "sine";
+    am2.frequency.setValueAtTime(vary(43, 0.14), t0);
+    const am2Depth = c.createGain();
+    am2Depth.gain.setValueAtTime(0.16, t0);
+    am2.connect(am2Depth);
+    am2Depth.connect(amGain.gain);
+
+    const env = c.createGain();
+    const atk = o.attack != null ? Math.max(0.001, Math.min(d * 0.3, o.attack)) : 0.003;
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(v, t0 + atk);
+    env.gain.setValueAtTime(v, t0 + Math.max(atk, d * 0.72));
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+
+    src.connect(flt);
+    flt.connect(amGain);
+    amGain.connect(env);
+    connectOut(c, env, o.pan);
+
+    const maxStart = Math.max(0.01, buf.duration - d - 0.05);
+    const offset = Math.random() * maxStart;
+    src.start(t0, offset, d + 0.02);
+    am1.start(t0);
+    am2.start(t0);
+    src.stop(t0 + d + 0.025);
+    am1.stop(t0 + d + 0.025);
+    am2.stop(t0 + d + 0.025);
+  }
+
+  function springWobble(f0, f1, vibRate, vibDepth, dur, vol, delay, opts) {
+    const c = ensureContext();
+    if (!c) return;
+    const o = opts || {};
+    const pMult = (voiceMod && voiceMod.pitchMult) ? voiceMod.pitchMult : 1;
+    const vMult = (voiceMod && voiceMod.volMult) ? voiceMod.volMult : 1;
+    const t0 = c.currentTime + (delay || 0);
+    const d = Math.max(0.05, dur || 0.28);
+    const v = Math.max(0.001, (vol == null ? 0.13 : vol) * vMult);
+    const startF = Math.max(30, (f0 || 220) * pMult);
+    const endF = Math.max(30, (f1 || 90) * pMult);
+
+    const osc = c.createOscillator();
+    osc.type = o.type || "triangle";
+    osc.frequency.setValueAtTime(startF, t0);
+    if (endF !== startF) {
+      osc.frequency.exponentialRampToValueAtTime(endF, t0 + d);
+    }
+
+    const lfo = c.createOscillator();
+    lfo.type = "sine";
+    const r0 = vibRate || 18;
+    lfo.frequency.setValueAtTime(r0, t0);
+    lfo.frequency.exponentialRampToValueAtTime(Math.max(5, r0 * 0.55), t0 + d);
+
+    const lfoGain = c.createGain();
+    lfoGain.gain.setValueAtTime((vibDepth || 42) * pMult, t0);
+    lfoGain.gain.exponentialRampToValueAtTime(Math.max(2, (vibDepth || 42) * 0.18 * pMult), t0 + d);
+
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
+    const gain = c.createGain();
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(v, t0 + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+
+    if (o.filterFreq != null && typeof c.createBiquadFilter === "function") {
+      const flt = c.createBiquadFilter();
+      flt.type = o.filterType || "lowpass";
+      flt.frequency.setValueAtTime(Math.max(60, o.filterFreq), t0);
+      osc.connect(flt);
+      flt.connect(gain);
+    } else {
+      osc.connect(gain);
+    }
+
+    connectOut(c, gain, o.pan);
+    lfo.start(t0);
+    osc.start(t0);
+    lfo.stop(t0 + d + 0.02);
+    osc.stop(t0 + d + 0.02);
+  }
+
+  function wrenchChime(freq, dur, vol, delay, pan, bright) {
+    const f = Math.max(120, freq || 523.25);
+    const d = Math.max(0.05, dur || 0.16);
+    const v = vol == null ? 0.11 : vol;
+    const t = delay || 0;
+    fmBell(f, 2.756, bright ? 1.45 : 1.1, d, v, t, pan);
+    tone("triangle", f, f * 1.006, Math.min(0.095, d * 0.65), v * 0.62, t, "exp", {
+      filterFreq: bright ? 2800 : 1900,
+      pan: pan,
+      attack: 0.002
+    });
+    noise(0.011, Math.min(4600, f * 3.0), 3.0, "bandpass", v * 0.55, t, null, {
+      pan: pan,
+      attack: 0.001
+    });
+  }
+
+  // ---- UI & Flow Sounds (v6.1 Tactile Workshop) ----
   function tap() {
-    tone("square", vary(620, 0.05), vary(880, 0.05), 0.042, 0.085, 0);
+    // Warm wooden peg "tok" with ±8% filter cutoff jitter (random noise offset inside noise())
+    tone("triangle", vary(340, 0.04), vary(190, 0.04), 0.046, 0.21, 0, "exp", {
+      filterFreq: vary(1180, 0.08),
+      attack: 0.002,
+      hold: 0.008
+    });
+    noise(0.012, vary(1900, 0.08), 2.8, "bandpass", 0.145, 0, vary(1150, 0.08), { attack: 0.001 });
   }
 
   function nav() {
-    tone("triangle", vary(420, 0.04), vary(660, 0.04), 0.05, 0.11, 0);
-    tone("sine", vary(880, 0.03), vary(990, 0.03), 0.04, 0.05, 0.02);
+    // Crisp cardboard-tab flip + subtle muted detent click (±5% pitch, ±8% filter cutoff jitter)
+    noise(0.032, vary(1550, 0.08), 1.8, "bandpass", 0.095, 0, vary(2400, 0.08), { attack: 0.002 });
+    tone("triangle", vary(310, 0.05), vary(185, 0.05), 0.034, 0.09, 0.014, "exp", {
+      filterFreq: vary(1100, 0.08),
+      attack: 0.002
+    });
+    noise(0.012, vary(2900, 0.08), 2.4, "bandpass", 0.055, 0.014, null, { attack: 0.001 });
   }
 
   function open() {
-    tone("triangle", 392, 587, 0.065, 0.11, 0);
-    tone("sine", 587, 880, 0.08, 0.09, 0.035);
+    // Toolbox woody knock + soft pneumatic latch pop (very subtle warm hinge hint to avoid fatigue)
+    tone("triangle", vary(410, 0.04), vary(600, 0.04), 0.036, 0.05, 0, "exp", {
+      filterFreq: 1350,
+      attack: 0.005
+    });
+    tone("sine", vary(240, 0.04), vary(540, 0.04), 0.054, 0.125, 0.018, "exp", {
+      filterFreq: 1550,
+      attack: 0.002
+    });
+    noise(0.024, vary(1620, 0.06), 2.2, "bandpass", 0.095, 0.020, 960, { attack: 0.001 });
   }
 
   function close() {
-    tone("triangle", 587, 370, 0.06, 0.09, 0);
-    tone("sine", 392, 262, 0.065, 0.07, 0.03);
+    // Toolbox dull padded latch thud
+    tone("triangle", vary(185, 0.04), vary(78, 0.04), 0.068, 0.15, 0, "exp", {
+      filterFreq: 540,
+      attack: 0.002
+    });
+    noise(0.016, vary(1350, 0.05), 2.4, "bandpass", 0.08, 0.022, 720, { attack: 0.001 });
+    tone("sine", vary(240, 0.04), vary(125, 0.04), 0.048, 0.065, 0.022, "exp", { filterFreq: 700 });
   }
 
   function zoom() {
@@ -511,11 +751,45 @@ const SFX = (() => {
   }
 
   function slot(slotIdx) {
-    const pm = slotIdx === 1 ? 1.26 : 1.0;
+    // Weighted iron-detent "KER-CHUNK" switch (~115ms, mono-safe, 45ms anti-mash guard)
+    const c = ensureContext();
+    if (!c) return;
+    if (!allowSlotSwitch(c)) return;
+    const pm = slotIdx === 1 ? 1.122 : 1.0;
     const pan = slotIdx === 1 ? 0.12 : (slotIdx === 0 ? -0.12 : 0);
-    tone("triangle", vary(270 * pm, 0.04), vary(540 * pm, 0.04), 0.07, 0.14, 0, "exp", { pan: pan });
-    tone("square", vary(540 * pm, 0.035), vary(760 * pm, 0.035), 0.055, 0.075, 0.028, "exp", { pan: pan, filterFreq: 3200 });
-    vibrate(8);
+
+    // 1. Transient Snap (0ms) — switch lever contacting housing
+    noise(0.016, vary(2200 * pm, 0.04), 2.6, "bandpass", 0.16, 0, null, { pan: pan, attack: 0.001 });
+
+    // 2. Heavy Body Thud (0ms) — warm 65Hz HP + 620Hz LP triangle + soft-clipped sine (<=60ms, 3ms attack so snap owns t=0)
+    const bodyF0 = vary(148 * pm, 0.03);
+    const bodyF1 = vary(60 * pm, 0.03);
+    tone("triangle", bodyF0, bodyF1, 0.058, 0.16, 0, "exp", {
+      pan: pan,
+      highpassHz: 65,
+      filterFreq: 620,
+      attack: 0.003
+    });
+    softBodyTone(bodyF0, bodyF1, 0.058, 0.14, 0, {
+      type: "sine",
+      pan: pan,
+      highpassHz: 65,
+      filterFreq: 620,
+      attack: 0.003
+    });
+
+    // 3. Magnetic Latch Lock Ping (+28ms) — completes the tactile ker-CHUNK double-beat
+    fmBell(vary(680 * pm, 0.02), 1.53, 1.1, 0.075, 0.095, 0.028, pan);
+    tone("triangle", vary(1040 * pm, 0.025), vary(720 * pm, 0.025), 0.014, 0.08, 0.028, "exp", {
+      pan: pan,
+      filterFreq: 3200,
+      attack: 0.001
+    });
+
+    // 4. Spring-Ratchet Micro-Tail (+46ms)
+    noise(0.022, 3600, 2.2, "highpass", 0.038, 0.046, 2600, { pan: pan, attack: 0.002 });
+
+    vibrate(14);
   }
 
   function boosterHum() {
@@ -526,16 +800,75 @@ const SFX = (() => {
   }
 
   function unslot() {
-    tone("triangle", vary(480, 0.05), vary(240, 0.05), 0.065, 0.11, 0);
+    // Spring-release "KLACK-THWIP" latch release (~95ms, 45ms anti-mash guard)
+    const c = ensureContext();
+    if (!c) return;
+    if (!allowSlotSwitch(c)) return;
+
+    // 1. Release Pawl Click (0ms)
+    noise(0.014, vary(1850, 0.05), 3.0, "bandpass", 0.12, 0, null, { attack: 0.001 });
+
+    // 2. Metallic Latch Unhook (0ms)
+    tone("triangle", vary(920, 0.04), vary(420, 0.04), 0.038, 0.10, 0, "exp", {
+      filterFreq: 2400,
+      attack: 0.002
+    });
+
+    // 3. Downward Hollow Release Thump (+18ms, 65Hz HP & <=60ms sub compliance)
+    tone("triangle", vary(118, 0.04), vary(52, 0.04), 0.056, 0.17, 0.018, "exp", {
+      highpassHz: 65,
+      filterFreq: 480,
+      attack: 0.003
+    });
+
+    vibrate(8);
   }
 
   function randomize() {
-    arp([392, 494, 587, 784], "square", 0.032, 0.05, 0.075, 0, { filterFreq: 3000 });
+    // Rapid wooden dice-cup / junk-drawer rattle (6 jittered LP woody clacks over 160ms + tiny bell)
+    const freqs = [310, 355, 290, 390, 330, 425];
+    for (let i = 0; i < 6; i++) {
+      const jitter = i === 0 ? 0 : (Math.random() - 0.5) * 0.008;
+      const t = Math.max(0, i * 0.029 + jitter);
+      const pan = (i % 2 === 0 ? -0.14 : 0.14);
+      tone("triangle", vary(freqs[i], 0.10), vary(freqs[i] * 0.54, 0.10), 0.026, 0.09, t, "exp", {
+        filterFreq: 1150,
+        pan: pan,
+        attack: 0.001
+      });
+      noise(0.012, vary(1750 + i * 150, 0.10), 2.8, "bandpass", 0.075, t, 920, {
+        pan: pan,
+        attack: 0.001
+      });
+    }
+    fmBell(vary(1318.5, 0.02), 2.0, 1.1, 0.14, 0.085, 0.166, 0);
   }
 
   function denied() {
-    tone("sawtooth", 190, 145, 0.075, 0.10, 0, "exp", { filterFreq: 1600 });
-    tone("sawtooth", 145, 110, 0.09, 0.09, 0.065, "exp", { filterFreq: 1300 });
+    // Comedic rubber-duck / hollow wooden "bunk-bunk" (240->140Hz, 160->105Hz damped LP)
+    tone("triangle", vary(240, 0.03), vary(140, 0.03), 0.078, 0.15, 0, "exp", {
+      filterFreq: 760,
+      filterEnd: 380,
+      attack: 0.002
+    });
+    tone("sawtooth", vary(240, 0.03), vary(140, 0.03), 0.065, 0.055, 0, "exp", {
+      filterType: "bandpass",
+      filterFreq: 540,
+      filterQ: 2.6
+    });
+    noise(0.015, 950, 2.2, "bandpass", 0.05, 0, 520, { attack: 0.001 });
+
+    tone("triangle", vary(160, 0.03), vary(105, 0.03), 0.095, 0.16, 0.072, "exp", {
+      filterFreq: 620,
+      filterEnd: 300,
+      attack: 0.002
+    });
+    tone("sawtooth", vary(160, 0.03), vary(105, 0.03), 0.082, 0.05, 0.072, "exp", {
+      filterType: "bandpass",
+      filterFreq: 420,
+      filterQ: 2.6
+    });
+    noise(0.015, 760, 2.2, "bandpass", 0.048, 0.072, 420, { attack: 0.001 });
   }
 
   let forgeWindupHandles = [];
@@ -646,41 +979,76 @@ const SFX = (() => {
     };
 
     // Rising metallic furnace anticipation swell paced to 2150ms / 2750ms forge ceremony
-    spawnTrackedTone("triangle", isFuse ? 165 : 145, isFuse ? 540 : 370, dur, 0.095, 0);
-    spawnTrackedTone("sine", isFuse ? 245 : 210, isFuse ? 720 : 490, dur * 0.94, 0.068, 0.04);
-    spawnTrackedNoise(dur * 0.95, 760, isFuse ? 3800 : 2700, 0.055, 0.02);
+    spawnTrackedTone("triangle", isFuse ? 165 : 145, isFuse ? 540 : 370, dur, 0.09, 0);
+    spawnTrackedTone("sine", isFuse ? 245 : 210, isFuse ? 720 : 490, dur * 0.94, 0.062, 0.04);
+    spawnTrackedNoise(dur * 0.95, 760, isFuse ? 3600 : 2500, 0.048, 0.02);
+
+    // Rhythmic leather bellows "whoosh-puff" pulses synced to hearth coal breathing
+    const puffCount = dur >= 1.25 ? 4 : 3;
+    const puffStep = (dur * 0.82) / puffCount;
+    for (let i = 0; i < puffCount; i++) {
+      const pDelay = 0.04 + i * puffStep;
+      const pDur = Math.min(0.22, puffStep * 0.72);
+      const lift = 1 + i * 0.16;
+      const pVol = 0.062 + i * 0.012;
+      spawnTrackedNoise(pDur, 420 * lift, (isFuse ? 1850 : 1450) * lift, pVol, pDelay);
+      // Subtle leather valve thump on each bellows pump
+      spawnTrackedTone("triangle", 108 * lift, 152 * lift, Math.min(0.085, pDur * 0.5), 0.045, pDelay, {
+        filterFreq: 420,
+        pan: i % 2 === 0 ? -0.10 : 0.10
+      });
+    }
+
     if (isFuse) {
-      spawnTrackedTone("sawtooth", 196, 784, dur * 0.92, 0.072, 0.04, { filterFreq: 680, filterEnd: 3200, pan: -0.18 });
-      spawnTrackedTone("sawtooth", 680, 392, dur * 0.80, 0.054, 0.12, { filterFreq: 2600, filterEnd: 1100, pan: 0.18 });
+      spawnTrackedTone("sawtooth", 196, 784, dur * 0.92, 0.068, 0.04, { filterFreq: 680, filterEnd: 3200, pan: -0.18 });
+      spawnTrackedTone("sawtooth", 680, 392, dur * 0.80, 0.050, 0.12, { filterFreq: 2600, filterEnd: 1100, pan: 0.18 });
     }
   }
 
-  function forge(isFuse) {
+  function forge(isFuse, isSpecial) {
     // Punchy anvil strike + realistic FM metallic clang + furnace hiss
-    punch(190, 46, 0.20, 0.26, 0, 0);
-    noise(0.085, 2900, 2.2, "bandpass", 0.19, 0, 900);
-    fmBell(vary(1046.5, 0.025), 2.756, 2.3, 0.28, 0.14, 0.008, -0.12);
-    fmBell(vary(1568.0, 0.025), 2.0, 1.6, 0.22, 0.09, 0.016, 0.12);
-    noise(0.16, 1700, 1.0, "highpass", 0.09, 0.08, 600);
-    if (isFuse) {
-      chord([523.25, 659.25, 987.77, 1318.5], "triangle", 0.36, 0.08, 0.10);
-      fmBell(1568.0, 2.0, 1.4, 0.34, 0.09, 0.12, 0.2);
+    const special = !!(isFuse || isSpecial);
+    punch(190, 46, 0.20, 0.25, 0, 0);
+    noise(0.085, 2900, 2.2, "bandpass", 0.18, 0, 900);
+    fmBell(vary(1046.5, 0.025), 2.756, 2.3, 0.28, 0.135, 0.008, -0.12);
+    fmBell(vary(1568.0, 0.025), 2.0, 1.6, 0.22, 0.085, 0.016, 0.12);
+    noise(0.15, 1700, 1.0, "highpass", 0.085, 0.08, 600);
+    if (special) {
+      // Sparkling brass-bell shimmer on Star/Fuse crafts
+      chord([523.25, 659.25, 987.77, 1318.5], "triangle", 0.36, 0.075, 0.10);
+      fmBell(1568.0, 2.0, 1.4, 0.34, 0.09, 0.11, -0.18);
+      fmBell(2093.0, 2.0, 1.15, 0.36, 0.08, 0.15, 0.18);
+      fmBell(2637.0, 2.0, 0.95, 0.32, 0.065, 0.19, 0);
+      noise(0.18, 5400, 2.2, "highpass", 0.04, 0.14, 8400);
     } else {
-      tone("square", 523.25, 783.99, 0.12, 0.09, 0.13, "exp", { filterFreq: 2800 });
+      // Crisp DIY duct-tape rip (0.09s AM-grit bandpass 1400->3800Hz) + warm press pat
+      tapeRipNoise(0.09, 1400, 3800, 0.17, 0.085, { q: 1.9, pan: 0.08, attack: 0.003 });
+      tone("triangle", 215, 96, 0.058, 0.10, 0.165, "exp", { highpassHz: 65, filterFreq: 680, attack: 0.002 });
     }
-    vibrate(isFuse ? [24, 16, 26] : 22);
+    vibrate(special ? [24, 16, 26] : 22);
   }
 
   function fusionReveal() {
-    // Sparkling sci-fi alchemy chimera fanfare
+    // Cartoon cauldron pop-bloop + bubbling chime cascade leading into stinger_fusion
     duckMusic(-5, 520, 460, 12);
-    tone("sawtooth", 220, 880, 0.24, 0.07, 0, "exp", { filterFreq: 800, filterEnd: 3600 });
-    fmBell(523.25, 2.0, 1.8, 0.30, 0.12, 0.04, -0.22);
-    fmBell(783.99, 2.0, 1.6, 0.32, 0.12, 0.10, 0.22);
-    fmBell(1046.5, 2.0, 1.5, 0.38, 0.12, 0.17, -0.14);
-    fmBell(1318.5, 2.0, 1.2, 0.44, 0.11, 0.24, 0.14);
-    fmBell(1568.0, 2.0, 1.0, 0.52, 0.12, 0.32, 0);
-    noise(0.24, 5200, 2.2, "highpass", 0.05, 0.22, 8200);
+    // Cauldron pop-bloop bubbles
+    const bloops = [
+      { f0: 185, f1: 540, t: 0.00, p: -0.16 },
+      { f0: 245, f1: 700, t: 0.048, p: 0.16 },
+      { f0: 315, f1: 920, t: 0.096, p: -0.08 }
+    ];
+    for (let i = 0; i < bloops.length; i++) {
+      const b = bloops[i];
+      tone("sine", vary(b.f0, 0.04), vary(b.f1, 0.04), 0.058, 0.11, b.t, "exp", { pan: b.p, attack: 0.003 });
+      noise(0.022, vary(1250 + i * 260, 0.06), 2.8, "bandpass", 0.055, b.t + 0.014, 620, { pan: b.p, attack: 0.002 });
+    }
+    tone("sawtooth", 220, 880, 0.24, 0.065, 0.05, "exp", { filterFreq: 800, filterEnd: 3600 });
+    fmBell(523.25, 2.0, 1.7, 0.28, 0.11, 0.09, -0.22);
+    fmBell(783.99, 2.0, 1.5, 0.30, 0.11, 0.15, 0.22);
+    fmBell(1046.5, 2.0, 1.4, 0.36, 0.115, 0.22, -0.14);
+    fmBell(1318.5, 2.0, 1.2, 0.42, 0.105, 0.29, 0.14);
+    fmBell(1568.0, 2.0, 1.0, 0.48, 0.115, 0.36, 0);
+    noise(0.22, 5200, 2.2, "highpass", 0.048, 0.25, 8200);
     vibrate([20, 20, 32]);
   }
 
@@ -760,25 +1128,29 @@ const SFX = (() => {
   }
 
   function coin(tier) {
+    // Brass cash-register ka-CHING drawer rattle + bright dual bell harmonics (2093 + 2637Hz)
     const isJackpot = tier === "jackpot" || tier === "big";
-    fmBell(987.77, 2.0, 1.4, 0.09, 0.12, 0, -0.10);
-    tone("square", 988, 988, 0.06, 0.075, 0, "exp", { filterFreq: 3400, pan: -0.10 });
-    fmBell(1318.51, 2.0, 1.2, isJackpot ? 0.26 : 0.20, 0.13, 0.06, 0.10);
-    tone("square", 1319, 1319, 0.16, 0.07, 0.06, "exp", { filterFreq: 3600, pan: 0.10 });
+    noise(0.052, 2300, 2.0, "bandpass", 0.10, 0, 3700, { pan: -0.10, attack: 0.002 });
+    tone("triangle", 340, 190, 0.032, 0.085, 0.012, "exp", { filterFreq: 1350, pan: -0.08 });
+    fmBell(2093.0, 2.0, 1.2, isJackpot ? 0.28 : 0.22, 0.115, 0.048, -0.10);
+    fmBell(2637.0, 2.0, 1.0, isJackpot ? 0.30 : 0.24, 0.10, 0.054, 0.10);
+    tone("sine", 1046.5, 1046.5, 0.14, 0.055, 0.048);
     if (isJackpot) {
       const cascade = [1568.0, 1975.5, 2093.0, 2637.0];
       for (let i = 0; i < cascade.length; i++) {
-        fmBell(cascade[i], 2.0, 1.1, 0.28, 0.09, 0.11 + i * 0.042, i % 2 === 0 ? -0.26 : 0.26);
+        fmBell(cascade[i], 2.0, 1.05, 0.28, 0.085, 0.11 + i * 0.042, i % 2 === 0 ? -0.24 : 0.24);
       }
       vibrate([12, 16, 20]);
     }
   }
 
   function shopBuy() {
-    // Snappy non-pumping cash-register/acquire blip (no heavy ducking)
-    fmBell(783.99, 2.0, 1.1, 0.08, 0.10, 0, -0.08);
-    fmBell(1174.66, 2.0, 1.0, 0.16, 0.11, 0.045, 0.08);
-    tone("triangle", 523.25, 659.25, 0.08, 0.07, 0);
+    // Brass cash-register "ka-CHING" drawer slide (noise rattle + dual bell harmonics 2093 + 2637Hz)
+    noise(0.062, 2400, 2.0, "bandpass", 0.115, 0, 3900, { pan: -0.10, attack: 0.002 });
+    tone("triangle", 320, 175, 0.036, 0.095, 0.014, "exp", { filterFreq: 1400, pan: -0.08 });
+    fmBell(2093.0, 2.0, 1.15, 0.24, 0.11, 0.052, -0.08);
+    fmBell(2637.0, 2.0, 0.95, 0.26, 0.095, 0.058, 0.10);
+    tone("sine", 1046.5, 1046.5, 0.13, 0.05, 0.052);
     vibrate(10);
   }
 
@@ -795,10 +1167,12 @@ const SFX = (() => {
   }
 
   function tapeAttach() {
-    // Crisp duct-tape rip + firm stick thump + confirm chime
-    noise(0.11, 2600, 1.6, "bandpass", 0.16, 0, 5200);
-    punch(170, 72, 0.09, 0.16, 0.095, 0);
-    fmBell(880, 2.0, 1.0, 0.12, 0.08, 0.13, 0.1);
+    // Real sticky "ZIIIP-thwap" vinyl duct-tape tear (irregular AM grit) + firm press + confirm ping
+    tapeRipNoise(0.058, 1550, 3300, 0.16, 0, { q: 2.1, pan: -0.08, attack: 0.002 });
+    tapeRipNoise(0.070, 2800, 5600, 0.18, 0.042, { q: 2.4, pan: 0.08, attack: 0.002 });
+    punch(168, 68, 0.085, 0.165, 0.105, 0);
+    noise(0.022, 1200, 1.8, "bandpass", 0.125, 0.105, 520, { attack: 0.001 });
+    fmBell(987.77, 2.0, 1.0, 0.11, 0.075, 0.14, 0.10);
     vibrate([10, 12]);
   }
 
@@ -844,35 +1218,51 @@ const SFX = (() => {
 
   // ---- Target Dummy Destruction & Comedy Sounds ----
   function shatter() {
-    // Crisp crystalline ice break
-    noise(0.16, 4600, 3.0, "highpass", 0.18, 0, 1900);
-    noise(0.10, 7200, 4.0, "bandpass", 0.12, 0.03, 3400);
+    // Ceramic/metal crash + tragic-funny single bouncing spring coil (220->90Hz damped FM wobble)
+    noise(0.15, 4600, 3.0, "highpass", 0.17, 0, 1900);
+    noise(0.095, 7000, 3.8, "bandpass", 0.115, 0.028, 3400);
     const shards = [2349, 2794, 3136, 1976, 3520, 2637];
     for (let i = 0; i < shards.length; i++) {
-      fmBell(shards[i], 2.756, 1.2, 0.095, 0.075, i * 0.020, (i % 2 === 0 ? -0.25 : 0.25));
+      fmBell(shards[i], 2.756, 1.2, 0.09, 0.07, i * 0.019, (i % 2 === 0 ? -0.24 : 0.24));
     }
-    tone("square", 1568, 880, 0.06, 0.065, 0.01, "exp", { filterFreq: 3800 });
+    // Lone bouncing spring coil tumbling across the floor
+    springWobble(220, 90, 18, 46, 0.34, 0.14, 0.11, { type: "triangle", filterFreq: 1600, pan: 0.08 });
+    fmBell(210, 1.73, 1.6, 0.22, 0.065, 0.115, 0.08);
   }
 
-  function dummyMaterial(dummyId, dmg) {
-    const scale = Math.max(0.75, Math.min(1.25, 0.78 + (dmg || 20) / 140));
+  function dummyMaterial(dummyId, dmg, opts) {
+    const o = opts || {};
+    const isKill = !!o.isKill;
+    const scale = Math.max(0.75, Math.min(1.22, 0.78 + (dmg || 20) / 140));
     const pan = 0.14;
     switch (dummyId) {
       case "tincan":
-        fmBell(vary(698, 0.06), 2.756, 2.6, 0.24, 0.12 * scale, 0.01, pan);
-        fmBell(vary(1174, 0.06), 2.0, 1.8, 0.18, 0.08 * scale, 0.018, pan + 0.08);
+        // Comedic hollow tin "BONGG"
+        fmBell(vary(415, 0.05), 2.756, 2.8, 0.30, 0.13 * scale, 0.006, pan);
+        fmBell(vary(1046, 0.06), 1.53, 1.8, 0.20, 0.085 * scale, 0.016, pan + 0.08);
+        vibratoTone("triangle", vary(360, 0.05), 22, 18, 0.18, 0.065 * scale, 0.01, { filterFreq: 1400, pan: pan });
         break;
       case "splash":
-        tone("triangle", vary(180, 0.06), vary(95, 0.06), 0.11, 0.11 * scale, 0.005, "exp", { pan: pan });
-        noise(0.16, vary(1450, 0.08), 1.8, "bandpass", 0.11 * scale, 0.015, 580, { pan: pan });
+        // Splashing bucket "GLORP"
+        tone("sine", vary(170, 0.06), vary(460, 0.06), 0.062, 0.11 * scale, 0.004, "exp", { pan: pan });
+        tone("triangle", vary(380, 0.06), vary(112, 0.06), 0.095, 0.12 * scale, 0.048, "exp", { filterFreq: 1100, pan: pan });
+        noise(0.18, vary(1650, 0.08), 1.6, "bandpass", 0.115 * scale, 0.012, 540, { pan: pan });
         break;
       case "bbq":
-        fmBell(vary(520, 0.05), 2.756, 1.9, 0.16, 0.08 * scale, 0.008, pan);
-        noise(0.24, vary(4800, 0.06), 1.1, "highpass", 0.085 * scale, 0.02, 2600, { pan: pan });
+        fmBell(vary(490, 0.05), 2.756, 2.0, 0.18, 0.09 * scale, 0.006, pan);
+        noise(0.28, vary(5000, 0.06), 1.2, "highpass", 0.09 * scale, 0.018, 2400, { pan: pan });
         break;
       case "toasterbot":
-        noise(0.08, 3800, 2.4, "bandpass", 0.10 * scale, 0.005, 1100, { pan: pan });
-        fmBell(vary(1760, 0.03), 2.0, 1.1, 0.28, 0.095 * scale, 0.06, pan);
+        // Mechanical spring lever + unmistakable chrome toaster DING! on kill
+        noise(0.07, 3600, 2.4, "bandpass", 0.095 * scale, 0.004, 1100, { pan: pan });
+        if (isKill) {
+          tone("triangle", 220, 580, 0.055, 0.095 * scale, 0.018, "exp", { filterFreq: 1800, pan: pan });
+          fmBell(vary(2093, 0.015), 2.0, 1.1, 0.42, 0.13 * scale, 0.052, pan);
+          fmBell(vary(3136, 0.015), 2.0, 0.85, 0.34, 0.08 * scale, 0.058, pan - 0.10);
+        } else {
+          tone("triangle", vary(260, 0.05), vary(440, 0.05), 0.045, 0.07 * scale, 0.014, "exp", { filterFreq: 1600, pan: pan });
+          fmBell(vary(1760, 0.03), 2.0, 1.1, 0.24, 0.09 * scale, 0.05, pan);
+        }
         break;
       case "goldtrophy":
         fmBell(vary(1046.5, 0.02), 2.0, 1.7, 0.34, 0.115 * scale, 0.008, pan);
@@ -880,8 +1270,8 @@ const SFX = (() => {
         break;
       case "straw":
       default:
-        tone("triangle", vary(175, 0.07), vary(88, 0.07), 0.08, 0.09 * scale, 0, "exp", { pan: pan });
-        noise(0.075, vary(1150, 0.08), 1.2, "bandpass", 0.09 * scale, 0, 520, { pan: pan });
+        tone("triangle", vary(195, 0.07), vary(92, 0.07), 0.085, 0.10 * scale, 0, "exp", { filterFreq: 760, pan: pan });
+        noise(0.085, vary(1350, 0.08), 1.3, "bandpass", 0.095 * scale, 0.004, 540, { pan: pan });
         break;
     }
   }
@@ -1168,60 +1558,126 @@ const SFX = (() => {
     }
   }
 
+  function resolveWeaponChassis(opts) {
+    const o = opts || {};
+    if (o.chassis === "heavy" || o.chassis === "spring" || o.chassis === "silly") {
+      return o.chassis;
+    }
+    const traits = Array.isArray(o.traits) ? o.traits : [];
+    const eff = o.effect || "";
+    const motion = o.motion || "";
+    if (traits.indexOf("BOUNCY") >= 0 || eff === "twang" || eff === "slip" || motion === "spin") {
+      return "spring";
+    }
+    if (
+      eff === "honk" || eff === "poof" || eff === "slime" || eff === "sticky" ||
+      eff === "glitter" || eff === "ink" || (typeof o.silly === "number" && o.silly >= 82)
+    ) {
+      return "silly";
+    }
+    if (motion === "drop" || o.battleType === "METAL" || eff === "boom" || eff === "whack" || traits.indexOf("LOUD") >= 0) {
+      return "heavy";
+    }
+    return "standard";
+  }
+
   function strikeConfirm(grade, opts) {
     const o = opts || {};
+    const chassis = resolveWeaponChassis(o);
     if (grade === "CRIT") {
-      // Instant 0ms metallic SHING! + pre-duck so impact owns the mix
+      // Instant 0ms metallic SHING! + pre-duck + chassis-matched punch accent
       duckMusic(-3.5, 260, 260, 10);
-      fmBell(1318.5, 2.0, 1.4, 0.14, 0.16, 0, 0.12);
-      fmBell(1975.5, 2.0, 1.0, 0.18, 0.12, 0.025, -0.12);
-      noise(0.04, 4800, 1.4, "highpass", 0.12, 0);
+      fmBell(1318.5, 2.0, 1.4, 0.14, 0.15, 0, 0.12);
+      fmBell(1975.5, 2.0, 1.0, 0.18, 0.115, 0.025, -0.12);
+      noise(0.04, 4800, 1.4, "highpass", 0.115, 0);
+      if (chassis === "heavy") {
+        softBodyTone(155, 62, 0.08, 0.15, 0, { filterFreq: 560 });
+      } else if (chassis === "spring") {
+        springWobble(280, 560, 28, 42, 0.11, 0.11, 0.01, { filterFreq: 2100 });
+      } else if (chassis === "silly") {
+        tone("triangle", vary(720, 0.04), vary(1280, 0.04), 0.05, 0.095, 0.01, "exp", { filterFreq: 2600 });
+      }
       vibrate(14);
     } else if (grade === "GOOD") {
-      tone("triangle", vary(520, 0.04), vary(780, 0.04), 0.055, 0.11, 0);
+      if (chassis === "heavy") {
+        // Heavy anvil thump + iron hammer ring
+        softBodyTone(vary(155, 0.04), vary(64, 0.04), 0.078, 0.16, 0, { filterFreq: 580 });
+        fmBell(vary(740, 0.04), 1.53, 1.2, 0.075, 0.075, 0.008, 0);
+      } else if (chassis === "spring") {
+        // Elastic coil boing + spring snap
+        springWobble(vary(240, 0.04), vary(520, 0.04), 26, 48, 0.12, 0.125, 0, { filterFreq: 1900 });
+        noise(0.016, 2600, 2.4, "bandpass", 0.08, 0, 1400, { attack: 0.001 });
+      } else if (chassis === "silly") {
+        // Cheeky cartoon rubber-squeak chirp
+        tone("triangle", vary(640, 0.05), vary(1180, 0.05), 0.042, 0.105, 0, "exp", { filterFreq: 2400, attack: 0.002 });
+        tone("sine", vary(1120, 0.05), vary(740, 0.05), 0.048, 0.09, 0.036, "exp");
+      } else {
+        tone("triangle", vary(460, 0.04), vary(700, 0.04), 0.055, 0.11, 0, "exp", { filterFreq: 1800 });
+      }
       const motion = o.motion || "swing";
       if (motion === "beam" || motion === "laser") {
-        noise(0.08, 2200, 2.0, "bandpass", 0.08, 0.01, 4600);
+        noise(0.08, 2200, 2.0, "bandpass", 0.075, 0.01, 4600);
       } else if (motion === "drop") {
-        tone("sine", 540, 190, 0.09, 0.075, 0.01);
+        tone("sine", 480, 175, 0.085, 0.07, 0.01);
       } else {
-        noise(0.07, 1400, 1.2, "bandpass", 0.09, 0.01, 620);
+        noise(0.068, 1450, 1.3, "bandpass", 0.08, 0.01, 620);
       }
       vibrate(8);
     } else {
-      tone("triangle", 310, 165, 0.085, 0.09, 0);
-      noise(0.09, 680, 1.0, "lowpass", 0.08, 0.01, 240);
+      tone("triangle", chassis === "heavy" ? 210 : 310, chassis === "heavy" ? 95 : 165, 0.085, 0.09, 0, "exp", { filterFreq: 950 });
+      noise(0.085, 680, 1.0, "lowpass", 0.075, 0.01, 240);
     }
   }
 
   function crit(opts) {
     const o = opts || {};
     const pan = o.pan != null ? o.pan : 0.16;
-    duckMusic(-6.5, 320, 380, 10);
+    // Zero-lag 12ms anticipation zip/click at t=0 -> crisp 20ms breath pocket -> +32ms slam (synced inside 115ms hitstop)
+    const POCKET = 0.032;
+    duckMusic(-7.5, 340, 380, 5);
+    noise(0.011, 3200, 2.4, "bandpass", 0.085, 0, 5600, { pan: pan, attack: 0.001 });
 
-    // Sub-bass kick punch + transient crack + airy snap
-    punch(195, 38, 0.22, 0.34, 0, pan);
-    noise(0.11, 2800, 0.9, "bandpass", 0.24, 0, 720, { pan: pan });
-    noise(0.05, 5600, 1.2, "highpass", 0.14, 0, 2400, { pan: pan });
+    // Sub-bass kick punch + transient crack + airy snap (at +32ms)
+    punch(195, 38, 0.22, 0.275, POCKET, pan);
+    noise(0.11, 2800, 0.9, "bandpass", 0.20, POCKET, 720, { pan: pan });
+    noise(0.05, 5600, 1.2, "highpass", 0.13, POCKET, 2400, { pan: pan });
 
-    // Wide stereo heroic bell triad
-    fmBell(vary(1046.5, 0.015), 2.0, 2.2, 0.26, 0.16, 0.012, -0.24);
-    fmBell(vary(1568.0, 0.015), 2.0, 1.8, 0.30, 0.14, 0.034, 0.24);
-    fmBell(vary(2093.0, 0.015), 2.0, 1.4, 0.38, 0.12, 0.058, 0);
+    // Cartoon brass horn sting (punchy detuned brass triad)
+    tone("sawtooth", 261.63, 261.63 * 1.01, 0.18, 0.09, POCKET + 0.008, "exp", {
+      filterFreq: 920,
+      filterEnd: 2600,
+      pan: -0.14,
+      attack: 0.008
+    });
+    tone("sawtooth", 392.0, 392.0 * 1.01, 0.18, 0.08, POCKET + 0.008, "exp", {
+      filterFreq: 1100,
+      filterEnd: 2800,
+      pan: 0.14,
+      attack: 0.008
+    });
+    tone("sawtooth", 523.25, 523.25, 0.16, 0.075, POCKET + 0.014, "exp", {
+      filterFreq: 2600,
+      filterEnd: 1100,
+      pan: pan,
+      attack: 0.006
+    });
 
-    // Warm resonant brass swell
-    tone("sawtooth", 261.63, 523.25, 0.15, 0.12, 0.01, "exp", { filterFreq: 2800, filterEnd: 900, pan: pan });
+    // Wide stereo heroic bell triad + gleaming star-ping sting
+    fmBell(vary(1046.5, 0.015), 2.0, 2.0, 0.26, 0.135, POCKET + 0.012, -0.24);
+    fmBell(vary(1568.0, 0.015), 2.0, 1.6, 0.30, 0.12, POCKET + 0.032, 0.24);
+    fmBell(vary(2093.0, 0.015), 2.0, 1.3, 0.36, 0.105, POCKET + 0.052, 0);
+    fmBell(vary(2637.0, 0.012), 2.0, 0.95, 0.30, 0.085, POCKET + 0.068, 0);
 
     if (o.bouncy) {
-      vibratoTone("triangle", 480, 24, 65, 0.20, 0.12, 0.03, { pan: pan });
-      tone("sine", 340, 880, 0.14, 0.10, 0.03, "exp", { pan: pan });
+      springWobble(480, 340, 24, 60, 0.20, 0.11, POCKET + 0.03, { pan: pan, filterFreq: 2200 });
+      tone("sine", 340, 880, 0.14, 0.09, POCKET + 0.03, "exp", { pan: pan });
     }
     if (o.stagger) {
-      punch(110, 28, 0.28, 0.28, 0.04, pan);
-      tone("sawtooth", 110, 52, 0.22, 0.12, 0.04, "exp", { filterFreq: 680, filterEnd: 220, pan: pan });
+      punch(110, 28, 0.26, 0.24, POCKET + 0.04, pan);
+      tone("sawtooth", 110, 52, 0.22, 0.11, POCKET + 0.04, "exp", { filterFreq: 680, filterEnd: 220, pan: pan });
     }
     if (o.superEffective) {
-      matchup("super", 0.05);
+      matchup("super", POCKET + 0.05);
     }
     vibrate([26, 16, 34]);
   }
@@ -1239,10 +1695,22 @@ const SFX = (() => {
 
   function koImpact(kind) {
     if (kind === "WIN") {
+      // Deep bass impact + audience puff + comic boxing-bell DING-DING-DING!
       duckMusic(-7, 500, 450, 10);
-      punch(160, 32, 0.34, 0.36, 0, 0.15);
-      noise(0.32, 760, 0.8, "lowpass", 0.26, 0, 140, { pan: 0.15 });
-      fmBell(1046.5, 2.756, 2.0, 0.48, 0.15, 0.03, 0);
+      punch(160, 32, 0.34, 0.32, 0, 0.12);
+      noise(0.30, 740, 0.8, "lowpass", 0.22, 0, 140, { pan: 0.12 });
+      // Crowd gasp / audience puff swell
+      noise(0.34, 980, 1.1, "bandpass", 0.095, 0.04, 2100, { attack: 0.035 });
+      // Classic 3-strike brass boxing bell DING-DING-DING!
+      const dings = [0.045, 0.165, 0.285];
+      for (let i = 0; i < dings.length; i++) {
+        const dt = dings[i];
+        const bellDur = i === 2 ? 0.50 : 0.22;
+        const p = i === 0 ? -0.14 : (i === 1 ? 0.14 : 0);
+        fmBell(1396.91, 2.756, 2.1, bellDur, 0.125, dt, p);
+        fmBell(2793.83, 2.0, 1.1, bellDur * 0.78, 0.075, dt + 0.004, -p);
+        noise(0.012, 3400, 2.6, "bandpass", 0.085, dt, null, { pan: p, attack: 0.001 });
+      }
       vibrate([35, 20, 45]);
     } else if (kind === "SHATTERED") {
       duckMusic(-7, 500, 450, 10);
@@ -1303,15 +1771,21 @@ const SFX = (() => {
   }
 
   function qteSelect(kind) {
+    // Mechanical lever throw click + distinct stance latch color
+    noise(0.014, vary(2400, 0.04), 2.8, "bandpass", 0.11, 0, 1200, { attack: 0.001 });
+    tone("triangle", vary(185, 0.04), vary(92, 0.04), 0.038, 0.115, 0, "exp", {
+      filterFreq: 680,
+      attack: 0.002
+    });
     if (kind === "brace") {
-      punch(160, 82, 0.08, 0.16, 0, -0.10);
-      tone("triangle", 320, 480, 0.065, 0.09, 0.01);
+      punch(160, 78, 0.075, 0.15, 0.016, -0.10);
+      tone("triangle", 300, 450, 0.06, 0.085, 0.022, "exp", { filterFreq: 1400, pan: -0.10 });
     } else if (kind === "parry") {
-      fmBell(1174.66, 2.756, 1.3, 0.10, 0.09, 0, 0.12);
-      noise(0.05, 4200, 2.0, "highpass", 0.08, 0, 2200);
+      fmBell(1174.66, 2.756, 1.3, 0.10, 0.09, 0.016, 0.12);
+      noise(0.042, 4200, 2.0, "highpass", 0.075, 0.016, 2200, { pan: 0.12 });
     } else {
-      tone("square", 660, 990, 0.045, 0.085, 0, "exp", { filterFreq: 3000 });
-      fmBell(990, 2.0, 1.0, 0.08, 0.07, 0.03, 0.10);
+      fmBell(880.0, 1.53, 1.1, 0.085, 0.085, 0.016, 0.10);
+      tone("triangle", 660, 990, 0.045, 0.08, 0.02, "exp", { filterFreq: 2600, pan: 0.10 });
     }
     vibrate(8);
   }
@@ -1400,43 +1874,63 @@ const SFX = (() => {
     vibrate([28, 14, 28]);
   }
 
+  const PENTATONIC_WRENCH = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+  let counterComboStep = 0;
+  let lastCounterHitTime = -1;
+
   function parryNode(step, isPlayer) {
-    const scale = [523.25, 587.33, 659.25, 783.99, 880, 987.77, 1046.5];
-    const idx = Math.max(0, Math.min(scale.length - 1, step || 0));
-    const f = scale[idx];
+    // Tuned cast-iron xylophone / wrench chimes climbing pentatonically
+    const idx = Math.max(0, Math.min(PENTATONIC_WRENCH.length - 1, step || 0));
+    const f = PENTATONIC_WRENCH[idx];
     if (isPlayer) {
       const pan = (idx % 2 === 0 ? -0.18 : 0.18);
-      fmBell(f, 2.0, 1.3, 0.16, 0.12, 0, pan);
-      tone("triangle", f, f * 1.01, 0.10, 0.08, 0, "exp", { pan: pan });
+      wrenchChime(f, 0.18, 0.115, 0, pan, true);
     } else {
-      tone("triangle", f, f * 1.01, 0.11, 0.11, 0);
-      tone("sine", f * 2, f * 2, 0.08, 0.04, 0.01);
+      wrenchChime(f, 0.12, 0.085, 0, 0, false);
     }
   }
 
   function counterCue(freq) {
+    // Soft damped wrench-tap preview matching counterHit timbre
     const f = typeof freq === "number" ? freq : 523.25;
-    tone("square", f, f, 0.06, 0.08, 0, "exp", { filterFreq: 3000 });
-    tone("triangle", f * 0.5, f * 0.5, 0.09, 0.06, 0);
+    wrenchChime(f, 0.095, 0.075, 0, 0, false);
   }
 
   function counterHit(freq, grade) {
     const f = typeof freq === "number" ? freq : 523.25;
+    const c = ensureContext();
+    const now = c ? c.currentTime : 0;
+    if (lastCounterHitTime < 0 || (now - lastCounterHitTime) > 1.4 || grade === "WRONG") {
+      counterComboStep = 0;
+    }
+    const climbNote = PENTATONIC_WRENCH[Math.min(PENTATONIC_WRENCH.length - 1, counterComboStep)];
     if (grade === "MARVELOUS") {
-      fmBell(f, 2.0, 1.5, 0.22, 0.13, 0, -0.12);
-      fmBell(f * 2, 2.0, 1.1, 0.24, 0.10, 0.018, 0.12);
-      noise(0.045, 5400, 2.0, "highpass", 0.055, 0);
+      wrenchChime(f, 0.22, 0.12, 0, -0.12, true);
+      wrenchChime(Math.max(f * 1.5, climbNote), 0.24, 0.09, 0.018, 0.12, true);
+      noise(0.04, 5400, 2.0, "highpass", 0.05, 0);
+      counterComboStep = Math.min(PENTATONIC_WRENCH.length - 1, counterComboStep + 1);
+      lastCounterHitTime = now;
     } else if (grade === "PERFECT") {
-      fmBell(f, 2.0, 1.2, 0.16, 0.115, 0, 0);
-      tone("triangle", f * 1.5, f * 1.5, 0.10, 0.065, 0.012);
+      wrenchChime(f, 0.18, 0.11, 0, 0, true);
+      fmBell(Math.max(f * 1.5, climbNote), 2.756, 1.1, 0.14, 0.065, 0.014, 0.10);
+      counterComboStep = Math.min(PENTATONIC_WRENCH.length - 1, counterComboStep + 1);
+      lastCounterHitTime = now;
     } else if (grade === "GOOD") {
-      counterCue(f);
+      wrenchChime(f, 0.14, 0.095, 0, 0, false);
+      counterComboStep = Math.min(PENTATONIC_WRENCH.length - 1, counterComboStep + 1);
+      lastCounterHitTime = now;
     } else if (grade === "WRONG") {
-      tone("sawtooth", 170, 125, 0.095, 0.11, 0, "exp", { filterFreq: 1100 });
-      noise(0.05, 650, 1.5, "lowpass", 0.08, 0);
+      // Dropped-wrench dull iron clunk
+      tone("triangle", 190, 108, 0.09, 0.12, 0, "exp", { filterFreq: 680 });
+      fmBell(260, 1.73, 1.4, 0.085, 0.075, 0.008, 0);
+      noise(0.045, 680, 1.5, "lowpass", 0.075, 0);
+      counterComboStep = 0;
+      lastCounterHitTime = now;
     } else {
       // OFF-BEAT / LATE / EARLY
-      tone("triangle", f * 0.92, f * 0.80, 0.09, 0.095, 0, "exp", { filterFreq: 950 });
+      tone("triangle", f * 0.92, f * 0.78, 0.085, 0.09, 0, "exp", { filterFreq: 950 });
+      counterComboStep = 0;
+      lastCounterHitTime = now;
     }
   }
 

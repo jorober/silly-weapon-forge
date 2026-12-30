@@ -215,9 +215,22 @@ const TypeSystem = (() => {
     };
   }
 
+  function getElementHdSrc(typeId) {
+    const id = (typeId && TYPES[typeId]) ? typeId : "NEUTRAL";
+    if (typeof HD_UI_ART !== "undefined" && HD_UI_ART) {
+      const k = "el_" + id.toLowerCase();
+      if (HD_UI_ART[k]) return HD_UI_ART[k];
+    }
+    return "";
+  }
+
   function getElementSvg(typeId, size) {
     const id = (typeId && TYPES[typeId]) ? typeId : "NEUTRAL";
     const s = (typeof size === "number" && size > 0) ? size : 14;
+    const hdSrc = getElementHdSrc(id);
+    if (hdSrc) {
+      return '<img class="el-img el-svg el-svg-' + id + '" src="' + hdSrc + '" width="' + s + '" height="' + s + '" alt="" draggable="false" />';
+    }
     let body = "";
     if (id === "WATER") {
       body = '<path d="M12 2.5C12 2.5 5 10.2 5 14.8C5 18.7 8.1 21.8 12 21.8C15.9 21.8 19 18.7 19 14.8C19 10.2 12 2.5 12 2.5Z" fill="#4fd1e8" stroke="#08242b" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 14.8C9.5 16.5 10.5 17.8 12 18.2" stroke="#d8fcff" stroke-width="2" stroke-linecap="round"/>';

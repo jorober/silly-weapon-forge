@@ -8,6 +8,7 @@
  * Usage:
  *   node tools/sync_gemini_lite.mjs                 # Build local lite repo only
  *   node tools/sync_gemini_lite.mjs --push          # Build, commit, and push to origin main
+ *   node tools/sync_gemini_lite.mjs --bundle        # Also flatten into repo_bundle.md for direct upload
  *   node tools/sync_gemini_lite.mjs --out <dir>     # Custom output directory
  *   node tools/sync_gemini_lite.mjs --remote <url>  # Custom git remote URL
  */
@@ -26,17 +27,24 @@ const args = process.argv.slice(2);
 let outDir = path.resolve(SRC_ROOT, '..', 'silly-weapon-forge-lite');
 let remoteUrl = 'https://github.com/jorober/silly-weapon-forge-lite.git';
 let doPush = false;
+let doBundle = false;
+let bundlePath = path.join(SRC_ROOT, 'repo_bundle.md');
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--push') {
     doPush = true;
+  } else if (args[i] === '--bundle') {
+    doBundle = true;
+    if (args[i + 1] && !args[i + 1].startsWith('--')) {
+      bundlePath = path.resolve(args[++i]);
+    }
   } else if (args[i] === '--out' && args[i + 1]) {
     outDir = path.resolve(args[++i]);
   } else if (args[i] === '--remote' && args[i + 1]) {
     remoteUrl = args[++i];
   } else if (args[i] === '--help' || args[i] === '-h') {
     console.log(
-      'Usage: node tools/sync_gemini_lite.mjs [--push] [--out <dir>] [--remote <url>]'
+      'Usage: node tools/sync_gemini_lite.mjs [--push] [--bundle [path]] [--out <dir>] [--remote <url>]'
     );
     process.exit(0);
   }
@@ -105,8 +113,10 @@ function copyDirRecursive(relDir, filterFn = () => true) {
 /**
  * Extracts top-level string keys from a generated JS object literal file
  * like `const HD_WEAPON_ART = { "key": "data:image/...", ... };`
+ * When `maxKeys` is exceeded, emits a representative head/tail sample instead
+ * of dumping thousands of repetitive keys.
  */
-function parseKeyValueStub(relPath, constName, realAssetHint) {
+function parseKeyValueStub(relPath, constName, realAssetHint, { maxKeys = 200, extraNote = '' } = {}) {
   const src = path.join(SRC_ROOT, relPath);
   const content = fs.readFileSync(src, 'utf8');
   const keys = [];
@@ -116,19 +126,28 @@ function parseKeyValueStub(relPath, constName, realAssetHint) {
     keys.push(m[1]);
   }
   const origMB = (Buffer.byteLength(content, 'utf8') / (1024 * 1024)).toFixed(2);
+  const truncated = keys.length > maxKeys;
+  const bodyLines = truncated
+    ? [
+        ...keys.slice(0, 12).map((k) => `  ${JSON.stringify(k)}: "[STRIPPED_ASSET]",`),
+        `  // ... (${(keys.length - 17).toLocaleString()} additional keys omitted in lite mirror) ...`,
+        ...keys.slice(-5).map((k, idx) => `  ${JSON.stringify(k)}: "[STRIPPED_ASSET]"${idx < 4 ? ',' : ''}`)
+      ]
+    : keys.map((k, idx) => `  ${JSON.stringify(k)}: "[STRIPPED_ASSET]"${idx < keys.length - 1 ? ',' : ''}`);
+
   const lines = [
     '/* ============================================================================',
     `   LITE PLANNING STUB FOR ${relPath}`,
-    `   Original size: ${origMB} MB (${keys.length} base64-encoded PNG/WebP entries stripped)`,
+    `   Original size: ${origMB} MB (${keys.length.toLocaleString()} base64-encoded PNG/WebP entries stripped)`,
     `   Real assets live in: ${realAssetHint}`,
-    '   Keys below match the real repo 1:1 so planning docs can reference exact IDs.',
+    ...(extraNote ? [`   ${extraNote}`] : []),
+    truncated
+      ? '   Representative sample shown below; full key map lives in the main repo.'
+      : '   Keys below match the real repo 1:1 so planning docs can reference exact IDs.',
     '   ============================================================================ */',
     '',
     `const ${constName} = {`,
-    ...keys.map((k, idx) => {
-      const comma = idx < keys.length - 1 ? ',' : '';
-      return `  ${JSON.stringify(k)}: "[STRIPPED_ASSET]"${comma}`;
-    }),
+    ...bodyLines,
     '};',
     ''
   ];
@@ -136,6 +155,30 @@ function parseKeyValueStub(relPath, constName, realAssetHint) {
   ensureDir(path.dirname(dst));
   fs.writeFileSync(dst, lines.join('\n'), 'utf8');
   return { count: keys.length, origMB };
+}
+
+/**
+ * Replaces legacy ASCII pixel-art sprite files (sprites_weapons.js, sprites_items_*.js)
+ * with tiny stubs so ~100 KB of high-token-density pixel matrices are not ingested.
+ */
+function buildPixelSpriteStub(relPath, targetGlobals) {
+  const src = path.join(SRC_ROOT, relPath);
+  const content = fs.readFileSync(src, 'utf8');
+  const origKB = (Buffer.byteLength(content, 'utf8') / 1024).toFixed(1);
+  const lines = [
+    '/* ============================================================================',
+    `   LITE PLANNING STUB FOR ${relPath}`,
+    `   Original size: ${origKB} KB (legacy 16x16 / 24x24 ASCII pixel-art fallback matrices)`,
+    '   Omitted here to save ~50k+ tokens; HD WebP art is primary at runtime.',
+    '   ============================================================================ */',
+    '',
+    ...targetGlobals.map((g) => `// Populates ${g} with fallback pixel matrices in full repo.`),
+    ''
+  ];
+  const dst = path.join(outDir, relPath);
+  ensureDir(path.dirname(dst));
+  fs.writeFileSync(dst, lines.join('\n'), 'utf8');
+  return { origKB };
 }
 
 /**
@@ -244,7 +287,7 @@ function buildAssetManifest(stubStats) {
         );
       } else if (entry.name === 'weapons') {
         sections.push(
-          `1:1 WebP exports for all ${stubStats.weapons.count} bespoke HD weapons. Full key list is in \`src/hd_weapons.js\`.`
+          `1:1 WebP exports for all ${files.length.toLocaleString()} bespoke HD weapons (100% coverage of all canonical \`itemA+itemB\` pairs). Inline offline subset (${stubStats.weapons.count} keys) is stubbed in \`src/hd_weapons.js\`.`
         );
       } else {
         sections.push(files.map((f) => `\`${f}\``).join(', '));
@@ -305,10 +348,24 @@ This repository (**\`silly-weapon-forge-lite\`**) is an **asset-free, read-only 
    \`\`\`
 
 ## What Was Stripped or Stubbed Here
-- **Excluded binary/generated output**: \`assets/\` (~230 MB), \`playtest/\` screenshots (~26 MB), \`dist/\` (~21 MB), built \`index.html\` (~14 MB), \`art_gallery.html\` (~5 MB), \`icons/\`.
-- **Stubbed with exact keys**: \`src/hd_weapons.js\`, \`src/hd_customers.js\`, \`src/hd_items.js\`, \`src/hd_ui.js\` retain every asset key with \`"[STRIPPED_ASSET]"\` placeholders (saving ~20 MB).
-- **Stubbed with samples**: \`src/combo_descs.js\` retains schema notes plus 20 representative entries instead of all 5,993 flavor lines (saving ~180k tokens).
+- **Excluded binary/generated output**: \`assets/\`, \`playtest/\`, \`dist/\`, \`tools/\`, \`verify.ps1\`, built \`index.html\`, \`art_gallery.html\`, \`icons/\`, and historical/completed \`docs/\` plans & prompt dumps.
+- **Included living design bibles**: \`docs/ui_and_ux_bible.md\`, \`docs/audio_and_feel_bible.md\`, \`docs/writing_and_comedy_bible.md\`.
+- **Stubbed art & flavor data**:
+  - \`src/hd_weapons.js\`: 100% HD WebP coverage for all 6,105 canonical \`itemA+itemB\` pairs (sample stubbed).
+  - \`src/hd_customers.js\`, \`src/hd_items.js\`, \`src/hd_ui.js\`: retain every exact asset key with \`"[STRIPPED_ASSET]"\` placeholders.
+  - \`src/sprites_weapons.js\`, \`src/sprites_items_1.js\`, \`src/sprites_items_2.js\`: legacy ASCII pixel-art fallbacks stubbed.
+  - \`src/combo_descs.js\`: schema notes + 20 representative entries instead of all bespoke flavor lines.
 - **Indexed instead**: See \`ASSET_MANIFEST.md\` for exact audio, background, UI, avatar, cut-in, and portrait filenames.
+
+## Main-Repo Tooling Reference (Omitted from Lite Mirror)
+- \`build.ps1\` — builds offline \`index.html\` + \`dist/\` PWA (included in this mirror for concat order).
+- \`verify.ps1\` — automated static/data integrity check suite.
+- \`playtest/playtest_full.mjs\` — Playwright end-to-end UI, forge, shop, and combat verification.
+- \`tools/sim_combat.mjs\` — headless combat balance simulator.
+- \`tools/next_desc_batch.mjs\` — manage/validate bespoke \`src/combo_descs.js\` entries (\`--stats\`, \`--validate\`).
+- \`tools/export_webp.mjs\`, \`tools/export_backgrounds.mjs\`, \`tools/pack_hd_*.ps1\` — HD WebP art & background packing pipelines.
+- \`tools/master_audio.mjs\` — audio mastering pipeline for \`assets/audio/\`.
+- \`tools/sync_gemini_lite.mjs\` — regenerates and pushes this lite mirror.
 
 ## Key Engineering Invariants for Execution Plans
 When writing an implementation \`.md\` for Antigravity, keep these project constraints in mind:
@@ -368,33 +425,38 @@ console.log(`Syncing silly-weapon-forge (${gitInfo.branch}@${gitInfo.sha}) -> ${
 
 cleanTargetDir(outDir);
 
-// 1. Root code & config files (explicitly excluding built index.html & art_gallery.html)
+// 1. Root code & config files (explicitly excluding built index.html, art_gallery.html, verify.ps1)
 const rootFiles = [
   'build.ps1',
-  'verify.ps1',
   'sw.js',
   'manifest.webmanifest',
   '.gitignore'
 ];
 for (const rf of rootFiles) copyFileRel(rf);
-copyDirRecursive('.github');
 
-// 2. Core src/ files (excluding the 5 stubbed files)
+// 2. Core src/ files (excluding the 8 stubbed art/data files)
 const stubbedSrc = new Set([
   'hd_weapons.js',
   'hd_customers.js',
   'hd_items.js',
   'hd_ui.js',
-  'combo_descs.js'
+  'combo_descs.js',
+  'sprites_weapons.js',
+  'sprites_items_1.js',
+  'sprites_items_2.js'
 ]);
 copyDirRecursive('src', (_rel, name) => !stubbedSrc.has(name));
 
-// 3. Generate key-only stubs for HD asset maps and sample stub for combo_descs.js
+// 3. Generate compact stubs for HD asset maps, legacy pixel sprites, and combo_descs.js
 const stubStats = {
   weapons: parseKeyValueStub(
     path.join('src', 'hd_weapons.js'),
     'HD_WEAPON_ART',
-    'assets/webp/weapons/ & assets/hd_weapons_cutout/'
+    'assets/webp/weapons/ & assets/hd_weapons_cutout/',
+    {
+      maxKeys: 200,
+      extraNote: '100% coverage: every canonical "itemA+itemB" pair of the 110 ITEMS in src/items.js has HD art.'
+    }
   ),
   customers: parseKeyValueStub(
     path.join('src', 'hd_customers.js'),
@@ -411,30 +473,78 @@ const stubStats = {
     'HD_UI_ART',
     'assets/webp/ui/ & assets/hd_ui_cutout/'
   ),
-  comboDescs: buildComboDescsStub()
+  comboDescs: buildComboDescsStub(),
+  spritesWeapons: buildPixelSpriteStub(path.join('src', 'sprites_weapons.js'), ['STAR_WEAPON_SPRITES']),
+  spritesItems1: buildPixelSpriteStub(path.join('src', 'sprites_items_1.js'), ['ITEM_SPRITES', 'CUSTOMER_SPRITES']),
+  spritesItems2: buildPixelSpriteStub(path.join('src', 'sprites_items_2.js'), ['ITEM_SPRITES'])
 };
 
-// 4. All docs/ and tools/
-copyDirRecursive('docs');
-copyDirRecursive('tools');
+// 4. Only the 3 active living design bibles from docs/ (omit historical plans & prompt dumps)
+const coreDocs = [
+  path.join('docs', 'ui_and_ux_bible.md'),
+  path.join('docs', 'audio_and_feel_bible.md'),
+  path.join('docs', 'writing_and_comedy_bible.md')
+];
+for (const docPath of coreDocs) copyFileRel(docPath);
 
-// 5. Playtest scripts & configs only (skip screenshot dirs & binary images)
-const allowedPlaytestExts = new Set(['.mjs', '.js', '.ps1', '.md', '.json']);
-const playtestDir = path.join(SRC_ROOT, 'playtest');
-if (fs.existsSync(playtestDir)) {
-  for (const entry of fs.readdirSync(playtestDir, { withFileTypes: true })) {
-    if (!entry.isFile()) continue;
-    const ext = path.extname(entry.name).toLowerCase();
-    if (allowedPlaytestExts.has(ext)) {
-      copyFileRel(path.join('playtest', entry.name));
-    }
-  }
-}
-
-// 6. Generate lite-specific docs
+// 5. Generate lite-specific docs
 buildLiteReadme(gitInfo);
 buildAssetManifest(stubStats);
 buildPlanningGuide(gitInfo);
+
+function buildFlatBundle(dir, targetPath, gitInfo, stats) {
+  const files = listFiles(dir)
+    .filter((f) => !f.includes(`${path.sep}.git${path.sep}`))
+    .map((f) => ({ abs: f, rel: path.relative(dir, f).replace(/\\/g, '/') }))
+    .sort((a, b) => a.rel.localeCompare(b.rel));
+
+  const extToLang = {
+    '.js': 'javascript',
+    '.mjs': 'javascript',
+    '.css': 'css',
+    '.html': 'html',
+    '.ps1': 'powershell',
+    '.json': 'json',
+    '.webmanifest': 'json',
+    '.md': 'markdown'
+  };
+
+  const parts = [
+    `# Silly Weapon Forge — Flattened Codebase Bundle`,
+    ``,
+    `- Source: \`${gitInfo.branch}@${gitInfo.sha}\`${gitInfo.dirty ? ' (working tree)' : ''}`,
+    `- Files: ${files.length}`,
+    `- Approx tokens: ~${stats.estTokens.toLocaleString()}`,
+    ``,
+    `## Table of Contents`,
+    ...files.map((f) => `- \`${f.rel}\``),
+    ``
+  ];
+
+  for (const f of files) {
+    const ext = path.extname(f.rel).toLowerCase();
+    const lang = extToLang[ext] || '';
+    const content = fs.readFileSync(f.abs, 'utf8').replace(/\r\n/g, '\n');
+    // Use 4 backticks if content contains triple backticks (e.g. markdown docs)
+    const fence = content.includes('```') ? '````' : '```';
+    parts.push(`---`);
+    parts.push(`## FILE: ${f.rel}`);
+    parts.push(`${fence}${lang}`);
+    parts.push(content.endsWith('\n') ? content.slice(0, -1) : content);
+    parts.push(fence);
+    parts.push('');
+  }
+
+  ensureDir(path.dirname(targetPath));
+  fs.writeFileSync(targetPath, parts.join('\n'), 'utf8');
+  const bytes = fs.statSync(targetPath).size;
+  return {
+    targetPath,
+    fileCount: files.length,
+    mb: (bytes / (1024 * 1024)).toFixed(2),
+    estTokens: Math.round(bytes / 4)
+  };
+}
 
 const stats = measureOutput(outDir);
 console.log('');
@@ -446,6 +556,15 @@ console.log(`Est tokens:  ~${stats.estTokens.toLocaleString()} tokens`);
 console.log(
   `Stubbed:     weapons(${stubStats.weapons.count}), customers(${stubStats.customers.count}), items(${stubStats.items.count}), ui(${stubStats.ui.count}), combo_descs(${stubStats.comboDescs.count} -> 20 samples)`
 );
+
+if (doBundle) {
+  const b = buildFlatBundle(outDir, bundlePath, gitInfo, stats);
+  console.log('');
+  console.log('=== Flat Bundle Ready ===');
+  console.log(`Bundle:      ${b.targetPath}`);
+  console.log(`Files:       ${b.fileCount}`);
+  console.log(`Size:        ${b.mb} MB (~${b.estTokens.toLocaleString()} tokens)`);
+}
 
 if (doPush) {
   console.log('');

@@ -610,6 +610,28 @@ if (-not (Test-Path -LiteralPath $simPath)) {
   }
 }
 
+# 12. AUTOMATED SFX DSP, HEADROOM & ANTI-MASH VERIFICATION (tools/verify_sfx.mjs)
+$sfxVerPath = Join-Path $root "tools\verify_sfx.mjs"
+if (-not (Test-Path -LiteralPath $sfxVerPath)) {
+  Fail "SFX_VERIFY: tools/verify_sfx.mjs is missing"
+} elseif (-not $nodeCmd) {
+  Fail "SFX_VERIFY: node executable not found on PATH"
+} else {
+  $prevEap = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  $sfxOut = & $nodeCmd.Source $sfxVerPath 2>&1
+  $sfxExit = $LASTEXITCODE
+  $ErrorActionPreference = $prevEap
+  foreach ($line in $sfxOut) {
+    Write-Output ("  " + $line.ToString())
+  }
+  if ($sfxExit -eq 0) {
+    Pass "SFX_VERIFY: tools/verify_sfx.mjs passed"
+  } else {
+    Fail "SFX_VERIFY: tools/verify_sfx.mjs exited with code $sfxExit"
+  }
+}
+
 Write-Output ""
 if ($failures.Count -eq 0) {
   Write-Output "ALL VERIFICATION CHECKS PASSED!"

@@ -767,7 +767,7 @@ const BattleSystem = (() => {
       unlocksMutation: spec.unlocksMutation || null,
       wieldMutation: spec.wieldMutation || spec.unlocksMutation || null,
       reqStars: 0,
-      noShatter: !bossCleared,
+      noShatter: false,
       bossAlreadyDefeated: bossCleared,
       customerId: spec.customerId,
       name: spec.name,
@@ -1082,7 +1082,7 @@ const BattleSystem = (() => {
   function getParryNodePos(idx) {
     const r = Math.floor(idx / 3);
     const c = idx % 3;
-    return { x: 38 + c * 72, y: 38 + r * 72, id: idx };
+    return { x: 54 + c * 56, y: 54 + r * 56, id: idx };
   }
 
   function areKingNeighbors(a, b) {
@@ -1164,20 +1164,20 @@ const BattleSystem = (() => {
     let guard = 0;
     while (pads.length < targetLen && guard < 400) {
       guard++;
-      const x = 38 + Math.random() * (COUNTER_W - 76);
-      const y = 42 + Math.random() * (COUNTER_H - 78);
+      const x = 50 + Math.random() * (COUNTER_W - 100);
+      const y = 78 + Math.random() * (COUNTER_H - 128);
       let ok = true;
       for (let i = 0; i < pads.length; i++) {
         const dx = pads[i].x - x;
         const dy = pads[i].y - y;
-        if (Math.hypot(dx, dy) < 58) { ok = false; break; }
+        if (Math.hypot(dx, dy) < 50) { ok = false; break; }
       }
       if (ok) pads.push({ id: pads.length, x: Math.round(x), y: Math.round(y), freq: COUNTER_FREQS[pads.length % COUNTER_FREQS.length] });
     }
-    // Deterministic fallback grid if random packing failed
+    // Deterministic fallback grid inside ui_counter_frame inner safe window [20..239.5, 32.5..171.5]
     if (pads.length < targetLen) {
       pads.length = 0;
-      const fallbackPts = [[52, 58], [130, 58], [208, 58], [68, 138], [130, 138], [192, 138]];
+      const fallbackPts = [[62, 82], [130, 82], [198, 82], [62, 138], [130, 138], [198, 138]];
       for (let i = 0; i < targetLen; i++) {
         pads.push({ id: i, x: fallbackPts[i][0], y: fallbackPts[i][1], freq: COUNTER_FREQS[i % COUNTER_FREQS.length] });
       }
@@ -1334,10 +1334,11 @@ const BattleSystem = (() => {
       session.critSpark = null;
       return;
     }
-    const padX = 18;
+    const hasCritTrim = !!((typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage) ? SpriteEngine.getUIArtImage("crit_gauge_trim") : null);
+    const padX = hasCritTrim ? 66 : 18;
     const trackW = 360 - padX * 2;
     const sx = padX + Math.max(0, Math.min(1, pos01)) * trackW;
-    const sy = 26;
+    const sy = hasCritTrim ? 25.5 : 26;
     const count = grade === "CRIT" ? 18 : 10;
     const parts = [];
     for (let i = 0; i < count; i++) {
@@ -1438,12 +1439,13 @@ const BattleSystem = (() => {
     }
     }
 
-    // 2. Recessed dark track channel
-    const padX = 18;
+    // 2. Recessed dark track channel (aligned directly to crit_gauge_trim inner window x=132..588, y=36..58 @ 720x96 -> 66..294, 19..32 @ 360x52)
+    const padX = critTrimImg ? 66 : 18;
     const trackX = padX;
-    const trackY = 14;
+    const trackY = critTrimImg ? 19 : 14;
     const trackW = W - padX * 2;
-    const trackH = 24;
+    const trackH = critTrimImg ? 13 : 24;
+    const trackRad = critTrimImg ? 4 : 6;
 
     const chanGrad = ctx.createLinearGradient(0, trackY, 0, trackY + trackH);
     chanGrad.addColorStop(0, "#0b0812");
@@ -1451,7 +1453,7 @@ const BattleSystem = (() => {
     chanGrad.addColorStop(1, "#1e1930");
     ctx.fillStyle = chanGrad;
     ctx.beginPath();
-    ctx.roundRect(trackX, trackY, trackW, trackH, 6);
+    ctx.roundRect(trackX, trackY, trackW, trackH, trackRad);
     ctx.fill();
 
     // Tick notches (0%, 25%, 50%, 75%, 100%)
@@ -1461,8 +1463,8 @@ const BattleSystem = (() => {
       const tx = trackX + (trackW * t) / 4;
       ctx.beginPath();
       ctx.moveTo(tx, trackY + 2);
-      ctx.lineTo(tx, trackY + 6);
-      ctx.moveTo(tx, trackY + trackH - 6);
+      ctx.lineTo(tx, trackY + 5);
+      ctx.moveTo(tx, trackY + trackH - 5);
       ctx.lineTo(tx, trackY + trackH - 2);
       ctx.stroke();
     }
@@ -1470,7 +1472,7 @@ const BattleSystem = (() => {
     // 3. Emerald HIT zone & Molten-gold CRIT sweet-spot clipped to channel
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(trackX, trackY, trackW, trackH, 6);
+    ctx.roundRect(trackX, trackY, trackW, trackH, trackRad);
     ctx.clip();
 
     const gStart = Math.max(0, cz.center - cz.greenWidth / 2);
@@ -1531,7 +1533,7 @@ const BattleSystem = (() => {
     ctx.strokeStyle = "#08060e";
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.roundRect(trackX, trackY, trackW, trackH, 6);
+    ctx.roundRect(trackX, trackY, trackW, trackH, trackRad);
     ctx.stroke();
 
     // Top & bottom colorblind-safe diamond notches over the sweet-spot center
@@ -1576,14 +1578,16 @@ const BattleSystem = (() => {
 
       ctx.save();
       ctx.translate(nx, cy);
-      // Outer diamond striker
+      // Outer diamond striker (scaled cleanly to track bezel)
+      const nHalfH = critTrimImg ? 15 : 21;
+      const nHalfW = critTrimImg ? 5.5 : 6.5;
       ctx.beginPath();
-      ctx.moveTo(0, -21);
-      ctx.lineTo(6.5, 0);
-      ctx.lineTo(0, 21);
-      ctx.lineTo(-6.5, 0);
+      ctx.moveTo(0, -nHalfH);
+      ctx.lineTo(nHalfW, 0);
+      ctx.lineTo(0, nHalfH);
+      ctx.lineTo(-nHalfW, 0);
       ctx.closePath();
-      const needleGrad = ctx.createLinearGradient(-6, -20, 6, 20);
+      const needleGrad = ctx.createLinearGradient(-nHalfW, -nHalfH, nHalfW, nHalfH);
       needleGrad.addColorStop(0, "#ffffff");
       needleGrad.addColorStop(0.5, "#eef4ff");
       needleGrad.addColorStop(1, "#9fb0d4");
@@ -1597,8 +1601,8 @@ const BattleSystem = (() => {
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(0, -14);
-      ctx.lineTo(0, 14);
+      ctx.moveTo(0, -(nHalfH - 5));
+      ctx.lineTo(0, (nHalfH - 5));
       ctx.stroke();
       ctx.restore();
     }
@@ -1820,7 +1824,7 @@ const BattleSystem = (() => {
       label: opts.label || "",
       mode: mode,
       t: 0,
-      dur: Math.max(0.35, opts.dur || 0.62)
+      dur: Math.max(0.95, opts.dur || 0.95)
     };
   }
 
@@ -1835,8 +1839,8 @@ const BattleSystem = (() => {
     if (c.t >= c.dur) { _activeCutin = null; return; }
     const isCompact = reduced || c.mode === "compact";
     const p = c.t / c.dur;
-    const enterP = isCompact ? 1 : Math.min(1, p / 0.18);
-    const exitP = p > 0.78 ? (p - 0.78) / 0.22 : 0;
+    const enterP = isCompact ? 1 : Math.min(1, p / 0.14);
+    const exitP = p > 0.84 ? (p - 0.84) / 0.16 : 0;
     const ease = 1 - Math.pow(1 - enterP, 3);
     const alpha = Math.max(0, Math.min(1, ease * (1 - exitP)));
     const isRight = c.side === "right";
@@ -2797,8 +2801,21 @@ const BattleSystem = (() => {
     const lh = mg.kind === "counter" ? COUNTER_H : (mg.kind === "brace" ? BRACE_H : PARRY_H);
     syncHiDPICanvas(canvas, ctx, lw, lh);
 
-    ctx.fillStyle = "#120f20";
-    ctx.fillRect(0, 0, lw, lh);
+    ctx.clearRect(0, 0, lw, lh);
+    if (mg.kind === "parry") {
+      ctx.fillStyle = "#120f20";
+      ctx.beginPath();
+      ctx.roundRect(14, 14, lw - 28, lh - 28, 14);
+      ctx.fill();
+    } else if (mg.kind === "counter") {
+      ctx.fillStyle = "#120f20";
+      ctx.beginPath();
+      ctx.roundRect(14, 18, lw - 28, lh - 30, 14);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = "#120f20";
+      ctx.fillRect(0, 0, lw, lh);
+    }
 
     if (mg.kind === "parry") {
       const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
@@ -2851,7 +2868,7 @@ const BattleSystem = (() => {
         const isLatest = activeWatch && wIdx === showCount - 1;
 
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, isLatest ? 23 : 19, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, isLatest ? 19 : 16, 0, Math.PI * 2);
         ctx.fillStyle = activeWatch ? "rgba(255, 212, 71, 0.25)" : (activePlay ? "rgba(79, 209, 232, 0.26)" : "#1d1931");
         ctx.fill();
         ctx.lineWidth = isLatest ? 3.5 : 2.5;
@@ -2887,32 +2904,34 @@ const BattleSystem = (() => {
       const watchPhase = session.phase === "COUNTER_WATCH";
       const elapsedReplay = session.phaseTime - mg.leadInDur;
 
-      // Subtle rhythm guide bar at top
-      const barY = 10;
+      // Rhythm guide bar inset cleanly inside ui_counter_frame safe area [20..239.5, 32.5..171.5]
+      const barX = 32;
+      const barW = COUNTER_W - 64;
+      const barY = 39;
       ctx.fillStyle = "#211c36";
-      ctx.fillRect(16, barY, COUNTER_W - 32, 8);
+      ctx.fillRect(barX, barY, barW, 8);
       if (!watchPhase) {
         const span = Math.max(0.5, (mg.cueTimes[mg.cueTimes.length - 1] - mg.cueTimes[0]) + 0.35);
         const rel = elapsedReplay / span;
         if (elapsedReplay < 0) {
           const leadPct = 1 - Math.abs(elapsedReplay) / Math.max(0.1, mg.leadInDur);
           ctx.fillStyle = "#ff9f43";
-          ctx.fillRect(16, barY, (COUNTER_W - 32) * Math.max(0, leadPct), 8);
+          ctx.fillRect(barX, barY, barW * Math.max(0, leadPct), 8);
         } else {
           ctx.fillStyle = "#6ee787";
-          ctx.fillRect(16, barY, (COUNTER_W - 32) * Math.max(0, Math.min(1, rel)), 8);
+          ctx.fillRect(barX, barY, barW * Math.max(0, Math.min(1, rel)), 8);
         }
         // Beat tick markers (hidden at T10+ unless Reduced Motion)
         if (!hideBeatTicks) {
           for (let i = 0; i < mg.cueTimes.length; i++) {
-            const bx = 16 + ((mg.cueTimes[i] - mg.cueTimes[0]) / span) * (COUNTER_W - 32);
+            const bx = barX + ((mg.cueTimes[i] - mg.cueTimes[0]) / span) * barW;
             ctx.fillStyle = i < mg.tapIndex ? "#4a4366" : "#ffd447";
             ctx.fillRect(bx - 1.5, barY - 2, 3, 12);
           }
         }
       } else {
         ctx.fillStyle = "#ffd447";
-        ctx.fillRect(16, barY, (COUNTER_W - 32) * Math.min(1, session.phaseTime / Math.max(0.1, mg.watchDur)), 8);
+        ctx.fillRect(barX, barY, barW * Math.min(1, session.phaseTime / Math.max(0.1, mg.watchDur)), 8);
       }
 
       for (let i = 0; i < mg.pads.length; i++) {
@@ -2924,10 +2943,10 @@ const BattleSystem = (() => {
         }
         const alreadyDone = !watchPhase && i < mg.tapIndex;
         const isCurrentRing = !watchPhase && elapsedReplay >= -0.05 && i === mg.tapIndex;
-        const rBase = 24;
+        const rBase = 21;
 
         ctx.beginPath();
-        ctx.arc(p.x, p.y, rBase + lit * 6, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, rBase + lit * 4, 0, Math.PI * 2);
         ctx.fillStyle = lit > 0.05
           ? ("rgba(255, 212, 71, " + (0.28 + lit * 0.55).toFixed(2) + ")")
           : (alreadyDone ? "#191529" : "#221d38");
@@ -3366,7 +3385,13 @@ const BattleSystem = (() => {
     if (!active || !session || session.phase !== "READY_STRIKE" || session.phaseGuardSec > 0) return;
     const res = evaluateStrike();
     if (typeof SFX !== "undefined" && SFX.strikeConfirm) {
-      SFX.strikeConfirm(res.grade, { motion: session.playerWeapon && session.playerWeapon.motion });
+      SFX.strikeConfirm(res.grade, {
+        motion: session.playerWeapon && session.playerWeapon.motion,
+        effect: session.playerWeapon && session.playerWeapon.effect,
+        traits: session.playerWeapon && session.playerWeapon.traits,
+        silly: session.playerWeapon && session.playerWeapon.silly,
+        battleType: session.playerWeapon && session.playerWeapon.battleType
+      });
     }
     const m = session.matchup;
     const encTier = getEncTier();
@@ -3435,7 +3460,7 @@ const BattleSystem = (() => {
       usePlayerAvatar: true,
       accent: mut.color || "#4fd1e8",
       label: (mut.abilityName || "MUTATION!").toUpperCase(),
-      dur: 0.65
+      dur: 1.05
     });
   }
 
@@ -3623,7 +3648,7 @@ const BattleSystem = (() => {
         fallbackId: rId,
         accent: session.pendingBossMut ? "#ff5964" : "#ff9f43",
         label: session.pendingBossMut ? "BOSS SPECIAL!" : "CRITICAL!",
-        dur: session.pendingBossMut ? 0.62 : 0.58
+        dur: session.pendingBossMut ? 1.05 : 0.95
       });
       session.pendingRivalCrit = false;
     }
@@ -3647,7 +3672,7 @@ const BattleSystem = (() => {
           fallbackId: rId,
           accent: "#ffd447",
           label: "K.O.!!",
-          dur: 0.78
+          dur: 1.15
         });
       } else {
         triggerCutin({
@@ -3656,7 +3681,7 @@ const BattleSystem = (() => {
           fallbackId: rId,
           accent: "#ff5c6c",
           label: "DEFEATED!",
-          dur: 0.78
+          dur: 1.15
         });
       }
     }
@@ -4174,9 +4199,6 @@ const BattleSystem = (() => {
       });
     }
 
-    // Wave 4B Lightly Animated HD Battle Cut-In Overlay
-    drawActiveCutin(ctx, CW, CH, reduced);
-
     // Compact comic Rival Speech Bubble (clean multi-line wrap, zero mid-word clipping)
     if (session.bubble && session.bubble.text) {
       ctx.save();
@@ -4388,6 +4410,8 @@ const BattleSystem = (() => {
       ctx.restore();
     }
     ctx.globalAlpha = 1;
+    // Wave 4B HD Battle Cut-In Overlay (rendered last so banners/popups never obscure character art)
+    drawActiveCutin(ctx, CW, CH, reduced);
     ctx.restore();
   }
 

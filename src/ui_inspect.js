@@ -96,12 +96,23 @@ const UIInspect = (() => {
     if (!pop) return info;
     const tInfo = (typeof TypeSystem !== "undefined" && TypeSystem.getTraitInfo) ? TypeSystem.getTraitInfo(String(traitId || "").toUpperCase()) : null;
     const label = (tInfo && tInfo.label) || String(traitId || "").toUpperCase();
-    pop.textContent = label + ": " + info.text;
+    pop.innerHTML =
+      '<div class="trait-pop-head"><strong>' + label + '</strong></div>' +
+      '<div class="trait-pop-desc">' + info.text + '</div>' +
+      '<div class="trait-pop-note">Inherited from forged item (Slot 1 priority).</div>';
+    if (typeof SFX !== "undefined" && SFX.tap) SFX.tap();
     pop.style.display = "block";
+    pop.classList.add("open");
     if (anchorEl && anchorEl.getBoundingClientRect) {
       const r = anchorEl.getBoundingClientRect();
-      const top = Math.max(12, Math.min(window.innerHeight - 72, r.bottom + 8));
-      const left = Math.max(12, Math.min(window.innerWidth - 332, r.left + r.width / 2 - 160));
+      const popW = pop.offsetWidth || 280;
+      const popH = pop.offsetHeight || 92;
+      let top = r.bottom + 8;
+      if (top + popH > window.innerHeight - 12 && r.top - popH - 8 >= 12) {
+        top = r.top - popH - 8;
+      }
+      top = Math.max(12, Math.min(window.innerHeight - popH - 12, top));
+      const left = Math.max(12, Math.min(window.innerWidth - popW - 12, r.left + r.width / 2 - popW / 2));
       pop.style.top = Math.round(top) + "px";
       pop.style.left = Math.round(left) + "px";
     } else {
@@ -109,14 +120,20 @@ const UIInspect = (() => {
       pop.style.left = "50%";
     }
     clearTimeout(popoverTimer);
-    popoverTimer = setTimeout(function () { pop.style.display = "none"; }, 3200);
+    popoverTimer = setTimeout(function () {
+      pop.style.display = "none";
+      pop.classList.remove("open");
+    }, 3600);
     return info;
   }
 
   function dismissTraitPopover() {
     clearTimeout(popoverTimer);
     const pop = document.getElementById("traitPopover");
-    if (pop) pop.style.display = "none";
+    if (pop) {
+      pop.style.display = "none";
+      pop.classList.remove("open");
+    }
     return true;
   }
 

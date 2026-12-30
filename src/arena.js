@@ -1103,7 +1103,7 @@ const DummyArena = (() => {
         SFX.effect(eff, { pitchMult: Math.min(1.26, 1 + Math.min(8, combo - 1) * 0.03), pan: 0.12 });
       }
       if (SFX.dummyMaterial) {
-        SFX.dummyMaterial(activeDummy.id, dmg);
+        SFX.dummyMaterial(activeDummy.id, dmg, { isKill: prevHp > 0 && hp === 0 });
       }
     }
     triggerEffectBurst(eff, ix, iy);
