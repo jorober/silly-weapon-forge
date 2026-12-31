@@ -1,4 +1,4 @@
-window.__SWF_BUILD__ = { version: "v6.20261231225717-b1ce1f8", schemaVersion: 6, minCompatSchema: 1, assetHash: "85fd89b56703", audioFiles: ["arena_01","arena_02","arena_03","arena_04","arena_05","boss_01","boss_02","forge_01","forge_02","forge_03","forge_04","forge_05","shop_01","stinger_battle","stinger_defeat","stinger_fusion","stinger_shop","stinger_star_discovery","stinger_tier_up","stinger_victory","victory_01","victory_02"], sfxFiles: ["forge_impact","forge_reveal","forge_windup","hit_boom","hit_crit","hit_freeze","hit_honk","hit_laser","hit_slime","hit_splash","hit_whack","hit_zap","ko_bell","parry_clang","shatter_crash","shield_block","ui_buy","ui_coin","ui_denied","ui_nav","ui_slot","ui_tap","ui_tape_rip"], bgVideos: [{"scene":"landing","mp4":"./assets/video/bg/landing.mp4?v=85fd89b56703","webm":""},{"scene":"forge","mp4":"./assets/video/bg/forge.mp4?v=85fd89b56703","webm":""},{"scene":"battle","mp4":"./assets/video/bg/battle.mp4?v=85fd89b56703","webm":""},{"scene":"shop","mp4":"./assets/video/bg/shop.mp4?v=85fd89b56703","webm":""},{"scene":"dex","mp4":"./assets/video/bg/dex.mp4?v=85fd89b56703","webm":""}], builtAt: "2026-12-31T22:57:17Z" };
+window.__SWF_BUILD__ = { version: "v6.20261231231253-473a30e", schemaVersion: 6, minCompatSchema: 1, assetHash: "85fd89b56703", audioFiles: ["arena_01","arena_02","arena_03","arena_04","arena_05","boss_01","boss_02","forge_01","forge_02","forge_03","forge_04","forge_05","shop_01","stinger_battle","stinger_defeat","stinger_fusion","stinger_shop","stinger_star_discovery","stinger_tier_up","stinger_victory","victory_01","victory_02"], sfxFiles: ["forge_impact","forge_reveal","forge_windup","hit_boom","hit_crit","hit_freeze","hit_honk","hit_laser","hit_slime","hit_splash","hit_whack","hit_zap","ko_bell","parry_clang","shatter_crash","shield_block","ui_buy","ui_coin","ui_denied","ui_nav","ui_slot","ui_tap","ui_tape_rip"], bgVideos: [{"scene":"landing","mp4":"./assets/video/bg/landing.mp4?v=85fd89b56703","webm":""},{"scene":"forge","mp4":"./assets/video/bg/forge.mp4?v=85fd89b56703","webm":""},{"scene":"battle","mp4":"./assets/video/bg/battle.mp4?v=85fd89b56703","webm":""},{"scene":"shop","mp4":"./assets/video/bg/shop.mp4?v=85fd89b56703","webm":""},{"scene":"dex","mp4":"./assets/video/bg/dex.mp4?v=85fd89b56703","webm":""}], builtAt: "2026-12-31T23:12:53Z" };
 
 /* ===== hd_cutins.js (external WebP map) ===== */
 const HD_CUTIN_ART = {
@@ -15804,6 +15804,9 @@ const SFX = (() => {
 
   function vibrate(pattern) {
     if (!hapticsEnabled || muted || (typeof document !== "undefined" && document.hidden)) return;
+    if (typeof NativeBridge !== "undefined" && NativeBridge.isNative && NativeBridge.isNative() && NativeBridge.vibrate(pattern)) {
+      return;
+    }
     try {
       if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
         navigator.vibrate(pattern);
@@ -20330,6 +20333,15 @@ const SaveManager = (() => {
     if (!keys.length || !canUseIDB()) return;
     const snap = _idbPending;
     _idbPending = {};
+    if (typeof NativeBridge !== "undefined" && NativeBridge.isNative && NativeBridge.isNative()) {
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const v = snap[k];
+        if (v === null) NativeBridge.mirrorRemove(k);
+        else NativeBridge.mirrorSet(k, v);
+      }
+    }
+    if (!canUseIDB()) return;
     openMirrorDB().then((db) => {
       try {
         const tx = db.transaction(IDB_STORE, "readwrite");
@@ -20349,7 +20361,8 @@ const SaveManager = (() => {
   }
 
   function scheduleMirrorWrite(key, value) {
-    if (!canUseIDB() || !key) return;
+    const canNative = typeof NativeBridge !== "undefined" && NativeBridge.isNative && NativeBridge.isNative();
+    if ((!canUseIDB() && !canNative) || !key) return;
     _idbPending[key] = value == null ? null : String(value);
     if (_idbFlushTimer) clearTimeout(_idbFlushTimer);
     _idbFlushTimer = setTimeout(flushMirrorQueue, 500);
@@ -20366,47 +20379,59 @@ const SaveManager = (() => {
   }
 
   function restoreFromMirrorIfEmpty(defaultStateFn, onRestored) {
-    if (!canUseIDB()) return;
     const hasAnyLocal = SLOT_IDS.some((id) => !!safeGetItem(SLOT_PREFIX + id));
     if (hasAnyLocal) return;
-    openMirrorDB().then((db) => {
-      try {
-        const tx = db.transaction(IDB_STORE, "readonly");
-        const st = tx.objectStore(IDB_STORE);
-        const restored = {};
-        const targets = [INDEX_KEY].concat(SLOT_IDS.map((id) => SLOT_PREFIX + id));
-        let done = 0;
-        let foundSlot = false;
-        targets.forEach((k) => {
-          const g = st.get(k);
-          g.onsuccess = () => {
-            if (typeof g.result === "string" && g.result.length > 0) {
-              restored[k] = g.result;
-              if (k.indexOf(SLOT_PREFIX) === 0) foundSlot = true;
-            }
-            done++;
-            if (done === targets.length) {
-              try { db.close(); } catch (_) {}
-              if (foundSlot) {
-                for (const rk in restored) {
-                  if (Object.prototype.hasOwnProperty.call(restored, rk)) {
-                    safeSetItem(rk, restored[rk]);
-                  }
-                }
-                init(defaultStateFn);
-                if (typeof onRestored === "function") onRestored();
-              }
-            }
-          };
-          g.onerror = () => {
-            done++;
-            if (done === targets.length) { try { db.close(); } catch (_) {} }
-          };
-        });
-      } catch (_) {
-        try { db.close(); } catch (__) {}
+    const targets = [INDEX_KEY].concat(SLOT_IDS.map((id) => SLOT_PREFIX + id));
+    const applyRestored = (restored) => {
+      if (!restored) return false;
+      const foundSlot = SLOT_IDS.some((id) => typeof restored[SLOT_PREFIX + id] === "string" && restored[SLOT_PREFIX + id].length > 0);
+      if (!foundSlot) return false;
+      for (const rk in restored) {
+        if (Object.prototype.hasOwnProperty.call(restored, rk)) {
+          safeSetItem(rk, restored[rk]);
+        }
       }
-    }).catch(() => {});
+      init(defaultStateFn);
+      if (typeof onRestored === "function") onRestored();
+      return true;
+    };
+    const restoreFromIDB = () => {
+      if (!canUseIDB()) return;
+      openMirrorDB().then((db) => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const st = tx.objectStore(IDB_STORE);
+          const restored = {};
+          let done = 0;
+          targets.forEach((k) => {
+            const g = st.get(k);
+            g.onsuccess = () => {
+              if (typeof g.result === "string" && g.result.length > 0) {
+                restored[k] = g.result;
+              }
+              done++;
+              if (done === targets.length) {
+                try { db.close(); } catch (_) {}
+                applyRestored(restored);
+              }
+            };
+            g.onerror = () => {
+              done++;
+              if (done === targets.length) { try { db.close(); } catch (_) {} }
+            };
+          });
+        } catch (_) {
+          try { db.close(); } catch (__) {}
+        }
+      }).catch(() => {});
+    };
+    if (typeof NativeBridge !== "undefined" && NativeBridge.isNative && NativeBridge.isNative() && NativeBridge.mirrorGetAll) {
+      NativeBridge.mirrorGetAll(targets).then((res) => {
+        if (!applyRestored(res)) restoreFromIDB();
+      }).catch(restoreFromIDB);
+      return;
+    }
+    restoreFromIDB();
   }
 
   function saveSlot(slotId, stateObj, opts) {
@@ -20535,6 +20560,9 @@ const AppUpdater = (() => {
 
   function isSupportedEnv() {
     if (typeof location === "undefined") return false;
+    if (typeof window !== "undefined" && window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) {
+      return false;
+    }
     if (location.protocol === "file:") return false;
     return (
       location.protocol === "https:" ||
@@ -20683,6 +20711,171 @@ const AppUpdater = (() => {
     flushPendingUpdate: flushPendingUpdate,
     getBuildInfo: getBuildInfo,
     isSupportedEnv: isSupportedEnv
+  };
+})();
+
+
+/* ===== native_bridge.js ===== */
+/* ============================================================================
+   SILLY WEAPON FORGE - CAPACITOR NATIVE BRIDGE (NO-OP ON WEB / GITHUB PAGES)
+   Capacitor injects window.Capacitor only inside the native Android/iOS shell.
+   No npm packages are bundled into dist/app.js.
+   ============================================================================ */
+
+const NativeBridge = (() => {
+  let _inited = false;
+
+  function isNative() {
+    try {
+      return !!(
+        typeof window !== "undefined" &&
+        window.Capacitor &&
+        typeof window.Capacitor.isNativePlatform === "function" &&
+        window.Capacitor.isNativePlatform()
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function getPlugin(name) {
+    if (!isNative() || !name) return null;
+    try {
+      const plugins = window.Capacitor && window.Capacitor.Plugins;
+      return (plugins && plugins[name]) || null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function vibrate(pattern) {
+    if (!isNative()) return false;
+    const haptics = getPlugin("Haptics");
+    if (!haptics) return false;
+    try {
+      let maxMs = 18;
+      if (typeof pattern === "number") {
+        maxMs = pattern;
+      } else if (Array.isArray(pattern) && pattern.length > 0) {
+        maxMs = Math.max.apply(null, pattern.map((n) => Number(n) || 0));
+      }
+      if (typeof haptics.impact === "function") {
+        const style = maxMs >= 32 ? "HEAVY" : (maxMs >= 16 ? "MEDIUM" : "LIGHT");
+        const p = haptics.impact({ style });
+        if (p && typeof p.catch === "function") p.catch(() => {});
+        return true;
+      }
+      if (typeof haptics.vibrate === "function") {
+        const p = haptics.vibrate({ duration: Math.max(8, Math.min(120, Math.round(maxMs))) });
+        if (p && typeof p.catch === "function") p.catch(() => {});
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function mirrorSet(key, val) {
+    if (!isNative() || !key) return Promise.resolve(false);
+    const prefs = getPlugin("Preferences");
+    if (!prefs || typeof prefs.set !== "function") return Promise.resolve(false);
+    try {
+      return Promise.resolve(prefs.set({ key: String(key), value: String(val) }))
+        .then(() => true)
+        .catch(() => false);
+    } catch (_) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function mirrorRemove(key) {
+    if (!isNative() || !key) return Promise.resolve(false);
+    const prefs = getPlugin("Preferences");
+    if (!prefs || typeof prefs.remove !== "function") return Promise.resolve(false);
+    try {
+      return Promise.resolve(prefs.remove({ key: String(key) }))
+        .then(() => true)
+        .catch(() => false);
+    } catch (_) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function mirrorGetAll(keys) {
+    if (!isNative() || !Array.isArray(keys) || keys.length === 0) return Promise.resolve(null);
+    const prefs = getPlugin("Preferences");
+    if (!prefs || typeof prefs.get !== "function") return Promise.resolve(null);
+    const out = {};
+    return Promise.all(
+      keys.map((k) =>
+        Promise.resolve(prefs.get({ key: String(k) }))
+          .then((res) => {
+            if (res && typeof res.value === "string" && res.value.length > 0) {
+              out[k] = res.value;
+            }
+          })
+          .catch(() => {})
+      )
+    )
+      .then(() => (Object.keys(out).length ? out : null))
+      .catch(() => null);
+  }
+
+  function init(hooks) {
+    if (_inited || !isNative()) return;
+    _inited = true;
+    const h = hooks || {};
+
+    const statusBar = getPlugin("StatusBar");
+    if (statusBar) {
+      try {
+        if (typeof statusBar.setOverlaysWebView === "function") {
+          Promise.resolve(statusBar.setOverlaysWebView({ overlay: false })).catch(() => {});
+        }
+        if (typeof statusBar.setStyle === "function") {
+          Promise.resolve(statusBar.setStyle({ style: "DARK" })).catch(() => {});
+        }
+        if (typeof statusBar.setBackgroundColor === "function") {
+          Promise.resolve(statusBar.setBackgroundColor({ color: "#120e14" })).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    const app = getPlugin("App");
+    if (app && typeof app.addListener === "function") {
+      try {
+        app.addListener("appStateChange", (state) => {
+          if (state && !state.isActive && typeof h.onBackgroundFlush === "function") {
+            try { h.onBackgroundFlush(); } catch (_) {}
+          }
+        });
+      } catch (_) {}
+      try {
+        app.addListener("backButton", () => {
+          let handled = false;
+          if (typeof h.onBack === "function") {
+            try { handled = !!h.onBack(); } catch (_) { handled = false; }
+          }
+          if (!handled) {
+            try {
+              if (typeof app.minimizeApp === "function") {
+                app.minimizeApp();
+              } else if (typeof app.exitApp === "function") {
+                app.exitApp();
+              }
+            } catch (_) {}
+          }
+        });
+      } catch (_) {}
+    }
+  }
+
+  return {
+    isNative: isNative,
+    vibrate: vibrate,
+    mirrorSet: mirrorSet,
+    mirrorRemove: mirrorRemove,
+    mirrorGetAll: mirrorGetAll,
+    init: init
   };
 })();
 
@@ -41701,6 +41894,89 @@ AppUpdater.init({
   onToast: (msg) => showToast(msg),
   onManualReloadNeeded: () => showToast("New update ready — refresh when convenient!")
 });
+function handleNativeBackButton() {
+  const forgeOv = document.getElementById("forgeStageOverlay");
+  if (forgeOv && forgeOv.classList.contains("open")) {
+    forgeOv.click();
+    return true;
+  }
+  const pop = document.getElementById("traitPopover");
+  if (pop && pop.style.display !== "none") {
+    dismissTraitPopover();
+    return true;
+  }
+  const isOpen = (id) => {
+    const el = document.getElementById(id);
+    return !!(el && el.classList.contains("open"));
+  };
+  const clickBtn = (id) => {
+    const el = document.getElementById(id);
+    if (el) { el.click(); return true; }
+    return false;
+  };
+  const modalCloseMap = [
+    ["artZoomModal", "closeArtZoomBtn"],
+    ["opponentDetailModal", "closeOppDetailBtn"],
+    ["weaponInspectModal", "closeWeaponInspectBtn"],
+    ["tierJumpModal", "closeTierJumpBtn"],
+    ["fighterPickerModal", "closeFighterPickerBtn"],
+    ["preBattleModal", "closePreBattleBtn"],
+    ["fuseModal", "closeFuseModalBtn"],
+    ["mutModal", "closeMutBtn"],
+    ["slotConfirmModal", "slotConfirmCancelBtn"],
+    ["saveSlotsModal", "closeSaveSlotsBtn"],
+    ["avatarModal", "closeAvatarModalBtn"],
+    ["resetModal", "cancelResetBtn"]
+  ];
+  if (isOpen("resumeBattleModal")) return true;
+  for (let i = 0; i < modalCloseMap.length; i++) {
+    if (isOpen(modalCloseMap[i][0])) {
+      clickBtn(modalCloseMap[i][1]);
+      return true;
+    }
+  }
+  if (isOpen("weaponModal")) {
+    const keepBtn = document.getElementById("keepRackBtn");
+    if (keepBtn && keepBtn.offsetParent !== null) {
+      keepBtn.click();
+    } else {
+      DummyArena.close();
+      stopWeaponPreviewLoop();
+      closeModalEl("weaponModal");
+      syncModalBodyClass();
+    }
+    return true;
+  }
+  if (isOpen("battleModal")) {
+    const ub = document.getElementById("unlockStepBox");
+    if (ub && ub.style.display !== "none") {
+      clickBtn("unlockNextBtn");
+      return true;
+    }
+    const rb = document.getElementById("battleResultBox");
+    if (rb && rb.style.display !== "none") {
+      clickBtn("bDoneBtn");
+      return true;
+    }
+    const fBtn = document.getElementById("forfeitBattleBtn");
+    if (fBtn && fBtn.style.display !== "none" && !fBtn.disabled && fBtn.dataset.confirming !== "1") {
+      fBtn.click();
+    }
+    return true;
+  }
+  if (isOpen("mainMenuScreen")) return false;
+  if (currentTab !== "forge") {
+    switchTab("forge");
+    return true;
+  }
+  return false;
+}
+if (typeof NativeBridge !== "undefined" && NativeBridge.init) {
+  NativeBridge.init({
+    onBackgroundFlush: () => { flushPendingSave(); saveState(); },
+    onBack: handleNativeBackButton
+  });
+}
 syncSettingsUI();
 lastKnownRank = getRankNumber();
 lastMasteryEarnedCount = countEarnedMastery();

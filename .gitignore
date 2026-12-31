@@ -19,3 +19,9 @@ playtest/ui-polish-qa/
 playtest/ui-polish-after/
 raw_sfx/forge_sfx/
 repo_bundle.md
+dist-android/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+android/local.properties

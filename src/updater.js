@@ -20,6 +20,9 @@ const AppUpdater = (() => {
 
   function isSupportedEnv() {
     if (typeof location === "undefined") return false;
+    if (typeof window !== "undefined" && window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) {
+      return false;
+    }
     if (location.protocol === "file:") return false;
     return (
       location.protocol === "https:" ||

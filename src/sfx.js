@@ -124,6 +124,9 @@ const SFX = (() => {
 
   function vibrate(pattern) {
     if (!hapticsEnabled || muted || (typeof document !== "undefined" && document.hidden)) return;
+    if (typeof NativeBridge !== "undefined" && NativeBridge.isNative && NativeBridge.isNative() && NativeBridge.vibrate(pattern)) {
+      return;
+    }
     try {
       if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
         navigator.vibrate(pattern);

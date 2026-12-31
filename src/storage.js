@@ -753,6 +753,15 @@ const SaveManager = (() => {
     if (!keys.length || !canUseIDB()) return;
     const snap = _idbPending;
     _idbPending = {};
+    if (typeof NativeBridge !== "undefined" && NativeBridge.isNative && NativeBridge.isNative()) {
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const v = snap[k];
+        if (v === null) NativeBridge.mirrorRemove(k);
+        else NativeBridge.mirrorSet(k, v);
+      }
+    }
+    if (!canUseIDB()) return;
     openMirrorDB().then((db) => {
       try {
         const tx = db.transaction(IDB_STORE, "readwrite");
@@ -772,7 +781,8 @@ const SaveManager = (() => {
   }
 
   function scheduleMirrorWrite(key, value) {
-    if (!canUseIDB() || !key) return;
+    const canNative = typeof NativeBridge !== "undefined" && NativeBridge.isNative && NativeBridge.isNative();
+    if ((!canUseIDB() && !canNative) || !key) return;
     _idbPending[key] = value == null ? null : String(value);
     if (_idbFlushTimer) clearTimeout(_idbFlushTimer);
     _idbFlushTimer = setTimeout(flushMirrorQueue, 500);
@@ -789,47 +799,59 @@ const SaveManager = (() => {
   }
 
   function restoreFromMirrorIfEmpty(defaultStateFn, onRestored) {
-    if (!canUseIDB()) return;
     const hasAnyLocal = SLOT_IDS.some((id) => !!safeGetItem(SLOT_PREFIX + id));
     if (hasAnyLocal) return;
-    openMirrorDB().then((db) => {
-      try {
-        const tx = db.transaction(IDB_STORE, "readonly");
-        const st = tx.objectStore(IDB_STORE);
-        const restored = {};
-        const targets = [INDEX_KEY].concat(SLOT_IDS.map((id) => SLOT_PREFIX + id));
-        let done = 0;
-        let foundSlot = false;
-        targets.forEach((k) => {
-          const g = st.get(k);
-          g.onsuccess = () => {
-            if (typeof g.result === "string" && g.result.length > 0) {
-              restored[k] = g.result;
-              if (k.indexOf(SLOT_PREFIX) === 0) foundSlot = true;
-            }
-            done++;
-            if (done === targets.length) {
-              try { db.close(); } catch (_) {}
-              if (foundSlot) {
-                for (const rk in restored) {
-                  if (Object.prototype.hasOwnProperty.call(restored, rk)) {
-                    safeSetItem(rk, restored[rk]);
-                  }
-                }
-                init(defaultStateFn);
-                if (typeof onRestored === "function") onRestored();
-              }
-            }
-          };
-          g.onerror = () => {
-            done++;
-            if (done === targets.length) { try { db.close(); } catch (_) {} }
-          };
-        });
-      } catch (_) {
-        try { db.close(); } catch (__) {}
+    const targets = [INDEX_KEY].concat(SLOT_IDS.map((id) => SLOT_PREFIX + id));
+    const applyRestored = (restored) => {
+      if (!restored) return false;
+      const foundSlot = SLOT_IDS.some((id) => typeof restored[SLOT_PREFIX + id] === "string" && restored[SLOT_PREFIX + id].length > 0);
+      if (!foundSlot) return false;
+      for (const rk in restored) {
+        if (Object.prototype.hasOwnProperty.call(restored, rk)) {
+          safeSetItem(rk, restored[rk]);
+        }
       }
-    }).catch(() => {});
+      init(defaultStateFn);
+      if (typeof onRestored === "function") onRestored();
+      return true;
+    };
+    const restoreFromIDB = () => {
+      if (!canUseIDB()) return;
+      openMirrorDB().then((db) => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const st = tx.objectStore(IDB_STORE);
+          const restored = {};
+          let done = 0;
+          targets.forEach((k) => {
+            const g = st.get(k);
+            g.onsuccess = () => {
+              if (typeof g.result === "string" && g.result.length > 0) {
+                restored[k] = g.result;
+              }
+              done++;
+              if (done === targets.length) {
+                try { db.close(); } catch (_) {}
+                applyRestored(restored);
+              }
+            };
+            g.onerror = () => {
+              done++;
+              if (done === targets.length) { try { db.close(); } catch (_) {} }
+            };
+          });
+        } catch (_) {
+          try { db.close(); } catch (__) {}
+        }
+      }).catch(() => {});
+    };
+    if (typeof NativeBridge !== "undefined" && NativeBridge.isNative && NativeBridge.isNative() && NativeBridge.mirrorGetAll) {
+      NativeBridge.mirrorGetAll(targets).then((res) => {
+        if (!applyRestored(res)) restoreFromIDB();
+      }).catch(restoreFromIDB);
+      return;
+    }
+    restoreFromIDB();
   }
 
   function saveSlot(slotId, stateObj, opts) {

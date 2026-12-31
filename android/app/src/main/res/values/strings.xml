@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Weapon Forge</string>
+    <string name="title_activity_main">Weapon Forge</string>
+    <string name="package_name">com.sillyweaponforge.app</string>
+    <string name="custom_url_scheme">com.sillyweaponforge.app</string>
+</resources>

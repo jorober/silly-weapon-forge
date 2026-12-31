@@ -1,0 +1,23 @@
+{
+  "name": "silly-weapon-forge",
+  "version": "6.1.0",
+  "private": true,
+  "description": "Silly Weapon Forge - Capacitor Android wrapper (isolated from GitHub Pages dist/ deploy)",
+  "scripts": {
+    "build": "powershell -ExecutionPolicy Bypass -File ./build.ps1",
+    "build:android": "powershell -ExecutionPolicy Bypass -File ./build.ps1 -Android && npx cap sync android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/preferences": "^9.0.3",
+    "@capacitor/status-bar": "^9.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}

@@ -8064,6 +8064,89 @@ AppUpdater.init({
   onToast: (msg) => showToast(msg),
   onManualReloadNeeded: () => showToast("New update ready — refresh when convenient!")
 });
+function handleNativeBackButton() {
+  const forgeOv = document.getElementById("forgeStageOverlay");
+  if (forgeOv && forgeOv.classList.contains("open")) {
+    forgeOv.click();
+    return true;
+  }
+  const pop = document.getElementById("traitPopover");
+  if (pop && pop.style.display !== "none") {
+    dismissTraitPopover();
+    return true;
+  }
+  const isOpen = (id) => {
+    const el = document.getElementById(id);
+    return !!(el && el.classList.contains("open"));
+  };
+  const clickBtn = (id) => {
+    const el = document.getElementById(id);
+    if (el) { el.click(); return true; }
+    return false;
+  };
+  const modalCloseMap = [
+    ["artZoomModal", "closeArtZoomBtn"],
+    ["opponentDetailModal", "closeOppDetailBtn"],
+    ["weaponInspectModal", "closeWeaponInspectBtn"],
+    ["tierJumpModal", "closeTierJumpBtn"],
+    ["fighterPickerModal", "closeFighterPickerBtn"],
+    ["preBattleModal", "closePreBattleBtn"],
+    ["fuseModal", "closeFuseModalBtn"],
+    ["mutModal", "closeMutBtn"],
+    ["slotConfirmModal", "slotConfirmCancelBtn"],
+    ["saveSlotsModal", "closeSaveSlotsBtn"],
+    ["avatarModal", "closeAvatarModalBtn"],
+    ["resetModal", "cancelResetBtn"]
+  ];
+  if (isOpen("resumeBattleModal")) return true;
+  for (let i = 0; i < modalCloseMap.length; i++) {
+    if (isOpen(modalCloseMap[i][0])) {
+      clickBtn(modalCloseMap[i][1]);
+      return true;
+    }
+  }
+  if (isOpen("weaponModal")) {
+    const keepBtn = document.getElementById("keepRackBtn");
+    if (keepBtn && keepBtn.offsetParent !== null) {
+      keepBtn.click();
+    } else {
+      DummyArena.close();
+      stopWeaponPreviewLoop();
+      closeModalEl("weaponModal");
+      syncModalBodyClass();
+    }
+    return true;
+  }
+  if (isOpen("battleModal")) {
+    const ub = document.getElementById("unlockStepBox");
+    if (ub && ub.style.display !== "none") {
+      clickBtn("unlockNextBtn");
+      return true;
+    }
+    const rb = document.getElementById("battleResultBox");
+    if (rb && rb.style.display !== "none") {
+      clickBtn("bDoneBtn");
+      return true;
+    }
+    const fBtn = document.getElementById("forfeitBattleBtn");
+    if (fBtn && fBtn.style.display !== "none" && !fBtn.disabled && fBtn.dataset.confirming !== "1") {
+      fBtn.click();
+    }
+    return true;
+  }
+  if (isOpen("mainMenuScreen")) return false;
+  if (currentTab !== "forge") {
+    switchTab("forge");
+    return true;
+  }
+  return false;
+}
+if (typeof NativeBridge !== "undefined" && NativeBridge.init) {
+  NativeBridge.init({
+    onBackgroundFlush: () => { flushPendingSave(); saveState(); },
+    onBack: handleNativeBackButton
+  });
+}
 syncSettingsUI();
 lastKnownRank = getRankNumber();
 lastMasteryEarnedCount = countEarnedMastery();

@@ -1,0 +1,17 @@
+{
+  "appId": "com.sillyweaponforge.app",
+  "appName": "Weapon Forge",
+  "webDir": "dist-android",
+  "backgroundColor": "#120e14",
+  "android": {
+    "backgroundColor": "#120e14",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "DARK",
+      "backgroundColor": "#120e14"
+    }
+  }
+}

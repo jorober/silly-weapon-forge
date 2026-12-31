@@ -1,4 +1,5 @@
-# Silly Weapon Forge v4 - Dual Bundler (Single-File Offline + dist/ WebP PWA) (Windows PowerShell 5.1)
+# Silly Weapon Forge v4 - Dual Bundler (Single-File Offline + dist/ WebP PWA + optional -Android)
+param([switch]$Android)
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -25,6 +26,7 @@ $jsOrder = @(
   "music.js",
   "storage.js",
   "updater.js",
+  "native_bridge.js",
   "arena.js",
   "personas.js",
   "avatar.js",
@@ -71,9 +73,9 @@ function Get-DirectoryContentHash([string]$DirPath) {
   }
 }
 
-$webpSrc = Join-Path $root "assets\webp"
-$audioSrc = Join-Path $root "assets\audio"
-$videoBgSrc = Join-Path $root "assets\video\bg"
+$webpSrc = [System.IO.Path]::Combine($root, "assets", "webp")
+$audioSrc = [System.IO.Path]::Combine($root, "assets", "audio")
+$videoBgSrc = [System.IO.Path]::Combine($root, "assets", "video", "bg")
 $webpHash = Get-DirectoryContentHash $webpSrc
 $audioHash = Get-DirectoryContentHash $audioSrc
 $videoBgHash = Get-DirectoryContentHash $videoBgSrc
@@ -140,13 +142,13 @@ $buildMetaJsDist = 'window.__SWF_BUILD__ = { version: "' + $buildVersion + '", s
 
 $template = [System.IO.File]::ReadAllText((Join-Path $src "template.html"), [System.Text.Encoding]::UTF8)
 $css      = [System.IO.File]::ReadAllText((Join-Path $src "styles.css"), [System.Text.Encoding]::UTF8)
-$fontPath = Join-Path $root "assets\fonts\lilita-one-latin.woff2"
+$fontPath = [System.IO.Path]::Combine($root, "assets", "fonts", "lilita-one-latin.woff2")
 if (Test-Path $fontPath) {
   $fontB64 = [System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes($fontPath))
   $fontFace = "@font-face { font-family: 'SwfDisplay'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('data:font/woff2;base64," + $fontB64 + "') format('woff2'); }"
   $css = $fontFace + "`n" + $css
 }
-$bodyFontPath = Join-Path $root "assets\fonts\nunito-latin.woff2"
+$bodyFontPath = [System.IO.Path]::Combine($root, "assets", "fonts", "nunito-latin.woff2")
 if (Test-Path $bodyFontPath) {
   $bodyFontB64 = [System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes($bodyFontPath))
   $bodyFontFace = "@font-face { font-family: 'SwfBody'; font-style: normal; font-weight: 500 900; font-display: swap; src: url('data:font/woff2;base64," + $bodyFontB64 + "') format('woff2'); }"
@@ -412,14 +414,14 @@ if ($hasWebp) {
   $distOutPath = Join-Path $distDir "index.html"
   Write-TextSafe $distOutPath $distHtml $utf8NoBom
 
-  $distWebpDst = Join-Path $distDir "assets\webp"
+  $distWebpDst = [System.IO.Path]::Combine($distDir, "assets", "webp")
   if (Test-Path $distWebpDst) {
     Remove-Item -Path $distWebpDst -Recurse -Force
   }
   New-Item -ItemType Directory -Path $distWebpDst -Force | Out-Null
   Copy-Item -Path (Join-Path $webpSrc "*") -Destination $distWebpDst -Recurse -Force
 
-  $distVideoBgDst = Join-Path $distDir "assets\video\bg"
+  $distVideoBgDst = [System.IO.Path]::Combine($distDir, "assets", "video", "bg")
   if (Test-Path $videoBgSrc) {
     if (-not (Test-Path $distVideoBgDst)) {
       New-Item -ItemType Directory -Path $distVideoBgDst -Force | Out-Null
@@ -470,9 +472,9 @@ if (Test-Path $iconsSrc) {
   Copy-Item -Path (Join-Path $iconsSrc "*") -Destination $iconsDst -Force
 }
 
-$audioSrc = Join-Path $root "assets\audio"
+$audioSrc = [System.IO.Path]::Combine($root, "assets", "audio")
 if (Test-Path $audioSrc) {
-  $audioDst = Join-Path $distDir "assets\audio"
+  $audioDst = [System.IO.Path]::Combine($distDir, "assets", "audio")
   if (-not (Test-Path $audioDst)) {
     New-Item -ItemType Directory -Path $audioDst | Out-Null
   } else {
@@ -497,5 +499,53 @@ if (Test-Path $audioSrc) {
   }
 }
 
+$androidInfo = ""
+if ($Android) {
+  $androidDir = Join-Path $root "dist-android"
+  if (Test-Path $androidDir) {
+    Remove-Item -Path $androidDir -Recurse -Force
+  }
+  New-Item -ItemType Directory -Path $androidDir -Force | Out-Null
+  foreach ($fName in @("index.html", "styles.css", "app.js", "manifest.webmanifest")) {
+    $srcF = Join-Path $distDir $fName
+    if (Test-Path $srcF) {
+      Copy-FileSafe $srcF (Join-Path $androidDir $fName)
+    }
+  }
+  $distIcons = Join-Path $distDir "icons"
+  if (Test-Path $distIcons) {
+    Copy-Item -Path $distIcons -Destination (Join-Path $androidDir "icons") -Recurse -Force
+  }
+  $andAssets = Join-Path $androidDir "assets"
+  New-Item -ItemType Directory -Path $andAssets -Force | Out-Null
+  $dWebp = [System.IO.Path]::Combine($distDir, "assets", "webp")
+  if (Test-Path $dWebp) {
+    Copy-Item -Path $dWebp -Destination (Join-Path $andAssets "webp") -Recurse -Force
+  }
+  $dVideo = [System.IO.Path]::Combine($distDir, "assets", "video")
+  if (Test-Path $dVideo) {
+    Copy-Item -Path $dVideo -Destination (Join-Path $andAssets "video") -Recurse -Force
+  }
+  $dAudio = [System.IO.Path]::Combine($distDir, "assets", "audio")
+  if (Test-Path $dAudio) {
+    $andAudio = Join-Path $andAssets "audio"
+    New-Item -ItemType Directory -Path $andAudio -Force | Out-Null
+    Get-ChildItem -Path $dAudio -File | Where-Object { $_.Extension -eq ".webm" } | ForEach-Object {
+      Copy-FileSafe $_.FullName (Join-Path $andAudio $_.Name)
+    }
+    $dSfx = Join-Path $dAudio "sfx"
+    if (Test-Path $dSfx) {
+      $andSfx = Join-Path $andAudio "sfx"
+      New-Item -ItemType Directory -Path $andSfx -Force | Out-Null
+      Get-ChildItem -Path $dSfx -File | Where-Object { $_.Extension -eq ".webm" } | ForEach-Object {
+        Copy-FileSafe $_.FullName (Join-Path $andSfx $_.Name)
+      }
+    }
+  }
+  $andBytes = (Get-ChildItem -Path $androidDir -Recurse -File | Measure-Object -Property Length -Sum).Sum
+  $andMb = [Math]::Round($andBytes / 1048576, 1)
+  $androidInfo = " + dist-android/ (lean .webm-only bundle: $andMb MB)"
+}
+
 $sizeKb = [Math]::Round((Get-Item $outPath).Length / 1024, 1)
-Write-Output ("Built index.html cleanly! Version: " + $buildVersion + " | AssetHash: " + $assetHash + " | Size: " + $sizeKb + " KB (" + $jsOrder.Count + " JS modules bundled)" + $distInfo)
+Write-Output ("Built index.html cleanly! Version: " + $buildVersion + " | AssetHash: " + $assetHash + " | Size: " + $sizeKb + " KB (" + $jsOrder.Count + " JS modules bundled)" + $distInfo + $androidInfo)
