@@ -334,12 +334,13 @@ const BattleSystem = (() => {
 
     const baseGold = 0.030 + (p / 100) * 0.068;
     const baseGreen = 0.085 + (p / 100) * 0.180;
-    const tierShrink = 1 - (t / 20) * 0.34;
+    const tSpeed = Math.max(1, t);
+    const tierShrink = 1 - (tSpeed / 20) * 0.34;
     const streakShrink = Math.max(0.72, 1 - w * 0.06);
     const bossShrink = isBoss ? 0.88 : 1.0;
     const cosmicBoost = hasCosmic ? 1.12 : 1.0;
     const gBoost = typeof goldBoostMult === "number" ? goldBoostMult : 1.0;
-    const barSpeed = Math.min(1.88, +(1.08 + (t / 20) * 0.44 + w * 0.08 + (isBoss ? 0.10 : 0)).toFixed(2));
+    const barSpeed = Math.min(1.88, +(1.08 + (tSpeed / 20) * 0.44 + w * 0.08 + (isBoss ? 0.10 : 0)).toFixed(2));
 
     // Enforce >= 16.5ms 60Hz timing floor on Gold zone even at T20 Boss
     const minGold = 0.0165 * barSpeed;
@@ -1619,9 +1620,8 @@ const BattleSystem = (() => {
       ctx.translate(nx, cy);
       const strikerImg = getCombatUIArtImage("striker");
       if (strikerImg) {
-        const drawH = critTrimImg ? 34 : 42;
-        const aspect = (strikerImg.naturalWidth || 128) / Math.max(1, strikerImg.naturalHeight || 256);
-        const drawW = Math.max(14, drawH * aspect);
+        const drawH = critTrimImg ? 28 : 34;
+        const drawW = critTrimImg ? 12 : 14;
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(strikerImg, -drawW / 2, -drawH / 2, drawW, drawH);
@@ -1792,8 +1792,17 @@ const BattleSystem = (() => {
     strike: "crit_gauge_trim",
     striker: "crit_striker_diamond",
     brace: "ui_brace_frame",
+    braceGem: "brace_pip_gem",
     parry: "ui_parry_frame",
+    parryIdle: "parry_node_idle",
+    parryCue: "parry_node_cue",
+    parryActive: "parry_node_active",
     counter: "ui_counter_frame",
+    counterIdle: "counter_btn_idle",
+    counterCue: "counter_btn_cue",
+    counterPressed: "counter_btn_pressed",
+    counterDone: "counter_btn_done",
+    counterWrong: "counter_btn_wrong",
     raceFrame: "ui_race_track_frame"
   };
 
@@ -2787,6 +2796,10 @@ const BattleSystem = (() => {
       }
     } else {
       label = "WRONG";
+      if (padIdx >= 0) {
+        if (!mg.wrongAt) mg.wrongAt = {};
+        mg.wrongAt[padIdx] = performance.now();
+      }
       if (typeof SFX !== "undefined") {
         if (SFX.counterHit) SFX.counterHit(expectedPad.freq, label);
         else if (SFX.guardBreak) SFX.guardBreak();
@@ -3037,25 +3050,42 @@ const BattleSystem = (() => {
           ctx.restore();
         }
 
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, nodeR, 0, Math.PI * 2);
-        ctx.fillStyle = activeWatch ? "rgba(255, 212, 71, 0.25)" : (activePlay ? "rgba(79, 209, 232, 0.26)" : "#1d1931");
-        ctx.fill();
-        ctx.lineWidth = isLatest ? 3.5 : 2.5;
-        ctx.strokeStyle = activeWatch ? "#ffd447" : (activePlay ? "#4fd1e8" : "#49406e");
-        ctx.stroke();
+        const parrySprite = activePlay
+          ? getCombatUIArtImage("parryActive")
+          : (activeWatch ? getCombatUIArtImage("parryCue") : getCombatUIArtImage("parryIdle"));
+        if (parrySprite) {
+          const drawSz = Math.round(nodeR * 2.55);
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(parrySprite, pt.x - drawSz / 2, pt.y - drawSz / 2, drawSz, drawSz);
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, nodeR, 0, Math.PI * 2);
+          ctx.fillStyle = activeWatch ? "rgba(255, 212, 71, 0.25)" : (activePlay ? "rgba(79, 209, 232, 0.26)" : "#1d1931");
+          ctx.fill();
+          ctx.lineWidth = isLatest ? 3.5 : 2.5;
+          ctx.strokeStyle = activeWatch ? "#ffd447" : (activePlay ? "#4fd1e8" : "#49406e");
+          ctx.stroke();
 
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 8 * pressScale, 0, Math.PI * 2);
-        ctx.fillStyle = activeWatch ? "#ffe88f" : (activePlay ? "#7ff0ff" : "#7c739e");
-        ctx.fill();
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 8 * pressScale, 0, Math.PI * 2);
+          ctx.fillStyle = activeWatch ? "#ffe88f" : (activePlay ? "#7ff0ff" : "#7c739e");
+          ctx.fill();
+        }
 
         if (activeWatch && !pureBeacon) {
-          ctx.fillStyle = "#120d1d";
-          ctx.font = "900 12px sans-serif";
+          ctx.save();
+          ctx.font = "900 14px sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(String(wIdx + 1), pt.x, pt.y);
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = "#120d1d";
+          ctx.strokeText(String(wIdx + 1), pt.x, pt.y + 1);
+          ctx.fillStyle = "#fff8dc";
+          ctx.fillText(String(wIdx + 1), pt.x, pt.y + 1);
+          ctx.restore();
         }
       }
       const parryFrameImg = getCombatUIArtImage("parry");
@@ -3138,15 +3168,38 @@ const BattleSystem = (() => {
           ctx.restore();
         }
 
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, rBase + lit * 4, 0, Math.PI * 2);
-        ctx.fillStyle = lit > 0.05
-          ? ("rgba(255, 212, 71, " + (0.28 + lit * 0.55).toFixed(2) + ")")
-          : (pressGlow > 0.05 ? "rgba(255, 212, 71, 0.24)" : (alreadyDone ? "#191529" : "#221d38"));
-        ctx.fill();
-        ctx.lineWidth = (lit > 0.05 || pressGlow > 0.05) ? 3.5 : 2.5;
-        ctx.strokeStyle = (lit > 0.05 || pressGlow > 0.05) ? "#ffd447" : (alreadyDone ? "#36304d" : "#6a6091");
-        ctx.stroke();
+        const wrongTs = mg.wrongAt && mg.wrongAt[p.id];
+        const isWrongFlash = !!(wrongTs && (nowMsC - wrongTs) >= 0 && (nowMsC - wrongTs) < 220);
+        const isPressedDown = !!(pressedTs && (nowMsC - pressedTs) >= 0 && (nowMsC - pressedTs) < 140);
+        const counterSprite = isWrongFlash
+          ? getCombatUIArtImage("counterWrong")
+          : (isPressedDown
+            ? getCombatUIArtImage("counterPressed")
+            : (lit > 0.05
+              ? getCombatUIArtImage("counterCue")
+              : (alreadyDone
+                ? getCombatUIArtImage("counterDone")
+                : getCombatUIArtImage("counterIdle"))));
+
+        if (counterSprite) {
+          const drawSz = Math.round((rBase + lit * 3.5) * 2.45);
+          const pressYOff = isPressedDown ? 2.5 : 0;
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(counterSprite, p.x - drawSz / 2, p.y - drawSz / 2 + pressYOff, drawSz, drawSz);
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, rBase + lit * 4, 0, Math.PI * 2);
+          ctx.fillStyle = lit > 0.05
+            ? ("rgba(255, 212, 71, " + (0.28 + lit * 0.55).toFixed(2) + ")")
+            : (pressGlow > 0.05 ? "rgba(255, 212, 71, 0.24)" : (alreadyDone ? "#191529" : "#221d38"));
+          ctx.fill();
+          ctx.lineWidth = (lit > 0.05 || pressGlow > 0.05) ? 3.5 : 2.5;
+          ctx.strokeStyle = (lit > 0.05 || pressGlow > 0.05) ? "#ffd447" : (alreadyDone ? "#36304d" : "#6a6091");
+          ctx.stroke();
+        }
 
         // Subtle shrinking beat cue ring on next expected pad (removed at T3+ so players recall order!)
         if (!hideCheatRing && isCurrentRing && !watchPhase) {
@@ -4353,48 +4406,78 @@ const BattleSystem = (() => {
       }
     }
     if (session.slippyPeelTimer > 0) {
+      const peelImg = getVfxImg("vfx_banana_peel");
       ctx.save();
       ctx.translate(ARENA_RX - 10, ARENA_SHADOW_Y - 12);
-      ctx.fillStyle = "#ffd447";
-      ctx.strokeStyle = "#120d1d";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, 0, 11, Math.PI, Math.PI * 2); ctx.lineTo(14, 7); ctx.lineTo(-14, 7); ctx.closePath();
-      ctx.fill(); ctx.stroke();
+      if (peelImg) {
+        const wobble = reduced ? 0 : Math.sin(session.tick * 0.35) * 0.14;
+        ctx.rotate(wobble);
+        ctx.drawImage(peelImg, -22, -20, 44, 40);
+      } else {
+        ctx.fillStyle = "#ffd447";
+        ctx.strokeStyle = "#120d1d";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 11, Math.PI, Math.PI * 2); ctx.lineTo(14, 7); ctx.lineTo(-14, 7); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
       ctx.restore();
     }
     if (session.loudWaveTimer > 0 && !reduced) {
       const p = 1 - session.loudWaveTimer / 0.65;
+      const sonicImg = getVfxImg("vfx_sonic_wave");
       ctx.save();
       ctx.globalAlpha = Math.max(0, 1 - p);
-      ctx.strokeStyle = "#ffd447";
-      ctx.lineWidth = 4;
-      for (let wi = 0; wi < 3; wi++) {
-        ctx.beginPath();
-        ctx.arc(ARENA_PX + 22 + p * 95, ARENA_WPN_Y - 6, 22 + wi * 16 + p * 28, -0.75, 0.75);
-        ctx.stroke();
+      if (sonicImg) {
+        const sw = 72 + p * 68;
+        const sh = 64 + p * 54;
+        ctx.drawImage(sonicImg, ARENA_PX + 12 + p * 96 - sw * 0.35, ARENA_WPN_Y - 6 - sh * 0.5, sw, sh);
+      } else {
+        ctx.strokeStyle = "#ffd447";
+        ctx.lineWidth = 4;
+        for (let wi = 0; wi < 3; wi++) {
+          ctx.beginPath();
+          ctx.arc(ARENA_PX + 22 + p * 95, ARENA_WPN_Y - 6, 22 + wi * 16 + p * 28, -0.75, 0.75);
+          ctx.stroke();
+        }
       }
       ctx.restore();
     }
     if (session.bouncyCoilTimer > 0 && !reduced) {
+      const coilImg = getVfxImg("vfx_spring_coil");
       ctx.save();
-      ctx.strokeStyle = "#4fd1e8";
-      ctx.lineWidth = 3;
       ctx.globalAlpha = Math.min(1, session.bouncyCoilTimer * 3);
-      ctx.beginPath();
-      for (let ci = 0; ci < 4; ci++) {
-        const cy0 = ARENA_WPN_Y + 38 - ci * 7;
-        ctx.ellipse(ARENA_RX, cy0, 18, 4, 0, 0, Math.PI * 2);
+      if (coilImg) {
+        const boing = 1 + Math.sin(session.tick * 0.6) * 0.16;
+        ctx.translate(ARENA_RX, ARENA_WPN_Y + 38);
+        ctx.scale(1 / boing, boing);
+        ctx.drawImage(coilImg, -26, -42, 52, 48);
+      } else {
+        ctx.strokeStyle = "#4fd1e8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let ci = 0; ci < 4; ci++) {
+          const cy0 = ARENA_WPN_Y + 38 - ci * 7;
+          ctx.ellipse(ARENA_RX, cy0, 18, 4, 0, 0, Math.PI * 2);
+        }
+        ctx.stroke();
       }
-      ctx.stroke();
       ctx.restore();
     }
     if (session.cosmicWarpTimer > 0 && !reduced) {
       const p = 1 - session.cosmicWarpTimer / 0.55;
+      const warpImg = getVfxImg("vfx_mut_cosmic");
       ctx.save();
       ctx.globalAlpha = Math.max(0, 1 - p);
-      ctx.strokeStyle = "#c77dff";
-      ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.ellipse(ARENA_RX - 4, ARENA_WPN_Y - 4, 24 + p * 44, 14 + p * 24, -0.35, 0, Math.PI * 2); ctx.stroke();
+      if (warpImg) {
+        const ws = 76 + p * 74;
+        ctx.translate(ARENA_RX - 4, ARENA_WPN_Y - 4);
+        ctx.rotate(p * 1.4);
+        ctx.drawImage(warpImg, -ws * 0.5, -ws * 0.5, ws, ws);
+      } else {
+        ctx.strokeStyle = "#c77dff";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.ellipse(ARENA_RX - 4, ARENA_WPN_Y - 4, 24 + p * 44, 14 + p * 24, -0.35, 0, Math.PI * 2); ctx.stroke();
+      }
       ctx.restore();
     }
     if (session.playerShieldHp > 0) {

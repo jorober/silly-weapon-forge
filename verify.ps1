@@ -560,7 +560,13 @@ $reqUiFiles = @(
   "nav_forge.webp", "nav_arena.webp", "nav_arsenal.webp", "nav_shop.webp", "nav_dex.webp",
   "ui_race_track_frame.webp",
   "dummy_straw_battered.webp", "dummy_tincan_battered.webp", "dummy_splash_battered.webp",
-  "dummy_bbq_battered.webp", "dummy_toasterbot_battered.webp", "dummy_goldtrophy_battered.webp"
+  "dummy_bbq_battered.webp", "dummy_toasterbot_battered.webp", "dummy_goldtrophy_battered.webp",
+  "dummy_straw_scuffed.webp", "dummy_straw_thread.webp", "dummy_straw_obliterated.webp",
+  "dummy_tincan_scuffed.webp", "dummy_tincan_thread.webp", "dummy_tincan_obliterated.webp",
+  "dummy_splash_scuffed.webp", "dummy_splash_thread.webp", "dummy_splash_obliterated.webp",
+  "dummy_bbq_scuffed.webp", "dummy_bbq_thread.webp", "dummy_bbq_obliterated.webp",
+  "dummy_toasterbot_scuffed.webp", "dummy_toasterbot_thread.webp", "dummy_toasterbot_obliterated.webp",
+  "dummy_goldtrophy_scuffed.webp", "dummy_goldtrophy_thread.webp", "dummy_goldtrophy_obliterated.webp"
 )
 $missingUi = @()
 foreach ($uf in $reqUiFiles) {
@@ -579,8 +585,8 @@ $vfxSrcCnt = (Get-ChildItem (Join-Path $root "assets\webp\vfx") -Filter "*.webp"
 $vfxDstCnt = (Get-ChildItem (Join-Path $root "dist\assets\webp\vfx") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
 $hasHero01Idle = (Test-Path (Join-Path $root "assets\webp\avatar\hero_01_idle.webp")) -and (Test-Path (Join-Path $root "dist\assets\webp\avatar\hero_01_idle.webp"))
 $hasHeroTrophy = (Test-Path (Join-Path $root "assets\webp\avatar\hero_06_monarch_winning.webp")) -and (Test-Path (Join-Path $root "dist\assets\webp\avatar\hero_06_monarch_winning.webp"))
-if ($missingUi.Count -eq 0 -and $cutinSrcCnt -eq 40 -and $cutinDstCnt -eq 40 -and $custSrcCnt -eq 80 -and $custDstCnt -eq 80 -and $avSrcCnt -ge 230 -and $avDstCnt -ge 230 -and $hasHero01Idle -and $hasHeroTrophy -and $vfxSrcCnt -eq 23 -and $vfxDstCnt -eq 23) {
-  Pass "HD ART PACK ASSETS: $($reqUiFiles.Count) UI WebPs, 40 cut-ins, $custSrcCnt rival portraits (incl. duress/winning), $avSrcCnt avatars+trophies+auras, 23 VFX synced"
+if ($missingUi.Count -eq 0 -and $cutinSrcCnt -eq 40 -and $cutinDstCnt -eq 40 -and $custSrcCnt -eq 80 -and $custDstCnt -eq 80 -and $avSrcCnt -ge 230 -and $avDstCnt -ge 230 -and $hasHero01Idle -and $hasHeroTrophy -and $vfxSrcCnt -eq 32 -and $vfxDstCnt -eq 32) {
+  Pass "HD ART PACK ASSETS: $($reqUiFiles.Count) UI WebPs (incl. 5-stage dummies), 40 cut-ins, $custSrcCnt rival portraits (incl. duress/winning), $avSrcCnt avatars+trophies+auras, 32 VFX synced"
 } else {
   Fail "HD ART PACK ASSETS mismatch - missingUi=$($missingUi -join ','), cutins=$cutinSrcCnt/$cutinDstCnt, customers=$custSrcCnt/$custDstCnt, avatar=$avSrcCnt/$avDstCnt, hero01Idle=$hasHero01Idle, heroTrophy=$hasHeroTrophy, vfx=$vfxSrcCnt/$vfxDstCnt"
 }

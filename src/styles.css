@@ -8614,8 +8614,8 @@ body.reduce-motion .battle-result-box.outcome-enter {
   max-height: 100dvh;
   border-radius: 0;
   border: none;
-  /* Lift primary combat buttons into the golden one-handed thumb arc (center ~155-170px above bottom on modern phones) */
-  padding: calc(8px + env(safe-area-inset-top)) 10px calc(clamp(72px, 15dvh, 142px) + env(safe-area-inset-bottom));
+  /* Comfortable bezel clearance so Crit, Parry, Counter & Brace use full vertical space */
+  padding: calc(8px + env(safe-area-inset-top)) 10px calc(18px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -8707,7 +8707,7 @@ body.reduce-motion .battle-result-box.outcome-enter {
 }
 @media (max-height: 700px) and (orientation: portrait) {
   #battleModal #battleModalBox {
-    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
   }
   #battleModal #battleModalBox.is-result-view {
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
@@ -9417,6 +9417,383 @@ body.reduce-motion .battle-result-box.outcome-enter {
 img.dex-lazy-thumb {
   background: rgba(18, 14, 30, 0.65);
 }
+
+/* ============================================================================
+   V1.0 POLISH PASS: TRANSLUCENT PILLS, FORGE PREVIEW, SUBTLE INSPECT PIP,
+   ARSENAL 5-COL STAT STRIP, TRAIT PREFIX, & FULL-SCREEN REWARD SHOWCASE
+   ============================================================================ */
+
+/* 1. True frosted-translucent glass pills (Elements & Traits) */
+.btype-pill {
+  background: linear-gradient(180deg, rgba(24, 20, 40, 0.58), rgba(14, 12, 26, 0.66));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+.trait-chip-btn {
+  background: linear-gradient(180deg, rgba(24, 20, 40, 0.60), rgba(14, 12, 26, 0.68)) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 12px;
+  padding: 2px 8px;
+  min-height: 24px;
+}
+.trait-pfx {
+  opacity: 0.72;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  font-weight: 900;
+}
+
+/* 2. Forge Output Preview (Option B: Compact Glass Pill + Visible Name) */
+.preview-slot {
+  justify-content: space-between;
+  padding: 3px 4px;
+  gap: 0;
+}
+.preview-slot.mystery {
+  justify-content: center;
+  gap: 5px;
+}
+.preview-slot img.preview-wpn-img {
+  width: 34px !important;
+  height: 34px !important;
+  max-width: 34px !important;
+  max-height: 34px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+}
+.preview-slot .slot-label {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: scale(0.86);
+  transform-origin: center;
+  margin: -1px 0;
+}
+.preview-pills {
+  max-width: 100%;
+  overflow: visible;
+}
+.preview-pills .btype-pill {
+  font-size: 12px;
+  font-weight: 900;
+  padding: 2px 6px;
+  gap: 3px;
+  letter-spacing: 0.1px;
+  line-height: 1;
+  white-space: nowrap;
+  transform: scale(0.80);
+  transform-origin: center;
+}
+.preview-pills .el-svg,
+.preview-pills .el-img,
+.slot .preview-pills img.el-img,
+.slot .btype-pill img.el-img {
+  width: 13px !important;
+  height: 13px !important;
+  max-width: 13px !important;
+  max-height: 13px !important;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* 3. Subtle Bottom-Right Magnifying Glass (Arena & Arsenal only) */
+.inspect-pip {
+  top: auto;
+  bottom: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  font-size: 12px;
+  line-height: 1;
+  background: rgba(18, 22, 38, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.88);
+  opacity: 0.50;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  transform: scale(0.88);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.arsenal-thumb-btn:hover .inspect-pip,
+.arsenal-thumb-btn:active .inspect-pip,
+.eq-left:hover .inspect-pip,
+.eq-left:active .inspect-pip,
+.fp-inspect-btn:hover .inspect-pip,
+.fp-inspect-btn:active .inspect-pip {
+  opacity: 0.88;
+  transform: scale(0.98);
+}
+.hero-wpn-pip {
+  opacity: 0.52;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 12px;
+}
+
+/* 4. Arsenal Card: 5-Column Mini Stat Strip + 2W Next to Name */
+.arsenal-card-top {
+  align-items: flex-start;
+}
+.arsenal-name-row {
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.arsenal-name-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.arsenal-card .rack-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.arsenal-name-left .win-chip {
+  flex-shrink: 0;
+  font-size: 12px;
+  padding: 1px 6px;
+  line-height: 1.1;
+  transform: scale(0.86);
+  transform-origin: left center;
+}
+.arsenal-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  margin-top: 2px;
+}
+.arsenal-sbox {
+  background: rgba(12, 10, 22, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 7px;
+  padding: 3px 2px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  overflow: hidden;
+}
+.arsenal-sbox .slbl {
+  font-size: 12px;
+  font-weight: 800;
+  color: #a399c7;
+  letter-spacing: 0.3px;
+  line-height: 1;
+  transform: scale(0.75);
+  transform-origin: center;
+}
+.arsenal-sbox .sval {
+  font-size: 12px;
+  font-weight: 900;
+  color: #f4f1ff;
+  line-height: 1.05;
+}
+.arsenal-sbox.pwr .sval { color: #ffd447; }
+.arsenal-sbox.hp .sval { color: #6ee787; }
+.arsenal-sbox.def .sval { color: #5ce1e6; }
+.arsenal-sbox.spd .sval { color: #ff9f43; }
+.arsenal-sbox.crit .sval {
+  color: #e4d4ff;
+  transform: scale(0.86);
+  transform-origin: center;
+}
+.arsenal-card .rack-tags {
+  margin-top: 3px;
+  gap: 4px;
+}
+.arsenal-card .rack-tags .btype-pill {
+  font-size: 12px;
+  padding: 2px 7px;
+}
+.arsenal-mut-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  background: rgba(255, 121, 198, 0.18);
+  border: 1px solid rgba(255, 121, 198, 0.55);
+  color: #ffb8e2;
+  line-height: 1.1;
+}
+
+/* 5. Full-Screen Reward Screen Showcase (Bigger Chibi + Stylized Typography) */
+#battleResultBox .b-res-title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 8.5vw, 38px);
+  letter-spacing: 1px;
+  line-height: 1.02;
+  text-shadow: 0 3px 0 rgba(14, 10, 26, 0.9), 0 0 18px rgba(255, 212, 71, 0.35);
+}
+#battleResultBox .b-res-sub {
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+#battleResultBox .b-res-rival-strip {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: radial-gradient(circle at 50% 38%, rgba(255, 212, 71, 0.10), rgba(14, 11, 24, 0.68) 72%);
+}
+#battleResultBox .b-res-portrait-stage {
+  width: clamp(160px, 42vw, 192px);
+  height: clamp(160px, 42vw, 192px);
+}
+#battleResultBox .b-res-portrait {
+  width: clamp(152px, 40vw, 184px);
+  height: clamp(152px, 40vw, 184px);
+}
+#battleResultBox .b-res-sunburst {
+  width: clamp(178px, 48vw, 216px);
+  height: clamp(178px, 48vw, 216px);
+}
+#battleResultBox .b-res-quote {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(15px, 4.2vw, 18px);
+  letter-spacing: 0.3px;
+  line-height: 1.28;
+  color: #181126;
+  text-shadow: none;
+  max-width: 96%;
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  #battleResultBox .b-res-portrait-stage {
+    width: 136px;
+    height: 136px;
+  }
+  #battleResultBox .b-res-portrait {
+    width: 130px;
+    height: 130px;
+  }
+  #battleResultBox .b-res-sunburst {
+    width: 156px;
+    height: 156px;
+  }
+}
+
+/* 6. Option R1: Centered Hero Showcase for Unlock / Rewards Screen (#unlockStepBox) */
+#battleModal #unlockStepBox {
+  position: relative;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 58px 16px 34px;
+}
+#unlockStepBox .unlock-step-top {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  width: auto;
+}
+#unlockStepBox .unlock-step-stage {
+  min-height: 210px;
+  padding: 8px 0;
+}
+#unlockStepBox .unlock-step-sunburst {
+  width: clamp(260px, 76vw, 320px);
+  height: clamp(260px, 76vw, 320px);
+}
+#unlockStepBox .unlock-step-visual {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 8px 0;
+  min-height: 190px;
+}
+#unlockStepBox .unlock-portrait {
+  width: clamp(190px, 54vw, 236px);
+  height: clamp(190px, 54vw, 236px);
+  border: none;
+  border-radius: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.68));
+}
+#unlockStepBox .unlock-mut-vial-wrap {
+  width: 156px;
+  height: 156px;
+  border-radius: 32px;
+}
+#unlockStepBox .unlock-mut-vial-wrap img {
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+}
+#unlockStepBox .unlock-items-row {
+  gap: 10px;
+}
+#unlockStepBox .unlock-item-chip {
+  background: rgba(18, 14, 32, 0.82);
+  border: 2px solid var(--unlock-accent, rgba(255, 212, 71, 0.45));
+  border-radius: 16px;
+  padding: 12px 6px 10px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  font-weight: 900;
+}
+#unlockStepBox .unlock-item-chip img {
+  width: 70px;
+  height: 70px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+}
+#unlockStepBox .unlock-step-title {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 9vw, 38px);
+  line-height: 1.04;
+  letter-spacing: 0.7px;
+  text-shadow: 0 4px 0 #160e26, 0 0 22px var(--unlock-accent-glow, rgba(255, 212, 71, 0.4));
+}
+#unlockStepBox .unlock-step-desc {
+  font-size: 15px;
+  font-weight: 700;
+  color: #dcd5f4;
+  line-height: 1.38;
+  max-width: 316px;
+}
+#unlockStepBox .unlock-step-actions {
+  margin-top: 12px;
+  gap: 9px;
+}
+#unlockStepBox .unlock-step-actions .btn-cta {
+  min-height: 54px;
+  font-size: 18px;
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  #battleModal #unlockStepBox {
+    gap: 10px;
+    padding: 48px 14px 20px;
+  }
+  #unlockStepBox .unlock-step-stage,
+  #unlockStepBox .unlock-step-visual {
+    min-height: 160px;
+  }
+  #unlockStepBox .unlock-portrait {
+    width: 164px;
+    height: 164px;
+  }
+  #unlockStepBox .unlock-step-title {
+    font-size: 28px;
+  }
+}
+
+
 
 
 

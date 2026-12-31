@@ -7,32 +7,32 @@
 const UIInspect = (() => {
   const TRAIT_TOOLTIPS = {
     BOUNCY: {
-      chip: "EXTRA BOUNCE",
-      text: "Gold Crits and every 3rd hit bounce for +35% bonus damage."
+      chip: "BOUNCE HIT",
+      text: "Every 3rd hit — and every Gold Crit — bounces for big bonus damage."
     },
     STICKY: {
-      chip: "SLOWED GOO",
-      text: "Hits coat the rival in goo, slowing their Turn Bar by 7% per stack (up to 3x)."
+      chip: "STICKY GOO",
+      text: "Your hits slow the enemy down so they attack less often."
     },
     SLIPPY: {
-      chip: "TRIP SLIDE",
-      text: "Every 2nd enemy hit slips for 30% less damage and pushes their Turn Bar back 15%."
+      chip: "SLIPPERY",
+      text: "Every 2nd enemy attack slips — deals less damage and delays their next turn."
     },
     LOUD: {
-      chip: "HORN BLAST",
-      text: "At fight start, boosts your Turn Bar +22%, pushes the rival back 18%, and adds +25% to your 1st hit."
+      chip: "LOUD START",
+      text: "Start the fight ahead and slam them with a stronger first hit."
     },
     STINKY: {
       chip: "STINK CLOUD",
-      text: "Deals 2.5% of the rival's Max HP every 4.5s (stacks up to 2x)."
+      text: "Poisons the enemy with a stink cloud that drains their HP over time."
     },
     COSMIC: {
-      chip: "WARP PIERCE",
-      text: "Ignores weak element penalties, adds +10% damage, and widens your Gold Crit zone by 12%."
+      chip: "COSMIC PIERCE",
+      text: "Never weakened by bad element matchups, hits harder, and makes Crits easier."
     },
     ROYAL: {
-      chip: "GOLD SHIELD",
-      text: "Starts battle with a 10% shield and drops +8% extra Coins on every Gold Crit."
+      chip: "ROYAL SHIELD",
+      text: "Start the fight with a free shield and earn bonus Coins on every Gold Crit."
     }
   };
 
@@ -67,6 +67,7 @@ const UIInspect = (() => {
       const tip = getTraitTooltip(info.id);
       const chipTxt = (tip && tip.chip) || info.chip || info.label;
       return '<button type="button" class="trait-chip trait-chip-btn" data-trait-id="' + info.id + '" style="color:' + info.color + ';border-color:' + info.color + '88;">' +
+        '<span class="trait-pfx">TRAIT:</span> ' +
         (info.icon ? ('<span>' + info.icon + '</span> ') : '') +
         '<span>' + chipTxt + '</span>' +
         '<span class="trait-info-mark" aria-hidden="true">&#9432;</span>' +
@@ -101,9 +102,9 @@ const UIInspect = (() => {
     }
     activeAnchorEl = anchorEl || null;
     const tInfo = (typeof TypeSystem !== "undefined" && TypeSystem.getTraitInfo) ? TypeSystem.getTraitInfo(String(traitId || "").toUpperCase()) : null;
-    const label = (tInfo && tInfo.label) || String(traitId || "").toUpperCase();
+    const label = (info && info.chip) || (tInfo && tInfo.label) || String(traitId || "").toUpperCase();
     pop.innerHTML =
-      '<div class="trait-pop-head"><strong>' + label + '</strong></div>' +
+      '<div class="trait-pop-head"><strong>TRAIT &middot; ' + label + '</strong></div>' +
       '<div class="trait-pop-desc">' + info.text + '</div>';
     if (typeof SFX !== "undefined" && SFX.tap) SFX.tap();
     pop.style.display = "block";

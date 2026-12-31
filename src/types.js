@@ -60,32 +60,32 @@ const TypeSystem = (() => {
 
   const PHYSICAL_TRAITS = {
     SLIPPY: {
-      id: "SLIPPY", label: "SLIPPY", icon: "🍌", chip: "TRIP SLIDE", color: "#5ce1e6", ink: "#052226",
-      desc: "Every 2nd enemy hit slips for 30% less damage and pushes their Turn Bar back 15%."
+      id: "SLIPPY", label: "SLIPPERY", icon: "🍌", chip: "SLIPPERY", color: "#5ce1e6", ink: "#052226",
+      desc: "Every 2nd enemy attack slips — deals less damage and delays their next turn."
     },
     STINKY: {
-      id: "STINKY", label: "STINKY", icon: "☁️", chip: "STINK CLOUD", color: "#a3e635", ink: "#142402",
-      desc: "Deals 2.5% of the rival's Max HP every 4.5s (stacks up to 2x)."
+      id: "STINKY", label: "STINK CLOUD", icon: "☁️", chip: "STINK CLOUD", color: "#a3e635", ink: "#142402",
+      desc: "Poisons the enemy with a stink cloud that drains their HP over time."
     },
     STICKY: {
-      id: "STICKY", label: "STICKY", icon: "🩷", chip: "SLOWED GOO", color: "#f472b6", ink: "#2b081b",
-      desc: "Hits coat the rival in goo, slowing their Turn Bar by 7% per stack (up to 3x)."
+      id: "STICKY", label: "STICKY GOO", icon: "🩷", chip: "STICKY GOO", color: "#f472b6", ink: "#2b081b",
+      desc: "Your hits slow the enemy down so they attack less often."
     },
     LOUD: {
-      id: "LOUD", label: "LOUD", icon: "📢", chip: "HORN BLAST", color: "#facc15", ink: "#2b2000",
-      desc: "At fight start, boosts your Turn Bar +22%, pushes the rival back 18%, and adds +25% to your 1st hit."
+      id: "LOUD", label: "LOUD START", icon: "📢", chip: "LOUD START", color: "#facc15", ink: "#2b2000",
+      desc: "Start the fight ahead and slam them with a stronger first hit."
     },
     BOUNCY: {
-      id: "BOUNCY", label: "BOUNCY", icon: "🏀", chip: "EXTRA BOUNCE", color: "#38bdf8", ink: "#042230",
-      desc: "Gold Crits and every 3rd hit bounce for +35% bonus damage."
+      id: "BOUNCY", label: "BOUNCE HIT", icon: "🏀", chip: "BOUNCE HIT", color: "#38bdf8", ink: "#042230",
+      desc: "Every 3rd hit — and every Gold Crit — bounces for big bonus damage."
     },
     COSMIC: {
-      id: "COSMIC", label: "COSMIC", icon: "🌌", chip: "WARP PIERCE", color: "#c084fc", ink: "#210a38",
-      desc: "Ignores weak element penalties, adds +10% damage, and widens your Gold Crit zone by 12%."
+      id: "COSMIC", label: "COSMIC PIERCE", icon: "🌌", chip: "COSMIC PIERCE", color: "#c084fc", ink: "#210a38",
+      desc: "Never weakened by bad element matchups, hits harder, and makes Crits easier."
     },
     ROYAL: {
-      id: "ROYAL", label: "ROYAL", icon: "👑", chip: "GOLD SHIELD", color: "#fbbf24", ink: "#291800",
-      desc: "Starts battle with a 10% shield and drops +8% extra Coins on every Gold Crit."
+      id: "ROYAL", label: "ROYAL SHIELD", icon: "👑", chip: "ROYAL SHIELD", color: "#fbbf24", ink: "#291800",
+      desc: "Start the fight with a free shield and earn bonus Coins on every Gold Crit."
     }
   };
 

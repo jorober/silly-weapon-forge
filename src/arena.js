@@ -7,7 +7,7 @@ const DummyArena = (() => {
   const CH = 156;
   const FLOOR_Y = 122;
   const DUMMY_X = 204;
-  const DUMMY_BASE_Y = 128;
+  const DUMMY_BASE_Y = 138;
   const WEAP_HOME_X = 52;
   const WEAP_HOME_Y = 86;
   const WEAP_SIZE = 44;
@@ -342,11 +342,72 @@ const DummyArena = (() => {
   let particles = [];
   let rings = [];
   let floaters = [];
+  let vfxAnims = [];
   let lightning = null;
   let comet = null;
   let attack = null;     // active attack state machine
   let dummyFlashCanvas = null;
   let dummyFlashCtx = null;
+
+  function getVfxImg(key) {
+    return (typeof SpriteEngine !== "undefined" && SpriteEngine.getVfxArtImage)
+      ? SpriteEngine.getVfxArtImage(key)
+      : null;
+  }
+
+  function getDummyStageImage(skin, stageIdx) {
+    if (typeof SpriteEngine === "undefined" || !SpriteEngine.getUIArtImage) return null;
+    if (stageIdx >= 4) {
+      return SpriteEngine.getUIArtImage("dummy_" + skin + "_obliterated")
+        || SpriteEngine.getUIArtImage("dummy_wreckage");
+    }
+    if (stageIdx === 3) {
+      return SpriteEngine.getUIArtImage("dummy_" + skin + "_thread")
+        || SpriteEngine.getUIArtImage("dummy_" + skin + "_battered")
+        || SpriteEngine.getUIArtImage("dummy_" + skin);
+    }
+    if (stageIdx === 2) {
+      return SpriteEngine.getUIArtImage("dummy_" + skin + "_battered")
+        || SpriteEngine.getUIArtImage("dummy_" + skin);
+    }
+    if (stageIdx === 1) {
+      return SpriteEngine.getUIArtImage("dummy_" + skin + "_scuffed")
+        || SpriteEngine.getUIArtImage("dummy_" + skin);
+    }
+    return SpriteEngine.getUIArtImage("dummy_" + skin);
+  }
+
+  function preloadDummyAssets(skin) {
+    if (typeof SpriteEngine === "undefined") return;
+    if (SpriteEngine.getUIArtImage && skin) {
+      ["", "_scuffed", "_battered", "_thread", "_obliterated"].forEach(suf => {
+        SpriteEngine.getUIArtImage("dummy_" + skin + suf);
+      });
+    }
+    if (SpriteEngine.preloadVfxArt) {
+      SpriteEngine.preloadVfxArt();
+    }
+  }
+
+  function spawnVfxAnim(key, x, y, opts) {
+    if (!key) return;
+    const o = opts || {};
+    if (vfxAnims.length > 24) vfxAnims.shift();
+    vfxAnims.push({
+      key: key,
+      x: x,
+      y: y,
+      vx: o.vx || 0,
+      vy: o.vy || 0,
+      t: 0,
+      dur: o.dur || 22,
+      scale: o.scale || 1.0,
+      rot: o.rot || 0,
+      spin: o.spin || 0,
+      flipX: !!o.flipX,
+      alpha: o.alpha == null ? 0.96 : o.alpha
+    });
+  }
 
   function notifyStatus() {
     if (typeof onStatus !== "function") return;
@@ -410,6 +471,7 @@ const DummyArena = (() => {
     particles = [];
     rings = [];
     floaters = [];
+    vfxAnims = [];
     lightning = null;
     comet = null;
     attack = null;
@@ -534,6 +596,7 @@ const DummyArena = (() => {
     frozen = false;
     if (typeof SFX !== "undefined" && SFX.shatter) SFX.shatter();
     spawnRing(DUMMY_X, 82, 44, col("E"), 4.2, 2);
+    spawnVfxAnim("vfx_mut_frost", DUMMY_X, 82, { scale: 1.05, dur: 24, spin: 0.06 });
     spawnFloater("SHATTER!", DUMMY_X, 44, col("E"), 1, 69);
     addShake(4, 10);
     hitstop = Math.max(hitstop, 5);
@@ -571,6 +634,9 @@ const DummyArena = (() => {
 
     spawnRing(DUMMY_X, 86, isOverkill ? 82 : 62, isOverkill ? col("y") : col("o"), 4.5, 3);
     spawnRing(DUMMY_X, 86, isOverkill ? 58 : 42, col("w"), 3.2, 2);
+    spawnVfxAnim("vfx_crit_burst", DUMMY_X, 84, { scale: isOverkill ? 1.55 : 1.25, dur: isOverkill ? 32 : 26, spin: 0.04 });
+    spawnVfxAnim("vfx_smoke_puff", DUMMY_X - 10, 74, { scale: 0.92, dur: 38, vy: -0.45, alpha: 0.82 });
+    spawnVfxAnim("vfx_smoke_puff", DUMMY_X + 14, 78, { scale: 0.82, dur: 34, vy: -0.38, flipX: true, alpha: 0.78 });
 
     // Big burst of wood splinters, straw clouds, burlap scraps, bullseye bits
     for (let i = 0; i < 58; i++) {
@@ -650,6 +716,7 @@ const DummyArena = (() => {
     switch (eff) {
       case "ink":
         inked = true;
+        spawnVfxAnim("vfx_ink_splat", impactX, impactY, { scale: 0.92, dur: 24, rot: rand(-0.4, 0.4) });
         addDecal(impactX + rand(-18, 22), rand(16, 26), 4, col("i"), col("u"));
         addStickyBlob("ink");
         addStickyBlob("ink");
@@ -664,6 +731,7 @@ const DummyArena = (() => {
         }
         break;
       case "poof":
+        spawnVfxAnim("vfx_smoke_puff", impactX, impactY - 4, { scale: 0.96, dur: 26, vy: -0.35 });
         spawnFloater("POOF!", impactX, 46, col("W"), 1, 34);
         for (let i = 0; i < 16; i++) {
           spawnParticle({
@@ -697,6 +765,7 @@ const DummyArena = (() => {
       case "honk":
         spawnRing(impactX, impactY, 38, col("r"), 3.0, 2);
         spawnRing(impactX, impactY, 26, col("y"), 2.4, 2);
+        spawnVfxAnim("vfx_sonic_wave", impactX - 6, impactY - 2, { scale: 0.98, dur: 24, vx: 0.85 });
         spawnFloater("HONK!", impactX, 38, col("y"), 2, 40);
         for (let i = 0; i < 12; i++) {
           spawnParticle({
@@ -713,6 +782,8 @@ const DummyArena = (() => {
         addDecal(impactX + rand(-10, 10), 28, 5, col("k"), col("D"));
         spawnRing(impactX, impactY, 54, col("o"), 4.2, 3);
         spawnRing(impactX, impactY, 36, col("Y"), 3.0, 2);
+        spawnVfxAnim("vfx_crit_burst", impactX, impactY, { scale: 1.15, dur: 26, spin: 0.05 });
+        spawnVfxAnim("vfx_smoke_puff", impactX + 6, impactY - 12, { scale: 0.85, dur: 30, vy: -0.45, alpha: 0.8 });
         spawnFloater("KABOOM!", impactX, 40, col("y"), 1, 42);
         for (let i = 0; i < 28; i++) {
           const a = rand(0, Math.PI * 2);
@@ -730,6 +801,7 @@ const DummyArena = (() => {
         xrayTimer = Math.max(xrayTimer, 4);
         addShake(4, 8);
         spawnFloater("ZAP!", impactX, 42, col("E"), 1, 34);
+        spawnVfxAnim("vfx_spark_burst", impactX, impactY, { scale: 0.96, dur: 20, spin: 0.12 });
         lightning = { x: DUMMY_X, life: 10, seed: Math.random() * 100 };
         for (let i = 0; i < 16; i++) {
           spawnParticle({
@@ -742,6 +814,7 @@ const DummyArena = (() => {
         break;
       case "slip":
         spawnFloater("WHOA!", impactX, 42, col("y"), 1, 36);
+        spawnVfxAnim("vfx_banana_peel", DUMMY_X - 4, DUMMY_BASE_Y - 6, { scale: 0.72, dur: 30, rot: rand(-0.25, 0.25) });
         dummyAngVel += 0.24;
         for (let i = 0; i < 6; i++) {
           spawnParticle({
@@ -761,6 +834,7 @@ const DummyArena = (() => {
         break;
       case "glitter":
         spawnFloater("FAB!", impactX, 42, col("P"), 1, 38);
+        spawnVfxAnim("vfx_mut_disco", impactX, impactY - 4, { scale: 0.95, dur: 26, spin: 0.06 });
         addDecal(impactX + rand(-16, 16), 20, 3, col("p"), col("Y"));
         for (let i = 0; i < 22; i++) {
           spawnParticle({
@@ -775,6 +849,7 @@ const DummyArena = (() => {
       case "sticky":
         addStickyBlob("sticky");
         addStickyBlob("sticky");
+        spawnVfxAnim("vfx_goo_splat", impactX, impactY, { scale: 0.86, dur: 24, rot: rand(-0.3, 0.3) });
         addDecal(impactX + rand(-10, 14), 18, 4, col("p"), col("P"));
         spawnFloater("SPLAT!", impactX, 44, col("P"), 1, 34);
         for (let i = 0; i < 14; i++) {
@@ -789,6 +864,7 @@ const DummyArena = (() => {
       case "freeze":
         if (!destroyed) frozen = true;
         spawnRing(DUMMY_X, 82, 34, col("E"), 2.8, 2);
+        spawnVfxAnim("vfx_mut_frost", DUMMY_X, 82, { scale: 0.95, dur: 24, spin: 0.05 });
         spawnFloater("BRRR!", impactX, 42, col("E"), 1, 38);
         for (let i = 0; i < 18; i++) {
           spawnParticle({
@@ -802,6 +878,7 @@ const DummyArena = (() => {
       case "slime":
         slimed = true;
         activeFx.slime = 220;
+        spawnVfxAnim("vfx_mut_slime", impactX, impactY, { scale: 0.94, dur: 24, rot: rand(-0.3, 0.3) });
         addStickyBlob("slime");
         addStickyBlob("slime");
         addDecal(impactX + rand(-14, 18), 22, 4, col("f"), col("L"));
@@ -817,6 +894,7 @@ const DummyArena = (() => {
         break;
       case "laser":
         spawnFloater("PEW!", impactX, 42, col("z"), 1, 34);
+        spawnVfxAnim("vfx_spark_burst", impactX, impactY, { scale: 0.9, dur: 18, spin: 0.14 });
         scorched = true;
         for (let i = 0; i < 16; i++) {
           spawnParticle({
@@ -830,6 +908,7 @@ const DummyArena = (() => {
       case "sonic":
         spawnRing(impactX, impactY, 56, col("E"), 4.2, 2);
         spawnRing(impactX, impactY, 38, col("u"), 3.2, 2);
+        spawnVfxAnim("vfx_sonic_wave", impactX - 8, impactY, { scale: 1.08, dur: 24, vx: 0.95 });
         spawnFloater("BWOOM!", impactX, 40, col("E"), 1, 38);
         addShake(4, 10);
         for (let i = 0; i < 14; i++) {
@@ -844,6 +923,7 @@ const DummyArena = (() => {
       case "void":
         activeFx.void = 160;
         spawnRing(DUMMY_X, 82, 48, col("v"), 2.8, 2);
+        spawnVfxAnim("vfx_mut_void", DUMMY_X, 82, { scale: 1.05, dur: 28, spin: -0.09 });
         spawnFloater("WARP!", impactX, 40, col("p"), 1, 38);
         for (let i = 0; i < 20; i++) {
           const a = rand(0, Math.PI * 2);
@@ -860,6 +940,7 @@ const DummyArena = (() => {
         break;
       case "water":
         addDecal(impactX + rand(-14, 16), 28, 4, col("u"), col("E"));
+        spawnVfxAnim("vfx_proj_water", impactX, impactY, { scale: 0.95, dur: 20, rot: rand(-0.3, 0.3) });
         spawnFloater("SPLASH!", impactX, 42, col("E"), 1, 36);
         for (let i = 0; i < 20; i++) {
           spawnParticle({
@@ -873,6 +954,7 @@ const DummyArena = (() => {
       case "whack":
       default:
         spawnRing(impactX, impactY, 28, col("y"), 3.4, 2);
+        spawnVfxAnim("vfx_hit_star", impactX, impactY, { scale: 0.92, dur: 18, rot: rand(-0.35, 0.35) });
         spawnFloater("WHACK!", impactX, 44, col("Y"), 1, 32);
         for (let i = 0; i < 14; i++) {
           spawnParticle({
@@ -892,6 +974,11 @@ const DummyArena = (() => {
     if (typeof SFX !== "undefined" && SFX.mutation) {
       SFX.mutation(mutId);
     }
+    spawnVfxAnim("vfx_mut_" + mutId, DUMMY_X, 80, {
+      scale: mutId === "cosmic" || mutId === "inferno" ? 1.16 : 1.04,
+      dur: 28,
+      spin: mutId === "void" ? -0.10 : (mutId === "disco" || mutId === "cosmic" ? 0.08 : 0.04)
+    });
     switch (mutId) {
       case "fizzy":
         activeFx.fizzy = 220;
@@ -1139,7 +1226,23 @@ const DummyArena = (() => {
       const stNow = computeStage(hp, maxHp);
       if (stNow.idx > stPrev.idx) {
         if (typeof SFX !== "undefined" && SFX.dummyCrack) SFX.dummyCrack(stNow.idx);
-        spawnFloater(stNow.idx === 3 ? "CRACK!" : "OUCH!", DUMMY_X, 42, col("r"), 1, 42);
+        dummySquashX = 1.24;
+        dummySquashY = 0.78;
+        spawnVfxAnim(stNow.idx >= 3 ? "vfx_spark_burst" : "vfx_hit_star", DUMMY_X, 78, {
+          scale: stNow.idx >= 3 ? 1.08 : 0.88,
+          dur: 22,
+          spin: 0.08
+        });
+        if (stNow.idx >= 2) {
+          spawnVfxAnim("vfx_smoke_puff", DUMMY_X + rand(-8, 8), 64, {
+            scale: 0.74,
+            dur: 28,
+            vy: -0.42,
+            alpha: 0.78
+          });
+        }
+        const stagePop = stNow.idx === 3 ? "BY A THREAD!" : stNow.idx === 2 ? "CRUNCH!" : "BONK!";
+        spawnFloater(stagePop, DUMMY_X, 42, stNow.idx === 3 ? col("r") : col("y"), 1, 44);
         // Scatter a couple straw tufts
         for (let i = 0; i < 8; i++) {
           spawnParticle({
@@ -1432,6 +1535,15 @@ const DummyArena = (() => {
       if (r.r >= r.maxR) rings.splice(i, 1);
     }
 
+    // Update transient HD VFX sprite animations
+    for (let i = vfxAnims.length - 1; i >= 0; i--) {
+      const va = vfxAnims[i];
+      va.t++;
+      va.x += va.vx;
+      va.y += va.vy;
+      if (va.t >= va.dur) vfxAnims.splice(i, 1);
+    }
+
     // Update floating text
     for (let i = floaters.length - 1; i >= 0; i--) {
       const f = floaters[i];
@@ -1629,19 +1741,49 @@ const DummyArena = (() => {
     }
   }
 
+  // Dummies whose source art angles right; mirror horizontally so every dummy faces left toward the weapon
+  const DUMMY_FLIP_X = {
+    straw: true,
+    tincan: true,
+    toasterbot: true
+  };
+
+  // Per-dummy bottom transparent padding ratios for obliterated wreckage (so every pile sits flush on DUMMY_BASE_Y)
+  const WRECK_BOTTOM_PAD = {
+    straw: 42 / 256,
+    tincan: 25 / 256,
+    splash: 53 / 256,
+    bbq: 34 / 256,
+    toasterbot: 29 / 256,
+    goldtrophy: 46 / 256
+  };
+
   // ---- Drawing: Smoking Broken Stump + Wreckage ----
   function drawObliteratedStump() {
-    // Ground contact shadow
-    drawEllipse(ctx, DUMMY_X, DUMMY_BASE_Y + 3, 28, 6, "rgba(18,13,29,0.52)");
-
-    const wreckImg = (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage)
-      ? SpriteEngine.getUIArtImage("dummy_wreckage")
-      : null;
+    const skin = activeDummy && activeDummy.id;
+    const wreckImg = getDummyStageImage(skin, 4);
     if (wreckImg) {
+      const ww = 92;
+      const wh = 84;
+      const padRatio = (skin && WRECK_BOTTOM_PAD[skin] != null) ? WRECK_BOTTOM_PAD[skin] : (28 / 256);
+      const drawY = Math.round(DUMMY_BASE_Y - wh * (1 - padRatio) + 2);
       ctx.save();
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(wreckImg, DUMMY_X - 46, DUMMY_BASE_Y - 46, 92, 70);
+      ctx.drawImage(wreckImg, DUMMY_X - ww * 0.5, drawY, ww, wh);
+      const smokeImg = getVfxImg("vfx_smoke_puff");
+      if (smokeImg) {
+        for (let wi = 0; wi < 2; wi++) {
+          const p = ((tick * 0.018 + wi * 0.5) % 1);
+          const wx = DUMMY_X + (wi === 0 ? -8 : 10) + Math.sin(tick * 0.07 + wi * 2.3) * 5;
+          const wy = DUMMY_BASE_Y - 26 - p * 34;
+          const ws = 14 + p * 18;
+          ctx.save();
+          ctx.globalAlpha = (1 - p) * 0.65;
+          ctx.drawImage(smokeImg, wx - ws * 0.5, wy - ws * 0.5, ws, ws);
+          ctx.restore();
+        }
+      }
       ctx.restore();
       if (tick % 10 < 5) {
         px(ctx, DUMMY_X - 1, DUMMY_BASE_Y - 12, 2, 2, col("o"));
@@ -1719,9 +1861,6 @@ const DummyArena = (() => {
     const isComfy = comfyTimer > 0;
     const isDisco = discoTimer > 0;
 
-    // Ground contact shadow
-    drawEllipse(ctx, DUMMY_X + dummyPushX * 0.4, DUMMY_BASE_Y + 3, 22, 5, "rgba(18,13,29,0.55)");
-
     // Respawn elastic pop-up bounce
     let bScaleX = 1;
     let bScaleY = 1;
@@ -1752,10 +1891,7 @@ const DummyArena = (() => {
     const baseX = Math.round(DUMMY_X + dummyPushX + grooveX);
     const baseY = Math.round(DUMMY_BASE_Y + bOffsetY);
     const skin = activeDummy.id;
-    const isBatteredHp = maxHp > 0 && (hp / maxHp) <= 0.5;
-    const hdDummyImg = (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage)
-      ? ((isBatteredHp && SpriteEngine.getUIArtImage("dummy_" + skin + "_battered")) || SpriteEngine.getUIArtImage("dummy_" + skin))
-      : null;
+    const hdDummyImg = getDummyStageImage(skin, st);
 
     // Draw legacy wooden stand base & snapped pixel arm only for procedural fallback
     if (!hdDummyImg) {
@@ -1799,6 +1935,8 @@ const DummyArena = (() => {
       ctx.imageSmoothingQuality = "high";
       const dw = 84;
       const dh = 84;
+      const drawTopY = -dh + 5; // Compensates for 13px/256 transparent bottom pad so wooden stand sits flush on DUMMY_BASE_Y
+      const flipDummyX = !!DUMMY_FLIP_X[skin];
       if (isFlash || isXray) {
         // Offscreen silhouette tint so flash ONLY fills opaque dummy pixels, never the backdrop!
         if (!dummyFlashCanvas && typeof document !== "undefined") {
@@ -1807,6 +1945,8 @@ const DummyArena = (() => {
           dummyFlashCanvas.height = 128;
           dummyFlashCtx = dummyFlashCanvas.getContext("2d");
         }
+        ctx.save();
+        if (flipDummyX) ctx.scale(-1, 1);
         if (dummyFlashCtx) {
           dummyFlashCtx.clearRect(0, 0, 128, 128);
           dummyFlashCtx.globalCompositeOperation = "source-over";
@@ -1816,66 +1956,94 @@ const DummyArena = (() => {
           dummyFlashCtx.fillStyle = isXray ? "rgba(79, 209, 232, 0.78)" : "rgba(255, 255, 255, 0.82)";
           dummyFlashCtx.fillRect(0, 0, 128, 128);
           dummyFlashCtx.globalCompositeOperation = "source-over";
-          ctx.drawImage(dummyFlashCanvas, -dw / 2, -dh + 4, dw, dh);
+          ctx.drawImage(dummyFlashCanvas, -dw / 2, drawTopY, dw, dh);
         } else {
-          ctx.drawImage(hdDummyImg, -dw / 2, -dh + 4, dw, dh);
+          ctx.drawImage(hdDummyImg, -dw / 2, drawTopY, dw, dh);
         }
+        ctx.restore();
       } else {
-        ctx.drawImage(hdDummyImg, -dw / 2, -dh + 4, dw, dh);
+        ctx.save();
+        if (flipDummyX) ctx.scale(-1, 1);
+        ctx.drawImage(hdDummyImg, -dw / 2, drawTopY, dw, dh);
+        ctx.restore();
         if (scorched) {
-          ctx.fillStyle = "rgba(20, 14, 18, 0.32)";
-          ctx.beginPath(); ctx.arc(0, -34, 18, 0, Math.PI * 2); ctx.fill();
+          const scImg = getVfxImg("vfx_scorch_mark");
+          if (scImg) {
+            ctx.save();
+            ctx.globalAlpha = 0.72;
+            ctx.drawImage(scImg, -22, -52, 44, 34);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = "rgba(20, 14, 18, 0.32)";
+            ctx.beginPath(); ctx.arc(0, -34, 18, 0, Math.PI * 2); ctx.fill();
+          }
         }
         if (slimed) {
-          ctx.fillStyle = "rgba(150, 242, 61, 0.55)";
-          ctx.beginPath(); ctx.ellipse(0, -48, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+          const gooImg = getVfxImg("vfx_goo_splat");
+          if (gooImg) {
+            ctx.save();
+            ctx.globalAlpha = 0.78;
+            ctx.drawImage(gooImg, -22, -58, 44, 36);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = "rgba(150, 242, 61, 0.55)";
+            ctx.beginPath(); ctx.ellipse(0, -48, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+          }
         }
         if (inked) {
-          ctx.fillStyle = "rgba(25, 65, 180, 0.45)";
-          ctx.beginPath(); ctx.arc(-6, -34, 10, 0, Math.PI * 2); ctx.fill();
+          const inkImg = getVfxImg("vfx_ink_splat");
+          if (inkImg) {
+            ctx.save();
+            ctx.globalAlpha = 0.76;
+            ctx.drawImage(inkImg, -20, -50, 38, 38);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = "rgba(25, 65, 180, 0.45)";
+            ctx.beginPath(); ctx.arc(-6, -34, 10, 0, Math.PI * 2); ctx.fill();
+          }
         }
         if (frozen) {
-          ctx.fillStyle = "rgba(168, 249, 255, 0.42)";
-          ctx.strokeStyle = "#e3fdff";
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.roundRect(-34, -80, 68, 82, 10); ctx.fill(); ctx.stroke();
-        }
-        // Progressive SCUFFED (<=75%) & BY A THREAD (<=25%) visual wear overlays on HD dummies
-        if (st >= 1) {
-          ctx.save();
-          ctx.strokeStyle = st >= 3 ? "rgba(255, 110, 90, 0.72)" : "rgba(24, 16, 32, 0.55)";
-          ctx.lineWidth = 2;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(-14, -46); ctx.lineTo(-4, -38);
-          ctx.moveTo(-12, -39); ctx.lineTo(-5, -45);
-          if (st >= 2) {
-            ctx.moveTo(6, -34); ctx.lineTo(15, -24);
-            ctx.moveTo(14, -33); ctx.lineTo(7, -25);
+          const iceImg = getVfxImg("vfx_ice_block");
+          if (iceImg) {
+            ctx.save();
+            ctx.globalAlpha = 0.68;
+            ctx.drawImage(iceImg, -42, -84, 84, 86);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = "rgba(168, 249, 255, 0.42)";
+            ctx.strokeStyle = "#e3fdff";
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(-34, -80, 68, 82, 10); ctx.fill(); ctx.stroke();
           }
-          ctx.stroke();
-          ctx.restore();
         }
         if (st >= 2) {
-          // Rising smoke wisps for BATTERED & BY A THREAD
+          // Rising cartoon smoke wisps for BATTERED & BY A THREAD
+          const smokeImg = getVfxImg("vfx_smoke_puff");
           const wispCount = st === 3 ? 3 : 2;
           for (let wi = 0; wi < wispCount; wi++) {
-            const p = ((tick * 0.025 + wi * 0.37) % 1);
+            const p = ((tick * 0.022 + wi * 0.37) % 1);
             const wx = (wi - 1) * 11 + Math.sin(tick * 0.08 + wi * 2.1) * 4;
             const wy = -56 - p * 26;
-            const wr = 3.5 + p * 5.5;
             ctx.save();
-            ctx.fillStyle = st === 3
-              ? ("rgba(56, 48, 66, " + ((1 - p) * 0.62).toFixed(2) + ")")
-              : ("rgba(155, 148, 172, " + ((1 - p) * 0.42).toFixed(2) + ")");
-            ctx.beginPath();
-            ctx.arc(wx, wy, wr, 0, Math.PI * 2);
-            ctx.fill();
+            if (smokeImg) {
+              const ws = 12 + p * 16;
+              ctx.globalAlpha = (1 - p) * (st === 3 ? 0.72 : 0.50);
+              ctx.drawImage(smokeImg, wx - ws * 0.5, wy - ws * 0.5, ws, ws);
+            } else {
+              const wr = 3.5 + p * 5.5;
+              ctx.fillStyle = st === 3
+                ? ("rgba(56, 48, 66, " + ((1 - p) * 0.62).toFixed(2) + ")")
+                : ("rgba(155, 148, 172, " + ((1 - p) * 0.42).toFixed(2) + ")");
+              ctx.beginPath();
+              ctx.arc(wx, wy, wr, 0, Math.PI * 2);
+              ctx.fill();
+            }
             ctx.restore();
           }
         }
         if (st === 3) {
-          // Flickering danger sparks when hanging BY A THREAD (<=25% HP)
+          // Flickering cartoon danger sparks when hanging BY A THREAD (<=25% HP)
+          const sparkImg = getVfxImg("vfx_spark_burst");
           for (let si = 0; si < 3; si++) {
             const spPhase = (tick + si * 7) % 18;
             if (spPhase < 9) {
@@ -1884,10 +2052,18 @@ const DummyArena = (() => {
               const sx = Math.cos(ang) * rad;
               const sy = -42 + Math.sin(ang) * (rad * 0.65);
               ctx.save();
-              ctx.fillStyle = spPhase % 2 === 0 ? "#ffd447" : "#ff6b35";
-              ctx.beginPath();
-              ctx.arc(sx, sy, 2.3, 0, Math.PI * 2);
-              ctx.fill();
+              if (sparkImg) {
+                const spSz = 14 + (spPhase < 4 ? spPhase * 1.5 : (9 - spPhase) * 1.2);
+                ctx.globalAlpha = Math.max(0.2, 1 - spPhase / 10);
+                ctx.translate(sx, sy);
+                ctx.rotate(ang);
+                ctx.drawImage(sparkImg, -spSz * 0.5, -spSz * 0.5, spSz, spSz);
+              } else {
+                ctx.fillStyle = spPhase % 2 === 0 ? "#ffd447" : "#ff6b35";
+                ctx.beginPath();
+                ctx.arc(sx, sy, 2.3, 0, Math.PI * 2);
+                ctx.fill();
+              }
               ctx.restore();
             }
           }
@@ -2334,6 +2510,35 @@ const DummyArena = (() => {
   }
 
   function drawProjectile(kind, x, y, t) {
+    const projSpriteMap = {
+      banana: { key: "vfx_banana_peel", spin: 0.38, sz: 24 },
+      rocket: { key: "vfx_proj_fire", spin: 0, sz: 28 },
+      ink: { key: "vfx_ink_splat", spin: 0.2, sz: 22 },
+      laser: { key: "vfx_proj_electric", spin: 0, sz: 28 },
+      ice: { key: "vfx_mut_frost", spin: 0.32, sz: 24 },
+      slime: { key: "vfx_mut_slime", spin: 0.18, sz: 24 },
+      sticky: { key: "vfx_goo_splat", spin: 0.22, sz: 22 },
+      star: { key: "vfx_proj_neutral", spin: 0.35, sz: 26 },
+      honk: { key: "vfx_sonic_wave", spin: 0, sz: 26 },
+      water: { key: "vfx_proj_water", spin: 0, sz: 26 },
+      sonic: { key: "vfx_sonic_wave", spin: 0, sz: 28 },
+      void: { key: "vfx_mut_void", spin: -0.35, sz: 24 },
+      feather: { key: "vfx_proj_wood", spin: 0.25, sz: 24 },
+      bolt: { key: "vfx_proj_electric", spin: 0, sz: 26 },
+      plunger: { key: "vfx_proj_metal", spin: 0.28, sz: 24 },
+      rock: { key: "vfx_proj_metal", spin: 0.36, sz: 24 }
+    };
+    const spDef = projSpriteMap[kind] || projSpriteMap.rock;
+    const spImg = getVfxImg(spDef.key) || getVfxImg("vfx_proj_neutral");
+    if (spImg) {
+      ctx.save();
+      ctx.translate(Math.round(x), Math.round(y));
+      if (spDef.spin) ctx.rotate(t * spDef.spin);
+      const sz = spDef.sz + Math.sin(t * 0.8) * 2;
+      ctx.drawImage(spImg, -sz * 0.5, -sz * 0.5, sz, sz);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     if (kind === "banana") {
@@ -2422,6 +2627,26 @@ const DummyArena = (() => {
   }
 
   function drawPayload(kind, x, y, t) {
+    const payloadSpriteMap = {
+      comet: { key: "vfx_mut_cosmic", sz: 46, spin: 0.14 },
+      vortex: { key: "vfx_mut_void", sz: 48, spin: -0.18 },
+      meteor: { key: "vfx_mut_inferno", sz: 46, spin: 0.12 },
+      glacier: { key: "vfx_ice_block", sz: 46, spin: 0 },
+      disco: { key: "vfx_mut_disco", sz: 46, spin: 0.16 },
+      jelly: { key: "vfx_mut_slime", sz: 46, spin: 0.06 },
+      bomb: { key: "vfx_drop_bomb", sz: 44, spin: 0.05 },
+      anvil: { key: "vfx_drop_anvil", sz: 48, spin: 0 }
+    };
+    const pDef = payloadSpriteMap[kind];
+    const pImg = pDef ? getVfxImg(pDef.key) : null;
+    if (pImg) {
+      ctx.save();
+      ctx.translate(Math.round(x), Math.round(y));
+      if (pDef.spin) ctx.rotate(t * pDef.spin);
+      ctx.drawImage(pImg, -pDef.sz * 0.5, -pDef.sz * 0.5, pDef.sz, pDef.sz);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     if (kind === "comet") {
@@ -2522,18 +2747,26 @@ const DummyArena = (() => {
         wx = (WEAP_HOME_X - 18) + (DUMMY_X - 30 - (WEAP_HOME_X - 18)) * p;
         wy = (WEAP_HOME_Y - 12) + 12 * p - Math.sin(p * Math.PI) * 14;
         rot = -1.15 + 2.1 * p;
-        // Curved white/cyan smear arc lines!
+        // Curved HD slash arc sprite (with vector fallback)
+        const slashImg = getVfxImg("vfx_slash_arc");
         ctx.save();
-        ctx.strokeStyle = t % 2 === 0 ? col("w") : col("E");
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(wx - 22, wy + 12, 34, -1.2, 0.35);
-        ctx.stroke();
-        ctx.strokeStyle = col("y");
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(wx - 18, wy + 14, 28, -1.0, 0.2);
-        ctx.stroke();
+        if (slashImg) {
+          ctx.translate(wx - 4, wy + 2);
+          ctx.rotate((p - 0.5) * 0.5);
+          ctx.globalAlpha = 0.92;
+          ctx.drawImage(slashImg, -36, -36, 72, 72);
+        } else {
+          ctx.strokeStyle = t % 2 === 0 ? col("w") : col("E");
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(wx - 22, wy + 12, 34, -1.2, 0.35);
+          ctx.stroke();
+          ctx.strokeStyle = col("y");
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(wx - 18, wy + 14, 28, -1.0, 0.2);
+          ctx.stroke();
+        }
         ctx.restore();
       } else {
         // Snappy rebound back home
@@ -2608,18 +2841,33 @@ const DummyArena = (() => {
         const by = wy - 2;
         const bw = Math.max(8, bx1 - bx0);
         const pulse = Math.sin(t * 2.1) * 2.5;
-        px(ctx, bx0, by - 9 - pulse * 0.5, bw, 18 + pulse, bCols[0]);
-        px(ctx, bx0, by - 5 - pulse * 0.3, bw, 10 + pulse * 0.6, bCols[1]);
-        px(ctx, bx0, by - 2, bw, 4, bCols[2]);
-        // Scrolling bright dash bolts along beam
-        for (let d = 0; d < bw; d += 22) {
-          const dx = bx0 + ((d + t * 9) % bw);
-          px(ctx, dx, by - 3, 10, 6, col("w"));
+        const beamImg = getVfxImg("vfx_beam_stream");
+        if (beamImg) {
+          const bh = 32 + pulse * 1.4;
+          ctx.save();
+          ctx.drawImage(beamImg, bx0 - 4, by - bh * 0.5, bw + 10, bh);
+          const sparkImg = getVfxImg("vfx_spark_burst");
+          if (sparkImg) {
+            const spS = 26 + pulse * 2;
+            ctx.translate(bx1, by);
+            ctx.rotate(t * 0.25);
+            ctx.drawImage(sparkImg, -spS * 0.5, -spS * 0.5, spS, spS);
+          }
+          ctx.restore();
+        } else {
+          px(ctx, bx0, by - 9 - pulse * 0.5, bw, 18 + pulse, bCols[0]);
+          px(ctx, bx0, by - 5 - pulse * 0.3, bw, 10 + pulse * 0.6, bCols[1]);
+          px(ctx, bx0, by - 2, bw, 4, bCols[2]);
+          // Scrolling bright dash bolts along beam
+          for (let d = 0; d < bw; d += 22) {
+            const dx = bx0 + ((d + t * 9) % bw);
+            px(ctx, dx, by - 3, 10, 6, col("w"));
+          }
+          // Muzzle flare & impact burst
+          drawEllipse(ctx, bx0, by, 8 + pulse * 0.5, 11 + pulse * 0.5, col("w"));
+          drawEllipse(ctx, bx1, by, 10 + pulse, 14 + pulse, bCols[1]);
+          drawEllipse(ctx, bx1, by, 6, 8, col("w"));
         }
-        // Muzzle flare & impact burst
-        drawEllipse(ctx, bx0, by, 8 + pulse * 0.5, 11 + pulse * 0.5, col("w"));
-        drawEllipse(ctx, bx1, by, 10 + pulse, 14 + pulse, bCols[1]);
-        drawEllipse(ctx, bx1, by, 6, 8, col("w"));
       } else {
         // Beam fade out
         const p = 1 - (t - 36) / (attack.dur - 36);
@@ -2665,6 +2913,18 @@ const DummyArena = (() => {
   // ---- Drawing: Lightning Bolt ----
   function drawLightning() {
     if (!lightning) return;
+    const boltImg = getVfxImg("vfx_lightning_bolt");
+    if (boltImg) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, lightning.life / 4);
+      const jitterX = Math.sin(tick * 2.7 + lightning.seed) * 3;
+      const flip = (tick % 4 < 2) ? -1 : 1;
+      ctx.translate(Math.round(lightning.x + jitterX), 52);
+      ctx.scale(flip, 1);
+      ctx.drawImage(boltImg, -28, -56, 56, 104);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     const x0 = lightning.x;
     let cx = x0;
@@ -2750,6 +3010,24 @@ const DummyArena = (() => {
       } else {
         px(ctx, -sz / 2, -sz / 2, sz, sz, p.color);
       }
+      ctx.restore();
+    }
+
+    // Transient HD VFX sprite animations (impacts, mutations, sparks, smoke, sonic waves)
+    for (let i = 0; i < vfxAnims.length; i++) {
+      const va = vfxAnims[i];
+      const vImg = getVfxImg(va.key);
+      if (!vImg) continue;
+      const p = clamp(va.t / va.dur, 0, 1);
+      const popScale = 0.55 + 0.52 * Math.min(1, p * 3.4) + p * 0.14;
+      const fade = p > 0.60 ? Math.max(0, (1 - p) / 0.40) : 1;
+      const sz = 58 * va.scale * popScale;
+      ctx.save();
+      ctx.globalAlpha = va.alpha * fade;
+      ctx.translate(Math.round(va.x), Math.round(va.y));
+      if (va.rot || va.spin) ctx.rotate(va.rot + va.spin * va.t);
+      if (va.flipX) ctx.scale(-1, 1);
+      ctx.drawImage(vImg, -sz * 0.5, -sz * 0.5, sz, sz);
       ctx.restore();
     }
 
@@ -2943,7 +3221,7 @@ const DummyArena = (() => {
   }
 
   function isIdle() {
-    return !attack && !particles.length && !rings.length && !floaters.length &&
+    return !attack && !particles.length && !rings.length && !floaters.length && !vfxAnims.length &&
       !lightning && !comet && hitstop <= 0 && shakeTimer <= 0 && respawnBounce <= 0 &&
       destroyFlash <= 0 && Math.abs(dummyAngle) < 0.005 && Math.abs(dummyAngVel) < 0.005 &&
       Math.abs(dummyPushX) < 0.2 && activeFx.fizzy <= 0 && activeFx.slime <= 0 &&
@@ -3003,6 +3281,7 @@ const DummyArena = (() => {
 
   function open(nextWeapon, opts) {
     if (!canvas) init("dummyCanvas", onStatus);
+    preloadDummyAssets(activeDummy && activeDummy.id);
     weapon = nextWeapon || weapon;
     const o = opts || {};
     const delayMs = typeof o.delayAutoHitMs === "number" ? Math.max(120, o.delayAutoHitMs) : 560;
@@ -3039,6 +3318,7 @@ const DummyArena = (() => {
 
   function setDummy(id, withBounce) {
     activeDummy = getDummy(id);
+    preloadDummyAssets(activeDummy && activeDummy.id);
     maxHp = activeDummy.maxHp;
     resetDummyState(!!withBounce, !!withBounce);
     return activeDummy;

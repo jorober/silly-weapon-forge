@@ -246,6 +246,18 @@ function Get-OfflineCustomerAllowSet([string]$CustDir) {
   return $allow
 }
 
+function Get-OfflineUiAllowSet([string]$UiDir) {
+  $allow = New-Object 'System.Collections.Generic.HashSet[string]'
+  foreach ($wf in (Get-ChildItem -Path $UiDir -Filter "*.webp")) {
+    $key = [System.IO.Path]::GetFileNameWithoutExtension($wf.Name)
+    # Keep single-file offline index.html <15MB: embed base + _battered + wreckage; serve _scuffed/_thread/_obliterated externally in dist/
+    if ($key -notmatch '^dummy_[a-z]+_(scuffed|thread|obliterated)$') {
+      [void]$allow.Add($key)
+    }
+  }
+  return $allow
+}
+
 function Get-OfflineAvatarAllowSet([string]$AvatarDir) {
   $allow = New-Object 'System.Collections.Generic.HashSet[string]'
   foreach ($wf in (Get-ChildItem -Path $AvatarDir -Filter "*.webp")) {
@@ -270,7 +282,8 @@ if ($hasWebp) {
     "hd_customers.js" = (New-EmbeddedWebpMapJs "HD_CUSTOMER_ART" $webpCustDir    $offlineCustAllow)
   }
   if ($hasWebpUi) {
-    $embeddedWebpMaps["hd_ui.js"] = (New-EmbeddedWebpMapJs "HD_UI_ART" $webpUiDir)
+    $offlineUiAllow = Get-OfflineUiAllowSet $webpUiDir
+    $embeddedWebpMaps["hd_ui.js"] = (New-EmbeddedWebpMapJs "HD_UI_ART" $webpUiDir $offlineUiAllow)
   }
   if ($hasWebpBg) {
     $offlineBgAllow = Get-OfflineBgAllowSet $webpBgDir

@@ -172,7 +172,7 @@ function renderTraitsHtml(traits) {
     const info = TypeSystem.getTraitInfo(tid);
     if (!info) return "";
     const chipTxt = info.chip ? (info.icon ? (info.icon + " " + info.chip) : info.chip) : info.label;
-    return '<button type="button" class="trait-chip trait-chip-btn" data-trait-id="' + info.id + '" style="background:' + info.color + ';color:' + info.ink + ';">' + chipTxt + '</button>';
+    return '<button type="button" class="trait-chip trait-chip-btn" data-trait-id="' + info.id + '" style="color:' + info.color + ';border-color:' + info.color + '88;"><span class="trait-pfx">TRAIT:</span> ' + chipTxt + '</button>';
   }).join("");
 }
 
@@ -1712,7 +1712,6 @@ function renderSlots(popIndices) {
       const elBadge = (TypeSystem.renderElementBadge && item) ? TypeSystem.renderElementBadge(item.physicsType || "NEUTRAL") : '';
       const hdCls = (SpriteEngine.hasHDItem && SpriteEngine.hasHDItem(id)) ? ' class="hd-item"' : '';
       el.innerHTML =
-        '<span class="slot-clear">&times;</span>' +
         (idx === 0 ? '<span class="slot-prio-tag">1&deg;</span>' : '') +
         '<div class="slot-img-wrap"><img' + hdCls + ' src="' + SpriteEngine.getItemURL(id) + '" alt="' + item.name + '" />' + elBadge + '</div>' +
         '<div class="slot-label">' + item.name + '</div>' + feeHtml;
@@ -1764,8 +1763,8 @@ function renderSlots(popIndices) {
         previewEl.style.background = "radial-gradient(circle, " + pInfo.color + "32, rgba(14,12,24,0.64))";
         const isHD = FusionRenderer.hasHDArt && FusionRenderer.hasHDArt(previewWeapon.key);
         previewEl.innerHTML =
-          '<span class="inspect-pip" aria-hidden="true">' + (previewWeapon.isStar ? '&#9733;' : '&#128269;') + '</span>' +
-          '<img class="' + (isHD ? 'hd-art' : 'hd-smooth') + '" src="' + FusionRenderer.getWeaponSnapshotURL(previewWeapon) + '" alt="' + previewWeapon.name + '" />' +
+          '<img class="preview-wpn-img ' + (isHD ? 'hd-art' : 'hd-smooth') + '" src="' + FusionRenderer.getWeaponSnapshotURL(previewWeapon) + '" alt="' + previewWeapon.name + '" />' +
+          '<div class="slot-label">' + previewWeapon.name + '</div>' +
           '<div class="preview-pills">' + TypeSystem.renderElementPill(predEl, false) + '</div>';
       } else {
         previewEl.className = "slot preview-slot mystery";
@@ -2039,7 +2038,6 @@ function renderFuseModal(popIndices) {
     if (w) {
       const genTxt = w.fusionDepth ? ("GEN " + w.fusionDepth) : "GEN 0";
       el.innerHTML =
-        '<span class="slot-clear">&times;</span>' +
         (idx === 0 ? '<span class="slot-prio-tag">1&deg;</span>' : '') +
         '<img class="hd-item" src="' + FusionRenderer.getWeaponSnapshotURL(w) + '" alt="' + w.name + '" />' +
         '<div class="slot-label">' + w.name + '</div>' +
@@ -2077,8 +2075,8 @@ function renderFuseModal(popIndices) {
           prevEl.style.borderColor = pInfo.color;
           prevEl.style.background = "radial-gradient(circle, " + pInfo.color + "30, rgba(14,12,24,0.62))";
           prevEl.innerHTML =
-            '<span class="inspect-pip" aria-hidden="true">&#128269;</span>' +
-            '<img class="hd-item" src="' + FusionRenderer.getWeaponSnapshotURL(pw) + '" alt="' + pw.name + '" />' +
+            '<img class="preview-wpn-img hd-item" src="' + FusionRenderer.getWeaponSnapshotURL(pw) + '" alt="' + pw.name + '" />' +
+            '<div class="slot-label">' + pw.name + '</div>' +
             '<div class="preview-pills">' +
               TypeSystem.renderElementPill(predEl, true) +
               (pw.secondaryType ? TypeSystem.renderElementPill(pw.secondaryType, true) : '') +
@@ -2794,10 +2792,19 @@ function renderSupplyShop() {
         if (state.coins < item.cost) return;
         state.coins -= item.cost;
         state.unlocked.push(item.id);
+        // Reconcile Forge filters so newly purchased item is immediately visible on return to Forge
+        const boughtEl = item.physicsType || "NEUTRAL";
+        if (invElementFilters.length > 0 && invElementFilters.indexOf(boughtEl) === -1) {
+          invElementFilters = [];
+        }
+        if (invTierFilter >= 0 && invTierFilter !== item.tier) {
+          invTierFilter = item.tier;
+        }
         saveState();
         if (SFX.shopBuy) SFX.shopBuy(); else SFX.unlock();
         showToast("Unlocked " + item.name + "!");
         renderHUD();
+        renderInvFilters();
         renderItemGrid();
         renderSupplyShop();
       });
@@ -3759,6 +3766,15 @@ function renderRack() {
       const pwr = BattleSystem.getWeaponCombatPower(fighter);
       const fDef = typeof fighter.defense === "number" ? fighter.defense : 50;
       const fHp = BattleSystem.getWeaponMaxHp ? BattleSystem.getWeaponMaxHp(fighter) : 200;
+      const fSpd = typeof fighter.speed === "number" ? Math.round(fighter.speed) : 50;
+      const fPrec = (typeof TypeSystem !== "undefined" && TypeSystem.precisionBand)
+        ? TypeSystem.precisionBand(typeof fighter.precision === "number" ? fighter.precision : 48)
+        : { label: "STD", cls: "prec-std" };
+      const fCritShort = fPrec.label === "NORMAL" ? "STD" : fPrec.label;
+      const mutObj = (fighter.mutation && typeof getMutation === "function") ? getMutation(fighter.mutation) : null;
+      const mutChipHtml = (mutObj && (fighter.mutationCharges || 0) > 0)
+        ? ('<span class="arsenal-mut-chip">' + (mutObj.prefix || mutObj.name).toUpperCase() + ' &times;' + fighter.mutationCharges + '</span>')
+        : '';
       const fUnsellable = fighter.isSellable === false;
       const estOffer = fUnsellable ? 0 : Math.min(Math.floor((fighter.paidCraftCost || fighter.craftCost || 0) * 0.50), Math.max(1, Math.round((fighter.baseValue || 0) * streak.resaleMult * getMarketSaturation(fighter).mult)));
 
@@ -3772,16 +3788,24 @@ function renderRack() {
           '</button>' +
           '<div class="arsenal-card-info">' +
             '<div class="arsenal-name-row">' +
-              '<span class="rack-name" style="color:' + rarity.color + ';">' + (fighter.isStar ? '&#9733; ' : '') + fighter.name + '</span>' +
+              '<span class="arsenal-name-left">' +
+                '<span class="rack-name" style="color:' + rarity.color + ';">' + (fighter.isStar ? '&#9733; ' : '') + fighter.name + '</span>' +
+                (fighter.wins > 0 ? '<span class="win-chip">' + fighter.wins + 'W</span>' : '') +
+              '</span>' +
               (isEq ? '<span class="badge badge-star eq-pill">EQUIPPED</span>' : '') +
             '</div>' +
+            '<div class="arsenal-stat-strip">' +
+              '<div class="arsenal-sbox pwr"><span class="slbl">PWR</span><span class="sval">' + pwr + '</span></div>' +
+              '<div class="arsenal-sbox hp"><span class="slbl">HP</span><span class="sval">' + fHp + '</span></div>' +
+              '<div class="arsenal-sbox def"><span class="slbl">DEF</span><span class="sval">' + fDef + '</span></div>' +
+              '<div class="arsenal-sbox spd"><span class="slbl">SPD</span><span class="sval">' + fSpd + '</span></div>' +
+              '<div class="arsenal-sbox crit"><span class="slbl">CRIT</span><span class="sval">' + fCritShort + '</span></div>' +
+            '</div>' +
             '<div class="rack-tags">' +
-              TypeSystem.renderElementPill(bt, true) +
+              TypeSystem.renderElementPill(bt, false) +
               (fighter.secondaryType ? TypeSystem.renderElementPill(fighter.secondaryType, true) : '') +
-              '<span class="arsenal-stat-chip">PWR ' + pwr + '</span>' +
-              '<span class="arsenal-stat-chip hp">' + fDef + ' (' + fHp + ')</span>' +
               renderTraitsHtml(fighter.traits) +
-              (fighter.wins > 0 ? '<span class="win-chip">' + fighter.wins + 'W</span>' : '') +
+              mutChipHtml +
               (fighter.insured ? '<span class="shield-chip">SHIELD</span>' : '') +
               (fighter.fusionDepth >= 1 ? ('<span class="badge badge-gen' + (fighter.fusionDepth >= 2 ? ' apex' : '') + '">G' + fighter.fusionDepth + '</span>') : '') +
             '</div>' +
