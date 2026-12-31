@@ -107,7 +107,7 @@ const BattleSystem = (() => {
 
   function tierHpRef(tier) {
     const t = clampNum(Math.floor(typeof tier === "number" ? tier : 1), 0, 20);
-    if (t <= 0) return 210;
+    if (t <= 0) return 192;
     return Math.round(232 * Math.pow(1.42, t - 1));
   }
 
@@ -396,13 +396,15 @@ const BattleSystem = (() => {
     const wTier = (playerWeapon && typeof playerWeapon.maxTier === "number")
       ? clampNum(Math.floor(playerWeapon.maxTier), 0, 20)
       : 0;
-    // T0 free starters are Tier 1 Arena's native entry kit; cross-tier cap applies when punching up into T2+ with lower-tier gear
-    const tierGap = eTier <= 1 ? 0 : Math.max(0, eTier - wTier);
+    // T0 free starters punching up into T1 get a gentler tutorial step-up so T0 + elemental strength is EVEN/passable
+    // (not OVERKILL), while crafting with a T1 component unlocks full same-tier elemental OVERKILL.
+    const isT0ToT1 = (eTier === 1 && wTier === 0);
+    const tierGap = eTier <= 0 ? 0 : Math.max(0, eTier - wTier);
     if (tierGap <= 0) {
-      return { pMatch: pMatchRaw, rMatch: rMatchRaw, tierGap: 0, crossTierCapped: false };
+      return { pMatch: pMatchRaw, rMatch: rMatchRaw, tierGap: 0, crossTierCapped: false, softTutorialGap: false };
     }
-    const dampAdv = tierGap === 1 ? 0.30 : 0.16;
-    const dampRes = tierGap === 1 ? 0.36 : 0.20;
+    const dampAdv = isT0ToT1 ? 0.28 : (tierGap === 1 ? 0.30 : 0.16);
+    const dampRes = isT0ToT1 ? 0.34 : (tierGap === 1 ? 0.36 : 0.20);
     let pMatch = pMatchRaw;
     let rMatch = rMatchRaw;
     let capped = false;
@@ -425,7 +427,7 @@ const BattleSystem = (() => {
         tierGap: tierGap
       });
     }
-    return { pMatch: pMatch, rMatch: rMatch, tierGap: tierGap, crossTierCapped: capped };
+    return { pMatch: pMatch, rMatch: rMatch, tierGap: tierGap, crossTierCapped: capped, softTutorialGap: isT0ToT1 };
   }
 
   function estimateMatchup(playerWeapon, rival) {
@@ -447,12 +449,13 @@ const BattleSystem = (() => {
 
     const pRaw = getWeaponCombatPower(playerWeapon);
     const rRaw = Math.max(24, Math.round((rival.power || 36) * (isBossEnc ? 1.0 : Math.min(1.35, 1 + (playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0) * 0.06))));
-    const underTierMult = capped.tierGap > 0 ? Math.pow(0.84, capped.tierGap) : 1.0;
+    const underTierMult = capped.softTutorialGap ? 0.84 : (capped.tierGap > 0 ? Math.pow(0.84, capped.tierGap) : 1.0);
     const pEff = pRaw * underTierMult * pMatch.mult;
     const rEff = rRaw * rMatch.mult;
     const ratio = pEff / Math.max(1, rEff);
     const pTier = (playerWeapon && typeof playerWeapon.maxTier === "number") ? clampNum(Math.floor(playerWeapon.maxTier), 0, 20) : 0;
-    const hpGapMult = capped.tierGap > 0 ? Math.pow(tierHpRef(pTier) / Math.max(1, tierHpRef(encTier)), 0.55) : 1.0;
+    const hpGapExp = capped.softTutorialGap ? 0.52 : 0.55;
+    const hpGapMult = capped.tierGap > 0 ? Math.pow(tierHpRef(pTier) / Math.max(1, tierHpRef(encTier)), hpGapExp) : 1.0;
     const oddsRatio = ratio * hpGapMult;
     const winChance = Math.max(6, Math.min(94, Math.round(100 / (1 + Math.exp(-3.4 * (oddsRatio - 1.0))))));
     const isUnderdog = oddsRatio < 0.88;
@@ -515,11 +518,12 @@ const BattleSystem = (() => {
     const isGate = !!(rival && rival.isGateBoss);
     const isRookie = !!(rival && rival.tierId === "rookie");
     const unscaledRivalPower = Math.max(24, Math.round(((rival && rival.power) || 36) * (isGate ? 1.0 : Math.min(1.35, 1 + (playerWeapon && playerWeapon.wins ? playerWeapon.wins : 0) * 0.06))));
-    const underTierMult = capped.tierGap > 0 ? Math.pow(0.84, capped.tierGap) : 1.0;
+    const underTierMult = capped.softTutorialGap ? 0.84 : (capped.tierGap > 0 ? Math.pow(0.84, capped.tierGap) : 1.0);
     const pEff = pRaw * underTierMult * pMatch.mult;
     const rEff = unscaledRivalPower * rMatch.mult;
     const pTier = (playerWeapon && typeof playerWeapon.maxTier === "number") ? clampNum(Math.floor(playerWeapon.maxTier), 0, 20) : 0;
-    const hpGapMult = capped.tierGap > 0 ? Math.pow(tierHpRef(pTier) / Math.max(1, tierHpRef(tierCap)), 0.55) : 1.0;
+    const hpGapExp = capped.softTutorialGap ? 0.52 : 0.55;
+    const hpGapMult = capped.tierGap > 0 ? Math.pow(tierHpRef(pTier) / Math.max(1, tierHpRef(tierCap)), hpGapExp) : 1.0;
     const ratio = (pEff / Math.max(1, rEff)) * hpGapMult;
     const isAnti = !!(playerWeapon && playerWeapon.isAntiSynergy);
 
@@ -1103,6 +1107,10 @@ const BattleSystem = (() => {
   const PARRY_H = 280;
   const COUNTER_W = 320;
   const COUNTER_H = 230;
+  // Dormant rhythm-timing mode preserved for future/optional variants; default false = match button order before timer expires
+  let COUNTER_RHYTHM_MODE = false;
+  function setCounterRhythmMode(enabled) { COUNTER_RHYTHM_MODE = !!enabled; }
+  function isCounterRhythmMode() { return COUNTER_RHYTHM_MODE; }
   const BRACE_W = 280;
   const BRACE_H = 280;
   const BRACE_MAX_HITS = 5;
@@ -1736,6 +1744,10 @@ const BattleSystem = (() => {
 
   function spawnImpactRing(cx, cy, color, maxR, thick) {
     if (!session || !session.rings) return;
+    // Retire legacy 2D stroke circle when HD VFX sprites are active (prevents frozen 2D rings during QTE pauses)
+    if (typeof SpriteEngine !== "undefined" && SpriteEngine.hasVfxArt && SpriteEngine.hasVfxArt("vfx_hit_star")) {
+      return;
+    }
     session.rings.push({
       x: cx, y: cy, r: 8,
       maxR: maxR || 54,
@@ -2678,22 +2690,27 @@ const BattleSystem = (() => {
     const t = getEncTier();
     const len = getCounterPatternLength();
     const seq = generateCounterSequence(len);
-    const leadInDur = reduced ? 0.58 : 0.45;
+    const rhythmMode = !!COUNTER_RHYTHM_MODE;
+    const leadInDur = rhythmMode ? (reduced ? 0.58 : 0.45) : 0;
+    const seqInputDur = Math.max(2.5, +(1.45 + len * 0.58 - (t / 20) * 0.35 + (reduced ? 0.65 : 0)).toFixed(2));
     session.minigame = {
       kind: "counter",
+      rhythmMode: rhythmMode,
       tier: t,
       isBoss: isBossEncounter(),
       pads: seq.pads,
       cueTimes: seq.cueTimes,
       watchDur: seq.watchDur + (reduced ? 0.20 : 0),
       leadInDur: leadInDur,
-      inputDur: seq.replayDur + leadInDur + 0.35 + (reduced ? 0.35 : 0),
+      inputDur: rhythmMode ? (seq.replayDur + leadInDur + 0.35 + (reduced ? 0.35 : 0)) : seqInputDur,
       lastCuedIdx: -1,
       lastLeadTick: -1,
       tapIndex: 0,
       tapScores: [],
       tapFeedback: [],
       pressAt: {},
+      wrongAt: {},
+      wrongCount: 0,
       seqHits: 0,
       tightHits: 0,
       marvHits: 0,
@@ -2708,7 +2725,7 @@ const BattleSystem = (() => {
       canvas.style.aspectRatio = COUNTER_W + " / " + COUNTER_H;
     }
     const title = document.getElementById("minigameTitle");
-    if (title) title.textContent = "LISTEN";
+    if (title) title.textContent = rhythmMode ? "LISTEN" : "WATCH";
     renderMinigamePips(0, len, "#ffca3a");
     const fill = document.getElementById("minigameTimerFill");
     if (fill) fill.style.width = "0%";
@@ -2736,7 +2753,22 @@ const BattleSystem = (() => {
 
     let outcome = "COUNTER_WHIFF";
     let mult = 0;
-    if (seqHits === n && tight === n && marv >= needMarv) {
+    if (!mg.rhythmMode) {
+      const mistakes = mg.wrongCount || 0;
+      if (seqHits === n && mistakes === 0) {
+        outcome = "COUNTER_GODLIKE";
+        mult = 1.50;
+      } else if (seqHits === n && mistakes <= 2) {
+        outcome = "COUNTER_SHARP";
+        mult = mistakes === 1 ? 1.12 : 0.88;
+      } else if (seqHits >= Math.ceil(n * 0.5) && mistakes < 3) {
+        outcome = "COUNTER_CLASH";
+        mult = 0.42;
+      } else {
+        outcome = "COUNTER_WHIFF";
+        mult = 0;
+      }
+    } else if (seqHits === n && tight === n && marv >= needMarv) {
       outcome = "COUNTER_GODLIKE";
       mult = Math.max(1.45, Math.min(1.60, 1.45 + Math.max(0, score - 0.85) * 1.0));
     } else if (seqHits === n && score >= 0.72) {
@@ -2750,7 +2782,7 @@ const BattleSystem = (() => {
       mult = 0;
     }
 
-    session.counterResult = { score: score, seqHits: seqHits, tight: tight, marv: marv, n: n, counterDmg: mult > 0 ? Math.max(5, Math.round(basePlayerHit * mult)) : 0, mult: mult };
+    session.counterResult = { score: score, seqHits: seqHits, tight: tight, marv: marv, mistakes: mg.wrongCount || 0, n: n, counterDmg: mult > 0 ? Math.max(5, Math.round(basePlayerHit * mult)) : 0, mult: mult };
     session.qteOutcome = outcome;
     session.qteResolved = true;
     session.minigame = null;
@@ -2763,6 +2795,51 @@ const BattleSystem = (() => {
     const idx = mg.tapIndex;
     if (idx >= mg.pads.length) return;
     const expectedPad = mg.pads[idx];
+
+    if (!mg.rhythmMode) {
+      const tappedPad = (padIdx >= 0 && mg.pads[padIdx]) ? mg.pads[padIdx] : expectedPad;
+      if (padIdx >= 0) {
+        if (!mg.pressAt) mg.pressAt = {};
+        mg.pressAt[padIdx] = performance.now();
+      }
+      if (padIdx === expectedPad.id) {
+        mg.seqHits++;
+        mg.tightHits++;
+        mg.marvHits++;
+        mg.tapScores.push(1.0);
+        const isLast = (mg.tapIndex + 1 >= mg.pads.length);
+        const label = isLast ? "COUNTER!" : ("#" + (mg.tapIndex + 1));
+        const col = isLast ? "#ffd447" : "#6ee787";
+        if (typeof SFX !== "undefined") {
+          if (SFX.counterHit) SFX.counterHit(expectedPad.freq, isLast ? "MARVELOUS" : "PERFECT");
+          else if (SFX.counterCue) SFX.counterCue(expectedPad.freq);
+        }
+        mg.tapFeedback.push({ x: expectedPad.x, y: expectedPad.y, text: label, color: col, time: 0 });
+        mg.tapIndex++;
+        renderMinigamePips(mg.tapIndex, mg.pads.length, "#ffca3a");
+        drawMinigameCanvas();
+        if (mg.tapIndex >= mg.pads.length) {
+          resolveCounterMinigame();
+        }
+      } else {
+        mg.wrongCount = (mg.wrongCount || 0) + 1;
+        if (padIdx >= 0) {
+          if (!mg.wrongAt) mg.wrongAt = {};
+          mg.wrongAt[padIdx] = performance.now();
+        }
+        if (typeof SFX !== "undefined") {
+          if (SFX.counterHit) SFX.counterHit(expectedPad.freq, "WRONG");
+          else if (SFX.guardBreak) SFX.guardBreak();
+        }
+        mg.tapFeedback.push({ x: tappedPad.x, y: tappedPad.y, text: "WRONG!", color: "#ff5c6c", time: 0 });
+        drawMinigameCanvas();
+        if (mg.wrongCount >= 3) {
+          resolveCounterMinigame();
+        }
+      }
+      return;
+    }
+
     const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
     const winMult = reduced ? 1.2 : 1.0;
     const t = typeof mg.tier === "number" ? mg.tier : getEncTier();
@@ -3104,29 +3181,35 @@ const BattleSystem = (() => {
       const watchPhase = session.phase === "COUNTER_WATCH";
       const elapsedReplay = session.phaseTime - mg.leadInDur;
 
-      // Rhythm guide bar inset cleanly inside ui_counter_frame safe area
+      // Guide bar inset cleanly inside ui_counter_frame safe area
       const barX = 36;
       const barW = COUNTER_W - 72;
       const barY = 42;
       ctx.fillStyle = "#211c36";
       ctx.fillRect(barX, barY, barW, 8);
       if (!watchPhase) {
-        const span = Math.max(0.5, (mg.cueTimes[mg.cueTimes.length - 1] - mg.cueTimes[0]) + 0.35);
-        const rel = elapsedReplay / span;
-        if (elapsedReplay < 0) {
-          const leadPct = 1 - Math.abs(elapsedReplay) / Math.max(0.1, mg.leadInDur);
-          ctx.fillStyle = "#ff9f43";
-          ctx.fillRect(barX, barY, barW * Math.max(0, leadPct), 8);
+        if (!mg.rhythmMode) {
+          const remRatio = Math.max(0, Math.min(1, 1 - session.phaseTime / Math.max(0.1, mg.inputDur)));
+          ctx.fillStyle = remRatio > 0.45 ? "#6ee787" : (remRatio > 0.22 ? "#ffd447" : "#ff5c6c");
+          ctx.fillRect(barX, barY, barW * remRatio, 8);
         } else {
-          ctx.fillStyle = "#6ee787";
-          ctx.fillRect(barX, barY, barW * Math.max(0, Math.min(1, rel)), 8);
-        }
-        // Beat tick markers (hidden at T10+ unless Reduced Motion)
-        if (!hideBeatTicks) {
-          for (let i = 0; i < mg.cueTimes.length; i++) {
-            const bx = barX + ((mg.cueTimes[i] - mg.cueTimes[0]) / span) * barW;
-            ctx.fillStyle = i < mg.tapIndex ? "#4a4366" : "#ffd447";
-            ctx.fillRect(bx - 1.5, barY - 2, 3, 12);
+          const span = Math.max(0.5, (mg.cueTimes[mg.cueTimes.length - 1] - mg.cueTimes[0]) + 0.35);
+          const rel = elapsedReplay / span;
+          if (elapsedReplay < 0) {
+            const leadPct = 1 - Math.abs(elapsedReplay) / Math.max(0.1, mg.leadInDur);
+            ctx.fillStyle = "#ff9f43";
+            ctx.fillRect(barX, barY, barW * Math.max(0, leadPct), 8);
+          } else {
+            ctx.fillStyle = "#6ee787";
+            ctx.fillRect(barX, barY, barW * Math.max(0, Math.min(1, rel)), 8);
+          }
+          // Beat tick markers (hidden at T10+ unless Reduced Motion)
+          if (!hideBeatTicks) {
+            for (let i = 0; i < mg.cueTimes.length; i++) {
+              const bx = barX + ((mg.cueTimes[i] - mg.cueTimes[0]) / span) * barW;
+              ctx.fillStyle = i < mg.tapIndex ? "#4a4366" : "#ffd447";
+              ctx.fillRect(bx - 1.5, barY - 2, 3, 12);
+            }
           }
         }
       } else {
@@ -3199,10 +3282,15 @@ const BattleSystem = (() => {
           ctx.lineWidth = (lit > 0.05 || pressGlow > 0.05) ? 3.5 : 2.5;
           ctx.strokeStyle = (lit > 0.05 || pressGlow > 0.05) ? "#ffd447" : (alreadyDone ? "#36304d" : "#6a6091");
           ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 8 * pressScale, 0, Math.PI * 2);
+          ctx.fillStyle = (lit > 0.05 || pressGlow > 0.05) ? "#fff6c2" : (alreadyDone ? "#3c3657" : "#9c94c0");
+          ctx.fill();
         }
 
-        // Subtle shrinking beat cue ring on next expected pad (removed at T3+ so players recall order!)
-        if (!hideCheatRing && isCurrentRing && !watchPhase) {
+        // Subtle shrinking beat cue ring on next expected pad (rhythm mode only)
+        if (mg.rhythmMode && !hideCheatRing && isCurrentRing && !watchPhase) {
           const targetRel = mg.cueTimes[i] - mg.cueTimes[0];
           const toGo = targetRel - elapsedReplay;
           if (toGo >= -0.25 && toGo <= 0.65) {
@@ -3214,11 +3302,6 @@ const BattleSystem = (() => {
             ctx.stroke();
           }
         }
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 8 * pressScale, 0, Math.PI * 2);
-        ctx.fillStyle = (lit > 0.05 || pressGlow > 0.05) ? "#fff6c2" : (alreadyDone ? "#3c3657" : "#9c94c0");
-        ctx.fill();
       }
 
       // Draw short tap feedback text
@@ -4801,11 +4884,6 @@ const BattleSystem = (() => {
       const bangY = Math.max(76, ARENA_WPN_Y - Math.round(ARENA_WPN_SZ * 0.56));
       ctx.strokeText("!", ARENA_RX, bangY);
       ctx.fillText("!", ARENA_RX, bangY);
-    } else if ((session.phase === "RIVAL_QTE" || session.phase === "BRACE_DIAL" || session.phase === "PARRY_WATCH" || session.phase === "PARRY_SWIPE" || session.phase === "COUNTER_WATCH" || session.phase === "COUNTER_TAP") && !reduced) {
-      const pulse = 0.5 + 0.5 * Math.sin(session.tick * 0.22);
-      ctx.strokeStyle = (session.phase === "COUNTER_WATCH" || session.phase === "COUNTER_TAP") ? "rgba(110, 231, 135, 0.6)" : "rgba(255, 202, 58, 0.55)";
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(CW / 2, ARENA_WPN_Y, 26 + pulse * 10, 0, Math.PI * 2); ctx.stroke();
     }
 
     if (session.phase === "COMBAT_CHARGE") {
@@ -5123,8 +5201,8 @@ const BattleSystem = (() => {
             if (SFX.statusBuff) SFX.statusBuff("buff");
             else if (SFX.crit) SFX.crit();
           }
-          addPopup(122, 54, "HONK! +22% Turn Bar", "#ffd447", 1.0);
-          addPopup(252, 54, "Pushed Back 18%!", "#ff9f43", 0.9);
+          addPopup(116, 138, "HONK! +22% Turn Bar", "#ffd447", 0.95);
+          addPopup(278, 152, "Pushed Back 18%!", "#ff9f43", 0.88);
         }
         const rPot = getRivalTraitPotency();
         if (rPot > 0 && hasWeaponTrait(session.rival.weapon, "LOUD")) {
@@ -5132,7 +5210,7 @@ const BattleSystem = (() => {
           session.playerGauge = Math.max(0, session.playerGauge - Math.round(18 * rPot));
           session.rivalLoudFirstHit = true;
           session.loudWaveTimer = 0.55;
-          addPopup(246, 72, "HONK!", "#ff9f43", 0.9);
+          addPopup(278, 138, "HONK!", "#ff9f43", 0.9);
         }
       }
 
@@ -5482,19 +5560,21 @@ const BattleSystem = (() => {
         session.phaseTime = 0;
         if (typeof SFX !== "undefined" && SFX.minigameGo) SFX.minigameGo();
         const title = document.getElementById("minigameTitle");
-        if (title) title.textContent = "TAP!";
+        if (title) title.textContent = mg.rhythmMode ? "TAP!" : "TAP ORDER!";
         renderMinigamePips(0, mg.pads.length, "#ffca3a");
         drawMinigameCanvas();
       }
     } else if (active && session.phase === "COUNTER_TAP" && session.minigame) {
       session.phaseTime += dt;
       const mg = session.minigame;
-      if (mg.lastLeadTick < 0 && session.phaseTime >= 0.04) {
-        mg.lastLeadTick = 0;
-        if (typeof SFX !== "undefined" && SFX.counterLeadTick) SFX.counterLeadTick();
-      } else if (mg.lastLeadTick < 1 && session.phaseTime >= mg.leadInDur * 0.52) {
-        mg.lastLeadTick = 1;
-        if (typeof SFX !== "undefined" && SFX.counterLeadTick) SFX.counterLeadTick();
+      if (mg.rhythmMode) {
+        if (mg.lastLeadTick < 0 && session.phaseTime >= 0.04) {
+          mg.lastLeadTick = 0;
+          if (typeof SFX !== "undefined" && SFX.counterLeadTick) SFX.counterLeadTick();
+        } else if (mg.lastLeadTick < 1 && session.phaseTime >= mg.leadInDur * 0.52) {
+          mg.lastLeadTick = 1;
+          if (typeof SFX !== "undefined" && SFX.counterLeadTick) SFX.counterLeadTick();
+        }
       }
       for (let i = mg.tapFeedback.length - 1; i >= 0; i--) {
         mg.tapFeedback[i].time += dt;
@@ -6110,6 +6190,8 @@ const BattleSystem = (() => {
     getBraceCost: getBraceCost,
     getParryCost: getParryCost,
     getCounterCost: getCounterCost,
+    setCounterRhythmMode: setCounterRhythmMode,
+    isCounterRhythmMode: isCounterRhythmMode,
     getRerollCost: getRerollCost,
     tierHpRef: tierHpRef,
     defHpMult: defHpMult,

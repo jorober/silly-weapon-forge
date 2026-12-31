@@ -162,6 +162,8 @@ const DummyArena = (() => {
 
   function getWeaponDamage(w) {
     if (!w) return 25;
+    if (typeof w.damage === "number" && !isNaN(w.damage) && w.damage <= 0) return 0;
+    if (typeof w.eff === "number" && !isNaN(w.eff) && w.eff <= 0 && (w.damage == null || w.damage <= 0)) return 0;
     if (typeof BattleSystem !== "undefined" && BattleSystem && typeof BattleSystem.getWeaponCombatPower === "function") {
       const pwr = BattleSystem.getWeaponCombatPower(w);
       if (typeof pwr === "number" && !isNaN(pwr) && pwr > 0) return Math.max(0, Math.round(pwr * 0.55));
@@ -355,26 +357,26 @@ const DummyArena = (() => {
       : null;
   }
 
+  function resolveDummyStageSprite(skin, stageIdx) {
+    if (typeof SpriteEngine === "undefined" || !SpriteEngine.getUIArtImage) return { key: "", img: null };
+    const candidates = stageIdx >= 4
+      ? ["dummy_" + skin + "_obliterated", "dummy_wreckage"]
+      : (stageIdx === 3
+        ? ["dummy_" + skin + "_thread", "dummy_" + skin + "_battered", "dummy_" + skin]
+        : (stageIdx === 2
+          ? ["dummy_" + skin + "_battered", "dummy_" + skin]
+          : (stageIdx === 1
+            ? ["dummy_" + skin + "_scuffed", "dummy_" + skin]
+            : ["dummy_" + skin])));
+    for (let i = 0; i < candidates.length; i++) {
+      const img = SpriteEngine.getUIArtImage(candidates[i]);
+      if (img) return { key: candidates[i], img: img };
+    }
+    return { key: "", img: null };
+  }
+
   function getDummyStageImage(skin, stageIdx) {
-    if (typeof SpriteEngine === "undefined" || !SpriteEngine.getUIArtImage) return null;
-    if (stageIdx >= 4) {
-      return SpriteEngine.getUIArtImage("dummy_" + skin + "_obliterated")
-        || SpriteEngine.getUIArtImage("dummy_wreckage");
-    }
-    if (stageIdx === 3) {
-      return SpriteEngine.getUIArtImage("dummy_" + skin + "_thread")
-        || SpriteEngine.getUIArtImage("dummy_" + skin + "_battered")
-        || SpriteEngine.getUIArtImage("dummy_" + skin);
-    }
-    if (stageIdx === 2) {
-      return SpriteEngine.getUIArtImage("dummy_" + skin + "_battered")
-        || SpriteEngine.getUIArtImage("dummy_" + skin);
-    }
-    if (stageIdx === 1) {
-      return SpriteEngine.getUIArtImage("dummy_" + skin + "_scuffed")
-        || SpriteEngine.getUIArtImage("dummy_" + skin);
-    }
-    return SpriteEngine.getUIArtImage("dummy_" + skin);
+    return resolveDummyStageSprite(skin, stageIdx).img;
   }
 
   function preloadDummyAssets(skin) {
@@ -1741,12 +1743,24 @@ const DummyArena = (() => {
     }
   }
 
-  // Dummies whose source art angles right; mirror horizontally so every dummy faces left toward the weapon
-  const DUMMY_FLIP_X = {
-    straw: true,
-    tincan: true,
-    toasterbot: true
+  // Exact per-sprite horizontal mirror map: mirrors ONLY raw dummy WebPs whose source art faces right,
+  // ensuring every dummy in every stage (Pristine, Scuffed, Battered, By a Thread, Obliterated) always faces left!
+  const DUMMY_SPRITE_FLIP_X = {
+    dummy_straw: true,
+    dummy_straw_scuffed: true,
+    dummy_tincan: true,
+    dummy_tincan_scuffed: true,
+    dummy_tincan_obliterated: true,
+    dummy_toasterbot: true,
+    dummy_toasterbot_scuffed: true,
+    dummy_toasterbot_battered: true,
+    dummy_toasterbot_thread: true,
+    dummy_toasterbot_obliterated: true
   };
+
+  function shouldFlipDummySprite(spriteKey) {
+    return !!(spriteKey && DUMMY_SPRITE_FLIP_X[spriteKey]);
+  }
 
   // Per-dummy bottom transparent padding ratios for obliterated wreckage (so every pile sits flush on DUMMY_BASE_Y)
   const WRECK_BOTTOM_PAD = {
@@ -1761,16 +1775,22 @@ const DummyArena = (() => {
   // ---- Drawing: Smoking Broken Stump + Wreckage ----
   function drawObliteratedStump() {
     const skin = activeDummy && activeDummy.id;
-    const wreckImg = getDummyStageImage(skin, 4);
+    const resolvedWreck = resolveDummyStageSprite(skin, 4);
+    const wreckImg = resolvedWreck.img;
     if (wreckImg) {
       const ww = 92;
       const wh = 84;
       const padRatio = (skin && WRECK_BOTTOM_PAD[skin] != null) ? WRECK_BOTTOM_PAD[skin] : (28 / 256);
       const drawY = Math.round(DUMMY_BASE_Y - wh * (1 - padRatio) + 2);
+      const flipWreckX = shouldFlipDummySprite(resolvedWreck.key);
       ctx.save();
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(wreckImg, DUMMY_X - ww * 0.5, drawY, ww, wh);
+      ctx.save();
+      ctx.translate(DUMMY_X, drawY);
+      if (flipWreckX) ctx.scale(-1, 1);
+      ctx.drawImage(wreckImg, -ww * 0.5, 0, ww, wh);
+      ctx.restore();
       const smokeImg = getVfxImg("vfx_smoke_puff");
       if (smokeImg) {
         for (let wi = 0; wi < 2; wi++) {
@@ -1868,8 +1888,8 @@ const DummyArena = (() => {
     if (respawnBounce > 0) {
       const p = 1 - respawnBounce;
       const spring = Math.sin(p * Math.PI * 3.5) * respawnBounce;
-      bScaleY = 1 + spring * 0.42;
-      bScaleX = 1 - spring * 0.25;
+      bScaleY = Math.max(0.35, 1 + spring * 0.42);
+      bScaleX = Math.max(0.35, 1 - spring * 0.25);
       bOffsetY = -Math.max(0, Math.sin(p * Math.PI) * 18 * respawnBounce);
     }
 
@@ -1891,7 +1911,8 @@ const DummyArena = (() => {
     const baseX = Math.round(DUMMY_X + dummyPushX + grooveX);
     const baseY = Math.round(DUMMY_BASE_Y + bOffsetY);
     const skin = activeDummy.id;
-    const hdDummyImg = getDummyStageImage(skin, st);
+    const resolvedDummy = resolveDummyStageSprite(skin, st);
+    const hdDummyImg = resolvedDummy.img;
 
     // Draw legacy wooden stand base & snapped pixel arm only for procedural fallback
     if (!hdDummyImg) {
@@ -1924,7 +1945,7 @@ const DummyArena = (() => {
 
     ctx.save();
     ctx.translate(baseX, baseY);
-    ctx.scale(dummySquashX * bScaleX, dummySquashY * bScaleY);
+    ctx.scale(Math.max(0.35, dummySquashX * bScaleX), Math.max(0.35, dummySquashY * bScaleY));
     ctx.rotate(sway + dummyAngle);
 
     const outline = isXray ? col("E") : col("k");
@@ -1936,7 +1957,7 @@ const DummyArena = (() => {
       const dw = 84;
       const dh = 84;
       const drawTopY = -dh + 5; // Compensates for 13px/256 transparent bottom pad so wooden stand sits flush on DUMMY_BASE_Y
-      const flipDummyX = !!DUMMY_FLIP_X[skin];
+      const flipDummyX = shouldFlipDummySprite(resolvedDummy.key);
       if (isFlash || isXray) {
         // Offscreen silhouette tint so flash ONLY fills opaque dummy pixels, never the backdrop!
         if (!dummyFlashCanvas && typeof document !== "undefined") {
@@ -3332,6 +3353,31 @@ const DummyArena = (() => {
     matchupObserver = typeof fn === "function" ? fn : null;
   }
 
+  function getDebugState() {
+    const skin = activeDummy && activeDummy.id;
+    const stObj = computeStage(hp, maxHp);
+    const stIdx = destroyed ? 4 : stObj.idx;
+    const resolved = resolveDummyStageSprite(skin, stIdx);
+    return {
+      dummyId: skin,
+      hp: hp,
+      maxHp: maxHp,
+      destroyed: destroyed,
+      overkill: overkill,
+      stageIdx: stIdx,
+      stageName: destroyed ? "OBLITERATED!" : stObj.name,
+      spriteKey: resolved.key,
+      spriteLoaded: !!resolved.img,
+      flipX: shouldFlipDummySprite(resolved.key),
+      squashX: dummySquashX,
+      flashTimer: flashTimer,
+      xrayTimer: xrayTimer,
+      vfxCount: vfxAnims.length,
+      floaterCount: floaters.length,
+      attackActive: !!attack
+    };
+  }
+
   function close() {
     running = false;
     clearTimers();
@@ -3339,8 +3385,11 @@ const DummyArena = (() => {
 
   return {
     TARGET_DUMMIES,
+    DUMMY_SPRITE_FLIP_X,
     getDummy,
     getActiveDummy,
+    getWeaponDamage,
+    getDebugState,
     setDummy,
     setMatchupObserver,
     init,

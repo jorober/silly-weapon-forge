@@ -10,7 +10,8 @@ param(
   [switch]$Force,
   [switch]$FullQa,
   [switch]$NoQa,
-  [switch]$SkipJs
+  [switch]$SkipJs,
+  [switch]$WriteJs
 )
 
 $ErrorActionPreference = "Stop"
@@ -1214,10 +1215,11 @@ foreach ($k in $sortedKeys) {
 $cacheJson = "{`n" + ($manifestLines -join ",`n") + "`n}`n"
 [System.IO.File]::WriteAllText($cachePath, $cacheJson, $utf8NoBom)
 
-# Assemble src/hd_weapons.js from all winner PNGs on disk (skipped when -SkipJs is passed; build.ps1 uses assets/webp/weapons/)
+# Assemble src/hd_weapons.js only when -WriteJs is explicitly passed (build.ps1 uses assets/webp/weapons/; default skips writing 650MB base64 JS)
+$shouldWriteJs = $WriteJs.IsPresent -and (-not $SkipJs.IsPresent)
 $jsEntries = New-Object System.Collections.Generic.List[string]
 $totalPngBytes = 0
-if (-not $SkipJs) {
+if ($shouldWriteJs) {
   foreach ($k in $sortedKeys) {
     $outPng = Join-Path $CutoutDir ($k + ".png")
     $pngBytes = [System.IO.File]::ReadAllBytes($outPng)
@@ -1268,7 +1270,7 @@ if (-not $NoQa -and $QaSheetPath) {
   }
 }
 
-if (-not $SkipJs) {
+if ($shouldWriteJs) {
   $jsHeader = @"
 /* ============================================================================
    SILLY WEAPON FORGE v3 - SATURDAY-MORNING HD CARTOON WEAPON ART
@@ -1285,5 +1287,5 @@ const HD_WEAPON_ART = {
   $rawPngKb = [Math]::Round($totalPngBytes / 1024, 1)
   Write-Output ("Done! Packed {0} HD weapons ({1} sources sliced, {2} cutouts updated, {3} orphans pruned | raw PNGs: {4} KB, src/hd_weapons.js: {5} KB)" -f $sortedKeys.Count, $slicedSources, $totalDirtyWritten, $removedOrphans, $rawPngKb, $jsKb)
 } else {
-  Write-Output ("Done! Sliced {0} HD weapons ({1} sources sliced, {2} cutouts updated, {3} orphans pruned | -SkipJs enabled)" -f $sortedKeys.Count, $slicedSources, $totalDirtyWritten, $removedOrphans)
+  Write-Output ("Done! Sliced {0} HD weapons ({1} sources sliced, {2} cutouts updated, {3} orphans pruned | src/hd_weapons.js untouched)" -f $sortedKeys.Count, $slicedSources, $totalDirtyWritten, $removedOrphans)
 }

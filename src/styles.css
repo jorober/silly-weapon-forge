@@ -783,7 +783,7 @@ body {
 .supply-card.locked-item {
   opacity: 0.55;
 }
-.supply-card img {
+.supply-card img:not(.el-img) {
   width: 48px;
   height: 48px;
   image-rendering: pixelated;
@@ -1143,17 +1143,22 @@ body.reduce-motion .star-sunburst,
 }
 .inspect-cue {
   position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 20px;
-  height: 20px;
-  display: grid;
-  place-items: center;
+  right: -5px;
+  bottom: -5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 12px;
   line-height: 1;
-  background: rgba(18, 13, 29, 0.85);
-  border: 2px solid var(--gold);
-  color: var(--gold);
+  background: rgba(18, 22, 38, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.88);
+  opacity: 0.52;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  z-index: 3;
   pointer-events: none;
 }
 .weapon-hero-meta {
@@ -2637,7 +2642,7 @@ button.mastery-badge:active {
 }
 .b-side-with-avatar {
   flex-direction: row;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
 }
 .b-side-bars {
@@ -2662,8 +2667,12 @@ button.mastery-badge:active {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2px;
+  flex-wrap: wrap;
+  gap: 2px 4px;
   min-width: 0;
+}
+.b-side.right .b-hp-meta {
+  flex-direction: row-reverse;
 }
 .b-hp-meta .b-mini-type {
   font-size: 12px;
@@ -2672,6 +2681,17 @@ button.mastery-badge:active {
   letter-spacing: -0.02em;
   line-height: 1.1;
   flex-shrink: 0;
+  max-width: 100%;
+  transform: scale(0.84);
+  transform-origin: right center;
+}
+.b-side.right .b-hp-meta .b-mini-type {
+  transform-origin: left center;
+}
+.b-hp-meta .b-mini-type img.el-img,
+.b-hp-meta .b-mini-type .el-svg {
+  width: 11px !important;
+  height: 11px !important;
 }
 .b-side.right .b-name-line { flex-direction: row-reverse; }
 .b-side.right .b-hp-txt { text-align: right; }
@@ -2693,9 +2713,15 @@ button.mastery-badge:active {
 .b-hp-txt {
   font-size: 12px;
   color: var(--muted);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  min-width: 0;
+  transform: scale(0.90);
+  transform-origin: left center;
+}
+.b-side.right .b-hp-txt {
+  transform-origin: right center;
 }
 .bar-rival { background: var(--red); }
 .atb-track {
@@ -2946,7 +2972,7 @@ button.mastery-badge:active {
   text-align: center;
   flex-shrink: 0;
 }
-.hof-card img {
+.hof-card img:not(.el-img) {
   width: 60px;
   height: 60px;
   background: transparent;
@@ -3227,7 +3253,7 @@ html.reduce-motion *::after {
   opacity: 0.52;
   cursor: not-allowed;
 }
-.fuse-weapon-card img {
+.fuse-weapon-card img:not(.el-img) {
   width: 50px;
   height: 50px;
   border-radius: var(--radius-sm);
@@ -4567,14 +4593,18 @@ html.reduce-motion *::after {
 .dummy-mini-btn {
   width: 44px;
   height: 44px;
+  padding: 0;
+  line-height: 1;
   border-radius: var(--radius-sm);
   border: 2px solid rgba(255, 255, 255, 0.22);
   background: rgba(16, 18, 28, 0.78);
   color: var(--text);
   font-size: 18px;
   font-weight: 800;
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   cursor: pointer;
   backdrop-filter: blur(2px);
 }
@@ -4606,12 +4636,11 @@ html.reduce-motion *::after {
 .b-side-bars .b-name {
   max-width: 100%;
   font-size: 12px;
-  white-space: normal;
-  line-height: 1.15;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
+  line-height: 1.2;
+  display: block;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Clean Post-Battle Outcome + Stepped 1-at-a-Time Unlock Reveal */
@@ -5773,7 +5802,7 @@ html, body {
   box-shadow: var(--surface-rim), var(--surface-lip), var(--card-shadow-sm);
   transition: transform 110ms var(--ease-spring), border-color 140ms ease;
 }
-.supply-card img {
+.supply-card img:not(.el-img) {
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.42));
 }
 .dex-row {
@@ -8713,8 +8742,10 @@ body.reduce-motion .battle-result-box.outcome-enter {
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
   }
   #battleModal .minigame-canvas-wrap #minigameCanvas {
-    max-height: 268px;
+    max-height: 256px;
+    max-width: 100%;
     width: auto;
+    height: auto;
   }
 }
 @media (min-width: 720px) and (min-height: 560px) {
@@ -8751,6 +8782,16 @@ body.reduce-motion .battle-result-box.outcome-enter {
     grid-column: 2;
     grid-row: 1;
     align-self: center;
+  }
+  #battleModal #battleModalBox.is-result-view {
+    display: flex;
+    flex-direction: column;
+    max-width: 520px;
+    overflow-y: auto;
+  }
+  #battleModal #battleModalBox.is-result-view .battle-result-box,
+  #battleModal #battleModalBox.is-result-view .unlock-step-box {
+    width: 100%;
   }
   #battleModal .battle-action-row #strikeBtn,
   #battleModal .mut-blast-btn {
@@ -9031,8 +9072,21 @@ body.reduce-motion .battle-result-box.outcome-enter {
 .upgrade-desc-teaser {
   display: flex;
   align-items: center;
-  gap: 5px;
+  flex-wrap: wrap;
+  gap: 3px 5px;
   margin-top: 2px;
+  min-width: 0;
+}
+.upgrade-desc-teaser .btype-pill {
+  font-size: 12px;
+  padding: 1px 5px;
+  max-width: 100%;
+  transform: scale(0.85);
+  transform-origin: left center;
+}
+.upgrade-card-titles {
+  min-width: 0;
+  flex: 1 1 0;
 }
 .wardrobe-mystery-box {
   width: 54px;
@@ -9188,7 +9242,7 @@ body.reduce-motion .battle-result-box.outcome-enter {
   display: inline-flex;
   align-items: center;
 }
-.dex-item-card img {
+.dex-item-card img:not(.el-img) {
   width: 50px;
   height: 50px;
   object-fit: contain;
@@ -9467,14 +9521,16 @@ img.dex-lazy-thumb {
 .preview-slot .slot-label {
   font-size: 12px;
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.26;
+  padding-bottom: 1px;
   max-width: 100%;
+  flex-shrink: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   transform: scale(0.86);
   transform-origin: center;
-  margin: -1px 0;
+  margin: 0;
 }
 .preview-pills {
   max-width: 100%;
@@ -9792,6 +9848,171 @@ img.dex-lazy-thumb {
     font-size: 28px;
   }
 }
+
+/* Global element-icon shield & 1-screen zero-scroll Victory/Defeat + compact modal fit */
+img.el-img,
+.btype-pill img.el-img {
+  width: 13px !important;
+  height: 13px !important;
+  max-width: 13px !important;
+  max-height: 13px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  object-fit: contain;
+  image-rendering: auto !important;
+  flex-shrink: 0;
+}
+
+@media (orientation: portrait) {
+  #battleModal #battleModalBox.is-result-view {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    padding: calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  #battleModal #battleModalBox.is-result-view #battleResultBox {
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    padding: clamp(6px, 1.2dvh, 14px) 12px;
+    gap: clamp(4px, 0.9dvh, 10px);
+    justify-content: space-between;
+  }
+  #battleResultBox .b-res-title {
+    font-size: clamp(22px, 3.6dvh, 34px);
+  }
+  #battleResultBox .b-res-sub {
+    font-size: clamp(12px, 1.6dvh, 13px);
+  }
+  #battleResultBox .b-res-weapon-clash {
+    padding: clamp(5px, 1dvh, 10px) 8px;
+    gap: 6px;
+    flex-shrink: 1;
+  }
+  #battleResultBox .clash-wpn-frame.victor-frame {
+    width: clamp(66px, 10.6dvh, 96px);
+    height: clamp(66px, 10.6dvh, 96px);
+  }
+  #battleResultBox .clash-wpn-frame.victor-frame .clash-wpn-img {
+    width: 88%;
+    height: 88%;
+  }
+  #battleResultBox .clash-wpn-frame.defeated-frame {
+    width: clamp(60px, 9.6dvh, 86px);
+    height: clamp(60px, 9.6dvh, 86px);
+  }
+  #battleResultBox .clash-shatter-canvas {
+    width: 94%;
+    height: 94%;
+  }
+  #battleResultBox .clash-wpn-frame.defeated-frame .defeated-img {
+    width: 82%;
+    height: 82%;
+  }
+  #battleResultBox .b-res-payout-hero {
+    min-height: clamp(42px, 7.4dvh, 72px);
+    padding: 2px 14px;
+  }
+  #battleResultBox .b-res-coin-burst-bg {
+    width: clamp(62px, 9.8dvh, 92px);
+    height: clamp(62px, 9.8dvh, 92px);
+  }
+  #battleResultBox .b-res-payout-amt {
+    font-size: clamp(23px, 3.7dvh, 32px);
+  }
+  #battleResultBox .b-res-rival-strip {
+    flex: 1 1 auto;
+    min-height: 0;
+    justify-content: center;
+    padding: clamp(5px, 1.1dvh, 11px) 12px;
+    gap: clamp(3px, 0.8dvh, 8px);
+  }
+  #battleResultBox .b-res-portrait-stage {
+    width: clamp(82px, 16.2dvh, 156px);
+    height: clamp(82px, 16.2dvh, 156px);
+  }
+  #battleResultBox .b-res-portrait {
+    width: clamp(78px, 15.5dvh, 148px);
+    height: clamp(78px, 15.5dvh, 148px);
+  }
+  #battleResultBox .b-res-sunburst {
+    width: clamp(94px, 18.2dvh, 174px);
+    height: clamp(94px, 18.2dvh, 174px);
+  }
+  #battleResultBox .b-res-quote {
+    font-size: clamp(12.5px, 1.85dvh, 16.5px);
+    line-height: 1.22;
+    flex: 0 1 auto;
+  }
+  #battleResultBox .b-res-btns {
+    gap: clamp(5px, 0.85dvh, 8px);
+    flex-shrink: 0;
+  }
+  #battleResultBox .b-res-btns .btn {
+    min-height: clamp(40px, 5.5dvh, 48px);
+  }
+}
+
+@media (max-height: 700px) {
+  .preview-slot {
+    gap: 2px;
+  }
+  .preview-slot img.preview-wpn-img {
+    width: 28px !important;
+    height: 28px !important;
+    max-width: 28px !important;
+    max-height: 28px !important;
+  }
+  #weaponModal #weaponModalBox {
+    padding: 8px 10px 10px;
+    max-height: 98dvh;
+  }
+  #weaponModal #phaseTest .weapon-hero-showcase {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    padding: 6px 8px;
+    gap: 8px;
+    margin-top: 0;
+  }
+  #weaponModal #phaseTest .weapon-preview-wrap {
+    width: 72px;
+    height: 72px;
+  }
+  #weaponModal #phaseTest #mWeaponCanvas {
+    width: 66px;
+    height: 66px;
+  }
+  #weaponModal #phaseTest .weapon-hero-pills {
+    justify-content: flex-start;
+  }
+  #weaponModal #phaseTest .weapon-desc {
+    line-height: 1.2;
+    margin-top: 1px;
+  }
+  #weaponModal .weapon-key-stats-row {
+    margin-top: 4px;
+    gap: 4px;
+  }
+  #weaponModal .wstat-key,
+  #weaponModal .wstat-info-btn {
+    min-height: 36px;
+  }
+  #weaponModal #phaseTest #dummyCanvas {
+    max-height: 126px;
+  }
+  #weaponModal #phaseTest .arena-decision-row {
+    margin-top: 5px;
+    gap: 5px;
+  }
+  #weaponModal #phaseTest .arena-decision-row .btn-cta-sm {
+    min-height: 40px;
+    font-size: 13px;
+  }
+}
+
 
 
 

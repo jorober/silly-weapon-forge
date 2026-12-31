@@ -11,7 +11,9 @@ const SFX = (() => {
   const HAPTICS_KEY = "silly_weapon_forge_haptics";
   const MOTION_KEY = "silly_weapon_forge_reduce_motion";
   const CUTIN_KEY = "silly_weapon_forge_cutin_mode";
+  const SOUND_DEFAULT_MIG_KEY = "silly_weapon_forge_sound_on_v2";
   let ctx = null;
+  let iosBufferUnlocked = false;
   let masterGain = null;
   let masterLimiter = null;
   let sfxPreGain = null;
@@ -26,8 +28,8 @@ const SFX = (() => {
   const SLOT_ANTIMASH_SEC = 0.045;
   const SFX_BASE = "assets/audio/sfx/";
   const SFX_PRELOAD_ORDER = [
-    // Priority 1: UI (7) + Forge (6, including Lyria fire/clanks + Hero TA-DA hooks)
-    "ui_tap", "ui_slot", "ui_unslot", "ui_denied", "ui_coin", "ui_buy", "ui_tape_rip",
+    // Priority 1: UI (6; ui_unslot is derived directly from ui_slot's physical grains) + Forge (6)
+    "ui_tap", "ui_slot", "ui_denied", "ui_coin", "ui_buy", "ui_tape_rip",
     "forge_fire_clanks", "forge_tada", "forge_tada_iconic",
     "forge_bellows", "forge_anvil_clang", "forge_anvil_star",
     // Priority 2: Combat & Weapon Foley (13)
@@ -73,6 +75,11 @@ const SFX = (() => {
   let reduceMotion = false;
   let cutinMode = "full";
   try {
+    if (localStorage.getItem(SOUND_DEFAULT_MIG_KEY) !== "1") {
+      localStorage.setItem(SOUND_DEFAULT_MIG_KEY, "1");
+      localStorage.setItem(MUTE_KEY, "0");
+      localStorage.setItem("silly_weapon_forge_music_muted", "0");
+    }
     muted = localStorage.getItem(MUTE_KEY) === "1";
     const savedVol = parseFloat(localStorage.getItem(VOL_KEY));
     if (!Number.isNaN(savedVol)) volume = Math.max(0, Math.min(1, savedVol));
@@ -233,7 +240,69 @@ const SFX = (() => {
     return debugAnalyser;
   }
 
+  function addResampledGrain(dst, src, sr, dstStartSec, srcStartSec, srcEndSec, rate, gain, fadeInSec, fadeOutSec) {
+    const srcLen = src.length;
+    const s0 = Math.max(0, Math.min(srcLen - 1, srcStartSec * sr));
+    const s1 = Math.max(s0, Math.min(srcLen - 1, srcEndSec * sr));
+    const outFrames = Math.floor((s1 - s0) / Math.max(0.25, rate));
+    if (outFrames <= 2) return;
+    const d0 = Math.max(0, Math.round(dstStartSec * sr));
+    const fi = Math.max(1, Math.round(fadeInSec * sr));
+    const fo = Math.max(1, Math.round(fadeOutSec * sr));
+    for (let i = 0; i < outFrames && (d0 + i) < dst.length; i++) {
+      const sp = s0 + i * rate;
+      const idx = Math.floor(sp);
+      const frac = sp - idx;
+      const a = src[idx] || 0;
+      const b = src[Math.min(srcLen - 1, idx + 1)] || 0;
+      let env = 1.0;
+      if (i < fi) env *= (i / fi);
+      if (i > outFrames - fo) {
+        const u = Math.max(0, (outFrames - i) / fo);
+        env *= 0.5 - 0.5 * Math.cos(u * Math.PI);
+      }
+      dst[d0 + i] += (a + (b - a) * frac) * gain * env;
+    }
+  }
+
+  function buildUnlockBufferFromSlot(c, slotBuf) {
+    try {
+      if (!c || !slotBuf || typeof c.createBuffer !== "function") return null;
+      const sr = slotBuf.sampleRate;
+      const nCh = Math.max(1, slotBuf.numberOfChannels || 1);
+      if (!(sr > 0) || !(slotBuf.duration >= 0.12)) return null;
+      const outLen = Math.ceil(0.118 * sr);
+      const outBuf = c.createBuffer(nCh, outLen, sr);
+      for (let ch = 0; ch < nCh; ch++) {
+        const src = slotBuf.getChannelData(ch);
+        const dst = outBuf.getChannelData(ch);
+        // 1. Latch pawl unhook (0ms): crisp metallic catch release from ui_slot's 39..86ms pawl click
+        addResampledGrain(dst, src, sr, 0.000, 0.039, 0.086, 1.06, 0.86, 0.0012, 0.012);
+        // 2. Spring-tumbler slide (22ms): quick mechanical slip as the item clears the detent
+        addResampledGrain(dst, src, sr, 0.022, 0.000, 0.022, 1.12, 0.34, 0.0015, 0.008);
+        // 3. Reverse detent clunk out (46ms): ui_slot's 103..154ms heavy lock clunk pitched down 0.82x
+        addResampledGrain(dst, src, sr, 0.046, 0.103, Math.min(slotBuf.duration, 0.154), 0.82, 0.98, 0.0012, 0.016);
+        let pk = 0;
+        for (let i = 0; i < outLen; i++) {
+          const a = Math.abs(dst[i]);
+          if (a > pk) pk = a;
+        }
+        if (pk > 0.84) {
+          const scale = 0.84 / pk;
+          for (let i = 0; i < outLen; i++) dst[i] *= scale;
+        }
+      }
+      return outBuf;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function loadSampleBuffer(id) {
+    if (id === "ui_unslot") {
+      if (sampleBuffers.has("ui_unslot")) return Promise.resolve(sampleBuffers.get("ui_unslot"));
+      return loadSampleBuffer("ui_slot").then(() => sampleBuffers.get("ui_unslot") || null);
+    }
     if (!id || !availSfxSet.has(id) || isFileProtocol() || typeof fetch !== "function") {
       return Promise.resolve(null);
     }
@@ -272,6 +341,10 @@ const SFX = (() => {
         sampleInFlight.delete(id);
         if (buf) {
           sampleBuffers.set(id, buf);
+          if (id === "ui_slot") {
+            const unlockBuf = buildUnlockBufferFromSlot(c, buf);
+            if (unlockBuf) sampleBuffers.set("ui_unslot", unlockBuf);
+          }
         }
         return buf || null;
       })
@@ -373,11 +446,26 @@ const SFX = (() => {
   }
 
   function unlockAudio() {
+    try {
+      if (typeof navigator !== "undefined" && navigator.audioSession && (!navigator.audioSession.type || navigator.audioSession.type === "none")) {
+        navigator.audioSession.type = "ambient";
+      }
+    } catch (_) {}
     const c = getAudioContext();
-    if (c && c.state === "suspended") {
-      c.resume().catch(() => {});
-    }
     if (c) {
+      if (!iosBufferUnlocked && c.state !== "running" && typeof c.createBuffer === "function" && typeof c.createBufferSource === "function") {
+        try {
+          const sb = c.createBuffer(1, 1, c.sampleRate || 22050);
+          const ss = c.createBufferSource();
+          ss.buffer = sb;
+          ss.connect(c.destination);
+          ss.start(0);
+          iosBufferUnlocked = true;
+        } catch (_) {}
+      }
+      if (c.state !== "running" && c.state !== "closed") {
+        c.resume().catch(() => {});
+      }
       scheduleSfxPreload();
     }
     return c;
@@ -393,7 +481,7 @@ const SFX = (() => {
     if (muted || volume <= 0) return null;
     const c = getAudioContext();
     if (!c) return null;
-    if (c.state === "suspended") {
+    if (c.state !== "running" && c.state !== "closed") {
       c.resume().catch(() => {});
     }
     if (!samplePreloadScheduled) {
@@ -992,34 +1080,55 @@ const SFX = (() => {
     vibrate(10);
   }
 
-  function unslot() {
-    // Spring-release "KLACK-THWIP" latch release (~95ms, 45ms anti-mash guard)
+  function unslot(slotIdx) {
+    // Reverse-clunk mechanical "KLICK-CLUNK" unlock (~115ms, 45ms anti-mash guard)
     const c = ensureContext();
     if (!c) return;
     if (!allowSlotSwitch(c)) return;
+    const pm = slotIdx === 1 ? 1.05 : (slotIdx === 0 ? 0.98 : 1.0);
+    const pan = slotIdx === 1 ? 0.10 : (slotIdx === 0 ? -0.10 : 0);
 
-    if (playSample("ui_unslot", { vol: 0.72, jitter: 0.03 })) {
-      vibrate(8);
+    if (sampleBuffers.has("ui_unslot") && playSample("ui_unslot", { vol: 0.78, pitch: pm, jitter: 0.025, pan: pan })) {
+      vibrate(10);
       return;
     }
+    if (canFetchSamples() && availSfxSet.has("ui_slot") && !sampleBuffers.has("ui_slot")) {
+      loadSampleBuffer("ui_slot");
+    }
 
-    // 1. Release Pawl Click (0ms)
-    noise(0.014, vary(1850, 0.05), 3.0, "bandpass", 0.12, 0, null, { attack: 0.001 });
+    // 1. Metallic Latch Pawl Unhook (0ms) — reverse of slot()'s lock ping: crisp catch release, zero beep
+    noise(0.015, vary(2850 * pm, 0.04), 2.8, "bandpass", 0.15, 0, 1450, { pan: pan, attack: 0.001 });
+    tone("triangle", vary(780 * pm, 0.03), vary(410 * pm, 0.03), 0.016, 0.088, 0, "exp", {
+      pan: pan,
+      filterFreq: 2100,
+      attack: 0.001
+    });
+    withVoiceMod({ lowpassHz: 1750 }, () => {
+      fmBell(vary(490 * pm, 0.025), 1.53, 1.25, 0.046, 0.082, 0.002, pan);
+    });
 
-    // 2. Metallic Latch Unhook (0ms)
-    tone("triangle", vary(920, 0.04), vary(420, 0.04), 0.038, 0.10, 0, "exp", {
-      filterFreq: 2400,
+    // 2. Spring-Tumbler Detent Slide (+18ms) — brief mechanical friction as piece clears the jaw
+    noise(0.020, vary(1650 * pm, 0.05), 2.0, "bandpass", 0.062, 0.018, 820, { pan: pan, attack: 0.002 });
+
+    // 3. Heavy Reverse Detent Clunk Out (+38ms) — lower, looser release clunk mirroring slot()'s entry thud
+    noise(0.014, vary(1520 * pm, 0.04), 2.4, "bandpass", 0.13, 0.038, 680, { pan: pan, attack: 0.001 });
+    const outF0 = vary(126 * pm, 0.03);
+    const outF1 = vary(46 * pm, 0.03);
+    tone("triangle", vary(245 * pm, 0.03), vary(96 * pm, 0.03), 0.048, 0.135, 0.038, "exp", {
+      pan: pan,
+      highpassHz: 65,
+      filterFreq: 760,
+      attack: 0.002
+    });
+    softBodyTone(outF0, outF1, 0.058, 0.155, 0.040, {
+      type: "sine",
+      pan: pan,
+      highpassHz: 65,
+      filterFreq: 540,
       attack: 0.002
     });
 
-    // 3. Downward Hollow Release Thump (+18ms, 65Hz HP & <=60ms sub compliance)
-    tone("triangle", vary(118, 0.04), vary(52, 0.04), 0.056, 0.17, 0.018, "exp", {
-      highpassHz: 65,
-      filterFreq: 480,
-      attack: 0.003
-    });
-
-    vibrate(8);
+    vibrate(10);
   }
 
   function randomize() {
@@ -2302,8 +2411,16 @@ const SFX = (() => {
       };
     },
     _debugRegisterSample(id, audioBuf) {
-      if (id && audioBuf) sampleBuffers.set(id, audioBuf);
+      if (id && audioBuf) {
+        sampleBuffers.set(id, audioBuf);
+        if (id === "ui_slot") {
+          const c = getAudioContext();
+          const unlockBuf = buildUnlockBufferFromSlot(c, audioBuf);
+          if (unlockBuf) sampleBuffers.set("ui_unslot", unlockBuf);
+        }
+      }
     },
+    preload: scheduleSfxPreload,
     setVolume(v01) {
       const clamped = Math.max(0, Math.min(1, Number(v01)));
       if (Number.isNaN(clamped)) return volume;
@@ -2421,3 +2538,7 @@ const SFX = (() => {
     braceTick
   };
 })();
+
+if (typeof SFX !== "undefined" && SFX && typeof SFX.preload === "function") {
+  SFX.preload();
+}

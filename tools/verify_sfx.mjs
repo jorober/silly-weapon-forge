@@ -887,11 +887,24 @@ async function main() {
     }
     s._debugRegisterSample("hit_whack", testBuf);
     s._debugRegisterSample("forge_bellows", testBuf);
+    const slotFoleyBuf = octx.createBuffer(1, Math.floor(SR * 0.159), SR);
+    const slotCh = slotFoleyBuf.getChannelData(0);
+    for (let i = 0; i < slotCh.length; i++) {
+      const t = i / SR;
+      const b1 = t < 0.03 ? Math.exp(-t / 0.008) * Math.sin(2 * Math.PI * 160 * t) * 0.65 : 0;
+      const b2 = (t >= 0.039 && t < 0.088) ? Math.exp(-(t - 0.039) / 0.012) * Math.sin(2 * Math.PI * 2400 * t) * 0.55 : 0;
+      const b3 = t >= 0.103 ? Math.exp(-(t - 0.103) / 0.014) * Math.sin(2 * Math.PI * 140 * t) * 0.72 : 0;
+      slotCh[i] = b1 + b2 + b3;
+    }
+    s._debugRegisterSample("ui_slot", slotFoleyBuf);
+    assert(s.hasSample("ui_unslot") === true, "Expected derived reverse-clunk ui_unslot buffer after decoding ui_slot");
     assert(s.hasSample("hit_whack") === true, "Expected hasSample('hit_whack') === true after buffer decode");
     const played = s.playSample("hit_whack", { vol: 0.75, pitch: 1.08, pan: 0.15, lowpassHz: 2200 });
     assert(played === true, "Expected playSample('hit_whack') === true");
+    octx.currentTime = 0.14;
+    s.unslot(0);
     s.forgeWindup(false, 0.9);
-    octx.currentTime = 0.05;
+    octx.currentTime = 0.19;
     s.stopForgeWindup();
   });
   const injStats = analyzeBuffer(injectedSampleRun.buffer);

@@ -688,8 +688,52 @@ assert(oobSave.tierProgress["3"].clearedRungs === 8 && oobSave.tierLadderProgres
 assert(!oobSave.tierRivals["2"], "Expected stale 3-rung tierRivals['2'] purged for 5-stage regeneration");
 assert(oobSave.pendingBattle.rival.ladderStage === 8, `Expected pendingBattle ladderStage clamped to 8, got ${oobSave.pendingBattle.rival.ladderStage}`);
 
+// 6D. T0 vs T1 Scaling Gate: T0 + elemental strength vs T1 rivals is EVEN/passable (0 OVERKILL),
+//     while crafting with a T1 component + elemental strength unlocks OVERKILL on T1!
+let t0AdvOverkillCount = 0;
+let t0AdvTotal = 0;
+let t1AdvOverkillCount = 0;
+const t0AllWeapons = [];
+for (let i = 0; i < t0Starters.length; i++) {
+  for (let j = i + 1; j < t0Starters.length; j++) {
+    const w = craftWeapon(t0Starters[i].id, t0Starters[j].id, null, { skipBonusTrait: true });
+    if (w && !w.isAntiSynergy) t0AllWeapons.push(w);
+  }
+}
+const t1SuppliesOnly = ITEMS.filter(it => !it.isWorkshopTool && it.tier === 1);
+const t1EntryPool = [];
+for (const s1 of t1SuppliesOnly) {
+  for (const s0 of t0Starters) {
+    const w = craftWeapon(s1.id, s0.id, null, { skipBonusTrait: true });
+    if (w && !w.isAntiSynergy) t1EntryPool.push(w);
+  }
+}
+for (let roll = 0; roll < 30; roll++) {
+  const t1TestLadder = BattleSystem.generateRivals(1);
+  for (const rv of t1TestLadder) {
+    if (rv.isGateBoss) continue;
+    for (const w0 of t0AllWeapons) {
+      const m0 = BattleSystem.estimateMatchup(w0, rv);
+      if (m0.pMatch.mult > 1.0) {
+        t0AdvTotal++;
+        const ws0 = BattleSystem.computeWagerSpec(w0, rv, 100, "low");
+        if (ws0.bandLabel === "OVERKILL") t0AdvOverkillCount++;
+      }
+    }
+    for (const w1 of t1EntryPool) {
+      const m1 = BattleSystem.estimateMatchup(w1, rv);
+      if (m1.pMatch.mult > 1.0) {
+        const ws1 = BattleSystem.computeWagerSpec(w1, rv, 100, "low");
+        if (ws1.bandLabel === "OVERKILL") t1AdvOverkillCount++;
+      }
+    }
+  }
+}
+assert(t0AdvTotal > 0 && t0AdvOverkillCount === 0, `T0 weapon + elemental advantage should never be OVERKILL vs T1 enemies (got ${t0AdvOverkillCount}/${t0AdvTotal})`);
+assert(t1AdvOverkillCount > 0, `T1 component weapon + elemental advantage should achieve OVERKILL vs T1 enemies (got ${t1AdvOverkillCount})`);
+
 if (failures.length === 0) {
-  pass(`Wave 1 Gate: T1+Elem vs T2=${crossWinPct.toFixed(1)}% (close loss ${avgLossEnemyHpPct.toFixed(1)}% HP left), Entry T2 Neutral=${entryStage1Pct.toFixed(1)}% (>70%), ${totalTransitionsChecked} stage transitions w/ 0 element streaks, tier-entry guard & OOB save clamping verified`);
+  pass(`Wave 1 Gate: T0+Elem vs T1=0/${t0AdvTotal} OVERKILL (T1+Elem=${t1AdvOverkillCount} OVERKILL), T1+Elem vs T2=${crossWinPct.toFixed(1)}% (close loss ${avgLossEnemyHpPct.toFixed(1)}% HP left), Entry T2 Neutral=${entryStage1Pct.toFixed(1)}% (>70%), ${totalTransitionsChecked} stage transitions w/ 0 element streaks, tier-entry guard & OOB save clamping verified`);
 }
 
 console.log("");

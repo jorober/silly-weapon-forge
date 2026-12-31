@@ -6,7 +6,7 @@
 const TIERS = [
   { tier: 0, name: "Starter Junk", craftFee: 0, licenseCost: 0, color: "#6ee787", desc: "Free everyday basics covering all 6 elements." },
   { tier: 1, name: "Couch & Desk", craftFee: 5, licenseCost: 0, color: "#5ce1e6", desc: "Hallway pranks and sofa cushion armor." },
-  { tier: 2, name: "Playground", craftFee: 6, licenseCost: 0, color: "#4dd0e1", desc: "Elastic trick gear straight out of locker 12." },
+  { tier: 2, name: "Playground", craftFee: 6, licenseCost: 0, color: "#4dd0e1", desc: "Recess trick gear straight out of locker 12." },
   { tier: 3, name: "Prank Kit", craftFee: 8, licenseCost: 0, color: "#64b5f6", desc: "Noisy gag props and rusty starter tools." },
   { tier: 4, name: "Kitchen Basics", craftFee: 10, licenseCost: 0, color: "#81c784", desc: "Crispy morning utensils built to bonk." },
   { tier: 5, name: "Backyard & Pool", craftFee: 12, licenseCost: 0, color: "#4fc3f7", desc: "Splashy backyard gear soaked and ready." },
@@ -159,18 +159,18 @@ const ITEMS = [
     physicsType: "WOOD", traits: [], precision: 42, speed: 82
   },
   {
-    id: "hairbobble", name: "Hair Bobble", tier: 2, cost: 26,
-    power: 11, defense: 28, silly: 66, adj: "Stretchy", noun: "Band", effect: "twang", motion: "shoot",
-    tag: "SNAP", flavor: "Pulled at max tension, it basically bends spacetime.",
-    chassis: "sling", motif: "pillow", palette: ["p","P","z"], texture: "dots",
-    physicsType: "ELECTRIC", traits: ["BOUNCY"], precision: 62, speed: 84
+    id: "bubblewrap", name: "Bubble Wrap Sheet", tier: 2, cost: 26,
+    power: 12, defense: 46, silly: 82, adj: "Poppy", noun: "Wrap", effect: "poof", motion: "swing",
+    tag: "POP", flavor: "Impossible to hold for five seconds without popping.",
+    chassis: "shield", motif: "pillow", palette: ["E","w","s"], texture: "dots",
+    physicsType: "ELECTRIC", traits: ["BOUNCY"], precision: 46, speed: 58
   },
   {
-    id: "rubberband", name: "Giant Rubber Band", tier: 2, cost: 28,
-    power: 19, defense: 26, silly: 60, adj: "Bouncy", noun: "Sling", effect: "twang", motion: "shoot",
-    tag: "SNAP", flavor: "The ultimate hallway sniper warning shot.",
-    chassis: "sling", motif: "lightning", palette: ["o","O","y"], texture: "striped",
-    physicsType: "FIRE", traits: ["BOUNCY"], precision: 66, speed: 86
+    id: "stinkysock", name: "Stinky Gym Sock", tier: 2, cost: 28,
+    power: 18, defense: 28, silly: 92, adj: "Toasty", noun: "Sock", effect: "poof", motion: "spin",
+    tag: "STINK", flavor: "Marinated in a locker since October 2019.",
+    chassis: "chucks", motif: "slime", palette: ["W","g","l"], texture: "striped",
+    physicsType: "FIRE", traits: ["STINKY"], precision: 24, speed: 62
   },
   {
     id: "yoyo", name: "Tangled Yo-Yo", tier: 2, cost: 30,
@@ -188,11 +188,11 @@ const ITEMS = [
   },
   // ---- TIER 3: GARAGE BAND & GAG BAG (5) ----
   {
-    id: "stinkysock", name: "Stinky Gym Sock", tier: 3, cost: 28,
-    power: 12, defense: 28, silly: 92, adj: "Toasty", noun: "Sock", effect: "poof", motion: "spin",
-    tag: "STINK", flavor: "Marinated in a locker since October 2019.",
-    chassis: "chucks", motif: "slime", palette: ["W","g","l"], texture: "striped",
-    physicsType: "FIRE", traits: ["STINKY"], precision: 24, speed: 62
+    id: "rubberband", name: "Giant Rubber Band", tier: 3, cost: 28,
+    power: 20, defense: 28, silly: 60, adj: "Bouncy", noun: "Sling", effect: "twang", motion: "shoot",
+    tag: "SNAP", flavor: "The ultimate hallway sniper warning shot.",
+    chassis: "sling", motif: "lightning", palette: ["o","O","y"], texture: "striped",
+    physicsType: "FIRE", traits: ["BOUNCY"], precision: 66, speed: 86
   },
   {
     id: "marbles", name: "Bag of Marbles", tier: 3, cost: 32,
@@ -224,11 +224,11 @@ const ITEMS = [
   },
   // ---- TIER 4: BREAKFAST BRAWL (5) ----
   {
-    id: "bubblewrap", name: "Bubble Wrap Sheet", tier: 4, cost: 36,
-    power: 10, defense: 54, silly: 82, adj: "Poppy", noun: "Wrap", effect: "poof", motion: "swing",
-    tag: "POP", flavor: "Impossible to hold for five seconds without popping.",
-    chassis: "shield", motif: "pillow", palette: ["E","w","s"], texture: "dots",
-    physicsType: "ELECTRIC", traits: ["BOUNCY"], precision: 46, speed: 58
+    id: "hairbobble", name: "Hair Bobble", tier: 4, cost: 36,
+    power: 16, defense: 32, silly: 66, adj: "Stretchy", noun: "Band", effect: "twang", motion: "shoot",
+    tag: "SNAP", flavor: "Pulled at max tension, it basically bends spacetime.",
+    chassis: "sling", motif: "pillow", palette: ["p","P","z"], texture: "dots",
+    physicsType: "ELECTRIC", traits: ["BOUNCY"], precision: 62, speed: 84
   },
   {
     id: "chicken", name: "Rubber Chicken", tier: 4, cost: 38,

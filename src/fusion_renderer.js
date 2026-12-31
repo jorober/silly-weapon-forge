@@ -47,6 +47,11 @@ const SpriteEngine = (function () {
     let img = hdVfxImgCache[key];
     if (!img && typeof Image !== "undefined") {
       img = new Image();
+      img.onload = function () {
+        if (typeof FusionRenderer !== "undefined" && FusionRenderer.invalidateVfxSnapshots) {
+          FusionRenderer.invalidateVfxSnapshots();
+        }
+      };
       img.src = HD_VFX_ART[key];
       hdVfxImgCache[key] = img;
     }
@@ -1548,6 +1553,124 @@ const FusionRenderer = (function () {
     drawPixel(ctx, ox, oy, unit, gx, gy, 1, 1, core || "#ffffff");
   }
 
+  // ---- Crisp Saturday-Morning HD Cartoon Star Glints, Orbs & Mutation Accents ----
+  function drawHDStarGlint(ctx, cx, cy, r, fillCol, coreCol, rot) {
+    if (r <= 1) return;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.translate(cx, cy);
+    if (rot) ctx.rotate(rot);
+    const k = r * 0.22;
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.quadraticCurveTo(k, -k, r * 0.88, 0);
+    ctx.quadraticCurveTo(k, k, 0, r);
+    ctx.quadraticCurveTo(-k, k, -r * 0.88, 0);
+    ctx.quadraticCurveTo(-k, -k, 0, -r);
+    ctx.closePath();
+    ctx.fillStyle = fillCol || "#ffd447";
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.2, r * 0.18);
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#120d1d";
+    ctx.stroke();
+
+    const ir = r * 0.42;
+    const ik = ir * 0.24;
+    ctx.beginPath();
+    ctx.moveTo(0, -ir);
+    ctx.quadraticCurveTo(ik, -ik, ir * 0.88, 0);
+    ctx.quadraticCurveTo(ik, ik, 0, ir);
+    ctx.quadraticCurveTo(-ik, ik, -ir * 0.88, 0);
+    ctx.quadraticCurveTo(-ik, -ik, 0, -ir);
+    ctx.closePath();
+    ctx.fillStyle = coreCol || "#ffffff";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawHDCartoonOrb(ctx, cx, cy, r, fillCol) {
+    if (r <= 1) return;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = fillCol || "#5ce1e6";
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.2, r * 0.24);
+    ctx.strokeStyle = "#120d1d";
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx - r * 0.30, cy - r * 0.30, Math.max(0.9, r * 0.28), 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawHDMutationAccents(ctx, mutId, mutColor, x, y, size, tick) {
+    const t = tick || 0;
+    const cx = x + size * 0.5;
+    const cy = y + size * 0.5;
+    const baseR = Math.max(4, size * 0.052);
+
+    if (mutId === "fizzy" || mutId === "slime") {
+      const colA = mutId === "slime" ? "#6ee787" : "#a8f9ff";
+      const colB = mutId === "slime" ? "#b4ff6b" : "#5ce1e6";
+      for (let i = 0; i < 4; i++) {
+        const phase = (t * 0.032 + i * 0.27) % 1;
+        const ang = i * 1.57 + Math.sin(t * 0.05 + i) * 0.35;
+        const rad = size * (0.30 + phase * 0.14);
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad * (mutId === "slime" ? 1.05 : 0.92);
+        drawHDCartoonOrb(ctx, px, py, baseR * (0.62 + (1 - phase) * 0.40), i % 2 === 0 ? colA : colB);
+      }
+      return;
+    }
+
+    if (mutId === "volt") {
+      const boltImg = SpriteEngine.getVfxArtImage && SpriteEngine.getVfxArtImage("vfx_lightning_bolt");
+      for (let i = 0; i < 3; i++) {
+        const ang = t * 0.055 + i * (Math.PI * 2 / 3);
+        const rad = size * 0.39;
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad;
+        if (boltImg) {
+          const bSz = Math.max(10, size * 0.13);
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.translate(px, py);
+          ctx.rotate(ang + 0.6);
+          ctx.drawImage(boltImg, -bSz * 0.5, -bSz * 0.5, bSz, bSz);
+          ctx.restore();
+        } else {
+          drawHDStarGlint(ctx, px, py, baseR * 1.1, "#ffd447", "#ffffff", ang);
+        }
+      }
+      return;
+    }
+
+    const palette = mutId === "disco"
+      ? ["#ff4d5a", "#ff9f43", "#ffd447", "#6ee787", "#5ce1e6", "#ff79c6"]
+      : (mutId === "cosmic"
+        ? ["#ffd447", "#5ce1e6", "#ff79c6"]
+        : (mutId === "frost"
+          ? ["#a8f9ff", "#5ce1e6"]
+          : (mutId === "inferno"
+            ? ["#ffd447", "#ff9f43", "#ff4d5a"]
+            : (mutId === "void"
+              ? ["#9b5de5", "#ff2a85"]
+              : [mutColor || "#ffd447"]))));
+    for (let i = 0; i < 3; i++) {
+      const ang = t * 0.036 + i * (Math.PI * 2 / 3);
+      const pulse = 0.78 + Math.sin(t * 0.09 + i * 2.1) * 0.25;
+      const rad = size * 0.40;
+      const px = cx + Math.cos(ang) * rad;
+      const py = cy + Math.sin(ang) * rad * 0.94;
+      const col = palette[(Math.floor(t / 8) + i) % palette.length];
+      drawHDStarGlint(ctx, px, py, baseR * pulse, col, "#ffffff", Math.sin(t * 0.04 + i) * 0.18);
+    }
+  }
+
   function drawMutationFX(ctx, mutId, mutColor, x, y, size, tick) {
     const u = Math.max(1, size / 24);
     const t = tick || 0;
@@ -1749,6 +1872,19 @@ const FusionRenderer = (function () {
         ctx.arc(dx + s / 2, dy + s / 2, s * 0.48, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
+
+        const mutVfxImg = SpriteEngine.getVfxArtImage && SpriteEngine.getVfxArtImage("vfx_mut_" + mId);
+        if (mutVfxImg) {
+          const auraSz = s * (0.98 + Math.sin(t * 0.06) * 0.035);
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.globalAlpha = 0.62 + Math.sin(t * 0.08) * 0.08;
+          ctx.translate(dx + s * 0.5, dy + s * 0.5);
+          ctx.rotate(t * 0.015);
+          ctx.drawImage(mutVfxImg, -auraSz * 0.5, -auraSz * 0.5, auraSz, auraSz);
+          ctx.restore();
+        }
       } else {
         ctx.globalAlpha = 0.16 + Math.sin(t * 0.08) * 0.05;
         drawPixel(ctx, dx, dy, u, 4, 4, 16, 16, haloColor);
@@ -1769,17 +1905,22 @@ const FusionRenderer = (function () {
     // Subtle twinkling golden corner sparkles for Star weapons
     if (weapon.isStar) {
       const corners = [
-        [2, 3],
-        [21, 3],
-        [3, 20],
-        [20, 20]
+        [2.6, 3.2],
+        [21.4, 3.2],
+        [3.2, 20.4],
+        [20.4, 20.4]
       ];
       for (let i = 0; i < corners.length; i++) {
         const wave = Math.sin(t * 0.09 + i * 1.7);
-        if (wave > 0.25) {
-          drawSparkCross(ctx, dx, dy, u, corners[i][0], corners[i][1], "#ffd447", "#ffffff");
+        if (hdImg) {
+          if (wave > -0.15) {
+            const sc = 0.55 + Math.max(0, wave) * 0.55;
+            drawHDStarGlint(ctx, dx + (corners[i][0] / 24) * s, dy + (corners[i][1] / 24) * s, Math.max(3.5, s * 0.056 * sc), "#ffd447", "#ffffff", 0);
+          }
+        } else if (wave > 0.25) {
+          drawSparkCross(ctx, dx, dy, u, Math.round(corners[i][0]), Math.round(corners[i][1]), "#ffd447", "#ffffff");
         } else if (wave > -0.2) {
-          drawPixel(ctx, dx, dy, u, corners[i][0], corners[i][1], 1, 1, "#fff3a1");
+          drawPixel(ctx, dx, dy, u, Math.round(corners[i][0]), Math.round(corners[i][1]), 1, 1, "#fff3a1");
         }
       }
     }
@@ -1787,8 +1928,13 @@ const FusionRenderer = (function () {
     // Easter-Egg twin cyan/gold sparkles
     if (weapon.isEasterEgg) {
       const pulseA = Math.sin(t * 0.11);
-      if (pulseA > 0.05) drawSparkCross(ctx, dx, dy, u, 3, 5, "#5ce1e6", "#ffffff");
-      if (pulseA < 0.25) drawSparkCross(ctx, dx, dy, u, 20, 18, "#ffd447", "#ffffff");
+      if (hdImg) {
+        if (pulseA > -0.15) drawHDStarGlint(ctx, dx + (3.2 / 24) * s, dy + (5.0 / 24) * s, Math.max(4, s * 0.062), "#5ce1e6", "#ffffff", 0);
+        if (pulseA < 0.45) drawHDStarGlint(ctx, dx + (20.4 / 24) * s, dy + (18.4 / 24) * s, Math.max(4, s * 0.062), "#ffd447", "#ffffff", 0);
+      } else {
+        if (pulseA > 0.05) drawSparkCross(ctx, dx, dx ? dy : dy, u, 3, 5, "#5ce1e6", "#ffffff");
+        if (pulseA < 0.25) drawSparkCross(ctx, dx, dy, u, 20, 18, "#ffd447", "#ffffff");
+      }
     }
 
     // Booster overdrive rising sparks
@@ -1799,27 +1945,48 @@ const FusionRenderer = (function () {
       for (let i = 0; i < 4; i++) {
         const px = 4 + ((i * 5 + Math.floor(t * 0.3)) % 16);
         const py = 21 - ((Math.floor(t * 0.9) + i * 6) % 18);
-        drawPixel(ctx, dx, dy, u, px, py, 1, 3, bCol);
-        drawPixel(ctx, dx, dy, u, px, py, 1, 1, bHi);
+        if (hdImg) {
+          drawHDStarGlint(ctx, dx + (px / 24) * s, dy + (py / 24) * s, Math.max(3, s * 0.045), bCol, bHi, 0);
+        } else {
+          drawPixel(ctx, dx, dy, u, px, py, 1, 3, bCol);
+          drawPixel(ctx, dx, dy, u, px, py, 1, 1, bHi);
+        }
       }
     }
 
     // Anti-Synergy backfire smoke puffs
     if (weapon.isAntiSynergy) {
+      const smokeImg = hdImg && SpriteEngine.getVfxArtImage && SpriteEngine.getVfxArtImage("vfx_smoke_puff");
       for (let i = 0; i < 3; i++) {
         const phase = (t * 0.4 + i * 7) % 18;
-        const sx = Math.round(9 + i * 3 + Math.sin(t * 0.1 + i) * 2);
-        const sy = Math.round(14 - phase * 0.65);
+        const sx = 9 + i * 3 + Math.sin(t * 0.1 + i) * 2;
+        const sy = 14 - phase * 0.65;
         ctx.save();
-        ctx.globalAlpha = Math.max(0.15, 0.7 - phase / 24);
-        drawPixel(ctx, dx, dy, u, sx, sy, 3, 2, "#b0a4d4");
+        ctx.globalAlpha = Math.max(0.15, 0.72 - phase / 24);
+        if (hdImg) {
+          const px = dx + (sx / 24) * s;
+          const py = dy + (sy / 24) * s;
+          const pSz = Math.max(8, s * (0.13 + (phase / 18) * 0.08));
+          if (smokeImg) {
+            ctx.imageSmoothingEnabled = true;
+            ctx.drawImage(smokeImg, px - pSz * 0.5, py - pSz * 0.5, pSz, pSz);
+          } else {
+            drawHDCartoonOrb(ctx, px, py, pSz * 0.42, "#c8bede");
+          }
+        } else {
+          drawPixel(ctx, dx, dy, u, Math.round(sx), Math.round(sy), 3, 2, "#b0a4d4");
+        }
         ctx.restore();
       }
     }
 
     // Live animated elemental mutation FX (dimmed/skipped once permanent charges are burned out)
     if (weapon.mutation && weapon.mutation.id && !weapon.mutationDepleted) {
-      drawMutationFX(ctx, weapon.mutation.id, weapon.mutation.color, dx, dy, s, t);
+      if (hdImg) {
+        drawHDMutationAccents(ctx, weapon.mutation.id, weapon.mutation.color, dx, dy, s, t);
+      } else {
+        drawMutationFX(ctx, weapon.mutation.id, weapon.mutation.color, dx, dy, s, t);
+      }
     }
 
     ctx.restore();
@@ -1943,11 +2110,20 @@ const FusionRenderer = (function () {
     hybridCanvasOrder.length = 0;
   }
 
+  function invalidateVfxSnapshots() {
+    for (const k in snapshotURLCache) {
+      if (k.indexOf("_none_") === -1 || k.indexOf("X") !== -1) {
+        delete snapshotURLCache[k];
+      }
+    }
+  }
+
   return {
     CHASSIS: CHASSIS,
     MOTIFS: MOTIFS,
     TEXTURES: TEXTURES,
     hasHDArt: hasHDArt,
+    invalidateVfxSnapshots: invalidateVfxSnapshots,
     hasHDContraption: hasHDContraption,
     hasHDVisual: hasHDVisual,
     getHDArtURL: getHDArtURL,

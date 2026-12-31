@@ -8454,6 +8454,81 @@
         "skip",
         "skip"
       ]
+    },
+    {
+      "file": "t02fix_001.jpg",
+      "grid": 3,
+      "keys": [
+        "ruler+stinkysock",
+        "sponge+torch",
+        "pen+plasticfork",
+        "banana+torch",
+        "battery+sponge",
+        "bat+bubblewrap",
+        "paperplane+rocks",
+        "battery+whoopee",
+        "cushion+ruler"
+      ]
+    },
+    {
+      "file": "t02fix_002.jpg",
+      "grid": 3,
+      "keys": [
+        "plasticfork+rocks",
+        "pen+torch",
+        "bubblewrap+stinkysock",
+        "bat+battery",
+        "torch+whoopee",
+        "paperplane+sponge",
+        "battery+ruler",
+        "cushion+paperplane",
+        "rocks+torch"
+      ]
+    },
+    {
+      "file": "t02fix_003.jpg",
+      "grid": 3,
+      "keys": [
+        "paperplane+torch",
+        "battery+rocks",
+        "cushion+torch",
+        "ruler+sponge",
+        "battery+plasticfork",
+        "bubblewrap+ruler",
+        "paperplane+whoopee",
+        "bat+plasticfork",
+        "banana+rocks"
+      ]
+    },
+    {
+      "file": "t02fix_004.jpg",
+      "grid": 3,
+      "keys": [
+        "bat+sponge",
+        "paperplane+stinkysock",
+        "battery+paperplane",
+        "plasticfork+ruler",
+        "bubblewrap+rocks",
+        "cushion+stinkysock",
+        "bubblewrap+torch",
+        "ducttape+whoopee",
+        "ruler+torch"
+      ]
+    },
+    {
+      "file": "t02fix_005.jpg",
+      "grid": 3,
+      "keys": [
+        "pen+rocks",
+        "nunchucks+stinkysock",
+        "bat+torch",
+        "rocks+ruler",
+        "battery+bubblewrap",
+        "cushion+sponge",
+        "sponge+whoopee",
+        "bat+paperplane",
+        "plasticfork+torch"
+      ]
     }
   ]
 }

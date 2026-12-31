@@ -1,5 +1,8 @@
 # Silly Weapon Forge v1.0 — QA Master & Edge-Case Playtest Plan
 
+> **Execution Prompt for a New Chat (Carbon):**
+> *"Read `docs/v1_qa_master_plan.md` and execute Suites A–I against `dist/` (and `index.html` where noted). Capture screenshots across all 4 viewports, visually inspect the rendered PNGs, and write the prioritized triage report to `playtest/qa_master_v1_report.md`. **Pause after delivering the report and wait for my approval before editing any game code.**"*
+>
 > **Purpose:** Break the tiring fix-and-recheck loop by shifting to a **QA-First, Report-Before-Implement** workflow, and provide a self-contained **V1.0 QA Master Playtest Plan** ready to execute on **Carbon**.
 
 ---

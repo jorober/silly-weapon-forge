@@ -74,9 +74,15 @@ const Music = (() => {
   const MAX_CROSSFADE_LEAD_SEC = 3.75;
   const RESUME_MIN_REMAINING_SEC = 8.0;
 
+  const SOUND_DEFAULT_MIG_KEY = "silly_weapon_forge_sound_on_v2";
   let muted = false;
   let volume = 0.72;
   try {
+    if (localStorage.getItem(SOUND_DEFAULT_MIG_KEY) !== "1") {
+      localStorage.setItem(SOUND_DEFAULT_MIG_KEY, "1");
+      localStorage.setItem(MUTE_KEY, "0");
+      localStorage.setItem("silly_weapon_forge_muted", "0");
+    }
     muted = localStorage.getItem(MUTE_KEY) === "1";
     const savedVol = parseFloat(localStorage.getItem(VOL_KEY));
     if (!Number.isNaN(savedVol)) volume = Math.max(0, Math.min(1, savedVol));
@@ -94,6 +100,7 @@ const Music = (() => {
   }
 
   let ctx = null;
+  let stateChangeBoundCtx = null;
   let musicDuckGain = null;
   let musicTrimGain = null;
   let musicVolGain = null;
@@ -295,6 +302,24 @@ const Music = (() => {
 
       duckHoldUntilCtx = 0;
       duckCurrentTarget = 1.0;
+
+      if (stateChangeBoundCtx !== c && typeof c.addEventListener === "function") {
+        stateChangeBoundCtx = c;
+        c.addEventListener("statechange", () => {
+          if (c.state === "running") {
+            unlocked = true;
+            if (autoplayBlocked) {
+              lastAutoplayUnlockAt = Date.now();
+            }
+            autoplayBlocked = false;
+            removeUnlockListeners();
+            notifyAutoplayChange();
+            if (!muted && volume > 0 && (!activeTrack || activeTrack.stopping)) {
+              startDesiredState(0.35);
+            }
+          }
+        });
+      }
     }
     return ctx;
   }
@@ -956,6 +981,8 @@ const Music = (() => {
     try {
       document.removeEventListener("pointerdown", onUnlockGesture, true);
       document.removeEventListener("pointerup", onUnlockGesture, true);
+      document.removeEventListener("mousedown", onUnlockGesture, true);
+      document.removeEventListener("touchstart", onUnlockGesture, true);
       document.removeEventListener("touchend", onUnlockGesture, true);
       document.removeEventListener("click", onUnlockGesture, true);
       document.removeEventListener("keydown", onUnlockGesture, true);
@@ -978,7 +1005,7 @@ const Music = (() => {
         removeUnlockListeners();
         notifyAutoplayChange();
         if (!muted && volume > 0 && (!activeTrack || activeTrack.stopping)) {
-          startDesiredState(0.9);
+          startDesiredState(0.35);
         }
       } else {
         autoplayBlocked = !muted && !isFileProtocol();
@@ -998,7 +1025,10 @@ const Music = (() => {
   }
 
   function onUnlockGesture(e) {
-    if (autoplayBlocked && e && e.target && e.target.closest && e.target.closest("#menuSoundToggleBtn")) {
+    const targetEl = (e && e.target)
+      ? (e.target.nodeType === 1 ? e.target : (e.target.parentElement || null))
+      : null;
+    if (targetEl && targetEl.closest && targetEl.closest("#menuSoundToggleBtn")) {
       return;
     }
     unlockAndResume();
@@ -1106,6 +1136,8 @@ const Music = (() => {
     unlockListenersAttached = true;
     document.addEventListener("pointerdown", onUnlockGesture, { capture: true, passive: true });
     document.addEventListener("pointerup", onUnlockGesture, { capture: true, passive: true });
+    document.addEventListener("mousedown", onUnlockGesture, { capture: true, passive: true });
+    document.addEventListener("touchstart", onUnlockGesture, { capture: true, passive: true });
     document.addEventListener("touchend", onUnlockGesture, { capture: true, passive: true });
     document.addEventListener("click", onUnlockGesture, { capture: true, passive: true });
     document.addEventListener("keydown", onUnlockGesture, { capture: true });
@@ -1129,8 +1161,9 @@ const Music = (() => {
     }
 
     if (!isFileProtocol() && !muted) {
-      prefetchRaw(bootAmbientTrackId);
+      // Pre-decode initial ambient buffer immediately during landing page boot so playback starts with zero lag
       const c = ensureGraph();
+      loadBuffer(bootAmbientTrackId);
       if (c) {
         let probeSettled = false;
         const resolveProbe = () => {
@@ -1142,7 +1175,7 @@ const Music = (() => {
             removeUnlockListeners();
             notifyAutoplayChange();
             if (!muted && volume > 0 && !activeTrack) {
-              startDesiredState(0.9);
+              startDesiredState(0.35);
             }
           } else {
             autoplayBlocked = !muted && !isFileProtocol();

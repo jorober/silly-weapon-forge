@@ -554,6 +554,10 @@ function enterGameWithSlot(slotId) {
   if (ds) ds.value = "";
   const mm = document.getElementById("mainMenuScreen");
   if (mm) mm.classList.remove("open");
+  if (!SFX.muted && SFX.unlockAudio) SFX.unlockAudio();
+  if (typeof Music !== "undefined" && !Music.muted && Music.unlockAndResume) {
+    Music.unlockAndResume();
+  }
   if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
   if (SFX.open) SFX.open(); else SFX.tap();
   syncSettingsUI();
@@ -1998,7 +2002,7 @@ function selectFuseWeapon(uid, maxed) {
   else if (!fuseSlots[0]) { fuseSlots[0] = uid; changedIdx = 0; }
   else if (!fuseSlots[1]) { fuseSlots[1] = uid; changedIdx = 1; }
   else { fuseSlots[1] = uid; changedIdx = 1; }
-  if (removed) { if (SFX.unslot) SFX.unslot(); else SFX.tap(); }
+  if (removed) { if (SFX.unslot) SFX.unslot(changedIdx); else SFX.tap(); }
   else SFX.slot(changedIdx);
   renderFuseModal(removed ? [] : [changedIdx]);
 }
@@ -2180,7 +2184,7 @@ function selectItem(id) {
   }
 
   if (removed) {
-    if (SFX.unslot) SFX.unslot();
+    if (SFX.unslot) SFX.unslot(changedIdx);
     else SFX.tap();
   } else {
     SFX.slot(changedIdx);
@@ -2421,7 +2425,7 @@ function renderShopUpgrades() {
         '</button>' +
       '</div>' +
       '<div class="upgrade-card">' +
-        '<div class="upgrade-card-top">' + mkGearIcon(counterIcon, "Counter Kit") + '<div class="upgrade-card-titles"><div class="upgrade-name">Counter Kit (' + counterStock + '/' + BattleSystem.MAX_COUNTER_STOCK + ')</div><div class="upgrade-desc">Rhythm Hit</div></div></div>' +
+        '<div class="upgrade-card-top">' + mkGearIcon(counterIcon, "Counter Kit") + '<div class="upgrade-card-titles"><div class="upgrade-name">Counter Kit (' + counterStock + '/' + BattleSystem.MAX_COUNTER_STOCK + ')</div><div class="upgrade-desc">Button Match</div></div></div>' +
         '<button class="btn ' + (canBuyCounter ? 'btn-gold' : 'btn-ghost') + ' btn-sm" id="buyCounterChargeBtn" ' + (canBuyCounter ? '' : 'disabled') + '>' +
           (counterFull ? 'FULL' : ('BUY &#9733;' + counterCost)) +
         '</button>' +
@@ -5644,10 +5648,10 @@ document.getElementById("fuseModal").addEventListener("click", (e) => {
   if (e.target && e.target.id === "fuseModal") closeFuseModal();
 });
 document.getElementById("fuseSlot0").addEventListener("click", () => {
-  if (fuseSlots[0]) { if (SFX.unslot) SFX.unslot(); else SFX.tap(); fuseSlots[0] = null; renderFuseModal(); }
+  if (fuseSlots[0]) { if (SFX.unslot) SFX.unslot(0); else SFX.tap(); fuseSlots[0] = null; renderFuseModal(); }
 });
 document.getElementById("fuseSlot1").addEventListener("click", () => {
-  if (fuseSlots[1]) { if (SFX.unslot) SFX.unslot(); else SFX.tap(); fuseSlots[1] = null; renderFuseModal(); }
+  if (fuseSlots[1]) { if (SFX.unslot) SFX.unslot(1); else SFX.tap(); fuseSlots[1] = null; renderFuseModal(); }
 });
 document.getElementById("fuseSwapBtn").addEventListener("click", () => {
   if (fuseSlots[0] && fuseSlots[1] && fuseSlots[0] !== fuseSlots[1]) {
@@ -5752,7 +5756,7 @@ document.querySelectorAll("#dexCategoryTabs .dex-cat-tab").forEach(btn => {
 
 document.getElementById("slot0").addEventListener("click", () => {
   if (slots[0]) {
-    if (SFX.unslot) SFX.unslot(); else SFX.tap();
+    if (SFX.unslot) SFX.unslot(0); else SFX.tap();
     slots[0] = null;
     renderSlots();
     renderItemGrid();
@@ -5760,7 +5764,7 @@ document.getElementById("slot0").addEventListener("click", () => {
 });
 document.getElementById("slot1").addEventListener("click", () => {
   if (slots[1]) {
-    if (SFX.unslot) SFX.unslot(); else SFX.tap();
+    if (SFX.unslot) SFX.unslot(1); else SFX.tap();
     slots[1] = null;
     renderSlots();
     renderItemGrid();
@@ -6972,16 +6976,10 @@ function syncSettingsUI() {
   }
   const mmSound = document.getElementById("menuSoundToggleBtn");
   if (mmSound) {
-    const isFile = typeof location !== "undefined" && location.protocol === "file:";
-    const musicBlocked = (typeof Music !== "undefined" && !Music.muted && Music.isAutoplayBlocked && Music.isAutoplayBlocked() && !isFile);
-    if (musicBlocked) {
-      mmSound.textContent = "\u266A TAP FOR MUSIC";
-      mmSound.classList.add("tap-music-prompt");
-    } else {
-      mmSound.classList.remove("tap-music-prompt");
-      const anyOn = !SFX.muted || (typeof Music !== "undefined" && !Music.muted);
-      mmSound.textContent = "SOUND: " + (anyOn ? "ON" : "OFF");
-    }
+    mmSound.classList.remove("tap-music-prompt");
+    const anyOn = !SFX.muted || (typeof Music !== "undefined" && !Music.muted);
+    mmSound.textContent = "SOUND: " + (anyOn ? "ON" : "OFF");
+    mmSound.setAttribute("aria-pressed", anyOn ? "true" : "false");
   }
   if (typeof document !== "undefined") {
     const isRm = !!(SFX.isReducedMotion && SFX.isReducedMotion());
@@ -7118,27 +7116,8 @@ document.getElementById("saveSlotsModal").addEventListener("click", (e) => {
   if (e.target && e.target.id === "saveSlotsModal") closeSaveSlotsModal();
 });
 const menuSoundBtnEl = document.getElementById("menuSoundToggleBtn");
-let menuBtnDownBlocked = false;
 if (menuSoundBtnEl) {
-  menuSoundBtnEl.addEventListener("pointerdown", () => {
-    const isFile = typeof location !== "undefined" && location.protocol === "file:";
-    menuBtnDownBlocked = !!(typeof Music !== "undefined" && !Music.muted && Music.isAutoplayBlocked && Music.isAutoplayBlocked() && !isFile);
-  });
-  menuSoundBtnEl.addEventListener("blur", () => {
-    menuBtnDownBlocked = false;
-  });
   menuSoundBtnEl.addEventListener("click", () => {
-    const isFile = typeof location !== "undefined" && location.protocol === "file:";
-    const musicBlocked = menuBtnDownBlocked || (typeof Music !== "undefined" && !Music.muted && !isFile && ((Music.isAutoplayBlocked && Music.isAutoplayBlocked()) || (Music.wasJustUnlocked && Music.wasJustUnlocked(600))));
-    menuBtnDownBlocked = false;
-    if (musicBlocked) {
-      if (!SFX.muted && SFX.unlockAudio) SFX.unlockAudio();
-      if (typeof Music !== "undefined" && Music.unlockAndResume) {
-        Music.unlockAndResume().then(() => syncSettingsUI());
-      }
-      syncSettingsUI();
-      return;
-    }
     const anyOn = !SFX.muted || (typeof Music !== "undefined" && !Music.muted);
     if (anyOn) {
       if (!SFX.muted) SFX.toggle();
@@ -7146,6 +7125,10 @@ if (menuSoundBtnEl) {
     } else {
       if (SFX.muted) SFX.toggle();
       if (typeof Music !== "undefined" && Music.muted && Music.toggle) Music.toggle();
+      if (!SFX.muted && SFX.unlockAudio) SFX.unlockAudio();
+      if (typeof Music !== "undefined" && !Music.muted && Music.unlockAndResume) {
+        Music.unlockAndResume().then(() => syncSettingsUI());
+      }
     }
     syncSettingsUI();
   });
@@ -7488,7 +7471,11 @@ function renderShopWardrobe() {
       const list = ensureOwnedCosmetics();
       if (list.indexOf(id) !== -1) {
         equipCosmetic(item);
-        if (SFX.tap) SFX.tap();
+        if (isCosmeticEquipped(item)) {
+          if (SFX.slot) SFX.slot(); else if (SFX.tap) SFX.tap();
+        } else {
+          if (SFX.unslot) SFX.unslot(); else if (SFX.tap) SFX.tap();
+        }
         renderShopWardrobe();
         return;
       }
@@ -7716,7 +7703,11 @@ function renderAvatarModal() {
       if (AvatarComposer.preloadConfig) AvatarComposer.preloadConfig(state.avatarConfig, syncPlayerAvatarUI);
       AvatarComposer.clearCache();
       saveState();
-      if (SFX.tap) SFX.tap();
+      if (f !== "heroId" && v === "") {
+        if (SFX.unslot) SFX.unslot(); else if (SFX.tap) SFX.tap();
+      } else {
+        if (SFX.slot) SFX.slot(); else if (SFX.tap) SFX.tap();
+      }
       syncPlayerAvatarUI();
       renderAvatarModal();
     });
