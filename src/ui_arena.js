@@ -70,8 +70,8 @@ const UIArena = (() => {
     const rivals = Array.isArray(ctx.rivals) ? ctx.rivals : [];
     const fighter = ctx.fighter || null;
     const rackWeapons = Array.isArray(ctx.rackWeapons) ? ctx.rackWeapons : [];
-    const arenaTier = ctx.arenaTier || 1;
-    const maxTier = ctx.maxTier || 1;
+    const arenaTier = (typeof ctx.arenaTier === "number" && !isNaN(ctx.arenaTier)) ? ctx.arenaTier : 0;
+    const maxTier = (typeof ctx.maxTier === "number" && !isNaN(ctx.maxTier)) ? ctx.maxTier : 0;
     const tierInfo = ctx.tierInfo || null;
     const rerollCost = ctx.rerollCost || 20;
     const isReduced = !!ctx.reducedMotion;
@@ -85,7 +85,7 @@ const UIArena = (() => {
     const nextBtn = document.getElementById("arenaTierNextBtn");
     const jumpBtn = document.getElementById("arenaTierJumpBtn");
     const rerollBtn = document.getElementById("rerollRivalsBtn");
-    if (prevBtn) prevBtn.disabled = arenaTier <= 1;
+    if (prevBtn) prevBtn.disabled = arenaTier <= 0;
     if (nextBtn) nextBtn.disabled = arenaTier >= maxTier;
     if (jumpBtn) {
       const tName = tierInfo && tierInfo.name ? tierInfo.name.toUpperCase() : ("TIER " + arenaTier);

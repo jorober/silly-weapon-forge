@@ -26,8 +26,9 @@ const SFX = (() => {
   const SLOT_ANTIMASH_SEC = 0.045;
   const SFX_BASE = "assets/audio/sfx/";
   const SFX_PRELOAD_ORDER = [
-    // Priority 1: UI (8) + Forge (3)
-    "ui_tap", "ui_nav", "ui_slot", "ui_unslot", "ui_denied", "ui_coin", "ui_buy", "ui_tape_rip",
+    // Priority 1: UI (7) + Forge (6, including Lyria fire/clanks + Hero TA-DA hooks)
+    "ui_tap", "ui_slot", "ui_unslot", "ui_denied", "ui_coin", "ui_buy", "ui_tape_rip",
+    "forge_fire_clanks", "forge_tada", "forge_tada_iconic",
     "forge_bellows", "forge_anvil_clang", "forge_anvil_star",
     // Priority 2: Combat & Weapon Foley (13)
     "hit_whack", "hit_crit", "hit_boom", "hit_zap", "hit_splash", "hit_slime",
@@ -902,14 +903,12 @@ const SFX = (() => {
   }
 
   function nav() {
-    if (playSample("ui_nav", { vol: 0.62, jitter: 0.05 })) return;
-    // Crisp cardboard-tab flip + subtle muted detent click (±5% pitch, ±8% filter cutoff jitter)
-    noise(0.032, vary(1550, 0.08), 1.8, "bandpass", 0.095, 0, vary(2400, 0.08), { attack: 0.002 });
-    tone("triangle", vary(310, 0.05), vary(185, 0.05), 0.034, 0.09, 0.014, "exp", {
-      filterFreq: vary(1100, 0.08),
-      attack: 0.002
+    // Phase 0.2 Approved Winner: Soft Pneumatic Switch (warm low body + velvety air release)
+    softBodyTone(vary(155, 0.03), vary(78, 0.03), 0.042, 0.17, 0, {
+      type: "sine",
+      filterFreq: 520
     });
-    noise(0.012, vary(2900, 0.08), 2.4, "bandpass", 0.055, 0.014, null, { attack: 0.001 });
+    noise(0.024, vary(1080, 0.05), 1.6, "bandpass", 0.075, 0.008, 620, { attack: 0.004 });
   }
 
   function open() {
@@ -1127,21 +1126,13 @@ const SFX = (() => {
     const t0 = c.currentTime;
     const dur = Math.max(0.45, durationSec || (isFuse ? 0.96 : 0.78));
 
-    if (playSample("forge_bellows", {
-      vol: isFuse ? 0.78 : 0.72,
-      pitch: isFuse ? 1.06 : 1.0,
-      jitter: 0.03,
+    // Lyria Forge Ceremony Hook #1: Roaring Fire + Loud Blacksmith Clanks (forge_fire_clanks.webm/.m4a)
+    if (playSample("forge_fire_clanks", {
+      vol: isFuse ? 0.86 : 0.82,
+      pitch: isFuse ? 1.05 : 1.0,
+      jitter: 0.02,
       trackForgeHandle: true
     })) {
-      if (dur >= 1.25) {
-        playSample("forge_bellows", {
-          vol: isFuse ? 0.84 : 0.78,
-          pitch: isFuse ? 1.16 : 1.10,
-          jitter: 0.03,
-          delay: dur * 0.46,
-          trackForgeHandle: true
-        });
-      }
       return;
     }
 
@@ -1173,19 +1164,20 @@ const SFX = (() => {
       osc.stop(st + d + 0.02);
     };
 
-    const spawnTrackedNoise = (d, f0, f1, vol, delay) => {
+    const spawnTrackedNoise = (d, f0, f1, vol, delay, fltType, qVal) => {
       const st = t0 + (delay || 0);
       const buf = getNoiseBuffer(c);
       const src = c.createBufferSource();
       src.buffer = buf;
       const flt = c.createBiquadFilter();
-      flt.type = "bandpass";
-      flt.Q.value = 1.4;
+      flt.type = fltType || "lowpass";
+      flt.Q.value = qVal == null ? 0.9 : qVal;
       flt.frequency.setValueAtTime(f0, st);
       flt.frequency.exponentialRampToValueAtTime(f1, st + d);
       const gain = c.createGain();
       gain.gain.setValueAtTime(0.0001, st);
-      gain.gain.linearRampToValueAtTime(vol, st + Math.min(0.09, d * 0.2));
+      gain.gain.linearRampToValueAtTime(vol, st + Math.min(0.10, d * 0.22));
+      gain.gain.setValueAtTime(vol, st + Math.max(0.11, d * 0.78));
       gain.gain.exponentialRampToValueAtTime(0.0001, st + d);
       src.connect(flt);
       flt.connect(gain);
@@ -1196,64 +1188,71 @@ const SFX = (() => {
       src.stop(st + d + 0.025);
     };
 
-    // Rising metallic furnace anticipation swell paced to 2150ms / 2750ms forge ceremony
-    spawnTrackedTone("triangle", isFuse ? 165 : 145, isFuse ? 540 : 370, dur, 0.09, 0);
-    spawnTrackedTone("sine", isFuse ? 245 : 210, isFuse ? 720 : 490, dur * 0.94, 0.062, 0.04);
-    spawnTrackedNoise(dur * 0.95, 760, isFuse ? 3600 : 2500, 0.048, 0.02);
+    // Offline fallback: warm roaring hearth fire + rising cast-iron anvil clanks (until Lyria sample is dropped)
+    spawnTrackedNoise(dur * 1.02, 220, 420, 0.20, 0, "lowpass", 0.8);
+    spawnTrackedNoise(dur * 0.96, 360, 740, 0.09, 0.02, "bandpass", 1.1);
+    spawnTrackedTone("sine", 68, 92, dur * 0.98, 0.12, 0, { filterFreq: 170 });
 
-    // Rhythmic leather bellows "whoosh-puff" pulses synced to hearth coal breathing
-    const puffCount = dur >= 1.25 ? 4 : 3;
-    const puffStep = (dur * 0.82) / puffCount;
-    for (let i = 0; i < puffCount; i++) {
-      const pDelay = 0.04 + i * puffStep;
-      const pDur = Math.min(0.22, puffStep * 0.72);
-      const lift = 1 + i * 0.16;
-      const pVol = 0.062 + i * 0.012;
-      spawnTrackedNoise(pDur, 420 * lift, (isFuse ? 1850 : 1450) * lift, pVol, pDelay);
-      // Subtle leather valve thump on each bellows pump
-      spawnTrackedTone("triangle", 108 * lift, 152 * lift, Math.min(0.085, pDur * 0.5), 0.045, pDelay, {
-        filterFreq: 420,
-        pan: i % 2 === 0 ? -0.10 : 0.10
+    const clanks = dur >= 1.25 ? [0.16, 0.46, 0.78] : [0.14, 0.44];
+    for (let i = 0; i < clanks.length; i++) {
+      const cd = clanks[i];
+      const rise = 0.94 + i * 0.10;
+      const pan = i % 2 === 0 ? -0.10 : 0.10;
+      punch(168 * rise, 44, 0.15, 0.28, cd, pan);
+      withVoiceMod({ lowpassHz: 1850 }, () => {
+        fmBell(vary(390 * rise, 0.02), 1.53, 1.35, 0.22, 0.14, cd + 0.003, pan);
       });
+      noise(0.022, 2400 * rise, 2.2, "bandpass", 0.12, cd, 900, { attack: 0.001, pan: pan });
     }
 
     if (isFuse) {
-      spawnTrackedTone("sawtooth", 196, 784, dur * 0.92, 0.068, 0.04, { filterFreq: 680, filterEnd: 3200, pan: -0.18 });
-      spawnTrackedTone("sawtooth", 680, 392, dur * 0.80, 0.050, 0.12, { filterFreq: 2600, filterEnd: 1100, pan: 0.18 });
+      spawnTrackedTone("triangle", 196, 523, dur * 0.90, 0.065, 0.04, { filterFreq: 1100, filterEnd: 2600, pan: -0.14 });
     }
   }
 
+  function forgeAnvilHit() {
+    if (playSample("forge_anvil_clang", { vol: 0.86, pitch: 1.15, jitter: 0.025 })) {
+      vibrate(18);
+      return;
+    }
+    punch(190, 48, 0.16, 0.28, 0, 0);
+    withVoiceMod({ lowpassHz: 1950 }, () => {
+      fmBell(vary(440, 0.02), 1.53, 1.4, 0.22, 0.14, 0.003, 0);
+    });
+    noise(0.022, 2600, 2.2, "bandpass", 0.12, 0, 950, { attack: 0.001 });
+    vibrate(18);
+  }
+
   function forge(isFuse, isSpecial) {
-    // Punchy anvil strike + realistic FM metallic clang + furnace hiss
+    // Lyria Forge Ceremony Hook #2: Hero TA-DA! (forge_tada_iconic / forge_tada) -> legacy anvil sample -> warm synth fallback
     const special = !!(isFuse || isSpecial);
+    duckMusic(special ? -6 : -4.5, 950, 600, 15);
     if (special) {
-      if (playSample("forge_anvil_star", { vol: 0.82, jitter: 0.025 })) {
+      if (playSample("forge_tada_iconic", { vol: 0.72, jitter: 0.01 }) ||
+          playSample("forge_tada", { vol: 0.68, jitter: 0.01 }) ||
+          playSample("forge_anvil_star", { vol: 0.82, jitter: 0.025 })) {
         vibrate([24, 16, 26]);
         return;
       }
-    } else if (playSample("forge_anvil_clang", { vol: 0.80, jitter: 0.03 })) {
-      if (!playSample("ui_tape_rip", { vol: 0.68, jitter: 0.04, delay: 0.085, pan: 0.08 })) {
-        tapeRipNoise(0.09, 1400, 3800, 0.17, 0.085, { q: 1.9, pan: 0.08, attack: 0.003 });
-      }
+    } else if (playSample("forge_tada", { vol: 0.68, jitter: 0.01 }) ||
+               playSample("forge_anvil_clang", { vol: 0.80, jitter: 0.03 })) {
       vibrate(22);
       return;
     }
-    punch(190, 46, 0.20, 0.25, 0, 0);
-    noise(0.085, 2900, 2.2, "bandpass", 0.18, 0, 900);
-    fmBell(vary(1046.5, 0.025), 2.756, 2.3, 0.28, 0.135, 0.008, -0.12);
-    fmBell(vary(1568.0, 0.025), 2.0, 1.6, 0.22, 0.085, 0.016, 0.12);
-    noise(0.15, 1700, 1.0, "highpass", 0.085, 0.08, 600);
+    punch(190, 46, 0.20, 0.28, 0, 0);
+    noise(0.085, 2900, 2.2, "bandpass", 0.16, 0, 900);
+    withVoiceMod({ lowpassHz: 2200 }, () => {
+      fmBell(vary(523.25, 0.02), 1.53, 1.5, 0.28, 0.14, 0.008, -0.12);
+      fmBell(vary(783.99, 0.02), 2.0, 1.2, 0.24, 0.095, 0.016, 0.12);
+    });
     if (special) {
-      // Sparkling brass-bell shimmer on Star/Fuse crafts
-      chord([523.25, 659.25, 987.77, 1318.5], "triangle", 0.36, 0.075, 0.10);
-      fmBell(1568.0, 2.0, 1.4, 0.34, 0.09, 0.11, -0.18);
-      fmBell(2093.0, 2.0, 1.15, 0.36, 0.08, 0.15, 0.18);
-      fmBell(2637.0, 2.0, 0.95, 0.32, 0.065, 0.19, 0);
+      chord([523.25, 659.25, 783.99, 1046.5], "triangle", 0.42, 0.09, 0.08);
+      fmBell(1046.5, 2.0, 1.2, 0.36, 0.095, 0.10, -0.18);
+      fmBell(1568.0, 2.0, 1.0, 0.38, 0.085, 0.14, 0.18);
       noise(0.18, 5400, 2.2, "highpass", 0.04, 0.14, 8400);
     } else {
-      // Crisp DIY duct-tape rip (0.09s AM-grit bandpass 1400->3800Hz) + warm press pat
-      tapeRipNoise(0.09, 1400, 3800, 0.17, 0.085, { q: 1.9, pan: 0.08, attack: 0.003 });
-      tone("triangle", 215, 96, 0.058, 0.10, 0.165, "exp", { highpassHz: 65, filterFreq: 680, attack: 0.002 });
+      chord([392.0, 523.25, 659.25], "triangle", 0.28, 0.08, 0.06);
+      fmBell(1046.5, 2.0, 0.9, 0.24, 0.085, 0.08, 0);
     }
     vibrate(special ? [24, 16, 26] : 22);
   }
@@ -2181,44 +2180,52 @@ const SFX = (() => {
   let lastCounterHitTime = -1;
 
   function parryNode(step, isPlayer) {
-    // Tuned cast-iron xylophone / wrench chimes climbing pentatonically
-    const idx = Math.max(0, Math.min(PENTATONIC_WRENCH.length - 1, step || 0));
-    const f = PENTATONIC_WRENCH[idx];
-    if (isPlayer) {
-      const pan = (idx % 2 === 0 ? -0.18 : 0.18);
-      wrenchChime(f, 0.18, 0.115, 0, pan, true);
-    } else {
-      wrenchChime(f, 0.12, 0.085, 0, 0, false);
-    }
+    // Phase 0.2 Approved Winner: Socket Wrench Clunk (ratchet click + dry steel socket thud)
+    const idx = Math.max(0, Math.min(7, step || 0));
+    const m = 1 + idx * 0.12;
+    const pan = isPlayer ? (idx % 2 === 0 ? -0.14 : 0.14) : 0;
+    const vs = isPlayer ? 1.0 : 0.72;
+    noise(0.011, 3100, 3.2, "bandpass", 0.13 * vs, 0, 1400, { attack: 0.001, pan: pan });
+    tone("triangle", 390 * m, 175 * m, 0.042, 0.19 * vs, 0.002, "exp", { filterFreq: 1350, pan: pan });
+    tone("sine", 145 * m, 76, 0.044, 0.16 * vs, 0, "exp", { filterFreq: 460, pan: pan });
   }
 
   function counterCue(freq) {
-    // Soft damped wrench-tap preview matching counterHit timbre
+    // Soft warm keycap-chime preview matching counterHit timbre
     const f = typeof freq === "number" ? freq : 523.25;
-    wrenchChime(f, 0.095, 0.075, 0, 0, false);
+    tone("triangle", 260, 130, 0.028, 0.11, 0, "exp", { filterFreq: 840 });
+    withVoiceMod({ lowpassHz: 2400 }, () => {
+      fmBell(f, 2.0, 0.75, 0.14, 0.095, 0.004, 0);
+    });
   }
 
   function counterHit(freq, grade) {
+    // Phase 0.2 Approved Winner: Thocky Keycap + Warm Chime
     const f = typeof freq === "number" ? freq : 523.25;
     const c = ensureContext();
     const now = c ? c.currentTime : 0;
     if (lastCounterHitTime < 0 || (now - lastCounterHitTime) > 1.4 || grade === "WRONG") {
       counterComboStep = 0;
     }
+    const pan = (counterComboStep % 2 === 0 ? -0.14 : 0.14);
     const climbNote = PENTATONIC_WRENCH[Math.min(PENTATONIC_WRENCH.length - 1, counterComboStep)];
-    if (grade === "MARVELOUS") {
-      wrenchChime(f, 0.22, 0.12, 0, -0.12, true);
-      wrenchChime(Math.max(f * 1.5, climbNote), 0.24, 0.09, 0.018, 0.12, true);
-      noise(0.04, 5400, 2.0, "highpass", 0.05, 0);
-      counterComboStep = Math.min(PENTATONIC_WRENCH.length - 1, counterComboStep + 1);
-      lastCounterHitTime = now;
-    } else if (grade === "PERFECT") {
-      wrenchChime(f, 0.18, 0.11, 0, 0, true);
-      fmBell(Math.max(f * 1.5, climbNote), 2.756, 1.1, 0.14, 0.065, 0.014, 0.10);
-      counterComboStep = Math.min(PENTATONIC_WRENCH.length - 1, counterComboStep + 1);
-      lastCounterHitTime = now;
-    } else if (grade === "GOOD") {
-      wrenchChime(f, 0.14, 0.095, 0, 0, false);
+    if (grade === "MARVELOUS" || grade === "PERFECT" || grade === "GOOD") {
+      tone("triangle", 290, 125, 0.036, 0.20, 0, "exp", { filterFreq: 900, pan: pan });
+      noise(0.011, 1900, 2.2, "bandpass", 0.11, 0, 880, { attack: 0.001, pan: pan });
+      withVoiceMod({ lowpassHz: 2600 }, () => {
+        fmBell(f, 2.0, 0.9, grade === "MARVELOUS" ? 0.24 : (grade === "PERFECT" ? 0.22 : 0.17), 0.14, 0.005, pan);
+      });
+      tone("triangle", f, f, 0.14, 0.09, 0.005, "exp", { filterFreq: 2000, pan: pan });
+      if (grade === "MARVELOUS") {
+        withVoiceMod({ lowpassHz: 3000 }, () => {
+          fmBell(Math.max(f * 1.5, climbNote), 2.0, 0.75, 0.22, 0.085, 0.018, -pan);
+        });
+        noise(0.035, 5200, 2.0, "highpass", 0.04, 0);
+      } else if (grade === "PERFECT") {
+        withVoiceMod({ lowpassHz: 2800 }, () => {
+          fmBell(Math.max(f * 1.5, climbNote), 2.0, 0.7, 0.15, 0.06, 0.014, -pan);
+        });
+      }
       counterComboStep = Math.min(PENTATONIC_WRENCH.length - 1, counterComboStep + 1);
       lastCounterHitTime = now;
     } else if (grade === "WRONG") {
@@ -2237,10 +2244,13 @@ const SFX = (() => {
   }
 
   function braceTick(step) {
-    const scale = [392, 440, 493.88, 523.25, 587.33, 659.25, 739.99, 783.99, 880, 1046.5];
-    const f = scale[Math.max(0, Math.min(scale.length - 1, step || 0))];
-    fmBell(f, 2.0, 1.1, 0.11, 0.10, 0);
-    tone("triangle", f, f * 1.04, 0.075, 0.09, 0);
+    // Phase 0.2 Approved Winner: Padded Iron Lock (escalating sub chest thump + damped iron resonance)
+    const idx = Math.max(0, Math.min(4, Math.floor((step || 0) / 2)));
+    const rise = 1 + idx * 0.09;
+    punch(135 * rise, 42, 0.18, 0.34, 0, 0);
+    withVoiceMod({ lowpassHz: 1100 }, () => {
+      fmBell(240 * rise, 1.53, 0.9, 0.10, 0.11, 0.004, 0);
+    });
   }
 
   return {
@@ -2353,6 +2363,7 @@ const SFX = (() => {
     mutate,
     forgeWindup,
     stopForgeWindup,
+    forgeAnvilHit,
     forge,
     fusionReveal,
     star,

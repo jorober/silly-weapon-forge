@@ -199,7 +199,9 @@ const SpriteEngine = (function () {
   }
 
   function getCustomerURL(id, scale, mood) {
-    if (mood === "defeat" && hasHDCustomer(id + "_defeat")) return HD_CUSTOMER_ART[id + "_defeat"];
+    if ((mood === "defeat" || mood === "ko_cry") && hasHDCustomer(id + "_defeat")) return HD_CUSTOMER_ART[id + "_defeat"];
+    if ((mood === "duress" || mood === "battered") && hasHDCustomer(id + "_duress")) return HD_CUSTOMER_ART[id + "_duress"];
+    if ((mood === "winning" || mood === "win_gloat") && hasHDCustomer(id + "_winning")) return HD_CUSTOMER_ART[id + "_winning"];
     if (hasHDCustomer(id)) return HD_CUSTOMER_ART[id];
     const s = Math.max(1, Math.floor(scale || 4));
     const ck = id + "@" + s;
@@ -1914,7 +1916,7 @@ const FusionRenderer = (function () {
 
     const url = c.toDataURL("image/png");
     if (!isHDContraption || contraptionReady) {
-      lruPut(snapshotURLCache, snapshotURLOrder, 48, cacheKey, url);
+      lruPut(snapshotURLCache, snapshotURLOrder, 128, cacheKey, url);
     }
     return url;
   }

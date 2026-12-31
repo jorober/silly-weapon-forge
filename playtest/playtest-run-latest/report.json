@@ -14,13 +14,13 @@
         "prompt": false,
         "ctxState": "running",
         "muted": false,
-        "track": "forge_05"
+        "track": "shop_01"
       },
       "pass": true
     },
     "audioContinuity390": {
-      "bootTrack": "forge_02",
-      "maxRms": 0.04466,
+      "bootTrack": "shop_01",
+      "maxRms": 0.05653,
       "transitionCount": 0,
       "manifestInfo": {
         "ambient": [
@@ -61,21 +61,21 @@
     "forgeAndPacing390": {
       "hygiene": 0,
       "fold": {
-        "clearance": 36,
+        "clearance": 18,
         "swapW": 44,
         "swapH": 44,
         "minElBtnH": 44
       },
-      "normalForgeMs": 2433,
-      "skipDelayMs": 59,
+      "normalForgeMs": 2930,
+      "skipDelayMs": 49,
       "knownPrev": true,
       "revealInfo": {
         "hasMutBtn": true,
-        "traitCount": 0,
+        "traitCount": 1,
         "hasSilly": false
       },
       "traitOk": true,
-      "sfxSamplesLoaded": 24,
+      "sfxSamplesLoaded": 27,
       "pass": true
     },
     "economyInvariants": {
@@ -91,10 +91,10 @@
     "arenaBattleVictory390": {
       "arenaFold": {
         "navTop": 782,
-        "fightBottom": 659,
-        "rungsBottom": 758,
-        "screenScrollH": 703,
-        "screenClientH": 703
+        "fightBottom": 677,
+        "rungsBottom": 776,
+        "screenScrollH": 721,
+        "screenClientH": 721
       },
       "battleChecks": {
         "sawRaceTrack": true,
@@ -105,26 +105,26 @@
         "sawCutin": true
       },
       "portStats": {
-        "w": 56,
-        "h": 56,
+        "w": 132,
+        "h": 132,
         "natW": 320,
         "natH": 320,
         "border": "0px",
         "bg": "rgba(0, 0, 0, 0)",
         "sunVisible": true
       },
-      "confettiAt4s": 60,
+      "confettiAt4s": 64,
       "sellMusic": "victory",
       "promisedRung2": {
         "name": "Collector Carl",
         "customerId": "collector",
-        "weaponKey": "banana+sponge"
+        "weaponKey": "ducttape+pen"
       },
       "afterRung2": {
         "idx": 1,
         "name": "Collector Carl",
         "customerId": "collector",
-        "weaponKey": "banana+sponge"
+        "weaponKey": "ducttape+pen"
       },
       "pass": true
     },
@@ -149,14 +149,14 @@
     },
     "ambientCrossfadeRMS": {
       "startTrack": "forge_03",
-      "endTrack": "forge_01",
+      "endTrack": "forge_02",
       "sawOverlap2": true,
       "returnedTo1": true,
-      "dipDb": -2.44,
-      "maxPeak": 0.3315,
+      "dipDb": -1.68,
+      "maxPeak": 0.2273,
       "bossLoop": {
         "ok": true,
-        "track": "boss_02",
+        "track": "boss_01",
         "loop": true
       },
       "pass": true
@@ -164,17 +164,17 @@
     "viewport375x667": {
       "overflow": 0,
       "forgeFold": {
-        "clearance": 33,
+        "clearance": 15,
         "swapW": 44,
         "swapH": 44,
         "minElBtnH": 44
       },
       "arenaFold": {
         "navTop": 605,
-        "fightBottom": 492,
-        "rungsBottom": 583,
-        "screenScrollH": 526,
-        "screenClientH": 526
+        "fightBottom": 510,
+        "rungsBottom": 601,
+        "screenScrollH": 544,
+        "screenClientH": 544
       },
       "pass": true
     },

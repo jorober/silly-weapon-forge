@@ -27,15 +27,19 @@
     <div class="atmo-stage">
       <div class="atmo-scene active" data-bg-scene="forge">
         <img class="atmo-scene-img" id="bgSceneForge" alt="" decoding="async" />
+        <video class="atmo-scene-video" id="bgVideoForge" muted loop playsinline preload="none" aria-hidden="true"></video>
       </div>
       <div class="atmo-scene" data-bg-scene="battle">
         <img class="atmo-scene-img" id="bgSceneBattle" alt="" decoding="async" />
+        <video class="atmo-scene-video" id="bgVideoBattle" muted loop playsinline preload="none" aria-hidden="true"></video>
       </div>
       <div class="atmo-scene" data-bg-scene="shop">
         <img class="atmo-scene-img" id="bgSceneShop" alt="" decoding="async" />
+        <video class="atmo-scene-video" id="bgVideoShop" muted loop playsinline preload="none" aria-hidden="true"></video>
       </div>
       <div class="atmo-scene" data-bg-scene="dex">
         <img class="atmo-scene-img" id="bgSceneDex" alt="" decoding="async" />
+        <video class="atmo-scene-video" id="bgVideoDex" muted loop playsinline preload="none" aria-hidden="true"></video>
       </div>
     </div>
     <div class="atmo-scrim"></div>
@@ -55,18 +59,11 @@
     <div class="hud-stats">
       <div class="pill coins" id="coinPill" title="Coins">
         <span class="coin-star" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="10" fill="#ffca3a" stroke="#161020" stroke-width="2.2"/>
-            <circle cx="12" cy="12" r="7.2" fill="#ffaa1d"/>
-            <path d="M12 6.8L13.5 10.1L17.1 10.5L14.4 12.9L15.1 16.5L12 14.7L8.9 16.5L9.6 12.9L6.9 10.5L10.5 10.1L12 6.8Z" fill="#fff7b2"/>
-          </svg>
+          <img class="hud-coin-img" data-ui-art="ui_coin" width="20" height="20" alt="" />
         </span><span id="coinCount">25</span>
       </div>
       <button class="icon-btn" id="infoBtn" aria-label="Settings and Info" title="Settings &amp; Info">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
+        <img class="hud-settings-img" data-ui-art="ui_settings" width="22" height="22" alt="" />
       </button>
     </div>
   </header>
@@ -162,7 +159,7 @@
   <!-- SCREEN 4: SUPPLY SHOP -->
   <main class="screen" id="screen-shop">
     <div class="shop-mode-tabs shop-mode-tabs-3" id="shopModeTabs" role="tablist" aria-label="Shop section">
-      <button class="mode-tab active" data-shop-tab="supplies" role="tab" aria-selected="true">SUPPLIES</button>
+      <button class="mode-tab active" data-shop-tab="supplies" role="tab" aria-selected="true">WEAPONS</button>
       <button class="mode-tab" data-shop-tab="gear" role="tab" aria-selected="false">GEAR</button>
       <button class="mode-tab" data-shop-tab="wardrobe" role="tab" aria-selected="false">WARDROBE</button>
     </div>
@@ -205,25 +202,25 @@
       <div class="records-row">
         <div class="record-box">
           <div class="record-val" id="recCrafted">0</div>
-          <div class="record-lbl">Crafted</div>
+          <div class="record-lbl">Weapons Forged</div>
         </div>
         <div class="record-box">
           <div class="record-val" id="recBestPrice">0</div>
-          <div class="record-lbl">Best Sale</div>
+          <div class="record-lbl">Best Sale (&#9733;)</div>
         </div>
         <div class="record-box">
           <div class="record-val" id="recSold">0</div>
-          <div class="record-lbl">Sold</div>
+          <div class="record-lbl">Weapons Sold</div>
         </div>
         <div class="record-box">
           <div class="record-val" id="recEarned">0</div>
-          <div class="record-lbl">Total Earned</div>
+          <div class="record-lbl">Total &#9733; Earned</div>
         </div>
       </div>
 
       <div class="section-title">
         <span>MASTERY BADGES</span>
-        <span class="section-sub" id="masteryCount">0 / 6 earned</span>
+        <span class="section-sub" id="masteryCount">0 / 8 earned</span>
       </div>
       <div class="mastery-grid" id="masteryGrid"></div>
 
@@ -238,13 +235,16 @@
     </div>
 
     <div id="dexRecipesPanel">
-      <div class="dex-cat-tabs" id="dexCategoryTabs" role="tablist" aria-label="Dex category">
-        <button class="dex-cat-tab active" data-dex-cat="stars" role="tab" aria-selected="true">STARS</button>
-        <button class="dex-cat-tab" data-dex-cat="eggs" role="tab" aria-selected="false">EGGS</button>
-        <button class="dex-cat-tab" data-dex-cat="blunders" role="tab" aria-selected="false">BLUNDERS</button>
+      <div class="dex-cat-tabs dex-cat-tabs-4" id="dexCategoryTabs" role="tablist" aria-label="Dex category">
+        <button class="dex-cat-tab active" data-dex-cat="stars" role="tab" aria-selected="true"><span class="dex-cat-lbl">ICONIC WEAPONS</span><span class="dex-cat-cnt">0/90</span></button>
+        <button class="dex-cat-tab" data-dex-cat="all" role="tab" aria-selected="false"><span class="dex-cat-lbl">ALL</span><span class="dex-cat-cnt">0/6105</span></button>
+        <button class="dex-cat-tab" data-dex-cat="eggs" role="tab" aria-selected="false"><span class="dex-cat-lbl">SECRETS</span><span class="dex-cat-cnt">0/10</span></button>
+        <button class="dex-cat-tab" data-dex-cat="blunders" role="tab" aria-selected="false"><span class="dex-cat-lbl">BACKFIRES</span><span class="dex-cat-cnt">0/12</span></button>
       </div>
 
-      <div class="filter-bar dex-filter-bar">
+      <div id="dexAllControls" class="dex-all-controls" style="display:none;"></div>
+
+      <div class="filter-bar dex-filter-bar" id="dexFilterBar">
         <div class="tier-pills" id="dexTierPills"></div>
         <input type="text" class="search-input" id="dexSearch" placeholder="Search recipes..." aria-label="Search recipes" />
       </div>
@@ -532,7 +532,6 @@
           <div class="arena-wrap dummy-stage-wrap">
             <canvas id="dummyCanvas" width="280" height="156"></canvas>
             <div class="dummy-overlay-tools">
-              <button class="dummy-mini-btn" id="respawnDummyBtn" type="button" title="Reset Dummy" aria-label="Reset Dummy">&#8635;</button>
               <button class="dummy-mini-btn" id="swapDummyBtn" type="button" title="Swap Target Dummy" aria-label="Swap Target Dummy">&#8644;</button>
             </div>
           </div>
@@ -688,7 +687,7 @@
         <div class="qte-fill" id="minigameTimerFill" style="width:0%"></div>
       </div>
       <div class="minigame-canvas-wrap">
-        <canvas id="minigameCanvas" width="220" height="220"></canvas>
+        <canvas id="minigameCanvas" width="280" height="280"></canvas>
       </div>
     </div>
 
@@ -764,6 +763,7 @@
     <img class="menu-bg-bleed" id="menuBgBleedImg" alt="" decoding="async" />
     <div class="menu-bg-frame">
       <img class="menu-bg-img" id="menuBgImg" alt="" decoding="async" />
+      <video class="menu-bg-video" id="menuBgVideo" muted loop playsinline preload="none" aria-hidden="true"></video>
     </div>
     <div class="menu-bg-scrim"></div>
   </div>
@@ -847,7 +847,7 @@
       <div class="badge-group">
         <span class="badge badge-paused" id="wiPausedBadge" style="display:none;">&#9208; PAUSED</span>
         <span class="badge rarity-common" id="wiRarity">COMMON</span>
-        <span class="badge badge-star-weapon" id="wiStarBadge" style="display:none;">&#9733; STAR</span>
+        <span class="badge badge-star-weapon" id="wiStarBadge" style="display:none;">&#10022; ICONIC</span>
         <span class="btype-pill btype-NEUTRAL" id="wiTypeBadge">NEUTRAL</span>
         <span class="btype-pill" id="wiTypeBadge2" style="display:none;"></span>
       </div>
@@ -939,6 +939,8 @@
           <button class="btn btn-cyan btn-sm active" data-av-mood="idle" type="button">IDLE</button>
           <button class="btn btn-ghost btn-sm" data-av-mood="attack" type="button">ATTACK</button>
           <button class="btn btn-ghost btn-sm" data-av-mood="hit" type="button">HIT</button>
+          <button class="btn btn-ghost btn-sm" data-av-mood="duress" type="button">DURESS</button>
+          <button class="btn btn-ghost btn-sm" data-av-mood="winning" type="button">WINNING</button>
         </div>
         <button class="btn btn-gold btn-sm" id="avatarRandomBtn" type="button">RANDOMIZE</button>
       </div>

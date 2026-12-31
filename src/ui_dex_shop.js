@@ -69,11 +69,11 @@ const UIDexShop = (() => {
     const titleEl = document.getElementById("tierJumpTitle");
     if (!modal || !grid) return false;
     const mode = ctx.mode === "shop" ? "shop" : "arena";
-    const selectedTier = ctx.selectedTier || 1;
-    const unlockedTiers = Array.isArray(ctx.unlockedTiers) ? ctx.unlockedTiers : [0, 1];
-    if (titleEl) titleEl.textContent = mode === "shop" ? "SHOP TIERS (T1-T20)" : "ARENA TIERS (T1-T20)";
+    const selectedTier = (typeof ctx.selectedTier === "number" && !isNaN(ctx.selectedTier)) ? ctx.selectedTier : (mode === "arena" ? 0 : 1);
+    const unlockedTiers = Array.isArray(ctx.unlockedTiers) ? ctx.unlockedTiers : [0];
+    if (titleEl) titleEl.textContent = mode === "shop" ? "SHOP TIERS (T1-T20)" : "ARENA TIERS (T0-T20)";
 
-    const paidTiers = (typeof TIERS !== "undefined" ? TIERS : []).filter(function (t) { return t.tier >= 1; });
+    const paidTiers = (typeof TIERS !== "undefined" ? TIERS : []).filter(function (t) { return mode === "arena" ? (t.tier >= 0) : (t.tier >= 1); });
     grid.innerHTML = paidTiers.map(function (t) {
       const unlocked = unlockedTiers.indexOf(t.tier) !== -1;
       const isCur = t.tier === selectedTier;
@@ -165,7 +165,7 @@ const UIDexShop = (() => {
 
     const hdr = document.createElement("div");
     hdr.className = "upsell-strip-header";
-    hdr.textContent = "QUICK RESTOCK \u00B7 SPEND COINS";
+    hdr.textContent = "QUICK RESTOCK";
     strip.appendChild(hdr);
 
     const btnRow = document.createElement("div");

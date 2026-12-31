@@ -7,32 +7,32 @@
 const UIInspect = (() => {
   const TRAIT_TOOLTIPS = {
     BOUNCY: {
-      chip: "2ND BOING",
-      text: "Gold Crits & every 3rd hit bounce for +35% bonus dmg."
+      chip: "EXTRA BOUNCE",
+      text: "Gold Crits and every 3rd hit bounce for +35% bonus damage."
     },
     STICKY: {
-      chip: "GOO SLOW",
-      text: "Hits apply Goo (max 3x, 6s): -7% rival speed per stack."
+      chip: "SLOWED GOO",
+      text: "Hits coat the rival in goo, slowing their Turn Bar by 7% per stack (up to 3x)."
     },
     SLIPPY: {
       chip: "TRIP SLIDE",
-      text: "Every 2nd rival attack trips: -30% dmg & -15% recovery."
+      text: "Every 2nd enemy hit slips for 30% less damage and pushes their Turn Bar back 15%."
     },
     LOUD: {
       chip: "HORN BLAST",
-      text: "Start of fight: +22% your bar, -18% theirs, +25% 1st hit."
+      text: "At fight start, boosts your Turn Bar +22%, pushes the rival back 18%, and adds +25% to your 1st hit."
     },
     STINKY: {
-      chip: "STINK DOT",
-      text: "Applies Stink (max 2x, 9s): 2.5% max HP dmg every 4.5s."
+      chip: "STINK CLOUD",
+      text: "Deals 2.5% of the rival's Max HP every 4.5s (stacks up to 2x)."
     },
     COSMIC: {
       chip: "WARP PIERCE",
-      text: "Ignores 0.75x weakness, +10% Void dmg, +12% Crit width."
+      text: "Ignores weak element penalties, adds +10% damage, and widens your Gold Crit zone by 12%."
     },
     ROYAL: {
-      chip: "GOLD BOUNTY",
-      text: "Start w/ 10% shield HP. Gold Crits drop +8% bonus coins."
+      chip: "GOLD SHIELD",
+      text: "Starts battle with a 10% shield and drops +8% extra Coins on every Gold Crit."
     }
   };
 
@@ -66,7 +66,7 @@ const UIInspect = (() => {
       if (!info) return "";
       const tip = getTraitTooltip(info.id);
       const chipTxt = (tip && tip.chip) || info.chip || info.label;
-      return '<button type="button" class="trait-chip trait-chip-btn" data-trait-id="' + info.id + '" style="background:' + info.color + ';color:' + info.ink + ';">' +
+      return '<button type="button" class="trait-chip trait-chip-btn" data-trait-id="' + info.id + '" style="color:' + info.color + ';border-color:' + info.color + '88;">' +
         (info.icon ? ('<span>' + info.icon + '</span> ') : '') +
         '<span>' + chipTxt + '</span>' +
         '<span class="trait-info-mark" aria-hidden="true">&#9432;</span>' +
@@ -133,6 +133,45 @@ const UIInspect = (() => {
     return info;
   }
 
+  function showInfoPopover(anchorEl, title, text) {
+    const pop = document.getElementById("traitPopover");
+    if (!pop) return false;
+    if (pop.style.display !== "none" && anchorEl && anchorEl === activeAnchorEl) {
+      dismissTraitPopover();
+      return false;
+    }
+    activeAnchorEl = anchorEl || null;
+    pop.innerHTML =
+      '<div class="trait-pop-head"><strong>' + String(title || "") + '</strong></div>' +
+      '<div class="trait-pop-desc">' + String(text || "") + '</div>';
+    if (typeof SFX !== "undefined" && SFX.tap) SFX.tap();
+    pop.style.display = "block";
+    pop.classList.add("open");
+    if (anchorEl && anchorEl.getBoundingClientRect) {
+      const r = anchorEl.getBoundingClientRect();
+      const popW = pop.offsetWidth || 280;
+      const popH = pop.offsetHeight || 92;
+      let top = r.bottom + 8;
+      if (top + popH > window.innerHeight - 12 && r.top - popH - 8 >= 12) {
+        top = r.top - popH - 8;
+      }
+      top = Math.max(12, Math.min(window.innerHeight - popH - 12, top));
+      const left = Math.max(12, Math.min(window.innerWidth - popW - 12, r.left + r.width / 2 - popW / 2));
+      pop.style.top = Math.round(top) + "px";
+      pop.style.left = Math.round(left) + "px";
+    } else {
+      pop.style.top = "20%";
+      pop.style.left = "50%";
+    }
+    clearTimeout(popoverTimer);
+    popoverTimer = setTimeout(function () {
+      activeAnchorEl = null;
+      pop.style.display = "none";
+      pop.classList.remove("open");
+    }, 3600);
+    return true;
+  }
+
   function dismissTraitPopover() {
     clearTimeout(popoverTimer);
     activeAnchorEl = null;
@@ -152,6 +191,7 @@ const UIInspect = (() => {
     open: open,
     close: close,
     showTraitPopover: showTraitPopover,
+    showInfoPopover: showInfoPopover,
     dismissTraitPopover: dismissTraitPopover
   };
 })();

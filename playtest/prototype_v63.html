@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silly Weapon Forge v6.3 — Phase 0 UI &amp; Flow Prototype Sandbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: "SwfDisplay";
+      src: url("../assets/fonts/lilita-one-latin.woff2") format("woff2");
+      font-weight: 400 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --wb-bg: #0f111a;
+      --wb-card: #171a27;
+      --wb-card-2: #1f2334;
+      --wb-border: #2e344d;
+      --wb-text: #f6f4ee;
+      --wb-muted: #9ea6c2;
+      --gold: #ffca3a;
+      --gold-dark: #b87c07;
+      --cyan: #4fd1e8;
+      --green: #4ce08a;
+      --red: #ff5964;
+      --purple: #b388ff;
+      --orange: #ff9f43;
+      --pink: #ff6eb4;
+      --font-display: "SwfDisplay", "Trebuchet MS", "Arial Rounded MT Bold", sans-serif;
+      --font-ui: "Nunito", "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--wb-bg);
+      color: var(--wb-text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wb-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 18px 32px;
+    }
+
+    .wb-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--wb-border);
+      margin-bottom: 18px;
+    }
+    .wb-header h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 24px;
+      letter-spacing: 0.4px;
+      color: var(--gold);
+    }
+    .wb-header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--wb-muted);
+      max-width: 680px;
+    }
+    .wb-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .wb-btn {
+      background: var(--wb-card-2);
+      color: var(--wb-text);
+      border: 1px solid var(--wb-border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .wb-btn:hover { border-color: #5b658f; }
+    .wb-btn:active { transform: translateY(1px); }
+    .wb-btn.active {
+      background: rgba(255, 202, 58, 0.18);
+      border-color: var(--gold);
+      color: #ffe388;
+    }
+    .wb-btn.primary {
+      background: linear-gradient(180deg, #ffe066, #ffbe26);
+      color: #1c1200;
+      border-color: #a87100;
+    }
+
+    .wb-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 460px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .wb-grid { grid-template-columns: 1fr; }
+    }
+
+    .wb-panel {
+      background: var(--wb-card);
+      border: 1px solid var(--wb-border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .wb-panel-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--wb-muted);
+      margin: 0 0 10px;
+    }
+
+    .area-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .font-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .font-choice {
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: var(--wb-bg);
+      border: 1.5px solid var(--wb-border);
+      color: var(--wb-text);
+      cursor: pointer;
+    }
+    .font-choice.active {
+      border-color: var(--gold);
+      background: rgba(255, 202, 58, 0.12);
+    }
+    .font-choice-name {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .font-choice-sub {
+      font-size: 11px;
+      color: var(--wb-muted);
+      margin-top: 2px;
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .checklist {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--wb-muted);
+    }
+    .checklist li { margin-bottom: 5px; }
+    .checklist strong { color: var(--wb-text); }
+
+    /* =====================================================================
+       390px MOBILE PHONE PREVIEW (Game Tokens Isolated Inside)
+       ===================================================================== */
+    .phone-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .phone-frame {
+      width: 390px;
+      max-width: 100%;
+      border-radius: 36px;
+      padding: 10px;
+      background: linear-gradient(160deg, #2d2940, #13111c);
+      box-shadow: 0 26px 64px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.16);
+    }
+    .phone-screen {
+      position: relative;
+      height: 780px;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #14111e;
+      color: #faf7f0;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .scene-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .scene-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+      filter: saturate(1.12);
+    }
+    .scene-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(16,13,26,0.58) 0%, rgba(16,13,26,0.34) 45%, rgba(14,12,24,0.82) 100%);
+    }
+
+    /* HUD */
+    .p-hud {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: rgba(20, 17, 32, 0.78);
+      backdrop-filter: blur(12px);
+      border-bottom: 1.5px solid rgba(255,255,255,0.14);
+      flex-shrink: 0;
+    }
+    .p-hud-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .p-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      background: radial-gradient(circle, #3d2e5c, #191426);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+    .p-avatar img { width: 100%; height: 100%; object-fit: contain; }
+    .p-rank {
+      font-family: var(--font-display);
+      font-size: 14px;
+      color: var(--gold);
+      line-height: 1.05;
+      letter-spacing: 0.3px;
+    }
+    .p-sub {
+      font-size: 11px;
+      color: #c5cbe3;
+      font-weight: 700;
+    }
+    .p-coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(16, 14, 26, 0.86);
+      border: 2px solid #c98f0e;
+      color: var(--gold);
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* INTERNAL SCROLLING BODY (demonstrating Phase 1 locked flex nav!) */
+    .p-body {
+      position: relative;
+      z-index: 10;
+      flex: 1 1 0;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: none;
+    }
+    .p-body::-webkit-scrollbar { display: none; }
+
+    /* LOCKED FLEX FOOTER NAV */
+    .p-nav {
+      position: relative;
+      z-index: 12;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: rgba(18, 16, 28, 0.88);
+      backdrop-filter: blur(12px);
+      border-top: 1.5px solid rgba(255,255,255,0.14);
+    }
+    .p-nav-btn {
+      background: transparent;
+      border: none;
+      border-top: 2.5px solid transparent;
+      color: #aeb6d4;
+      padding: 7px 2px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .p-nav-btn img { width: 22px; height: 22px; object-fit: contain; }
+    .p-nav-btn.active {
+      color: var(--gold);
+      border-top-color: var(--gold);
+      background: rgba(255, 202, 58, 0.11);
+    }
+
+    /* Frosted Game Cards */
+    .g-card {
+      background: linear-gradient(180deg, rgba(30,27,46,0.72), rgba(18,16,30,0.82));
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255,255,255,0.16);
+      border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 6px 18px rgba(0,0,0,0.36);
+      padding: 11px;
+    }
+    .g-well {
+      background: rgba(13, 11, 23, 0.62);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+    }
+    .g-h2 {
+      font-family: var(--font-display);
+      font-size: 17px;
+      color: var(--gold);
+      letter-spacing: 0.4px;
+      margin: 0;
+    }
+    .g-btn {
+      border-radius: 12px;
+      border: 2px solid #120d1a;
+      font-family: var(--font-display);
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .g-btn:active { transform: translateY(2px) scale(0.98); }
+    .g-btn-gold {
+      background: linear-gradient(180deg, #ffe066 0%, #ffbe26 60%, #e59307 100%);
+      color: #1f1300;
+      box-shadow: inset 0 2px 0 rgba(255,252,224,0.7), inset 0 -3px 0 #b57004, 0 3px 0 #100b17;
+    }
+    .g-btn-red {
+      background: linear-gradient(180deg, #ff7b82 0%, #ff4757 60%, #d42234 100%);
+      color: #fff;
+      box-shadow: inset 0 2px 0 rgba(255,214,218,0.45), inset 0 -3px 0 #941722, 0 3px 0 #100b17;
+    }
+    .g-btn-cyan {
+      background: linear-gradient(180deg, #7becff 0%, #33c5e0 60%, #159cb8 100%);
+      color: #052028;
+      box-shadow: inset 0 2px 0 rgba(220,252,255,0.7), inset 0 -3px 0 #0d6a7f, 0 3px 0 #100b17;
+    }
+    .g-btn-ghost {
+      background: rgba(40, 37, 60, 0.78);
+      color: #f4f1ea;
+      border: 1.5px solid rgba(255,255,255,0.2);
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 12px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 0 rgba(8,6,14,0.65);
+    }
+
+    /* =====================================================================
+       PREMIUM FROSTED BEVELED PILLS vs OLD SOLID PILLS
+       ===================================================================== */
+    .v-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .v-pill img { width: 14px; height: 14px; object-fit: contain; display: block; }
+
+    /* New Frosted Beveled System */
+    .pills-new .v-pill {
+      background: linear-gradient(180deg, rgba(28, 25, 44, 0.84), rgba(14, 12, 24, 0.92));
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--pill-rim, rgba(255,255,255,0.24));
+      color: var(--pill-fg, #f6f4ee);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -2px 0 rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.32);
+    }
+    /* Old Flat Solid System (for A/B comparison) */
+    .pills-old .v-pill {
+      background: var(--pill-old-bg, #ff6b4a);
+      color: var(--pill-old-fg, #1c0802);
+      border: 1px solid rgba(0,0,0,0.35);
+      box-shadow: none;
+    }
+
+    .pill-WATER    { --pill-fg: #7de5f7; --pill-rim: rgba(79,209,232,0.58); --pill-old-bg: #4fd1e8; --pill-old-fg: #052226; }
+    .pill-FIRE     { --pill-fg: #ff957a; --pill-rim: rgba(255,107,74,0.62); --pill-old-bg: #ff6b4a; --pill-old-fg: #2b0902; }
+    .pill-ELECTRIC { --pill-fg: #d1b5ff; --pill-rim: rgba(179,136,255,0.62); --pill-old-bg: #b388ff; --pill-old-fg: #190838; }
+    .pill-METAL    { --pill-fg: #ffc07d; --pill-rim: rgba(255,159,67,0.62); --pill-old-bg: #ff9f43; --pill-old-fg: #241000; }
+    .pill-WOOD     { --pill-fg: #aef27b; --pill-rim: rgba(140,232,75,0.58); --pill-old-bg: #8ce84b; --pill-old-fg: #0e2204; }
+    .pill-NEUTRAL  { --pill-fg: #e6c29d; --pill-rim: rgba(207,160,114,0.58); --pill-old-bg: #cfa072; --pill-old-fg: #1f1307; }
+
+    .pill-GLORY    { --pill-fg: #ff8e99; --pill-rim: rgba(255,89,100,0.55); --pill-old-bg: #e11d48; --pill-old-fg: #ffffff; }
+    .pill-SOLD     { --pill-fg: #ffe074; --pill-rim: rgba(255,202,58,0.58); --pill-old-bg: #ffca3a; --pill-old-fg: #201200; }
+    .pill-ACTIVE   { --pill-fg: #7bf0ac; --pill-rim: rgba(76,224,138,0.58); --pill-old-bg: #22c55e; --pill-old-fg: #04210f; }
+    .pill-UPSET    { --pill-fg: #f0b6ff; --pill-rim: rgba(217,112,255,0.62); --pill-old-bg: #a855f7; --pill-old-fg: #ffffff; }
+    .pill-BONUS    { --pill-fg: #ffe37a; --pill-rim: rgba(255,202,58,0.72); --pill-old-bg: #f59e0b; --pill-old-fg: #1f1300; }
+
+    /* Sub-tabs */
+    .sub-tabs {
+      display: grid;
+      gap: 6px;
+      background: rgba(12,10,22,0.62);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .sub-tab {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 4px;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 800;
+      background: transparent;
+      color: #b4bcd8;
+      cursor: pointer;
+    }
+    .sub-tab.active {
+      background: linear-gradient(180deg, rgba(255,202,58,0.24), rgba(255,180,30,0.14));
+      color: #ffe382;
+      border: 1px solid rgba(255,202,58,0.55);
+    }
+
+    /* Full-Height Result Screen (Iterated from existing #battleResultBox) */
+    .result-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+    }
+    .result-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 12px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(32,27,52,0.82), rgba(16,14,28,0.92));
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255,202,58,0.68);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 10px 26px rgba(0,0,0,0.45);
+    }
+    .result-card.is-defeat {
+      border-color: rgba(255,89,100,0.66);
+      background: linear-gradient(180deg, rgba(44,20,34,0.84), rgba(16,13,26,0.94));
+    }
+    .result-shell.old-deadzone .result-card {
+      flex: 0 0 auto;
+      margin-bottom: 130px;
+    }
+    .deadzone-marker {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 122px;
+      border-radius: 14px;
+      border: 2px dashed rgba(255, 89, 100, 0.72);
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 89, 100, 0.10),
+        rgba(255, 89, 100, 0.10) 10px,
+        rgba(255, 89, 100, 0.03) 10px,
+        rgba(255, 89, 100, 0.03) 20px
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      color: #ff9aa3;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    @keyframes spinSun {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .sunburst {
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 202, 58, 0.28) 0deg 14deg,
+        rgba(255, 202, 58, 0.0) 14deg 28deg
+      );
+      animation: spinSun 18s linear infinite;
+    }
+    /* Victor vs Loser Weapon Clash Stage (preserved & upgraded from existing page) */
+    .res-clash {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+      padding: 9px 8px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 26% 50%, rgba(255,202,58,0.16), rgba(13,11,23,0.72) 66%);
+      border: 1.5px solid rgba(255,255,255,0.13);
+    }
+    .res-clash-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .res-wpn-box {
+      width: 90px;
+      height: 90px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .res-wpn-box.victor {
+      background: radial-gradient(circle, rgba(255,212,71,0.30) 0%, rgba(255,169,48,0.06) 72%);
+      border: 2px solid rgba(255,212,71,0.88);
+      box-shadow: 0 0 16px rgba(255,202,58,0.34), inset 0 0 10px rgba(255,224,102,0.18);
+    }
+    .res-wpn-box.victor img {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      filter: drop-shadow(0 5px 8px rgba(0,0,0,0.55));
+    }
+    .res-wpn-box.defeated {
+      background: radial-gradient(circle, rgba(255,89,100,0.18) 0%, rgba(16,12,26,0.74) 72%);
+      border: 1.5px dashed rgba(255,92,108,0.55);
+      cursor: pointer;
+    }
+    .res-wpn-box.defeated canvas {
+      width: 86px;
+      height: 86px;
+      display: block;
+    }
+    .res-clash-vs {
+      font-size: 20px;
+      color: var(--gold);
+      text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+    }
+    .res-wpn-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: #f6f4ee;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .res-wpn-owner {
+      font-size: 10px;
+      font-weight: 800;
+      color: #a6aec9;
+      letter-spacing: 0.04em;
+    }
+    /* Coin Win Burst Hero (preserved from existing victory_coin_burst.webp!) */
+    .res-payout-hero {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 78px;
+      gap: 10px;
+    }
+    .res-coin-burst-bg {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 102px;
+      height: 102px;
+      transform: translate(-50%, -50%);
+      object-fit: contain;
+      opacity: 0.78;
+      pointer-events: none;
+      filter: drop-shadow(0 0 14px rgba(255,202,58,0.48));
+    }
+    .res-payout-amt {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-display);
+      font-size: 36px;
+      line-height: 1;
+      color: #ffe066;
+      text-shadow: 0 3px 0 #161020, 0 0 16px rgba(255,202,58,0.68);
+      -webkit-text-stroke: 1.5px #161020;
+      paint-order: stroke fill;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Enlarged Reaction Portrait + Speech Bubble (fills space cleanly!) */
+    .res-reaction-stage {
+      flex: 1;
+      min-height: 146px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 15px;
+      background: rgba(13, 11, 23, 0.56);
+      border: 1.5px solid rgba(255,255,255,0.11);
+    }
+    .portrait-stage {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .portrait-stage img {
+      position: relative;
+      z-index: 2;
+      width: 132px;
+      height: 132px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 14px rgba(0,0,0,0.65));
+    }
+    .res-quote-bubble {
+      flex: 1;
+      position: relative;
+      padding: 10px 11px;
+      border-radius: 13px;
+      background: #fff8e6;
+      color: #1c1324;
+      font-size: 13px;
+      line-height: 1.35;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.34);
+    }
+    .res-quote-bubble::before {
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 7px 8px 7px 0;
+      border-style: solid;
+      border-color: transparent #fff8e6 transparent transparent;
+    }
+    .res-restock-strip {
+      padding: 8px 9px;
+      border-radius: 13px;
+      background: rgba(13, 11, 23, 0.62);
+      border: 1.5px solid rgba(255,255,255,0.12);
+    }
+
+    /* Minigame Deck */
+    .mg-deck {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(26,22,42,0.86), rgba(14,12,24,0.94));
+      border: 2px solid rgba(79,209,232,0.42);
+      cursor: pointer;
+      touch-action: none;
+    }
+    .mg-deck.flash-hit {
+      border-color: var(--gold);
+      box-shadow: 0 0 24px rgba(255,202,58,0.34) inset;
+    }
+    #mgCanvas {
+      width: min(100%, 340px);
+      height: auto;
+      display: block;
+      border-radius: 16px;
+      touch-action: none;
+    }
+
+    /* Forge / Shop / Dex grids */
+    .forge-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .forge-item {
+      position: relative;
+      background: rgba(20, 17, 34, 0.82);
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 7px 4px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      color: #faf7f0;
+    }
+    .forge-item.selected {
+      border-color: var(--gold);
+      background: rgba(255, 202, 58, 0.16);
+    }
+    .forge-item img.item-art { width: 46px; height: 46px; object-fit: contain; }
+    .forge-corner-el {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 17px;
+      height: 17px;
+      border-radius: 6px;
+      background: rgba(12,10,22,0.88);
+      border: 1px solid rgba(255,255,255,0.22);
+      display: grid;
+      place-items: center;
+    }
+    .forge-corner-el img { width: 12px; height: 12px; }
+    .forge-corner-fee {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: rgba(12,10,22,0.9);
+      border: 1px solid rgba(255,202,58,0.45);
+      color: var(--gold);
+      font-size: 9px;
+      font-weight: 800;
+    }
+    .forge-item-name {
+      font-size: 10px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.15;
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .shop-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      background: rgba(22, 19, 36, 0.84);
+      border: 1.5px solid rgba(255,255,255,0.14);
+    }
+    .shop-card img.art {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      background: rgba(12,10,22,0.55);
+      border-radius: 12px;
+      padding: 4px;
+      border: 1px solid rgba(255,255,255,0.12);
+      flex-shrink: 0;
+    }
+
+    .records-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .rec-box {
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(14,12,24,0.72);
+      border: 1px solid rgba(255,255,255,0.12);
+      text-align: center;
+    }
+    .rec-val {
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .rec-lbl {
+      font-size: 11px;
+      color: #c1c8e2;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .mastery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .mastery-btn {
+      text-align: left;
+      padding: 8px 9px;
+      border-radius: 12px;
+      background: rgba(18, 15, 30, 0.84);
+      border: 1.5px solid rgba(255,255,255,0.14);
+      color: #faf7f0;
+      cursor: pointer;
+      transition: border-color 0.12s ease, transform 0.08s ease;
+    }
+    .mastery-btn:hover { border-color: rgba(255,202,58,0.55); }
+    .mastery-btn:active { transform: scale(0.98); }
+    .mastery-btn.earned {
+      border-color: rgba(255,202,58,0.68);
+      background: linear-gradient(180deg, rgba(255,202,58,0.16), rgba(20,17,32,0.88));
+    }
+
+    .hof-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 9px;
+      border-radius: 13px;
+      background: rgba(16, 14, 28, 0.78);
+      border: 1.5px solid rgba(255,255,255,0.13);
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      color: #faf7f0;
+    }
+    .hof-row:hover { border-color: rgba(255,202,58,0.5); }
+    .hof-row img.w-art {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    /* Overlay modal & toast inside phone */
+    .p-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(8, 6, 15, 0.76);
+      backdrop-filter: blur(7px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .p-overlay.open { display: flex; }
+    .p-modal {
+      width: 100%;
+      max-width: 344px;
+      background: linear-gradient(180deg, rgba(32,27,50,0.96), rgba(18,15,30,0.98));
+      border: 2px solid rgba(255,202,58,0.68);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: 0 20px 44px rgba(0,0,0,0.62);
+    }
+    @keyframes popBanner {
+      0% { transform: scale(0.86); opacity: 0; }
+      65% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .bonus-banner {
+      background: linear-gradient(90deg, rgba(255,202,58,0.22), rgba(255,110,180,0.24), rgba(79,209,232,0.22));
+      border: 1.5px solid rgba(255,202,58,0.78);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+      animation: popBanner 360ms cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+    .p-toast {
+      position: absolute;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe270, #ffbe26);
+      color: #1c1200;
+      border: 2px solid #140f1d;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      display: none;
+    }
+    .p-toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wb-shell">
+    <div class="wb-header">
+      <div>
+        <h1>Silly Weapon Forge v6.3 — Phase 0 UI &amp; Flow Prototype</h1>
+        <p>Interactive 390px mobile sandbox for Phase 0.1 review. Switch UI fonts live, compare frosted beveled badges vs old solid pills, play all 3 expanded minigames, shatter weapons dynamically, and inspect Forge / Shop / Dex clarity updates.</p>
+      </div>
+      <div class="wb-header-actions">
+        <button id="togglePillStyleBtn" class="wb-btn active">Badges: Frosted Beveled (New)</button>
+        <button id="copyApprovalBtn" class="wb-btn primary">Copy Font &amp; UI Approval</button>
+      </div>
+    </div>
+
+    <div class="wb-grid">
+      <!-- LEFT: WORKBENCH CONTROLS -->
+      <div>
+        <div class="wb-panel">
+          <div class="wb-panel-title">1. Choose Prototype Screen</div>
+          <div class="area-grid" id="areaButtons">
+            <button data-area="typography" class="wb-btn active">Typography &amp; Badges</button>
+            <button data-area="victory" class="wb-btn">Victory / Defeat &amp; Shatter</button>
+            <button data-area="minigames" class="wb-btn">Expanded Minigames</button>
+            <button data-area="forge" class="wb-btn">Forge &amp; Bonus Trait Reveal</button>
+            <button data-area="shop" class="wb-btn">Shop (WEAPONS)</button>
+            <button data-area="dex" class="wb-btn">Dex &amp; Records</button>
+          </div>
+        </div>
+
+        <div class="wb-panel">
+          <div class="wb-panel-title">2. Live UI Body Font Pairing (paired with SwfDisplay / Lilita One)</div>
+          <div class="font-grid" id="fontButtons">
+            <button data-font="Nunito" class="font-choice active">
+              <div class="font-choice-name"><span>Nunito</span><span style="font-size:10px;color:#ffca3a;">Rec.</span></div>
+              <div class="font-choice-sub" style="font-family:'Nunito',sans-serif;">Friendly rounded · super crisp at 11–14px</div>
+            </button>
+            <button data-font="Fredoka" class="font-choice">
+              <div class="font-choice-name"><span>Fredoka</span></div>
+              <div class="font-choice-sub" style="font-family:'Fredoka',sans-serif;">Chunky cartoon · bold tactile game feel</div>
+            </button>
+            <button data-font="Rubik" class="font-choice">
+              <div class="font-choice-name"><span>Rubik</span></div>
+              <div class="font-choice-sub" style="font-family:'Rubik',sans-serif;">Clean geometric · tight stat legibility</div>
+            </button>
+            <button data-font="System" class="font-choice">
+              <div class="font-choice-name"><span>Segoe UI (Old)</span></div>
+              <div class="font-choice-sub" style="font-family:'Segoe UI',sans-serif;">Current baseline for A/B comparison</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="wb-panel" id="contextControls"></div>
+
+        <div class="wb-panel">
+          <div class="wb-panel-title">What To Test In This View</div>
+          <ul class="checklist" id="checklist"></ul>
+        </div>
+      </div>
+
+      <!-- RIGHT: 390px MOBILE PHONE BEZEL -->
+      <div class="phone-wrap">
+        <div class="phone-frame">
+          <div class="phone-screen pills-new" id="phoneScreen">
+            <div class="scene-bg" id="sceneBg">
+              <img id="sceneBgImg" src="../assets/webp/bg/battle_still.webp" alt="" />
+            </div>
+
+            <header class="p-hud">
+              <div class="p-hud-left">
+                <div class="p-avatar">
+                  <img src="../assets/webp/avatar/hero_01_idle.webp" alt="Hero" />
+                </div>
+                <div>
+                  <div class="p-rank">RANK 4</div>
+                  <div class="p-sub">TIN-CAN TINKERER</div>
+                </div>
+              </div>
+              <div class="p-coin-pill"><span>★</span><span id="hudCoins">485</span></div>
+            </header>
+
+            <main class="p-body" id="phoneBody"></main>
+
+            <nav class="p-nav" id="phoneNav">
+              <button class="p-nav-btn" data-area="forge">
+                <img src="../assets/webp/ui/nav_forge.webp" alt="" /><span>FORGE</span>
+              </button>
+              <button class="p-nav-btn" data-area="victory">
+                <img src="../assets/webp/ui/nav_arena.webp" alt="" /><span>ARENA</span>
+              </button>
+              <button class="p-nav-btn" data-area="minigames">
+                <img src="../assets/webp/ui/nav_arsenal.webp" alt="" /><span>DEFEND</span>
+              </button>
+              <button class="p-nav-btn" data-area="shop">
+                <img src="../assets/webp/ui/nav_shop.webp" alt="" /><span>SHOP</span>
+              </button>
+              <button class="p-nav-btn" data-area="dex">
+                <img src="../assets/webp/ui/nav_dex.webp" alt="" /><span>DEX</span>
+              </button>
+            </nav>
+
+            <div class="p-overlay" id="phoneOverlay"></div>
+            <div class="p-toast" id="phoneToast"></div>
+          </div>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:#9ea6c2;text-align:center;">
+          390 × 780px mobile frame · Fixed flex footer nav (scrolls inside screen, zero button-lock drift)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FONT_STACKS = {
+      Nunito: '"Nunito", "Segoe UI", system-ui, sans-serif',
+      Fredoka: '"Fredoka", "Segoe UI", system-ui, sans-serif',
+      Rubik: '"Rubik", "Segoe UI", system-ui, sans-serif',
+      System: '"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif'
+    };
+
+    const EL_META = {
+      WATER:    { label: "WATER",    icon: "../assets/webp/ui/el_water.webp",    beats: "FIRE",     weakTo: "ELECTRIC" },
+      FIRE:     { label: "FIRE",     icon: "../assets/webp/ui/el_fire.webp",     beats: "METAL",    weakTo: "WATER" },
+      ELECTRIC: { label: "ELECTRIC", icon: "../assets/webp/ui/el_electric.webp", beats: "WATER",    weakTo: "WOOD" },
+      METAL:    { label: "METAL",    icon: "../assets/webp/ui/el_metal.webp",    beats: "WOOD",     weakTo: "FIRE" },
+      WOOD:     { label: "WOOD",     icon: "../assets/webp/ui/el_wood.webp",     beats: "ELECTRIC", weakTo: "METAL" },
+      NEUTRAL:  { label: "NEUTRAL",  icon: "../assets/webp/ui/el_neutral.webp",  beats: null,       weakTo: null }
+    };
+
+    const PLAIN_TRAITS = {
+      BOUNCY: { ico: "🏀", name: "BOUNCY", chip: "EXTRA BOUNCE", desc: "Gold Crits and every 3rd hit bounce for +35% bonus damage." },
+      STICKY: { ico: "🩷", name: "STICKY", chip: "SLOWED GOO",   desc: "Hits coat the rival in goo, slowing their Turn Bar by 7% per stack (up to 3x)." },
+      SLIPPY: { ico: "🍌", name: "SLIPPY", chip: "TRIP SLIDE",   desc: "Every 2nd enemy hit slips for -30% damage and pushes their Turn Bar back 15%." },
+      LOUD:   { ico: "📢", name: "LOUD",   chip: "HORN BLAST",   desc: "At battle start, boosts your Turn Bar +22%, pushes the rival back 18%, and adds +25% to your 1st hit." },
+      STINKY: { ico: "☁️", name: "STINKY", chip: "STINK CLOUD",  desc: "Deals 2.5% of the rival's Max HP every 4.5s (stacks up to 2x)." },
+      COSMIC: { ico: "🌌", name: "COSMIC", chip: "WARP PIERCE",  desc: "Ignores weak element penalties, adds +10% damage, and widens your Gold Crit zone by 12%." },
+      ROYAL:  { ico: "👑", name: "ROYAL",  chip: "GOLD SHIELD",  desc: "Starts battle with a 10% shield and drops +8% extra Coins on every Gold Crit." }
+    };
+
+    const FORGE_ITEMS = [
+      { id: "bat",          name: "Baseball Bat",  el: "WOOD",     fee: 0,  img: "../assets/webp/items/bat.webp" },
+      { id: "rocks",        name: "Pocket Rocks",  el: "METAL",    fee: 0,  img: "../assets/webp/items/rocks.webp" },
+      { id: "sponge",       name: "Soggy Sponge",  el: "WATER",    fee: 0,  img: "../assets/webp/items/sponge.webp" },
+      { id: "torch",        name: "Pocket Torch",  el: "FIRE",     fee: 0,  img: "../assets/webp/items/torch.webp" },
+      { id: "battery",      name: "9V Battery",    el: "ELECTRIC", fee: 0,  img: "../assets/webp/items/battery.webp" },
+      { id: "pen",          name: "Clicky Pen",    el: "NEUTRAL",  fee: 0,  img: "../assets/webp/items/pen.webp" },
+      { id: "cushion",      name: "Couch Cushion", el: "WOOD",     fee: 5,  img: "../assets/webp/items/cushion.webp" },
+      { id: "ruler",        name: "Slap Ruler",    el: "METAL",    fee: 5,  img: "../assets/webp/items/ruler.webp" }
+    ];
+
+    const SHOP_T1_ITEMS = [
+      { id: "cushion",      name: "Couch Cushion", el: "WOOD",     cost: 22, craftFee: 5, pwr: 24, def: 74, img: "../assets/webp/items/cushion.webp", desc: "Plush fortress armor." },
+      { id: "ruler",        name: "Slap Ruler",    el: "METAL",    cost: 28, craftFee: 5, pwr: 20, def: 30, img: "../assets/webp/items/ruler.webp",   desc: "Now in standard Weapons pool! Wide Crit." },
+      { id: "waterballoon", name: "Water Balloon", el: "WATER",    cost: 24, craftFee: 5, pwr: 26, def: 28, img: "../assets/webp/items/waterballoon.webp", desc: "Splash burst on impact." },
+      { id: "toaster",      name: "Pop-Up Toaster",el: "FIRE",     cost: 30, craftFee: 5, pwr: 34, def: 46, img: "../assets/webp/items/toaster.webp", desc: "Crisp scorched edges." },
+      { id: "battery",      name: "Static Coil",   el: "ELECTRIC", cost: 26, craftFee: 5, pwr: 31, def: 36, img: "../assets/webp/items/battery.webp", desc: "Zaps wet foes fast." }
+    ];
+
+    const MASTERY_BADGES = [
+      { id: "wins1",   title: "Arena Brawler",   prog: "18 / 25 Wins",    earned: false, rule: "Win 25 Arena battles across any tier." },
+      { id: "wins2",   title: "Arena Legend",    prog: "18 / 75 Wins",    earned: false, rule: "Win 75 Arena battles to prove true mastery." },
+      { id: "iconic1", title: "Iconic Hunter",   prog: "15 / 15 Iconic",  earned: true,  rule: "Discover 15 Iconic Weapons by forging signature combos." },
+      { id: "iconic2", title: "Master Forger",   prog: "15 / 50 Iconic",  earned: false, rule: "Discover 50 Iconic Weapons in your Dex." },
+      { id: "streak1", title: "Hot Streak",      prog: "6 / 5 Streak",    earned: true,  rule: "Win 5 Arena battles in a row without losing." },
+      { id: "streak2", title: "Unstoppable",     prog: "6 / 10 Streak",   earned: false, rule: "Reach a 10-battle Arena win streak." },
+      { id: "tier10",  title: "Mid-Tier Champ",  prog: "Tier 6 / 10",     earned: false, rule: "Unlock Arena Tier 10 by defeating Bosses." },
+      { id: "tier20",  title: "Grand Champion",  prog: "Tier 6 / 20",     earned: false, rule: "Reach Arena Tier 20: Cosmic Vault." }
+    ];
+
+    const HOF_ENTRIES = [
+      { rank: 1, name: "Boulder Pillow",      el: "METAL",    wins: 9, fate: "ACTIVE",    fateLbl: "ACTIVE",        upset: true,  img: "../assets/webp/weapons/cushion+rocks.webp", trait: "BOUNCY", pwr: 76, def: 84 },
+      { rank: 2, name: "Ink-Slugger Bat",     el: "WOOD",     wins: 6, fate: "SOLD",      fateLbl: "SOLD ★185",     upset: false, img: "../assets/webp/weapons/bat+pen.webp",       trait: "STICKY", pwr: 58, def: 58 },
+      { rank: 3, name: "Soggy Burnt Toast",   el: "FIRE",     wins: 4, fate: "SHATTERED", fateLbl: "FELL IN GLORY", upset: true,  img: "../assets/webp/weapons/sponge+toaster.webp",trait: "STINKY", pwr: 64, def: 48 }
+    ];
+
+    const SHATTER_WEAPONS = [
+      { name: "Boulder Pillow",    src: "../assets/webp/weapons/cushion+rocks.webp" },
+      { name: "Ink-Slugger Bat",   src: "../assets/webp/weapons/bat+pen.webp" },
+      { name: "Soggy Burnt Toast", src: "../assets/webp/weapons/sponge+toaster.webp" }
+    ];
+
+    const state = {
+      area: "victory",    // typography | victory | minigames | forge | shop | dex
+      font: "Nunito",     // APPROVED v6.3 body font!
+      pillStyle: "new",   // new | old
+      coins: 485,
+      // Victory/Defeat state
+      resultOutcome: "VICTORY", // VICTORY | DEFEAT
+      oldDeadZone: false,
+      shatterIdx: 0,
+      shatterSeed: 1,
+      restockBought: { shield: 0, brace: 0, parry: 0 },
+      // Minigame state
+      mgMode: "brace", // brace | parry | counter
+      // Forge state
+      forgeSlots: ["cushion", "rocks"],
+      revealBonusTrait: true,
+      revealIconic: true,
+      // Shop state
+      shopTab: "weapons",
+      // Dex state
+      dexTab: "records" // iconic | secrets | backfires | records
+    };
+
+    function elPill(elId, compact) {
+      const m = EL_META[elId] || EL_META.NEUTRAL;
+      return `<span class="v-pill pill-${elId}"><img src="${m.icon}" alt="" />${compact ? "" : `<span>${m.label}</span>`}</span>`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("phoneToast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2100);
+    }
+
+    function closeOverlay() {
+      const ov = document.getElementById("phoneOverlay");
+      ov.classList.remove("open");
+      ov.innerHTML = "";
+    }
+
+    function openOverlay(html) {
+      const ov = document.getElementById("phoneOverlay");
+      ov.innerHTML = html;
+      ov.classList.add("open");
+    }
+
+    function openTraitPopover(traitKey) {
+      const tr = PLAIN_TRAITS[traitKey] || PLAIN_TRAITS.BOUNCY;
+      openOverlay(`
+        <div class="p-modal" style="text-align:center;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="v-pill pill-BONUS">${tr.ico} ${tr.chip}</span>
+            <button onclick="closeOverlay()" class="g-btn g-btn-ghost" style="padding:4px 9px;">✕</button>
+          </div>
+          <div style="font-family:var(--font-display);font-size:18px;color:#ffca3a;margin-bottom:6px;">${tr.name} TRAIT</div>
+          <p style="margin:0;font-size:13px;line-height:1.45;color:#e7e9f5;font-weight:700;">${tr.desc}</p>
+        </div>
+      `);
+    }
+
+    function openMasteryPopover(id) {
+      const b = MASTERY_BADGES.find(x => x.id === id);
+      if (!b) return;
+      openOverlay(`
+        <div class="p-modal">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="v-pill ${b.earned ? 'pill-SOLD' : 'pill-NEUTRAL'}">${b.earned ? '✓ UNLOCKED' : '🔒 IN PROGRESS'}</span>
+            <button onclick="closeOverlay()" class="g-btn g-btn-ghost" style="padding:4px 9px;">✕</button>
+          </div>
+          <div style="font-family:var(--font-display);font-size:19px;color:#ffca3a;">${b.title}</div>
+          <div style="font-size:12px;color:#4fd1e8;font-weight:800;margin:3px 0 8px;">Progress: ${b.prog}</div>
+          <div class="g-well" style="padding:10px;font-size:13px;line-height:1.4;color:#eef0fa;">
+            <strong>How to unlock:</strong> ${b.rule}
+          </div>
+        </div>
+      `);
+    }
+
+    function openHofInspector(rank) {
+      const h = HOF_ENTRIES.find(x => x.rank === rank);
+      if (!h) return;
+      const tr = PLAIN_TRAITS[h.trait];
+      openOverlay(`
+        <div class="p-modal">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              ${elPill(h.el)}
+              ${h.upset ? `<span class="v-pill pill-UPSET">⚡ UPSET WIN</span>` : ""}
+            </div>
+            <button onclick="closeOverlay()" class="g-btn g-btn-ghost" style="padding:4px 9px;">✕</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <img src="${h.img}" alt="" style="width:74px;height:74px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.55));" />
+            <div>
+              <div style="font-family:var(--font-display);font-size:19px;color:#ffca3a;">${h.name}</div>
+              <div style="font-size:12px;color:#c2c9e2;margin-top:2px;">${h.wins} Arena Wins · PWR ${h.pwr} · DEF ${h.def}</div>
+              <div style="margin-top:6px;">
+                <button onclick="openTraitPopover('${h.trait}')" class="v-pill pill-BONUS" style="cursor:pointer;">${tr.ico} ${tr.chip} ⓘ</button>
+              </div>
+            </div>
+          </div>
+          <div class="g-well" style="padding:9px 10px;font-size:12px;color:#d8dff4;">
+            ${h.upset ? "<strong>Upset Win:</strong> Defeated a stronger rival despite &lt;40% pre-fight odds (replaces ambiguous • UNDERDOG! stamp on Hall of Fame rows)." : "<strong>Hall of Fame Legend:</strong> Enshrined with clean frosted fate badge and HD element icon."}
+          </div>
+        </div>
+      `);
+    }
+
+    function openForgeRevealModal() {
+      const a = FORGE_ITEMS.find(x => x.id === state.forgeSlots[0]) || FORGE_ITEMS[6];
+      const b = FORGE_ITEMS.find(x => x.id === state.forgeSlots[1]) || FORGE_ITEMS[1];
+      const isIconic = state.revealIconic;
+      const hasBonus = state.revealBonusTrait;
+      const wName = isIconic ? "Boulder Pillow" : `${a.name.split(" ")[0]} ${b.name.split(" ")[1] || b.name}`;
+      const wImg = isIconic ? "../assets/webp/weapons/cushion+rocks.webp" : "../assets/webp/weapons/bat+pen.webp";
+      openOverlay(`
+        <div class="p-modal" style="text-align:center;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="v-pill ${isIconic ? 'pill-SOLD' : 'pill-NEUTRAL'}">${isIconic ? '✦ ICONIC WEAPON!' : 'CUSTOM WEAPON'}</span>
+            <button onclick="closeOverlay()" class="g-btn g-btn-ghost" style="padding:4px 9px;">✕</button>
+          </div>
+          <div style="position:relative;width:132px;height:132px;margin:4px auto;display:grid;place-items:center;">
+            <div class="sunburst" style="inset:-4px;"></div>
+            <img src="${wImg}" alt="" style="position:relative;z-index:2;width:118px;height:118px;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,0.6));" />
+          </div>
+          <div style="font-family:var(--font-display);font-size:21px;color:#ffca3a;">${wName}</div>
+          <div style="display:flex;justify-content:center;gap:6px;margin:6px 0 8px;">
+            ${elPill(a.el)}
+            <span class="v-pill pill-ACTIVE">PWR 76</span>
+            <span class="v-pill pill-WATER">DEF 84</span>
+          </div>
+          ${hasBonus ? `
+            <div class="bonus-banner" style="margin:8px 0;">
+              <div style="font-family:var(--font-display);font-size:14px;color:#ffe37a;letter-spacing:0.5px;">✨ BONUS TRAIT ROLLED! ✨</div>
+              <div style="margin-top:5px;">
+                <button onclick="openTraitPopover('BOUNCY')" class="v-pill pill-BONUS" style="cursor:pointer;">🏀 EXTRA BOUNCE ⓘ</button>
+              </div>
+              <div style="font-size:11px;color:#d9e0f5;margin-top:4px;">Rolled on forge (${isIconic ? '45% Iconic' : '30% Standard'} chance) — traits stay hidden on Forge cards!</div>
+            </div>
+          ` : `
+            <div class="g-well" style="padding:8px;margin:8px 0;font-size:11px;color:#b8c0da;">
+              No Bonus Trait rolled this time — forge again or try an Iconic combo for 45% odds!
+            </div>
+          `}
+          <button onclick="closeOverlay();showToast('Added ${wName} to Arsenal!')" class="g-btn g-btn-gold" style="width:100%;margin-top:4px;">KEEP WEAPON</button>
+        </div>
+      `);
+    }
+
+    /* =====================================================================
+       DYNAMIC CANVAS 2D SHATTERED WEAPON RENDERER (Phase 0.1 & Phase 2 Spec)
+       Slices the actual defeated weapon sprite into 4 offset/rotated shards
+       with dark fracture seams & spark chips. Works cleanly even on file://.
+       ===================================================================== */
+    function renderShatteredWeaponOnCanvas(canvas, imgSrc, seed) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const S = 110;
+      canvas.width = S * dpr;
+      canvas.height = S * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, S, S);
+
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, S, S);
+        const pad = 12;
+        const drawS = S - pad * 2;
+        const cx = S * 0.5 + (((seed * 17) % 9) - 4);
+        const cy = S * 0.5 + (((seed * 31) % 9) - 4);
+        const j1 = (((seed * 13) % 11) - 5);
+        const j2 = (((seed * 23) % 11) - 5);
+
+        // 4 polygonal shard masks splitting around jagged center crack
+        const shards = [
+          {
+            poly: [[0, 0], [cx + j1, 0], [cx + 4, cy - 6], [cx - 5, cy + 2], [0, cy + j2]],
+            dx: -5.5, dy: -5, rot: -0.14
+          },
+          {
+            poly: [[cx + j1, 0], [S, 0], [S, cy - j1], [cx + 6, cy + 4], [cx + 4, cy - 6]],
+            dx: 6, dy: -4.5, rot: 0.16
+          },
+          {
+            poly: [[0, cy + j2], [cx - 5, cy + 2], [cx + 2, cy + 7], [cx - j2, S], [0, S]],
+            dx: -5, dy: 5.5, rot: -0.11
+          },
+          {
+            poly: [[cx + 6, cy + 4], [S, cy - j1], [S, S], [cx - j2, S], [cx + 2, cy + 7]],
+            dx: 5.5, dy: 5.5, rot: 0.15
+          }
+        ];
+
+        shards.forEach(sh => {
+          ctx.save();
+          ctx.translate(cx + sh.dx, cy + sh.dy);
+          ctx.rotate(sh.rot);
+          ctx.translate(-cx, -cy);
+
+          ctx.beginPath();
+          sh.poly.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+          ctx.closePath();
+          ctx.clip();
+
+          ctx.filter = "contrast(1.06) saturate(0.84)";
+          ctx.drawImage(img, pad, pad, drawS, drawS);
+          ctx.filter = "none";
+
+          // Dark fracture seam + crisp inner highlight along shard edge
+          ctx.strokeStyle = "#120c1c";
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(255, 224, 130, 0.55)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Impact fracture flash & debris micro-chips
+        ctx.save();
+        const cracks = [
+          [cx - 24, cy - 16, cx, cy, cx + 22, cy + 14],
+          [cx + 16, cy - 22, cx, cy, cx - 12, cy + 25]
+        ];
+        ctx.strokeStyle = "rgba(255, 232, 138, 0.78)";
+        ctx.lineWidth = 1.6;
+        cracks.forEach(c => {
+          ctx.beginPath();
+          ctx.moveTo(c[0], c[1]);
+          ctx.lineTo(c[2], c[3]);
+          ctx.lineTo(c[4], c[5]);
+          ctx.stroke();
+        });
+        const chips = [[-32,-26],[34,-20],[-28,30],[31,27],[4,-34],[-6,36]];
+        chips.forEach((ch, idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? "#ffca3a" : "#ff6b6b";
+          ctx.beginPath();
+          ctx.arc(cx + ch[0], cy + ch[1], 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      };
+      img.src = imgSrc;
+    }
+
+    /* =====================================================================
+       EXPANDED INTERACTIVE MINIGAMES (Brace 280x280, Parry 280x280, Counter 320x230)
+       ===================================================================== */
+    let mgRaf = null;
+    const mgImgs = {};
+    ["brace", "parry", "counter"].forEach(k => {
+      const im = new Image();
+      im.src = `../assets/webp/ui/ui_${k}_frame.webp`;
+      mgImgs[k] = im;
+    });
+
+    const mg = {
+      // Brace
+      braceAngle: 0,
+      braceDir: 1,
+      braceTarget: 1.25,
+      braceHalfArc: 0.44,
+      braceHits: 0,
+      braceWaves: [], // { r, maxR, alpha, color }
+      braceStatus: "",
+      // Parry (3x3)
+      parryTarget: [0, 4, 8, 5],
+      parryPath: [],
+      parryWatchT: 0,
+      parryWatching: true,
+      parryPressAt: {}, // nodeIdx -> timestamp ms (180ms transient press/rebound!)
+      parryDragging: false,
+      parryPtr: null,
+      parryStatus: "",
+      // Counter (4 pads)
+      counterPads: [
+        { x: 94,  y: 112, label: "1", color: "#4fd1e8" },
+        { x: 226, y: 112, label: "2", color: "#ffca3a" },
+        { x: 94,  y: 178, label: "3", color: "#ff6eb4" },
+        { x: 226, y: 178, label: "4", color: "#4ce08a" }
+      ],
+      counterSeq: [0, 1, 3, 2],
+      counterCues: [0.45, 0.95, 1.45, 1.95],
+      counterWatchT: 0,
+      counterWatching: true,
+      counterTapIdx: 0,
+      counterPressAt: {}, // padIdx -> timestamp ms (180ms transient press/rebound!)
+      counterPopups: [],
+      counterStatus: ""
+    };
+
+    function playMiniClick(freq) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        window._miniAC = window._miniAC || new AC();
+        const c = window._miniAC;
+        if (c.state === "suspended") c.resume();
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(freq || 420, c.currentTime);
+        o.frequency.exponentialRampToValueAtTime((freq || 420) * 0.55, c.currentTime + 0.06);
+        g.gain.setValueAtTime(0.14, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.065);
+        o.connect(g); g.connect(c.destination);
+        o.start(); o.stop(c.currentTime + 0.07);
+      } catch (_) {}
+    }
+
+    function resetMinigame(mode) {
+      state.mgMode = mode || state.mgMode;
+      mg.braceAngle = -Math.PI * 0.5;
+      mg.braceDir = 1;
+      mg.braceTarget = 0.65;
+      mg.braceHits = 0;
+      mg.braceWaves = [];
+      mg.braceStatus = "";
+
+      const patterns = [[0,4,8,5], [2,4,6,7], [1,4,5,8], [3,4,1,2]];
+      mg.parryTarget = patterns[Math.floor(Math.random() * patterns.length)];
+      mg.parryPath = [];
+      mg.parryWatchT = 0;
+      mg.parryWatching = true;
+      mg.parryPressAt = {};
+      mg.parryDragging = false;
+      mg.parryStatus = "";
+
+      mg.counterSeq = [0, 1, 3, 2].sort(() => Math.random() - 0.5);
+      mg.counterWatchT = 0;
+      mg.counterWatching = true;
+      mg.counterTapIdx = 0;
+      mg.counterPressAt = {};
+      mg.counterPopups = [];
+      mg.counterStatus = "";
+    }
+
+    function getParryNodePos(idx) {
+      const col = idx % 3;
+      const row = Math.floor(idx / 3);
+      return { x: 68 + col * 72, y: 68 + row * 72 };
+    }
+
+    function handleBraceTap() {
+      const diff = Math.atan2(Math.sin(mg.braceAngle - mg.braceTarget), Math.cos(mg.braceAngle - mg.braceTarget));
+      const hit = Math.abs(diff) <= mg.braceHalfArc;
+      const deck = document.getElementById("mgDeck");
+      if (hit) {
+        mg.braceHits = Math.min(5, mg.braceHits + 1);
+        mg.braceDir *= -1;
+        mg.braceTarget = mg.braceAngle + mg.braceDir * (1.2 + Math.random() * 1.4);
+        mg.braceWaves.push({ r: 62, maxR: 132, alpha: 0.95, color: mg.braceHits >= 5 ? "#ff79c6" : "#ffca3a" });
+        mg.braceWaves.push({ r: 44, maxR: 112, alpha: 0.85, color: "#4fd1e8" });
+        playMiniClick(220 + mg.braceHits * 55);
+        if (deck) { deck.classList.add("flash-hit"); setTimeout(() => deck.classList.remove("flash-hit"), 160); }
+        mg.braceStatus = mg.braceHits >= 5 ? "IRON BRACE!" : "";
+        if (mg.braceHits >= 5) {
+          setTimeout(() => { mg.braceHits = 0; }, 950);
+        }
+      } else {
+        mg.braceWaves.push({ r: 78, maxR: 108, alpha: 0.7, color: "#ff5964" });
+        playMiniClick(130);
+        mg.braceStatus = "";
+      }
+      const stEl = document.getElementById("mgStatusLine");
+      if (stEl) stEl.textContent = mg.braceStatus;
+    }
+
+    function triggerParryNode(idx) {
+      if (mg.parryWatching) return;
+      const now = performance.now();
+      mg.parryPressAt[idx] = now; // 180ms transient press/rebound state!
+      if (mg.parryPath.indexOf(idx) !== -1) return;
+      mg.parryPath.push(idx);
+      const step = mg.parryPath.length - 1;
+      const ok = mg.parryTarget[step] === idx;
+      playMiniClick(ok ? 520 + step * 90 : 180);
+      if (!ok) {
+        mg.parryStatus = "MISS!";
+        setTimeout(() => { mg.parryPath = []; mg.parryWatchT = 0; mg.parryWatching = true; mg.parryStatus = ""; }, 450);
+      } else if (mg.parryPath.length === mg.parryTarget.length) {
+        mg.parryStatus = "PERFECT PARRY!";
+        setTimeout(() => resetMinigame("parry"), 900);
+      } else {
+        mg.parryStatus = "";
+      }
+      const stEl = document.getElementById("mgStatusLine");
+      if (stEl) stEl.textContent = mg.parryStatus;
+    }
+
+    function triggerCounterPad(padIdx) {
+      if (mg.counterWatching) return;
+      const now = performance.now();
+      mg.counterPressAt[padIdx] = now; // 180ms transient press/rebound!
+      const p = mg.counterPads[padIdx];
+      const expected = mg.counterSeq[mg.counterTapIdx];
+      if (padIdx === expected) {
+        const grades = ["MARVELOUS!", "PERFECT!", "GOOD!"];
+        const g = grades[mg.counterTapIdx % 2];
+        mg.counterPopups.push({ x: p.x, y: p.y - 24, txt: g, color: "#ffca3a", t: 0 });
+        playMiniClick(540 + mg.counterTapIdx * 110);
+        mg.counterTapIdx++;
+        if (mg.counterTapIdx >= mg.counterSeq.length) {
+          mg.counterStatus = "COUNTER STRIKE!";
+          setTimeout(() => resetMinigame("counter"), 900);
+        } else {
+          mg.counterStatus = "";
+        }
+      } else {
+        mg.counterPopups.push({ x: p.x, y: p.y - 24, txt: "MISS", color: "#ff5964", t: 0 });
+        playMiniClick(160);
+        mg.counterStatus = "";
+      }
+      const stEl = document.getElementById("mgStatusLine");
+      if (stEl) stEl.textContent = mg.counterStatus;
+    }
+
+    function startMinigameLoop() {
+      if (mgRaf) cancelAnimationFrame(mgRaf);
+      let lastT = performance.now();
+      const tick = (now) => {
+        if (state.area !== "minigames") { mgRaf = null; return; }
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+        const canvas = document.getElementById("mgCanvas");
+        if (!canvas) { mgRaf = null; return; }
+        const ctx = canvas.getContext("2d");
+        const lw = state.mgMode === "counter" ? 320 : 280;
+        const lh = state.mgMode === "counter" ? 230 : 280;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        if (canvas.width !== lw * dpr || canvas.height !== lh * dpr) {
+          canvas.width = lw * dpr;
+          canvas.height = lh * dpr;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, lw, lh);
+
+        if (state.mgMode === "brace") {
+          mg.braceAngle += mg.braceDir * dt * (2.3 + mg.braceHits * 0.28);
+          const cx = 140, cy = 140, R = 90;
+          ctx.fillStyle = "#120f20";
+          ctx.beginPath(); ctx.roundRect(8, 8, lw - 16, lh - 16, 18); ctx.fill();
+
+          if (mgImgs.brace && mgImgs.brace.complete && mgImgs.brace.naturalWidth > 0) {
+            ctx.drawImage(mgImgs.brace, 0, 0, lw, lh);
+          }
+
+          // Track ring
+          ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+          ctx.lineWidth = 20; ctx.strokeStyle = "#262040"; ctx.stroke();
+
+          // Target arc
+          const a0 = mg.braceTarget - mg.braceHalfArc;
+          const a1 = mg.braceTarget + mg.braceHalfArc;
+          const zCol = mg.braceHits >= 4 ? "#ff79c6" : (mg.braceHits >= 2 ? "#ffd447" : "#4fd1e8");
+          ctx.beginPath(); ctx.arc(cx, cy, R, a0, a1);
+          ctx.lineWidth = 20; ctx.strokeStyle = zCol; ctx.stroke();
+
+          // Shockwave ring VFX on hits
+          for (let i = mg.braceWaves.length - 1; i >= 0; i--) {
+            const w = mg.braceWaves[i];
+            w.r += dt * 240;
+            w.alpha -= dt * 2.4;
+            if (w.alpha <= 0) { mg.braceWaves.splice(i, 1); continue; }
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, w.alpha);
+            ctx.beginPath(); ctx.arc(cx, cy, w.r, 0, Math.PI * 2);
+            ctx.lineWidth = 5 * w.alpha;
+            ctx.strokeStyle = w.color;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Rotating striker needle
+          const nx = cx + Math.cos(mg.braceAngle) * R;
+          const ny = cy + Math.sin(mg.braceAngle) * R;
+          ctx.beginPath(); ctx.arc(nx, ny, 11, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff"; ctx.fill();
+          ctx.lineWidth = 3; ctx.strokeStyle = "#ffca3a"; ctx.stroke();
+
+          // Center readout + 5 pips
+          ctx.fillStyle = "#ffca3a";
+          ctx.font = '800 22px "SwfDisplay", sans-serif';
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(`-${15 + mg.braceHits * 11}% DMG`, cx, cy - 8);
+          for (let i = 0; i < 5; i++) {
+            ctx.beginPath();
+            ctx.arc(cx - 36 + i * 18, cy + 20, 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = i < mg.braceHits ? "#4ce08a" : "#3a3458";
+            ctx.fill();
+          }
+        } else if (state.mgMode === "parry") {
+          if (mg.parryWatching) {
+            mg.parryWatchT += dt;
+            if (mg.parryWatchT >= 1.95) {
+              mg.parryWatching = false;
+              const hdr = document.getElementById("mgDeckTitle");
+              if (hdr) hdr.textContent = "TRACE!";
+            }
+          }
+          ctx.fillStyle = "#120f20";
+          ctx.beginPath(); ctx.roundRect(14, 14, lw - 28, lh - 28, 16); ctx.fill();
+
+          const showN = mg.parryWatching ? Math.min(mg.parryTarget.length, Math.floor(mg.parryWatchT / 0.42) + 1) : 0;
+          const seq = mg.parryWatching ? mg.parryTarget.slice(0, showN) : mg.parryPath;
+          if (seq.length >= 2) {
+            ctx.strokeStyle = mg.parryWatching ? "#ffd447" : "#4fd1e8";
+            ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.lineJoin = "round";
+            ctx.beginPath();
+            seq.forEach((id, i) => {
+              const p = getParryNodePos(id);
+              if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            });
+            ctx.stroke();
+          }
+
+          for (let i = 0; i < 9; i++) {
+            const p = getParryNodePos(i);
+            const wIdx = mg.parryWatching ? seq.indexOf(i) : -1;
+            const pIdx = !mg.parryWatching ? mg.parryPath.indexOf(i) : -1;
+            // Transient 180ms press/rebound scale curve!
+            const pressAge = mg.parryPressAt[i] ? (now - mg.parryPressAt[i]) : 999;
+            let scale = 1;
+            let reboundGlow = 0;
+            if (pressAge < 180) {
+              const u = pressAge / 180;
+              scale = u < 0.35 ? (1 - 0.22 * (u / 0.35)) : (0.78 + 0.32 * Math.sin(((u - 0.35) / 0.65) * Math.PI));
+              reboundGlow = 1 - u;
+            }
+            const r = 21 * scale;
+            ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = wIdx !== -1 ? "rgba(255,212,71,0.28)" : (pIdx !== -1 ? "rgba(79,209,232,0.28)" : "#1f1b36");
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = wIdx !== -1 ? "#ffd447" : (pIdx !== -1 ? "#4fd1e8" : "#51487a");
+            ctx.stroke();
+
+            if (reboundGlow > 0.02) {
+              ctx.save();
+              ctx.globalAlpha = reboundGlow * 0.85;
+              ctx.beginPath(); ctx.arc(p.x, p.y, 22 + (1 - reboundGlow) * 16, 0, Math.PI * 2);
+              ctx.lineWidth = 3; ctx.strokeStyle = "#7ff0ff"; ctx.stroke();
+              ctx.restore();
+            }
+
+            ctx.beginPath(); ctx.arc(p.x, p.y, 8 * scale, 0, Math.PI * 2);
+            ctx.fillStyle = wIdx !== -1 ? "#ffe98f" : (pIdx !== -1 ? "#80f3ff" : "#8980ad");
+            ctx.fill();
+
+            if (wIdx !== -1) {
+              ctx.fillStyle = "#140e1f";
+              ctx.font = "900 11px sans-serif";
+              ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText(String(wIdx + 1), p.x, p.y);
+            }
+          }
+          if (mgImgs.parry && mgImgs.parry.complete && mgImgs.parry.naturalWidth > 0) {
+            ctx.drawImage(mgImgs.parry, 0, 0, lw, lh);
+          }
+        } else {
+          // Counter 320x230
+          if (mg.counterWatching) {
+            mg.counterWatchT += dt;
+            if (mg.counterWatchT >= 2.35) {
+              mg.counterWatching = false;
+              const hdr = document.getElementById("mgDeckTitle");
+              if (hdr) hdr.textContent = "TAP!";
+            }
+          }
+          ctx.fillStyle = "#120f20";
+          ctx.beginPath(); ctx.roundRect(14, 16, lw - 28, lh - 28, 16); ctx.fill();
+
+          // Progress guide bar
+          const bx = 36, bw = lw - 72, by = 44;
+          ctx.fillStyle = "#231e3b";
+          ctx.beginPath(); ctx.roundRect(bx, by, bw, 9, 5); ctx.fill();
+          const prog = mg.counterWatching ? Math.min(1, mg.counterWatchT / 2.35) : (mg.counterTapIdx / 4);
+          ctx.fillStyle = mg.counterWatching ? "#ffd447" : "#4ce08a";
+          ctx.beginPath(); ctx.roundRect(bx, by, bw * prog, 9, 5); ctx.fill();
+
+          mg.counterPads.forEach((p, idx) => {
+            let lit = 0;
+            if (mg.counterWatching) {
+              const seqIdx = mg.counterSeq.indexOf(idx);
+              const dtCue = mg.counterWatchT - mg.counterCues[seqIdx];
+              if (dtCue >= 0 && dtCue <= 0.36) lit = 1 - dtCue / 0.36;
+            }
+            const pressAge = mg.counterPressAt[idx] ? (now - mg.counterPressAt[idx]) : 999;
+            let scale = 1, glow = 0;
+            if (pressAge < 180) {
+              const u = pressAge / 180;
+              scale = u < 0.35 ? (1 - 0.18 * (u / 0.35)) : (0.82 + 0.24 * Math.sin(((u - 0.35) / 0.65) * Math.PI));
+              glow = 1 - u;
+            }
+            const r = (25 + lit * 4) * scale;
+            ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = (lit > 0.05 || glow > 0.05) ? p.color + "55" : "#221d38";
+            ctx.fill();
+            ctx.lineWidth = (lit > 0.05 || glow > 0.05) ? 3.5 : 2.5;
+            ctx.strokeStyle = (lit > 0.05 || glow > 0.05) ? p.color : "#655b8f";
+            ctx.stroke();
+
+            if (glow > 0.02) {
+              ctx.save();
+              ctx.globalAlpha = glow * 0.8;
+              ctx.beginPath(); ctx.arc(p.x, p.y, 26 + (1 - glow) * 18, 0, Math.PI * 2);
+              ctx.lineWidth = 3; ctx.strokeStyle = p.color; ctx.stroke();
+              ctx.restore();
+            }
+
+            ctx.fillStyle = "#faf7f0";
+            ctx.font = '800 15px "SwfDisplay", sans-serif';
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(p.label, p.x, p.y + 1);
+          });
+
+          for (let i = mg.counterPopups.length - 1; i >= 0; i--) {
+            const fp = mg.counterPopups[i];
+            fp.t += dt;
+            if (fp.t > 0.6) { mg.counterPopups.splice(i, 1); continue; }
+            ctx.save();
+            ctx.globalAlpha = 1 - fp.t / 0.6;
+            ctx.fillStyle = fp.color;
+            ctx.font = "900 12px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(fp.txt, fp.x, fp.y - fp.t * 24);
+            ctx.restore();
+          }
+
+          if (mgImgs.counter && mgImgs.counter.complete && mgImgs.counter.naturalWidth > 0) {
+            ctx.drawImage(mgImgs.counter, 0, 0, lw, lh);
+          }
+        }
+        mgRaf = requestAnimationFrame(tick);
+      };
+      mgRaf = requestAnimationFrame(tick);
+    }
+
+    /* =====================================================================
+       SCREEN RENDERERS
+       ===================================================================== */
+    function renderTypographyScreen() {
+      return `
+        <div class="g-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <h2 class="g-h2">TYPOGRAPHY PAIRING</h2>
+            <span class="v-pill pill-SOLD">${state.font}</span>
+          </div>
+          <div style="font-size:13px;line-height:1.45;color:#eef0fa;">
+            Display headlines use <strong>SwfDisplay (Lilita One)</strong> while body copy, stat chips, shop prices, and tooltips use <strong>${state.font}</strong>.
+          </div>
+          <div class="g-well" style="padding:10px;margin-top:9px;display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-family:var(--font-display);font-size:16px;color:#ffca3a;">BLAZING TOAST-FLAIL</span>
+              <span style="font-size:12px;color:#4ce08a;font-weight:800;">Craft cost: ★6</span>
+            </div>
+            <div style="font-size:12px;color:#c7cde4;">Tier 1 · Every 3rd hit bounces for +35% bonus damage and pushes the rival's Turn Bar back.</div>
+          </div>
+        </div>
+
+        <div class="g-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h2 class="g-h2">ELEMENT &amp; STATUS BADGES</h2>
+            <span style="font-size:11px;color:#9ea6c2;">${state.pillStyle === 'new' ? 'Frosted Beveled' : 'Old Solid'}</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+            ${["FIRE","WATER","ELECTRIC","METAL","WOOD","NEUTRAL"].map(e => elPill(e)).join("")}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <span class="v-pill pill-GLORY">⚔ FELL IN GLORY</span>
+            <span class="v-pill pill-SOLD">★ SOLD ★185</span>
+            <span class="v-pill pill-ACTIVE">✓ ACTIVE</span>
+            <span class="v-pill pill-UPSET">⚡ UPSET WIN</span>
+            <span class="v-pill pill-BONUS">✨ BONUS TRAIT!</span>
+          </div>
+          <div class="g-well" style="padding:8px 10px;margin-top:10px;font-size:11px;color:#c0c7e0;">
+            Toggle <strong>Badges: Frosted Beveled vs Old Solid</strong> in the top bar to compare contrast against busy backgrounds.
+          </div>
+        </div>
+
+        <div class="g-card">
+          <h2 class="g-h2" style="margin-bottom:6px;">PLAIN-ENGLISH BATTLE POPUPS</h2>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:12px;">
+            <div class="g-well" style="padding:8px;"><div style="font-size:10px;color:#9ea6c2;">OLD JARGON</div><div style="color:#ff8f99;text-decoration:line-through;">ATB -18% · STAGGER</div></div>
+            <div class="g-well" style="padding:8px;"><div style="font-size:10px;color:#4ce08a;">NEW v6.3</div><div style="color:#ffe37a;">Turn Bar Pushed Back!</div></div>
+            <div class="g-well" style="padding:8px;"><div style="font-size:10px;color:#9ea6c2;">OLD JARGON</div><div style="color:#ff8f99;text-decoration:line-through;">GOO ×2 (-14%)</div></div>
+            <div class="g-well" style="padding:8px;"><div style="font-size:10px;color:#4ce08a;">NEW v6.3</div><div style="color:#ff9fd2;">Slowed ×2!</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVictoryScreen() {
+      const isWin = state.resultOutcome === "VICTORY";
+      const portraitSrc = isWin ? "../assets/webp/customers/chef_defeat.webp" : "../assets/webp/ui/avatar_player_defeat.webp";
+      const victorWpn = isWin
+        ? { name: "Boulder Pillow", owner: "YOU", src: "../assets/webp/weapons/cushion+rocks.webp" }
+        : { name: "Blazing Toast-Flail", owner: "CHEF SIZZLE", src: "../assets/webp/weapons/sponge+toaster.webp" };
+      const loserWpn = isWin
+        ? { name: SHATTER_WEAPONS[(state.shatterIdx + 2) % SHATTER_WEAPONS.length].name, owner: "CHEF SIZZLE", badge: "KO" }
+        : { name: SHATTER_WEAPONS[state.shatterIdx % SHATTER_WEAPONS.length].name, owner: "YOU", badge: "SHATTERED" };
+      return `
+        <div class="result-shell ${state.oldDeadZone ? 'old-deadzone' : ''}">
+          <div class="result-card ${isWin ? '' : 'is-defeat'}">
+            <!-- Top Bar (from existing #battleResultBox) -->
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <div style="font-family:var(--font-display);font-size:26px;line-height:1.02;color:${isWin ? '#ffca3a' : '#ff6b78'};letter-spacing:0.6px;text-shadow:0 3px 0 #140d1c;">
+                  ${isWin ? "VICTORY!" : "DEFEAT!"}
+                </div>
+                <div style="font-size:12px;color:#c3cae3;margin-top:2px;">
+                  ${isWin ? "Tier 4 Boss · Chef Sizzle defeated" : "Tier 4 Boss · Weapon shattered"}
+                </div>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+                ${isWin ? `<span class="v-pill pill-UPSET">⚡ UPSET WIN</span>` : `<span class="v-pill pill-GLORY">💥 KO</span>`}
+              </div>
+            </div>
+
+            <!-- Victor vs Loser Weapon Clash Stage (preserved & upgraded with Canvas 2D dynamic shatter) -->
+            <div class="res-clash">
+              <div class="res-clash-slot">
+                <span class="v-pill pill-SOLD">🏆 VICTOR</span>
+                <div class="res-wpn-box victor">
+                  <img src="${victorWpn.src}" alt="${victorWpn.name}" />
+                </div>
+                <div class="res-wpn-name">${victorWpn.name}</div>
+                <div class="res-wpn-owner">${victorWpn.owner}</div>
+              </div>
+              <div class="res-clash-vs" aria-hidden="true">${isWin ? "⚔" : "💥"}</div>
+              <div class="res-clash-slot">
+                <span class="v-pill pill-GLORY">${loserWpn.badge}</span>
+                <div class="res-wpn-box defeated" onclick="cycleShatter()">
+                  <canvas id="shatterCanvas"></canvas>
+                </div>
+                <div class="res-wpn-name">${loserWpn.name}</div>
+                <div class="res-wpn-owner">${loserWpn.owner}</div>
+              </div>
+            </div>
+
+            <!-- Hero Coin Payout Stage (victory_coin_burst.webp on Win; clean wager loss readout on Defeat) -->
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div class="res-payout-hero" style="${isWin ? '' : 'min-height:46px;'}">
+                ${isWin ? `<img class="res-coin-burst-bg" src="../assets/webp/ui/victory_coin_burst.webp" alt="" />` : ""}
+                <span class="res-payout-amt" style="${isWin ? '' : 'color:#ff7b89;text-shadow:0 3px 0 #161020, 0 0 12px rgba(255,89,100,0.45);'}">${isWin ? "+★86" : "-★18"}</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;">
+                ${isWin
+                  ? `<span class="v-pill pill-ACTIVE">🔥 4W Streak</span><span class="v-pill pill-BONUS">Royal +★12</span>`
+                  : `<span class="v-pill pill-WATER">Weak to 💧 WATER</span>`}
+              </div>
+            </div>
+
+            <!-- Enlarged Reaction Portrait + Speech Bubble (replaces tiny 58px strip & fills height cleanly!) -->
+            <div class="res-reaction-stage">
+              <div class="portrait-stage">
+                <div class="sunburst" style="${isWin ? '' : 'opacity:0.35;filter:hue-rotate(300deg);'}"></div>
+                <img src="${portraitSrc}" alt="Defeated reaction" />
+              </div>
+              <div class="res-quote-bubble">
+                ${isWin ? '"My soufflé!! Rematch after I find my oven mitts!"' : '"Ouch! That skillet hit way harder than expected!"'}
+              </div>
+            </div>
+
+            <!-- Clean QUICK RESTOCK (zero redundant copy) -->
+            <div class="res-restock-strip">
+              <div style="font-family:var(--font-display);font-size:12px;color:#4fd1e8;letter-spacing:0.6px;margin-bottom:6px;">QUICK RESTOCK</div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+                <button onclick="buyRestock('shield',45,'Shield')" class="g-btn g-btn-ghost" style="padding:6px 4px;display:flex;align-items:center;justify-content:center;gap:5px;">
+                  <img src="../assets/webp/ui/gear_shield.webp" style="width:20px;height:20px;" alt="" />
+                  <span>★45${state.restockBought.shield ? ' (+' + state.restockBought.shield + ')' : ''}</span>
+                </button>
+                <button onclick="buyRestock('brace',17,'Brace Kit')" class="g-btn g-btn-ghost" style="padding:6px 4px;display:flex;align-items:center;justify-content:center;gap:5px;">
+                  <img src="../assets/webp/ui/gear_brace.webp" style="width:20px;height:20px;" alt="" />
+                  <span>★17${state.restockBought.brace ? ' (+' + state.restockBought.brace + ')' : ''}</span>
+                </button>
+                <button onclick="buyRestock('parry',26,'Parry Kit')" class="g-btn g-btn-ghost" style="padding:6px 4px;display:flex;align-items:center;justify-content:center;gap:5px;">
+                  <img src="../assets/webp/ui/gear_parry.webp" style="width:20px;height:20px;" alt="" />
+                  <span>★26${state.restockBought.parry ? ' (+' + state.restockBought.parry + ')' : ''}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;">
+              <button onclick="showToast('Sell Counter opened!')" class="g-btn g-btn-ghost">SELL</button>
+              <button onclick="showToast('Continuing to Arena…')" class="g-btn g-btn-gold">CONTINUE</button>
+            </div>
+          </div>
+
+          ${state.oldDeadZone ? `<div class="deadzone-marker">OLD v6.2 DEAD SPACE (128px combat thumb-lift padding left empty on result screen)</div>` : ""}
+        </div>
+      `;
+    }
+
+    function renderMinigamesScreen() {
+      const title = state.mgMode === "brace" ? "BRACE" : (state.mgMode === "parry" ? (mg.parryWatching ? "WATCH" : "TRACE!") : (mg.counterWatching ? "LISTEN" : "TAP!"));
+      const status = state.mgMode === "brace" ? mg.braceStatus : (state.mgMode === "parry" ? mg.parryStatus : mg.counterStatus);
+      return `
+        <div class="sub-tabs" style="grid-template-columns:repeat(3,1fr);">
+          <button class="sub-tab ${state.mgMode==='brace'?'active':''}" onclick="switchMg('brace')">🛡 BRACE</button>
+          <button class="sub-tab ${state.mgMode==='parry'?'active':''}" onclick="switchMg('parry')">✦ PARRY</button>
+          <button class="sub-tab ${state.mgMode==='counter'?'active':''}" onclick="switchMg('counter')">⚡ COUNTER</button>
+        </div>
+
+        <div class="mg-deck" id="mgDeck">
+          <div style="display:flex;justify-content:space-between;align-items:center;width:100%;">
+            <span id="mgDeckTitle" style="font-family:var(--font-display);font-size:18px;color:#ffca3a;letter-spacing:0.6px;">${title}</span>
+            <button onclick="event.stopPropagation();resetMinigame('${state.mgMode}');render();" class="g-btn g-btn-ghost" style="padding:4px 9px;font-size:11px;">↻</button>
+          </div>
+          <canvas id="mgCanvas"></canvas>
+          ${status ? `<div id="mgStatusLine" style="font-family:var(--font-display);font-size:15px;color:#ffe382;text-align:center;min-height:22px;">${status}</div>` : `<div id="mgStatusLine" style="min-height:4px;"></div>`}
+        </div>
+      `;
+    }
+
+    function renderForgeScreen() {
+      const s0 = FORGE_ITEMS.find(x => x.id === state.forgeSlots[0]) || FORGE_ITEMS[6];
+      const s1 = FORGE_ITEMS.find(x => x.id === state.forgeSlots[1]) || FORGE_ITEMS[1];
+      const totalFee = s0.fee + s1.fee;
+      return `
+        <div class="g-card" style="padding:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+            <h2 class="g-h2">FORGE INGREDIENTS</h2>
+          </div>
+          <div class="forge-grid">
+            ${FORGE_ITEMS.map(it => {
+              const sel = state.forgeSlots.includes(it.id);
+              const elIco = EL_META[it.el].icon;
+              return `
+                <button class="forge-item ${sel ? 'selected' : ''}" onclick="toggleForgeItem('${it.id}')">
+                  <span class="forge-corner-el"><img src="${elIco}" alt="" /></span>
+                  <span class="forge-corner-fee">${it.fee > 0 ? '★' + it.fee : 'FREE'}</span>
+                  <img class="item-art" src="${it.img}" alt="${it.name}" />
+                  <span class="forge-item-name">${it.name}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="g-card" style="padding:11px;margin-top:auto;">
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:9px;">
+            <div class="g-well" style="padding:8px;text-align:center;">
+              <img src="${s0.img}" style="width:48px;height:48px;object-fit:contain;" alt="" />
+              <div style="font-size:11px;margin-top:2px;">${s0.name}</div>
+              <div style="margin-top:3px;">${elPill(s0.el, true)} <span style="font-size:10px;color:#ffca3a;">${s0.fee ? '★' + s0.fee : 'FREE'}</span></div>
+            </div>
+            <div style="font-family:var(--font-display);font-size:20px;color:#ffca3a;">+</div>
+            <div class="g-well" style="padding:8px;text-align:center;">
+              <img src="${s1.img}" style="width:48px;height:48px;object-fit:contain;" alt="" />
+              <div style="font-size:11px;margin-top:2px;">${s1.name}</div>
+              <div style="margin-top:3px;">${elPill(s1.el, true)} <span style="font-size:10px;color:#ffca3a;">${s1.fee ? '★' + s1.fee : 'FREE'}</span></div>
+            </div>
+          </div>
+          <button onclick="openForgeRevealModal()" class="g-btn g-btn-gold" style="width:100%;font-size:16px;">
+            ⚒ FORGE WEAPON ${totalFee > 0 ? '(★' + totalFee + ')' : '(FREE)'}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderShopScreen() {
+      return `
+        <div class="sub-tabs" style="grid-template-columns:repeat(3,1fr);">
+          <button class="sub-tab ${state.shopTab==='weapons'?'active':''}" onclick="state.shopTab='weapons';render();">WEAPONS</button>
+          <button class="sub-tab ${state.shopTab==='gear'?'active':''}" onclick="state.shopTab='gear';render();">GEAR</button>
+          <button class="sub-tab ${state.shopTab==='wardrobe'?'active':''}" onclick="state.shopTab='wardrobe';render();">WARDROBE</button>
+        </div>
+
+        ${state.shopTab === "weapons" ? `
+          <div class="g-card" style="padding:9px 11px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-family:var(--font-display);font-size:16px;color:#ffca3a;">Tier 1 · Couch &amp; Desk</div>
+              <div style="font-size:11px;color:#b8c0da;">5 distinct elements · Craft cost: ★5 per item</div>
+            </div>
+            <span class="v-pill pill-WATER">5/5 Balanced</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${SHOP_T1_ITEMS.map(it => `
+              <div class="shop-card">
+                <img class="art" src="${it.img}" alt="${it.name}" />
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span style="font-size:13px;font-weight:800;">${it.name}</span>
+                    ${elPill(it.el, true)}
+                  </div>
+                  <div style="font-size:11px;color:#b8c1dc;margin-top:2px;">Tier 1 · Craft cost: <strong style="color:#ffca3a;">★${it.craftFee}</strong></div>
+                  <div style="font-size:11px;color:#939cb8;">${it.desc}</div>
+                </div>
+                <button onclick="showToast('Unlocked ${it.name} for ★${it.cost}!')" class="g-btn g-btn-gold" style="padding:7px 10px;font-size:12px;">★${it.cost}</button>
+              </div>
+            `).join("")}
+          </div>
+        ` : `
+          <div class="g-card" style="font-size:12px;line-height:1.5;color:#cfd6ee;">
+            <h2 class="g-h2" style="margin-bottom:6px;">${state.shopTab === 'gear' ? 'SHOP › GEAR' : 'SHOP › WARDROBE'}</h2>
+            ${state.shopTab === "gear"
+              ? "Strictly for <strong>Combat Kits</strong> (Shield, Brace, Parry, Counter), <strong>Arsenal Slots</strong>, <strong>1-use Boosters</strong>, and <strong>Training Dummies</strong>. Precision tools (Slap Ruler &amp; Laser Calipers) moved back into <strong>WEAPONS</strong>!"
+              : "Starter Hero identity + <strong>Boss Trophy Variants</strong> &amp; back-layer Auras/Capes with 1:1 matching copy."}
+          </div>
+        `}
+      `;
+    }
+
+    function renderDexScreen() {
+      return `
+        <div class="sub-tabs" style="grid-template-columns:repeat(4,1fr);">
+          <button class="sub-tab ${state.dexTab==='iconic'?'active':''}" onclick="state.dexTab='iconic';render();" style="font-size:9.5px;">ICONIC WEAPONS</button>
+          <button class="sub-tab ${state.dexTab==='secrets'?'active':''}" onclick="state.dexTab='secrets';render();" style="font-size:9.5px;">SECRETS</button>
+          <button class="sub-tab ${state.dexTab==='backfires'?'active':''}" onclick="state.dexTab='backfires';render();" style="font-size:9.5px;">BACKFIRES</button>
+          <button class="sub-tab ${state.dexTab==='records'?'active':''}" onclick="state.dexTab='records';render();" style="font-size:9.5px;">RECORDS</button>
+        </div>
+
+        ${state.dexTab === "records" ? `
+          <div class="g-card" style="padding:10px;">
+            <h2 class="g-h2" style="margin-bottom:8px;">FORGE RECORDS</h2>
+            <div class="records-grid">
+              <div class="rec-box"><div class="rec-val">42</div><div class="rec-lbl">Weapons Forged</div></div>
+              <div class="rec-box"><div class="rec-val">19</div><div class="rec-lbl">Weapons Sold</div></div>
+              <div class="rec-box"><div class="rec-val">★240</div><div class="rec-lbl">Best Sale ★</div></div>
+              <div class="rec-box"><div class="rec-val">★3,480</div><div class="rec-lbl">Total ★ Earned</div></div>
+            </div>
+          </div>
+
+          <div class="g-card" style="padding:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+              <h2 class="g-h2">MASTERY BADGES</h2>
+              <span style="font-size:11px;color:#9ea6c2;">2 / 8</span>
+            </div>
+            <div class="mastery-grid">
+              ${MASTERY_BADGES.map(b => `
+                <button class="mastery-btn ${b.earned ? 'earned' : ''}" onclick="openMasteryPopover('${b.id}')">
+                  <div style="font-size:12px;font-weight:800;color:${b.earned ? '#ffe37a' : '#eef0fa'};">${b.earned ? '✓ ' : ''}${b.title}</div>
+                  <div style="font-size:11px;color:${b.earned ? '#4ce08a' : '#9ca5c2'};margin-top:2px;">${b.prog}</div>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="g-card" style="padding:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+              <h2 class="g-h2">HALL OF FAME</h2>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              ${HOF_ENTRIES.map(h => `
+                <button class="hof-row" onclick="openHofInspector(${h.rank})">
+                  <div style="font-family:var(--font-display);font-size:16px;color:#ffca3a;width:22px;">#${h.rank}</div>
+                  <img class="w-art" src="${h.img}" alt="" />
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${h.name}</div>
+                    <div style="display:flex;align-items:center;gap:6px;margin-top:3px;">
+                      ${elPill(h.el, true)}
+                      <span style="font-size:11px;color:#c2c9e2;">${h.wins} Wins</span>
+                    </div>
+                  </div>
+                  <span class="v-pill ${h.fate === 'SOLD' ? 'pill-SOLD' : (h.fate === 'ACTIVE' ? 'pill-ACTIVE' : 'pill-GLORY')}">${h.fateLbl}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        ` : state.dexTab === "iconic" ? `
+          <div class="g-card" style="padding:10px;">
+            <h2 class="g-h2">ICONIC WEAPONS (15 / 120)</h2>
+            <div style="font-size:11px;color:#b8c0da;margin:2px 0 9px;">Signature combos with bespoke art &amp; 45% Bonus Trait chance. ★ is now strictly for Coins.</div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              <div class="shop-card">
+                <img class="art" src="../assets/webp/weapons/cushion+rocks.webp" alt="" />
+                <div style="flex:1;"><div style="font-size:13px;font-weight:800;">Boulder Pillow</div><div style="font-size:11px;color:#b8c0da;">Couch Cushion + Pocket Rocks</div></div>
+                ${elPill("METAL", true)}
+              </div>
+              <div class="shop-card">
+                <img class="art" src="../assets/webp/weapons/bat+pen.webp" alt="" />
+                <div style="flex:1;"><div style="font-size:13px;font-weight:800;">Ink-Slugger Bat</div><div style="font-size:11px;color:#b8c0da;">Baseball Bat + Clicky Pen</div></div>
+                ${elPill("WOOD", true)}
+              </div>
+            </div>
+          </div>
+        ` : state.dexTab === "secrets" ? `
+          <div class="g-card" style="padding:10px;">
+            <h2 class="g-h2">SECRETS (3 / 12)</h2>
+            <div style="font-size:11px;color:#b8c0da;margin:2px 0 9px;">Hidden joke combos discovered by mixing unexpected items. (No redundant EGG pill!)</div>
+            <div class="shop-card">
+              <img class="art" src="../assets/webp/weapons/bat+battery.webp" alt="" />
+              <div style="flex:1;"><div style="font-size:13px;font-weight:800;">Homerun Taser</div><div style="font-size:11px;color:#b8c0da;">Baseball Bat + 9V Battery</div></div>
+              ${elPill("ELECTRIC", true)}
+            </div>
+          </div>
+        ` : `
+          <div class="g-card" style="padding:10px;">
+            <h2 class="g-h2">BACKFIRES (2 / 10)</h2>
+            <div style="font-size:11px;color:#b8c0da;margin:2px 0 9px;">Hilarious crafting disasters that pay a workshop safety stipend. (No redundant FAIL pill!)</div>
+            <div class="shop-card">
+              <img class="art" src="../assets/webp/weapons/sponge+toaster.webp" alt="" />
+              <div style="flex:1;"><div style="font-size:13px;font-weight:800;">Soggy Burnt Toast</div><div style="font-size:11px;color:#b8c0da;">Soggy Sponge + Pop-Up Toaster</div></div>
+              ${elPill("FIRE", true)}
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    function renderContextPanel() {
+      const panel = document.getElementById("contextControls");
+      const list = document.getElementById("checklist");
+      if (state.area === "typography") {
+        panel.innerHTML = `
+          <div class="wb-panel-title">3. Typography &amp; Badge Comparison</div>
+          <div class="toggle-row">
+            <button onclick="state.pillStyle='new';render();" class="wb-btn ${state.pillStyle==='new'?'active':''}">Frosted Dark Beveled (New)</button>
+            <button onclick="state.pillStyle='old';render();" class="wb-btn ${state.pillStyle==='old'?'active':''}">Flat Solid Pills (Old)</button>
+          </div>`;
+        list.innerHTML = `
+          <li>Switch between <strong>Nunito</strong>, <strong>Fredoka</strong>, <strong>Rubik</strong>, and <strong>Segoe UI (Old)</strong> above to judge readability at mobile sizes.</li>
+          <li>Compare the new <strong>dark frosted beveled pills</strong> with HD <code>el_*.webp</code> icons against the old flat solid pills.</li>
+          <li>Review the plain-English battle popup copy (<em>Turn Bar</em>, <em>Pushed Back</em>, <em>Slowed ×2</em>).</li>`;
+      } else if (state.area === "victory") {
+        panel.innerHTML = `
+          <div class="wb-panel-title">3. Victory / Defeat &amp; Dynamic Shatter Controls</div>
+          <div class="toggle-row">
+            <button onclick="state.resultOutcome='VICTORY';render();" class="wb-btn ${state.resultOutcome==='VICTORY'?'active':''}">VICTORY View</button>
+            <button onclick="state.resultOutcome='DEFEAT';render();" class="wb-btn ${state.resultOutcome==='DEFEAT'?'active':''}">DEFEAT View</button>
+            <button onclick="state.oldDeadZone=!state.oldDeadZone;render();" class="wb-btn ${state.oldDeadZone?'active':''}">${state.oldDeadZone ? 'Showing Old Dead Space' : 'Compare Old Dead Space'}</button>
+            <button onclick="cycleShatter()" class="wb-btn">💥 Re-Slice Shattered Weapon</button>
+          </div>`;
+        list.innerHTML = `
+          <li><strong>Victor vs Loser</strong> weapon clash preserved on top — intact glowing Victor weapon vs Canvas 2D shattered Loser weapon (tap the shattered weapon as a silent Easter egg!).</li>
+          <li><strong>Coin Win Burst</strong> (<code>victory_coin_burst.webp</code>) preserved in the center payout hero.</li>
+          <li><strong>136px Reaction Portrait</strong> + speech bubble expands naturally to fill the full height with zero dead gaps between areas.</li>
+          <li><strong>Zero Micro-Instructions</strong>: Clean <code>QUICK RESTOCK</code> header without helper copy.</li>`;
+      } else if (state.area === "minigames") {
+        panel.innerHTML = `
+          <div class="wb-panel-title">3. Expanded Minigame Controls</div>
+          <div class="toggle-row">
+            <button onclick="switchMg('brace')" class="wb-btn ${state.mgMode==='brace'?'active':''}">Brace (280×280)</button>
+            <button onclick="switchMg('parry')" class="wb-btn ${state.mgMode==='parry'?'active':''}">Parry (280×280)</button>
+            <button onclick="switchMg('counter')" class="wb-btn ${state.mgMode==='counter'?'active':''}">Counter (320×230)</button>
+          </div>`;
+        list.innerHTML = `
+          <li><strong>Brace</strong>: Tap <em>anywhere</em> inside the deck (even the bottom dashed zone) — zero dead zone + shockwave ring VFX on hit!</li>
+          <li><strong>Parry</strong>: Watch the 4-node 3×3 pattern, then tap or drag — each node shows a crisp <strong>180ms press &amp; rebound</strong> animation.</li>
+          <li><strong>Counter</strong>: Tap the 4 pads after the beat preview — transient 180ms press/rebound, never stuck depressed.</li>`;
+      } else if (state.area === "forge") {
+        panel.innerHTML = `
+          <div class="wb-panel-title">3. Forge &amp; Bonus Trait Reveal Controls</div>
+          <div class="toggle-row">
+            <button onclick="state.revealBonusTrait=!state.revealBonusTrait;openForgeRevealModal();renderContextPanel();" class="wb-btn ${state.revealBonusTrait?'active':''}">Bonus Trait: ${state.revealBonusTrait ? 'ROLLED!' : 'None'}</button>
+            <button onclick="state.revealIconic=!state.revealIconic;openForgeRevealModal();renderContextPanel();" class="wb-btn ${state.revealIconic?'active':''}">${state.revealIconic ? 'Iconic (45%)' : 'Standard (30%)'}</button>
+            <button onclick="openForgeRevealModal()" class="wb-btn primary">✨ Preview Forge Reveal</button>
+          </div>`;
+        list.innerHTML = `
+          <li>Notice <strong>★ prefixes</strong> on Forge corner fees (<code>★5</code>) and <strong>zero traits shown on ingredient cards</strong>.</li>
+          <li>Tap <strong>FORGE WEAPON</strong> to inspect the celebratory <strong>BONUS TRAIT ROLLED!</strong> reveal banner.</li>
+          <li>Inside the Reveal modal, tap the rolled trait chip to preview the plain-English popover.</li>`;
+      } else if (state.area === "shop") {
+        panel.innerHTML = `
+          <div class="wb-panel-title">3. Shop Clarity Checks</div>
+          <div class="toggle-row">
+            <button onclick="state.shopTab='weapons';render();" class="wb-btn ${state.shopTab==='weapons'?'active':''}">WEAPONS Tab</button>
+            <button onclick="state.shopTab='gear';render();" class="wb-btn ${state.shopTab==='gear'?'active':''}">GEAR Tab</button>
+            <button onclick="state.shopTab='wardrobe';render();" class="wb-btn ${state.shopTab==='wardrobe'?'active':''}">WARDROBE Tab</button>
+          </div>`;
+        list.innerHTML = `
+          <li>Tab renamed from <em>SUPPLIES</em> to <strong>WEAPONS</strong>.</li>
+          <li>Spelled-out <strong>Tier 1</strong> and explicit <strong>Craft cost: ★5</strong> on every item card.</li>
+          <li><strong>Slap Ruler</strong> is back in the standard Weapons pool alongside 5 balanced elements in Tier 1.</li>`;
+      } else {
+        panel.innerHTML = `
+          <div class="wb-panel-title">3. Dex &amp; Records Sub-Tabs</div>
+          <div class="toggle-row">
+            <button onclick="state.dexTab='records';render();" class="wb-btn ${state.dexTab==='records'?'active':''}">RECORDS &amp; HOF</button>
+            <button onclick="state.dexTab='iconic';render();" class="wb-btn ${state.dexTab==='iconic'?'active':''}">ICONIC WEAPONS</button>
+            <button onclick="state.dexTab='secrets';render();" class="wb-btn ${state.dexTab==='secrets'?'active':''}">SECRETS</button>
+            <button onclick="state.dexTab='backfires';render();" class="wb-btn ${state.dexTab==='backfires'?'active':''}">BACKFIRES</button>
+          </div>`;
+        list.innerHTML = `
+          <li>Inspect explicit Records labels: <strong>Weapons Forged</strong>, <strong>Weapons Sold</strong>, <strong>Best Sale ★</strong>, <strong>Total ★ Earned</strong>.</li>
+          <li>Tap any <strong>Mastery Badge</strong> to open its plain-English unlock requirement popover (with raised thresholds).</li>
+          <li>Inspect <strong>Hall of Fame</strong> rows: HD element icons, frosted fate badges, no ambiguous <code>• UNDERDOG!</code> stamp — tap a row to see the clean <strong>UPSET WIN</strong> badge inside the Inspector.</li>
+          <li>Check <strong>SECRETS</strong> and <strong>BACKFIRES</strong> tabs (zero redundant EGG/FAIL pills).</li>`;
+      }
+    }
+
+    function wireMinigameEvents() {
+      const deck = document.getElementById("mgDeck");
+      const canvas = document.getElementById("mgCanvas");
+      if (!deck || !canvas) return;
+      if (state.mgMode === "brace") {
+        deck.onpointerdown = (e) => {
+          if (e.target.closest("button")) return;
+          e.preventDefault();
+          handleBraceTap();
+        };
+      } else if (state.mgMode === "parry") {
+        const hitTest = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 280;
+          const y = ((e.clientY - rect.top) / rect.height) * 280;
+          for (let i = 0; i < 9; i++) {
+            const p = getParryNodePos(i);
+            if (Math.hypot(x - p.x, y - p.y) <= 28) return i;
+          }
+          return -1;
+        };
+        canvas.onpointerdown = (e) => {
+          e.preventDefault();
+          mg.parryDragging = true;
+          const idx = hitTest(e);
+          if (idx !== -1) triggerParryNode(idx);
+        };
+        canvas.onpointermove = (e) => {
+          if (!mg.parryDragging) return;
+          const idx = hitTest(e);
+          if (idx !== -1) triggerParryNode(idx);
+        };
+        window.onpointerup = () => { mg.parryDragging = false; };
+      } else {
+        canvas.onpointerdown = (e) => {
+          e.preventDefault();
+          const rect = canvas.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 320;
+          const y = ((e.clientY - rect.top) / rect.height) * 230;
+          for (let i = 0; i < mg.counterPads.length; i++) {
+            const p = mg.counterPads[i];
+            if (Math.hypot(x - p.x, y - p.y) <= 34) {
+              triggerCounterPad(i);
+              break;
+            }
+          }
+        };
+      }
+    }
+
+    function switchMg(mode) {
+      resetMinigame(mode);
+      render();
+    }
+
+    function cycleShatter() {
+      state.shatterIdx = (state.shatterIdx + 1) % SHATTER_WEAPONS.length;
+      state.shatterSeed++;
+      render();
+    }
+
+    function buyRestock(kind, cost, label) {
+      if (state.coins < cost) return showToast("Not enough coins!");
+      state.coins -= cost;
+      state.restockBought[kind] = (state.restockBought[kind] || 0) + 1;
+      showToast(`+1 ${label} restocked!`);
+      render();
+    }
+
+    function toggleForgeItem(id) {
+      if (state.forgeSlots[0] === id) return;
+      state.forgeSlots = [state.forgeSlots[1], id];
+      render();
+    }
+
+    function render() {
+      const screen = document.getElementById("phoneScreen");
+      screen.style.setProperty("--font-ui", FONT_STACKS[state.font] || FONT_STACKS.Nunito);
+      screen.classList.toggle("pills-new", state.pillStyle === "new");
+      screen.classList.toggle("pills-old", state.pillStyle === "old");
+
+      document.getElementById("hudCoins").textContent = state.coins;
+      document.getElementById("togglePillStyleBtn").textContent = state.pillStyle === "new"
+        ? "Badges: Frosted Beveled (New)"
+        : "Badges: Flat Solid (Old)";
+      document.getElementById("togglePillStyleBtn").classList.toggle("active", state.pillStyle === "new");
+
+      // Background art per screen
+      const bgImg = document.getElementById("sceneBgImg");
+      const bgMap = {
+        typography: "../assets/webp/bg/battle_still.webp",
+        victory:    "../assets/webp/bg/battle_still.webp",
+        minigames:  "../assets/webp/bg/battle_still.webp",
+        forge:      "../assets/webp/bg/forge_still.webp",
+        shop:       "../assets/webp/bg/shop_still.webp",
+        dex:        "../assets/webp/bg/dex_still.webp"
+      };
+      bgImg.src = bgMap[state.area] || bgMap.typography;
+
+      document.querySelectorAll("#areaButtons button").forEach(b => b.classList.toggle("active", b.dataset.area === state.area));
+      document.querySelectorAll("#fontButtons button").forEach(b => b.classList.toggle("active", b.dataset.font === state.font));
+      document.querySelectorAll("#phoneNav button").forEach(b => b.classList.toggle("active", b.dataset.area === state.area));
+
+      const body = document.getElementById("phoneBody");
+      if (state.area === "typography") body.innerHTML = renderTypographyScreen();
+      else if (state.area === "victory") body.innerHTML = renderVictoryScreen();
+      else if (state.area === "minigames") body.innerHTML = renderMinigamesScreen();
+      else if (state.area === "forge") body.innerHTML = renderForgeScreen();
+      else if (state.area === "shop") body.innerHTML = renderShopScreen();
+      else body.innerHTML = renderDexScreen();
+
+      renderContextPanel();
+
+      if (state.area === "victory") {
+        const shIdx = state.resultOutcome === "VICTORY" ? (state.shatterIdx + 2) % SHATTER_WEAPONS.length : state.shatterIdx % SHATTER_WEAPONS.length;
+        const shW = SHATTER_WEAPONS[shIdx];
+        renderShatteredWeaponOnCanvas(document.getElementById("shatterCanvas"), shW.src, state.shatterSeed);
+      }
+      if (state.area === "minigames") {
+        wireMinigameEvents();
+        startMinigameLoop();
+      } else if (mgRaf) {
+        cancelAnimationFrame(mgRaf);
+        mgRaf = null;
+      }
+    }
+
+    // Wire workbench controls
+    document.querySelectorAll("#areaButtons button").forEach(b => {
+      b.addEventListener("click", () => {
+        state.area = b.dataset.area;
+        if (state.area === "minigames") resetMinigame(state.mgMode);
+        closeOverlay();
+        render();
+      });
+    });
+    document.querySelectorAll("#phoneNav button").forEach(b => {
+      b.addEventListener("click", () => {
+        state.area = b.dataset.area;
+        if (state.area === "minigames") resetMinigame(state.mgMode);
+        closeOverlay();
+        render();
+      });
+    });
+    document.querySelectorAll("#fontButtons button").forEach(b => {
+      b.addEventListener("click", () => {
+        state.font = b.dataset.font;
+        render();
+      });
+    });
+    document.getElementById("togglePillStyleBtn").addEventListener("click", () => {
+      state.pillStyle = state.pillStyle === "new" ? "old" : "new";
+      render();
+    });
+    document.getElementById("phoneOverlay").addEventListener("click", (e) => {
+      if (e.target.id === "phoneOverlay") closeOverlay();
+    });
+    document.getElementById("copyApprovalBtn").addEventListener("click", () => {
+      const summary = `Phase 0.1 UI Approval:\n- Body Font: ${state.font} (paired with SwfDisplay / Lilita One)\n- Badges: Frosted Dark Beveled + HD Element Icons\n- Victory/Defeat: Full-height + 148px portrait + Canvas 2D shattered weapon + QUICK RESTOCK\n- Minigames: Expanded Brace/Parry/Counter with full-deck Brace tap & 180ms rebound\n- Forge/Shop/Dex clarity: Approved`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary).then(() => showToast("Copied Phase 0.1 approval to clipboard!")).catch(() => showToast("Selected font: " + state.font));
+      } else {
+        showToast("Selected font: " + state.font);
+      }
+    });
+
+    resetMinigame("brace");
+    render();
+  </script>
+</body>
+</html>

@@ -105,22 +105,23 @@ const supplies = ITEMS.filter(i => !i.isWorkshopTool && i.tier >= 1);
 assert(t0.length === 6 && t0.every(i => i.cost === 0), `Expected 6 free T0 starters, got ${t0.length}`);
 const t0Types = new Set(t0.map(i => i.physicsType));
 assert(t0Types.size === 6, `Expected T0 to cover all 6 elements, got ${Array.from(t0Types).join(",")}`);
-assert(precisionTools.length === 2, `Expected 2 precision tools, got ${precisionTools.length}`);
+assert(precisionTools.length === 0, `Expected 0 workshop precision tools (moved to standard Weapons pool), got ${precisionTools.length}`);
 assert(boosters.length === 3, `Expected 3 consumable boosters, got ${boosters.length}`);
-assert(supplies.length === 100, `Expected 100 supplies (20x5), got ${supplies.length}`);
+assert(supplies.length === 102, `Expected 102 standard weapons (T1-T20 incl. ruler & calipers), got ${supplies.length}`);
 
 let supplyTierErr = 0;
 for (let t = 1; t <= 20; t++) {
   const c = supplies.filter(i => i.tier === t).length;
-  if (c !== 5) supplyTierErr++;
+  const expected = (t === 1 || t === 12) ? 6 : 5;
+  if (c !== expected) supplyTierErr++;
 }
-assert(supplyTierErr === 0, `Expected 5 supplies in every tier T1..T20`);
+assert(supplyTierErr === 0, `Expected 5 weapons per tier (6 in T1 & T12)`);
 
 const badDef = ITEMS.filter(i => typeof i.defense !== "number" || i.defense < 10 || i.defense > 95);
 assert(badDef.length === 0, `All 111 items must have defense in [10..95], bad: ${badDef.map(i => i.id).join(",")}`);
 
 const bosses = BattleSystem.TIER_GATE_BOSSES;
-assert(bosses.length === 20, `Expected 20 Gate Bosses, got ${bosses.length}`);
+assert(bosses.length === 21, `Expected 21 Gate Bosses (T0-T20), got ${bosses.length}`);
 let consecSame = 0;
 let elemMismatch = 0;
 for (let i = 0; i < bosses.length; i++) {
@@ -134,7 +135,7 @@ for (let i = 0; i < bosses.length; i++) {
   }
 }
 assert(consecSame === 0, `Expected 0 consecutive boss element repeats, got ${consecSame}`);
-assert(elemMismatch === 0, `Expected all 20 bosses' signaturePairs to match declared element, mismatches: ${elemMismatch}`);
+assert(elemMismatch === 0, `Expected all 21 bosses' signaturePairs to match declared element, mismatches: ${elemMismatch}`);
 
 let maxTraitsSeen = 0;
 for (let i = 0; i < ITEMS.length; i += 3) {
@@ -144,7 +145,7 @@ for (let i = 0; i < ITEMS.length; i += 3) {
   }
 }
 assert(maxTraitsSeen <= 1, `Hard trait cap violated: saw ${maxTraitsSeen} traits`);
-if (failures.length === 0) pass(`Catalog: 111 unique items (6 T0, 100 supplies, 2 precision, 3 boosters), defense [10..95], traits <= 1, 20 Gate Bosses (0 repeats)`);
+if (failures.length === 0) pass(`Catalog: 111 unique items (6 T0, 102 weapons, 3 boosters), defense [10..95], traits <= 1, 21 Gate Bosses (T0-T20, 0 repeats)`);
 
 // ----------------------------------------------------------------------------
 // 2. EXHAUSTIVE SALVAGE CAP PROOF (0 FREE SELLS, 0 PAID > 50% VIOLATIONS)
@@ -470,40 +471,49 @@ function simulateWeaponVsRival(playerWeapon, rival, rng, kitsMode = "none") {
 }
 
 // 6A. Best Tier 1 weapon + elemental advantage vs. Tier 2 enemy = low win rate (close loss, not wipeout or reliable win)
-const t01Items = ITEMS.filter(it => !it.isWorkshopTool && it.tier <= 1);
+// Seed Math.random for deterministic cohort & bonus-trait reproducibility across CI runs
+const _origMathRandom6A = Math.random;
+Math.random = mulberry32(20260619);
 let bestT1Weapon = null;
 let bestT1Pwr = -1;
-for (let i = 0; i < t01Items.length; i++) {
-  for (let j = 0; j < t01Items.length; j++) {
-    if (i === j) continue;
-    const cand = craftWeapon(t01Items[i].id, t01Items[j].id, null);
-    if (!cand || cand.maxTier !== 1) continue;
-    const bt = BattleSystem.getWeaponBattleType(cand);
-    if (bt === "NEUTRAL") continue; // must be capable of elemental advantage
-    const pwr = BattleSystem.getWeaponCombatPower(cand);
-    if (pwr > bestT1Pwr) {
-      bestT1Pwr = pwr;
-      bestT1Weapon = cand;
+let bestT1El = "NEUTRAL";
+let weakToBestT1 = "NEUTRAL";
+const t2WeakRivals = [];
+try {
+  const t01Items = ITEMS.filter(it => !it.isWorkshopTool && it.tier <= 1);
+  for (let i = 0; i < t01Items.length; i++) {
+    for (let j = 0; j < t01Items.length; j++) {
+      if (i === j) continue;
+      const cand = craftWeapon(t01Items[i].id, t01Items[j].id, null, { skipBonusTrait: true });
+      if (!cand || cand.maxTier !== 1) continue;
+      const bt = BattleSystem.getWeaponBattleType(cand);
+      if (bt === "NEUTRAL") continue; // must be capable of elemental advantage
+      const pwr = BattleSystem.getWeaponCombatPower(cand);
+      if (pwr > bestT1Pwr) {
+        bestT1Pwr = pwr;
+        bestT1Weapon = cand;
+      }
     }
   }
-}
-assert(!!bestT1Weapon, "Failed to locate best Tier 1 elemental weapon");
-const bestT1El = BattleSystem.getWeaponBattleType(bestT1Weapon);
-const weakToBestT1 = TypeSystem.TYPE_ORDER.find(el => TypeSystem.getTypeMatchup(bestT1El, el).mult > 1.0);
+  assert(!!bestT1Weapon, "Failed to locate best Tier 1 elemental weapon");
+  bestT1El = BattleSystem.getWeaponBattleType(bestT1Weapon);
+  weakToBestT1 = TypeSystem.TYPE_ORDER.find(el => TypeSystem.getTypeMatchup(bestT1El, el).mult > 1.0);
 
-// Build a diverse cohort of 10 Tier 2 Contender rivals weak to bestT1Weapon
-const t2WeakRivals = [];
-for (let attempt = 0; attempt < 250 && t2WeakRivals.length < 10; attempt++) {
-  const ladder = BattleSystem.generateRivals(2);
-  const candRv = ladder[2]; // Stage 2 of 5 (mid Tier 2 Contender)
-  if (candRv && candRv.battleType === weakToBestT1) t2WeakRivals.push(candRv);
-}
-if (t2WeakRivals.length === 0) {
-  const baseLadder = BattleSystem.generateRivals(2);
-  const t2WeakItem = ITEMS.find(it => !it.isWorkshopTool && it.tier <= 2 && it.physicsType === weakToBestT1);
-  const t2Mate = ITEMS.find(it => !it.isWorkshopTool && it.tier === 2 && it.id !== t2WeakItem.id);
-  const rw = craftWeapon(t2WeakItem.id, t2Mate.id, null);
-  t2WeakRivals.push(Object.assign({}, baseLadder[2], { weapon: rw, battleType: weakToBestT1 }));
+  // Build a diverse cohort of 25 Tier 2 Contender rivals weak to bestT1Weapon
+  for (let attempt = 0; attempt < 600 && t2WeakRivals.length < 25; attempt++) {
+    const ladder = BattleSystem.generateRivals(2);
+    const candRv = ladder[2]; // Stage 2 of 5 (mid Tier 2 Contender)
+    if (candRv && candRv.battleType === weakToBestT1) t2WeakRivals.push(candRv);
+  }
+  if (t2WeakRivals.length === 0) {
+    const baseLadder = BattleSystem.generateRivals(2);
+    const t2WeakItem = ITEMS.find(it => !it.isWorkshopTool && it.tier <= 2 && it.physicsType === weakToBestT1);
+    const t2Mate = ITEMS.find(it => !it.isWorkshopTool && it.tier === 2 && it.id !== t2WeakItem.id);
+    const rw = craftWeapon(t2WeakItem.id, t2Mate.id, null);
+    t2WeakRivals.push(Object.assign({}, baseLadder[2], { weapon: rw, battleType: weakToBestT1 }));
+  }
+} finally {
+  Math.random = _origMathRandom6A;
 }
 const t2WeakRival = t2WeakRivals[0];
 

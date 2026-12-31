@@ -938,9 +938,28 @@ function craftWeapon(idA, idB, mutationId, opts) {
   const battleType = (typeof TypeSystem !== "undefined")
     ? TypeSystem.deriveWeaponType(itemA, itemB, overrideType)
     : "NEUTRAL";
-  const traits = (typeof TypeSystem !== "undefined")
+  let traits = (typeof TypeSystem !== "undefined")
     ? TypeSystem.deriveWeaponTraits(itemA, itemB)
     : [];
+  let bonusTrait = null;
+  if (typeof TypeSystem !== "undefined" && TypeSystem.PHYSICAL_TRAITS) {
+    const validTraitIds = Object.keys(TypeSystem.PHYSICAL_TRAITS);
+    if (opts && typeof opts.bonusTrait === "string" && TypeSystem.PHYSICAL_TRAITS[opts.bonusTrait]) {
+      bonusTrait = opts.bonusTrait;
+      traits = [bonusTrait];
+    } else if (opts && opts.rollBonusTrait && !isAntiSynergy && validTraitIds.length > 0) {
+      const bonusChance = (isStar || isEasterEgg) ? 0.45 : 0.30;
+      if (Math.random() < bonusChance) {
+        // Weight standard 5 workshop traits slightly higher; COSMIC & ROYAL feel extra exciting!
+        const weightedPool = ["BOUNCY", "STICKY", "SLIPPY", "LOUD", "STINKY", "BOUNCY", "STICKY", "SLIPPY", "LOUD", "STINKY", "COSMIC", "ROYAL"];
+        const pickId = weightedPool[Math.floor(Math.random() * weightedPool.length)] || validTraitIds[0];
+        if (TypeSystem.PHYSICAL_TRAITS[pickId]) {
+          bonusTrait = pickId;
+          traits = [bonusTrait];
+        }
+      }
+    }
+  }
   const pA = typeof itemA.precision === "number" ? itemA.precision : 50;
   const pB = typeof itemB.precision === "number" ? itemB.precision : 50;
   const precision = precisionOverride != null
@@ -990,6 +1009,7 @@ function craftWeapon(idA, idB, mutationId, opts) {
     baseEffect: baseEffect,
     battleType: battleType,
     traits: traits,
+    bonusTrait: bonusTrait,
     precision: precision,
     speed: speed,
     motion: motion,

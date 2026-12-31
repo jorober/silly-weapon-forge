@@ -849,7 +849,7 @@ async function run() {
       await page.locator('#arenaTierJumpBtn').tap();
       await page.waitForSelector('#tierJumpModal.open', { timeout: 2500 });
       const jumpCells = await page.locator('#tierJumpGrid .tier-jump-cell').count();
-      assert(jumpCells === 20, `Expected 20 tier jump cells, got ${jumpCells}`);
+      assert(jumpCells === 21, `Expected 21 tier jump cells (T0-T20), got ${jumpCells}`);
       await page.locator('#closeTierJumpBtn').tap();
       await page.waitForTimeout(120);
 

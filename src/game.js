@@ -6,7 +6,7 @@ function defaultState() {
   return {
     coins: 25,
     totalEarned: 25,
-    unlockedTiers: [0, 1],
+    unlockedTiers: [0],
     unlocked: ITEMS.filter(i => i.cost === 0 && !i.isWorkshopTool).map(i => i.id),
     discoveredStars: [],
     discoveredBlunders: [],
@@ -17,7 +17,7 @@ function defaultState() {
     fusionUnlocked: false,
     discoveredMatchups: {},
     defeatedTierBosses: [],
-    selectedArenaTier: 1,
+    selectedArenaTier: 0,
     tierProgress: { "1": { rookieCleared: false, contenderCleared: false, bossDefeated: false, supplyDropClaimed: false } },
     tierLadderProgress: { "1": 0 },
     tierRivals: {},
@@ -83,8 +83,15 @@ let shopSectionTab = "supplies"; // "supplies" | "gear" | "wardrobe"
 let mutTargetUid = null;
 let dexTierFilter = -1; // -1 = ALL, 0..20 = Tier
 let dexModeTab = "recipes"; // "recipes" | "opponents" | "records"
-let dexCategory = "stars"; // "stars" | "eggs" | "blunders"
+let dexCategory = "stars"; // "stars" | "all" | "eggs" | "blunders"
 let dexSearchQuery = "";
+let dexAllSubView = "items"; // "items" | "discovered"
+let dexSelectedItemId = null;
+let dexPartnerFilter = "all"; // "all" | "crafted" | "missing"
+let dexDiscoveredPage = 1;
+let dexLazyObserver = null;
+const DEX_PAGE_SIZE = 40;
+const TOTAL_ALL_COMBOS = Math.floor((ITEMS.length * (ITEMS.length - 1)) / 2);
 let activeOppDetailId = null;
 let activeOppDetailPose = "main";
 let activeAvatarMood = "idle";
@@ -243,14 +250,14 @@ function openWeaponInspect(weapon, opts) {
   }
   const nameEl = document.getElementById("wiName");
   if (nameEl) {
-    nameEl.textContent = (weapon.isStar ? "★ " : "") + (weapon.name || "Weapon");
+    nameEl.textContent = weapon.name || "Weapon";
     nameEl.style.color = rarity.color;
   }
   const isUndiscoveredStar = o.maskUndiscoveredStar && weapon.isStar && state.discoveredStars.indexOf(weapon.key) === -1;
   const recEl = document.getElementById("wiRecipe");
   if (recEl) {
     if (isUndiscoveredStar) {
-      recEl.textContent = "Secret Star Recipe";
+      recEl.textContent = "Secret Iconic Recipe";
     } else if (Array.isArray(weapon.itemNames) && weapon.itemNames.length) {
       recEl.textContent = weapon.itemNames.join(" + ");
     } else {
@@ -290,9 +297,10 @@ function openWeaponInspect(weapon, opts) {
       bits.push(weapon.wins + "W streak");
     }
     if (weapon.insured) bits.push("Shielded");
-    if (bits.length) {
+    if (bits.length || (o.hofMeta && o.hofMeta.upsetWin)) {
       exEl.style.display = "block";
-      exEl.textContent = bits.join(" · ");
+      const upsetHtml = (o.hofMeta && o.hofMeta.upsetWin) ? ' <span class="upset-win-badge">&#9889; UPSET WIN</span>' : '';
+      exEl.innerHTML = (bits.length ? ('<span>' + bits.join(" &middot; ") + '</span>') : '') + upsetHtml;
     } else {
       exEl.style.display = "none";
     }
@@ -369,7 +377,8 @@ function renderMainMenu() {
       sumEl.style.display = "block";
       sumEl.innerHTML = lastMeta.name + ' &middot; ' + rankShort + ' &middot; Tier ' + lastMeta.maxTier + ' &middot; <strong style="color:var(--gold);">&#9733;' + lastMeta.coins + '</strong>';
       if (mAvWrap && mAvImg && typeof AvatarComposer !== "undefined" && AvatarComposer.getPortraitURL) {
-        const avSrc = AvatarComposer.getPortraitURL(state.avatarConfig, "idle");
+        const slotAvCfg = (lastMeta && lastMeta.avatarConfig) ? lastMeta.avatarConfig : state.avatarConfig;
+        const avSrc = AvatarComposer.getPortraitURL(slotAvCfg, "idle");
         if (avSrc) { mAvImg.src = avSrc; mAvWrap.style.display = "flex"; }
       }
     } else {
@@ -527,7 +536,8 @@ function enterGameWithSlot(slotId) {
   currentWeapon = null;
   selectedFighterUid = state.rack.length > 0 ? state.rack[0].uid : null;
   const maxTInit = getMaxUnlockedTier();
-  state.selectedArenaTier = Math.max(1, Math.min(maxTInit, state.selectedArenaTier || maxTInit));
+  const rawSelT = (typeof state.selectedArenaTier === "number" && !isNaN(state.selectedArenaTier)) ? state.selectedArenaTier : maxTInit;
+  state.selectedArenaTier = Math.max(0, Math.min(maxTInit, rawSelT));
   activeRivals = ensureTierRivals(state.selectedArenaTier);
   invTierFilter = -1;
   invElementFilters = [];
@@ -535,6 +545,10 @@ function enterGameWithSlot(slotId) {
   dexTierFilter = -1;
   dexCategory = "stars";
   dexSearchQuery = "";
+  dexAllSubView = "items";
+  dexSelectedItemId = null;
+  dexPartnerFilter = "all";
+  dexDiscoveredPage = 1;
   DummyArena.setDummy(state.equippedDummy || "straw", false);
   const ds = document.getElementById("dexSearch");
   if (ds) ds.value = "";
@@ -543,6 +557,7 @@ function enterGameWithSlot(slotId) {
   if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
   if (SFX.open) SFX.open(); else SFX.tap();
   syncSettingsUI();
+  syncPlayerAvatarUI();
   lastKnownRank = getRankNumber();
   lastMasteryEarnedCount = countEarnedMastery();
   renderHUD({ skipRankSfx: true });
@@ -581,19 +596,39 @@ function returnToMainMenu() {
   const mm = document.getElementById("mainMenuScreen");
   if (mm) mm.classList.add("open");
   renderMainMenu();
+  syncPlayerAvatarUI();
   syncModalBodyClass();
   if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
 }
 
 function getMaxUnlockedTier() {
-  const paid = (state.unlockedTiers || []).filter(t => t >= 1);
-  return paid.length ? Math.max.apply(null, paid) : 1;
+  const tiers = (state.unlockedTiers || [0]).filter(t => typeof t === "number" && t >= 0);
+  return tiers.length ? Math.max.apply(null, tiers) : 0;
+}
+
+function isTierUnlocked(tier) {
+  const t = typeof tier === "number" && !isNaN(tier) ? Math.floor(tier) : 0;
+  if (t <= 0) return true;
+  return Array.isArray(state.unlockedTiers) && state.unlockedTiers.indexOf(t) !== -1;
+}
+
+function isItemTierUnlocked(itemOrId) {
+  const item = typeof itemOrId === "string" ? getItem(itemOrId) : itemOrId;
+  if (!item) return false;
+  return isTierUnlocked(item.tier || 0);
+}
+
+function getNextLockedTier() {
+  for (let t = 1; t <= 20; t++) {
+    if (!isTierUnlocked(t)) return t;
+  }
+  return null;
 }
 
 function getArenaTier() {
   const maxT = getMaxUnlockedTier();
-  const sel = Math.floor(state.selectedArenaTier || maxT);
-  return Math.max(1, Math.min(maxT, sel));
+  const raw = (typeof state.selectedArenaTier === "number" && !isNaN(state.selectedArenaTier)) ? state.selectedArenaTier : maxT;
+  return Math.max(0, Math.min(maxT, Math.floor(raw)));
 }
 
 function getLoadoutGuardContext() {
@@ -610,7 +645,8 @@ function getLoadoutGuardContext() {
 }
 
 function ensureTierProgress(tier) {
-  const t = Math.max(1, Math.min(20, Math.floor(tier || 1)));
+  const raw = (typeof tier === "number" && !isNaN(tier)) ? Math.floor(tier) : 0;
+  const t = Math.max(0, Math.min(20, raw));
   const sc = BattleSystem.getStageCountForTier ? BattleSystem.getStageCountForTier(t) : 3;
   if (!state.tierProgress || typeof state.tierProgress !== "object") state.tierProgress = {};
   const k = String(t);
@@ -641,7 +677,8 @@ function ensureTierProgress(tier) {
 }
 
 function ensureTierRivals(tier) {
-  const t = Math.max(1, Math.min(20, Math.floor(tier || getArenaTier())));
+  const raw = (typeof tier === "number" && !isNaN(tier)) ? Math.floor(tier) : getArenaTier();
+  const t = Math.max(0, Math.min(20, raw));
   const sc = BattleSystem.getStageCountForTier ? BattleSystem.getStageCountForTier(t) : 3;
   if (!state.tierRivals || typeof state.tierRivals !== "object") state.tierRivals = {};
   const k = String(t);
@@ -706,27 +743,25 @@ function getRank() {
   return names[r] || names[1];
 }
 
-function countEarnedMastery() {
-  const mutSet = {};
-  if (state.craftedCombos && typeof state.craftedCombos === "object") {
-    Object.keys(state.craftedCombos).forEach(k => {
-      const idx = k.indexOf("@");
-      if (idx !== -1) mutSet[k.slice(idx + 1)] = true;
-    });
-  }
-  const distinctMuts = Object.keys(mutSet).length;
-  const stars = state.discoveredStars.length;
+function getMasteryBadgeSpecs() {
+  const iconic = state.discoveredStars.length;
   const wins = state.battlesWon || 0;
   const streak = state.bestStreak || 0;
   const maxT = getMaxUnlockedTier();
-  let earned = 0;
-  if (stars >= 10) earned++;
-  if (stars >= 45) earned++;
-  if (distinctMuts >= 4) earned++;
-  if (wins >= 5) earned++;
-  if (streak >= 3) earned++;
-  if (maxT >= 20) earned++;
-  return earned;
+  return [
+    { id: "wins25",   title: "Arena Brawler",   prog: wins + "/25 Wins",       earned: wins >= 25,   rule: "Win 25 Arena battles across any tier." },
+    { id: "wins75",   title: "Arena Legend",    prog: wins + "/75 Wins",       earned: wins >= 75,   rule: "Win 75 Arena battles to cement your legacy." },
+    { id: "iconic15", title: "Iconic Hunter",   prog: iconic + "/15 Iconic",   earned: iconic >= 15, rule: "Discover 15 Iconic Weapons by forging signature recipes." },
+    { id: "iconic50", title: "Master Forger",   prog: iconic + "/50 Iconic",   earned: iconic >= 50, rule: "Discover 50 Iconic Weapons in your Dex." },
+    { id: "streak5",  title: "Hot Streak",      prog: streak + "/5 Streak",    earned: streak >= 5,  rule: "Win 5 Arena battles in a row without a loss." },
+    { id: "streak10", title: "Unstoppable",     prog: streak + "/10 Streak",   earned: streak >= 10, rule: "Reach a 10-battle Arena win streak." },
+    { id: "tier10",   title: "Mid-Tier Champ",  prog: "Tier " + maxT + "/10",  earned: maxT >= 10,   rule: "Unlock Arena Tier 10 by defeating Gate Bosses." },
+    { id: "tier20",   title: "Grand Champion",  prog: "Tier " + maxT + "/20",  earned: maxT >= 20,   rule: "Reach Arena Tier 20: Cosmic Vault." }
+  ];
+}
+
+function countEarnedMastery() {
+  return getMasteryBadgeSpecs().filter(b => b.earned).length;
 }
 
 function getTierColor(tierNum) {
@@ -797,10 +832,15 @@ function hydrateRackWeapon(entry) {
     w = hydrateWeaponSpec(entry);
   } else if (Array.isArray(entry.items) && entry.items.length >= 2) {
     w = craftWeapon(entry.items[0], entry.items[1], entry.mutationId || null, {
-      mutationCharges: entry.mutationCharges
+      mutationCharges: entry.mutationCharges,
+      bonusTrait: entry.bonusTrait || null
     });
   }
   if (!w) return null;
+  if (entry.bonusTrait && typeof TypeSystem !== "undefined" && TypeSystem.PHYSICAL_TRAITS && TypeSystem.PHYSICAL_TRAITS[entry.bonusTrait]) {
+    w.bonusTrait = entry.bonusTrait;
+    w.traits = [entry.bonusTrait];
+  }
   w.uid = entry.uid;
   w.wins = entry.wins || 0;
   w.insured = !!entry.insured;
@@ -903,10 +943,77 @@ const BackgroundStage = (() => {
     shop: "bgSceneShop",
     dex: "bgSceneDex"
   };
+  const VIDEO_IDS = {
+    landing: "menuBgVideo",
+    forge: "bgVideoForge",
+    battle: "bgVideoBattle",
+    shop: "bgVideoShop",
+    dex: "bgVideoDex"
+  };
   const VALID_SCENES = ["forge", "battle", "shop", "dex"];
   const PROP_CACHE = {};
   let _releaseTimer = null;
   let _inited = false;
+
+  function isFileProtocolBg() {
+    try {
+      return typeof location !== "undefined" && location.protocol === "file:";
+    } catch (_) {
+      return false;
+    }
+  }
+  function getBgVideoSpec(sceneKey) {
+    if (isFileProtocolBg()) return null;
+    try {
+      const list = (typeof window !== "undefined" && window.__SWF_BUILD__ && Array.isArray(window.__SWF_BUILD__.bgVideos))
+        ? window.__SWF_BUILD__.bgVideos
+        : null;
+      if (!list || !list.length) return null;
+      for (let i = 0; i < list.length; i++) {
+        if (list[i] && list[i].scene === sceneKey) return list[i];
+      }
+    } catch (_) {}
+    return null;
+  }
+  function syncSceneVideo(sceneKey, shouldPlay) {
+    const vid = document.getElementById(VIDEO_IDS[sceneKey]);
+    if (!vid) return false;
+    const spec = getBgVideoSpec(sceneKey);
+    if (!spec || !shouldPlay) {
+      if (vid.classList.contains("active")) {
+        vid.classList.remove("active");
+        try { vid.pause(); } catch (_) {}
+      }
+      return false;
+    }
+    const posterUrl = getSceneUrl(sceneKey, false);
+    if (posterUrl && vid.getAttribute("poster") !== posterUrl) {
+      vid.setAttribute("poster", posterUrl);
+    }
+    if (vid.dataset.bgVideoBound !== sceneKey) {
+      vid.dataset.bgVideoBound = sceneKey;
+      vid.innerHTML = "";
+      if (spec.webm) {
+        const sWebm = document.createElement("source");
+        sWebm.src = spec.webm;
+        sWebm.type = "video/webm";
+        vid.appendChild(sWebm);
+      }
+      if (spec.mp4) {
+        const sMp4 = document.createElement("source");
+        sMp4.src = spec.mp4;
+        sMp4.type = "video/mp4";
+        vid.appendChild(sMp4);
+      }
+      try { vid.load(); } catch (_) {}
+    }
+    vid.classList.add("active");
+    try {
+      const p = vid.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } catch (_) {}
+    return true;
+  }
 
   function getArtUrl(key) {
     return (typeof HD_BG_ART !== "undefined" && HD_BG_ART && HD_BG_ART[key]) ? HD_BG_ART[key] : "";
@@ -987,23 +1094,25 @@ const BackgroundStage = (() => {
     const bm = document.getElementById("battleModal");
     const battleModalOpen = !!(bm && bm.classList.contains("open"));
 
-    // 1. Main Menu Landing Scene (animates ONLY while menu is open & motion allowed)
+    // 1. Main Menu Landing Scene (animates ONLY while menu is open & motion allowed; prefers <video> in dist/ PWA builds)
     const menuImg = document.getElementById("menuBgImg");
     const menuBleed = document.getElementById("menuBgBleedImg");
     if (menuBleed) setImgUrl(menuBleed, getSceneUrl("landing", false));
+    const wantMenuAnim = menuOpen && !reduced && !hidden;
+    const menuVideoActive = syncSceneVideo("landing", wantMenuAnim);
     if (menuImg) {
-      const wantMenuAnim = menuOpen && !reduced && !hidden;
-      setImgUrl(menuImg, getSceneUrl("landing", wantMenuAnim));
+      setImgUrl(menuImg, getSceneUrl("landing", wantMenuAnim && !menuVideoActive));
     }
 
-    // 2. Active Game Tab Scene (crossfades cleanly; at most ONE animated WebP decodes!)
+    // 2. Active Game Tab Scene (crossfades cleanly; prefers <video> in dist/ PWA builds, at most ONE animated scene decodes!)
     const activeScene = resolveActiveTabScene();
     const atmoBleed = document.getElementById("atmoBleedImg");
     if (atmoBleed) setImgUrl(atmoBleed, getSceneUrl(activeScene, false));
 
     const canAnimateTab = !menuOpen && !reduced && !hidden && !battleModalOpen && currentTab !== "info";
+    const tabVideoActive = syncSceneVideo(activeScene, canAnimateTab);
     const activeImg = document.getElementById(SCENE_IDS[activeScene]);
-    if (activeImg) setImgUrl(activeImg, getSceneUrl(activeScene, canAnimateTab));
+    if (activeImg) setImgUrl(activeImg, getSceneUrl(activeScene, canAnimateTab && !tabVideoActive));
 
     const atmoEl = document.getElementById("appAtmosphere");
     if (atmoEl) {
@@ -1014,7 +1123,7 @@ const BackgroundStage = (() => {
       });
     }
 
-    // Release inactive scenes back to lightweight frame-0 stills after crossfade completes
+    // Release inactive scenes back to lightweight frame-0 stills & pause inactive videos after crossfade completes
     if (_releaseTimer) {
       clearTimeout(_releaseTimer);
       _releaseTimer = null;
@@ -1022,6 +1131,7 @@ const BackgroundStage = (() => {
     const releaseInactive = () => {
       VALID_SCENES.forEach(k => {
         if (k === activeScene) return;
+        syncSceneVideo(k, false);
         const el = document.getElementById(SCENE_IDS[k]);
         if (el) setImgUrl(el, getSceneUrl(k, false));
       });
@@ -1584,6 +1694,7 @@ function renderHUD(opts) {
     navBadge.textContent = rackStr;
     navBadge.className = "nav-badge" + (rackFull ? " full" : "");
   }
+  syncPlayerAvatarUI();
 }
 
 function renderSlots(popIndices) {
@@ -1858,7 +1969,7 @@ function renderItemGrid() {
     card.className = "item-card" + (isSelected ? " selected" : "");
     const tInfo = getTierInfo(item.tier);
     const tierDot = invTierFilter < 0 ? ('<span class="item-tier-dot" style="background:' + tInfo.color + ';">' + (item.tier === 0 ? 'FREE' : ('T' + item.tier)) + '</span>') : '';
-    const feeDot = tInfo.craftFee > 0 ? '<span class="item-fee-dot">' + tInfo.craftFee + '</span>' : '';
+    const feeDot = tInfo.craftFee > 0 ? '<span class="item-fee-dot">&#9733;' + tInfo.craftFee + '</span>' : '';
     const qty = item.isConsumableBooster ? ((state.boosterStock && state.boosterStock[item.id]) || 0) : 0;
     const qtyDot = item.isConsumableBooster ? ('<span class="booster-qty-dot">&times;' + qty + '</span>') : '';
     const elBadge = TypeSystem.renderElementBadge ? TypeSystem.renderElementBadge(item.physicsType || "NEUTRAL") : '';
@@ -2030,8 +2141,8 @@ function renderFuseModal(popIndices) {
         '<div class="fuse-weapon-name" style="color:' + rarity.color + ';">' + w.name + '</div>' +
         '<div class="fuse-weapon-meta">' +
           '<span class="badge badge-gen' + (w.fusionDepth >= 2 ? ' apex' : '') + '">' + genLabel + '</span>' +
-          '<span class="btype-pill btype-' + w.battleType + '">' + w.battleType + '</span>' +
-          (w.secondaryType ? '<span class="btype-pill btype-' + w.secondaryType + '">' + w.secondaryType + '</span>' : '') +
+          (TypeSystem.renderElementPill ? TypeSystem.renderElementPill(w.battleType, false) : ('<span class="btype-pill btype-' + w.battleType + '">' + w.battleType + '</span>')) +
+          (w.secondaryType ? (TypeSystem.renderElementPill ? TypeSystem.renderElementPill(w.secondaryType, false) : ('<span class="btype-pill btype-' + w.secondaryType + '">' + w.secondaryType + '</span>')) : '') +
           '<span>PWR ' + pwr + '</span>' +
           (w.wins > 0 ? '<span class="win-chip">' + w.wins + 'W</span>' : '') +
           (w.insured ? '<span class="shield-chip">SHIELD</span>' : '') +
@@ -2260,13 +2371,26 @@ function renderShopUpgrades() {
 
   const workshopTools = ITEMS.filter(i => i.isWorkshopTool).sort((a, b) => a.tier - b.tier);
   const toolsHtml = workshopTools.map(tool => {
-    const tOk = maxT >= tool.tier;
+    const tOk = isTierUnlocked(tool.tier);
+    const elPill = TypeSystem.renderElementPill(tool.physicsType || "NEUTRAL", false);
+    if (!tOk) {
+      return '<div class="upgrade-card upgrade-card-locked">' +
+        '<div class="upgrade-card-top">' +
+          '<div class="gear-mystery-box" aria-label="Locked tier tool">?</div>' +
+          '<div class="upgrade-card-titles">' +
+            '<div class="upgrade-name">???</div>' +
+            '<div class="upgrade-desc upgrade-desc-teaser">' + elPill + ' <span>T' + tool.tier + '</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<button class="btn btn-ghost btn-sm" data-tool-buy="' + tool.id + '" disabled>T' + tool.tier + ' REQ</button>' +
+      '</div>';
+    }
     if (tool.isConsumableBooster) {
       if (!state.boosterStock) state.boosterStock = {};
       const qty = state.boosterStock[tool.id] || 0;
       const full = qty >= 3;
-      const canBuy = tOk && !full && state.coins >= tool.cost;
-      const lbl = !tOk ? ('T' + tool.tier + ' REQ') : (full ? 'MAX 3/3' : ('BUY &#9733;' + tool.cost));
+      const canBuy = !full && state.coins >= tool.cost;
+      const lbl = full ? 'MAX 3/3' : ('BUY &#9733;' + tool.cost);
       const hdCls = (SpriteEngine.hasHDItem && SpriteEngine.hasHDItem(tool.id)) ? ' hd-item' : '';
       return '<div class="upgrade-card">' +
         '<div class="upgrade-card-top"><img class="gear-card-icon' + hdCls + '" src="' + SpriteEngine.getItemURL(tool.id) + '" alt="' + tool.name + '" /><div class="upgrade-card-titles"><div class="upgrade-name">' + tool.name + ' (' + qty + '/3)</div><div class="upgrade-desc">1-Use Boost &middot; T' + tool.tier + '</div></div></div>' +
@@ -2274,8 +2398,8 @@ function renderShopUpgrades() {
       '</div>';
     }
     const owned = state.unlocked.indexOf(tool.id) !== -1;
-    const canBuy = tOk && !owned && state.coins >= tool.cost;
-    const lbl = owned ? 'OWNED' : (!tOk ? ('T' + tool.tier + ' REQ') : ('BUY &#9733;' + tool.cost));
+    const canBuy = !owned && state.coins >= tool.cost;
+    const lbl = owned ? 'OWNED' : ('BUY &#9733;' + tool.cost);
     const hdCls = (SpriteEngine.hasHDItem && SpriteEngine.hasHDItem(tool.id)) ? ' hd-item' : '';
     return '<div class="upgrade-card">' +
       '<div class="upgrade-card-top"><img class="gear-card-icon' + hdCls + '" src="' + SpriteEngine.getItemURL(tool.id) + '" alt="' + tool.name + '" /><div class="upgrade-card-titles"><div class="upgrade-name">' + tool.name + '</div><div class="upgrade-desc">Wide Crit &middot; T' + tool.tier + '</div></div></div>' +
@@ -2502,7 +2626,8 @@ function renderShopDummies() {
 }
 
 function getTierLadderCleared(tier) {
-  const t = Math.max(1, Math.min(20, Math.floor(tier || getArenaTier())));
+  const raw = (typeof tier === "number" && !isNaN(tier)) ? Math.floor(tier) : getArenaTier();
+  const t = Math.max(0, Math.min(20, raw));
   const sc = BattleSystem.getStageCountForTier ? BattleSystem.getStageCountForTier(t) : 3;
   const tp = ensureTierProgress(t);
   if (tp.bossDefeated) return sc;
@@ -2514,13 +2639,14 @@ function getTierLadderCleared(tier) {
 }
 
 function isRookieFreshComeback(tierCap) {
-  const tc = Math.max(1, Math.min(20, tierCap || getArenaTier()));
+  const raw = (typeof tierCap === "number" && !isNaN(tierCap)) ? Math.floor(tierCap) : getArenaTier();
+  const tc = Math.max(0, Math.min(20, raw));
   const minUp = BattleSystem.getMinAboveRookieWager(tc);
   return state.rack.length <= 1 && state.coins < minUp;
 }
 
 function getRivalLockStatus(rv) {
-  const t = (rv && rv.ladderTier) || getArenaTier();
+  const t = (rv && typeof rv.ladderTier === "number") ? rv.ladderTier : getArenaTier();
   const discoveries = state.discoveredStars.length + (state.discoveredEasterEggs || []).length;
   const paidOwnedCount = state.unlocked.filter(id => { const it = getItem(id); return it && it.cost > 0; }).length;
   return BattleSystem.evaluateRivalLock(rv, {
@@ -2566,11 +2692,11 @@ function renderSupplyShop() {
   if (tierUnlocked) {
     const tierItems = ITEMS.filter(i => i.tier === tInfo.tier && !i.isWorkshopTool);
     const ownedCount = tierItems.filter(i => state.unlocked.indexOf(i.id) !== -1).length;
-    const feeTxt = tInfo.craftFee === 0 ? "Free craft" : ("Fee &#9733;" + tInfo.craftFee);
+    const feeTxt = tInfo.craftFee === 0 ? "Free craft" : ("Craft cost: &#9733;" + tInfo.craftFee);
     banner.style.borderColor = tInfo.color;
     banner.innerHTML =
       '<div class="tier-banner-top">' +
-        '<div class="tier-banner-title" style="color:' + tInfo.color + ';">T' + tInfo.tier + ' &middot; ' + tInfo.name.toUpperCase() + '</div>' +
+        '<div class="tier-banner-title" style="color:' + tInfo.color + ';">Tier ' + tInfo.tier + ' &middot; ' + tInfo.name.toUpperCase() + '</div>' +
         '<span class="badge" style="background:' + tInfo.color + ';color:#120d1d;">' + ownedCount + '/' + tierItems.length + '</span>' +
       '</div>' +
       '<div class="tier-banner-desc"><strong style="color:var(--gold);">' + feeTxt + '</strong> &middot; ' + tInfo.desc + '</div>';
@@ -2645,11 +2771,22 @@ function renderSupplyShop() {
         : '<button class="btn ' + (state.coins >= item.cost ? 'btn-gold' : 'btn-ghost') + ' btn-sm" ' + (state.coins < item.cost ? 'disabled' : '') + '>BUY &#9733;' + item.cost + '</button>';
     const hdCls = (SpriteEngine.hasHDItem && SpriteEngine.hasHDItem(item.id)) ? ' class="hd-item"' : '';
     const elType = item.physicsType || "NEUTRAL";
-    card.innerHTML =
-      '<img loading="lazy"' + hdCls + ' src="' + SpriteEngine.getItemURL(item.id) + '" alt="' + item.name + '" />' +
-      '<div class="supply-name">' + item.name + '</div>' +
-      TypeSystem.renderElementPill(elType, false) +
-      btnHtml;
+    const itemCraftLine = '<div class="supply-craft-meta">Tier ' + item.tier + ' &middot; Craft cost: <strong>&#9733;' + tInfo.craftFee + '</strong></div>';
+    if (!tierUnlocked) {
+      card.innerHTML =
+        '<div class="supply-mystery-box" aria-label="Locked tier weapon">?</div>' +
+        '<div class="supply-name supply-name-locked">???</div>' +
+        itemCraftLine +
+        TypeSystem.renderElementPill(elType, false) +
+        btnHtml;
+    } else {
+      card.innerHTML =
+        '<img loading="lazy"' + hdCls + ' src="' + SpriteEngine.getItemURL(item.id) + '" alt="' + item.name + '" />' +
+        '<div class="supply-name">' + item.name + '</div>' +
+        itemCraftLine +
+        TypeSystem.renderElementPill(elType, false) +
+        btnHtml;
+    }
 
     if (!owned && tierUnlocked) {
       const btn = card.querySelector("button");
@@ -2674,17 +2811,28 @@ function renderSupplyShop() {
 ============================================================================ */
 function renderDexFilters() {
   const wrap = document.getElementById("dexTierPills");
+  if (!wrap) return;
   wrap.innerHTML = "";
   const tabs = [{ val: -1, label: "ALL" }];
-  TIERS.forEach(t => tabs.push({ val: t.tier, label: "T" + t.tier }));
+  if (dexCategory === "all") {
+    const unlockedTiers = (state.unlockedTiers || [0, 1]).slice().sort((a, b) => a - b);
+    if (dexTierFilter >= 0 && unlockedTiers.indexOf(dexTierFilter) === -1) {
+      dexTierFilter = -1;
+    }
+    unlockedTiers.forEach(t => tabs.push({ val: t, label: "T" + t }));
+  } else {
+    TIERS.forEach(t => tabs.push({ val: t.tier, label: "T" + t.tier }));
+  }
   tabs.forEach(tab => {
     const b = document.createElement("button");
+    b.type = "button";
     b.className = "tier-pill" + (dexTierFilter === tab.val ? " active" : "");
     b.textContent = tab.label;
     b.addEventListener("click", () => {
       if (SFX.nav) SFX.nav();
       else SFX.tap();
       dexTierFilter = tab.val;
+      dexDiscoveredPage = 1;
       renderDexFilters();
       renderDex();
     });
@@ -2694,9 +2842,553 @@ function renderDexFilters() {
 
 function getRecipeMaxTier(key) {
   const parts = key.split("+");
-  const a = ITEMS.find(i => i.id === parts[0]);
-  const b = ITEMS.find(i => i.id === parts[1]);
+  const a = getItem(parts[0]);
+  const b = getItem(parts[1]);
   return Math.max(a ? a.tier : 1, b ? b.tier : 1);
+}
+
+function getDiscoveredBaseCombosSet() {
+  const set = {};
+  const addKey = (rawKey) => {
+    if (!rawKey || typeof rawKey !== "string") return;
+    const base = rawKey.indexOf("@") !== -1 ? rawKey.slice(0, rawKey.indexOf("@")) : rawKey;
+    const parts = base.split("+");
+    if (parts.length !== 2 || parts[0] === parts[1]) return;
+    if (!getItem(parts[0]) || !getItem(parts[1])) return;
+    set[pairKey(parts[0], parts[1])] = true;
+  };
+  if (state.craftedCombos && typeof state.craftedCombos === "object") {
+    Object.keys(state.craftedCombos).forEach(k => {
+      if (state.craftedCombos[k]) addKey(k);
+    });
+  }
+  if (Array.isArray(state.discoveredStars)) state.discoveredStars.forEach(addKey);
+  if (Array.isArray(state.discoveredEasterEggs)) state.discoveredEasterEggs.forEach(addKey);
+  if (Array.isArray(state.discoveredBlunders)) state.discoveredBlunders.forEach(addKey);
+  return set;
+}
+
+function hydrateDexLazyThumb(imgEl) {
+  if (!imgEl || imgEl.dataset.hydrated === "1") return;
+  const comboKey = imgEl.getAttribute("data-lazy-combo");
+  if (!comboKey) return;
+  const parts = comboKey.split("+");
+  if (parts.length !== 2) return;
+  imgEl.dataset.hydrated = "1";
+  const w = craftWeapon(parts[0], parts[1], null);
+  if (!w) return;
+  const rarity = getWeaponRarity(w);
+  const isHD = FusionRenderer.hasHDArt && FusionRenderer.hasHDArt(w.key);
+  imgEl.className = "dex-lazy-thumb " + rarity.frameCls + (isHD ? " hd-art" : " hd-smooth");
+  imgEl.src = FusionRenderer.getWeaponSnapshotURL(w);
+  imgEl.alt = w.name;
+}
+
+function setupDexLazyThumbs(container) {
+  if (dexLazyObserver) {
+    dexLazyObserver.disconnect();
+    dexLazyObserver = null;
+  }
+  if (!container) return;
+  const imgs = container.querySelectorAll("img.dex-lazy-thumb[data-lazy-combo]");
+  if (!imgs.length) return;
+  if (typeof IntersectionObserver === "undefined") {
+    imgs.forEach(hydrateDexLazyThumb);
+    return;
+  }
+  dexLazyObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        hydrateDexLazyThumb(entry.target);
+        if (dexLazyObserver) dexLazyObserver.unobserve(entry.target);
+      }
+    });
+  }, { root: null, rootMargin: "240px 0px", threshold: 0.01 });
+  imgs.forEach(img => dexLazyObserver.observe(img));
+}
+
+function loadComboIntoForge(idA, idB) {
+  const itemA = getItem(idA);
+  const itemB = getItem(idB);
+  if (!itemA || !itemB) return;
+  if (!isForgeItemAvailable(itemA) || !isForgeItemAvailable(itemB)) {
+    if (SFX.denied) SFX.denied();
+    showToast("Buy both items in Shop first!");
+    return;
+  }
+  slots = [idA, idB];
+  renderSlots([0, 1]);
+  renderItemGrid();
+  if (SFX.slot) SFX.slot(0);
+  switchTab("forge");
+  showToast("Loaded " + itemA.name + " + " + itemB.name + "!");
+}
+
+function buildDiscoveredComboRow(idA, idB) {
+  const itemA = getItem(idA);
+  const itemB = getItem(idB);
+  const key = pairKey(idA, idB);
+  const hydrated = craftWeapon(idA, idB, null);
+  const row = document.createElement("div");
+  row.className = "dex-row inspectable-row";
+  if (!hydrated) return row;
+
+  const rarity = getWeaponRarity(hydrated);
+  let specialBadge = "";
+  if (hydrated.isStar) {
+    specialBadge = '<span class="badge badge-star">STAR</span>';
+  } else if (hydrated.isEasterEgg) {
+    specialBadge = '<span class="badge badge-egg">EGG</span>';
+  } else if (hydrated.isAntiSynergy) {
+    specialBadge = '<span class="badge badge-blunder">FAIL</span>';
+  } else if (hydrated.isBoosted) {
+    specialBadge = '<span class="badge badge-mix">BOOST</span>';
+  }
+  const starPrefix = hydrated.isStar ? "&#9733; " : "";
+  const mt = hydrated.maxTier || 0;
+
+  row.innerHTML =
+    '<img class="dex-lazy-thumb ' + rarity.frameCls + '" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-combo="' + key + '" alt="' + hydrated.name + '" title="Tap to inspect weapon" />' +
+    '<div class="dex-info">' +
+      '<div class="dex-name" style="color:' + rarity.color + ';">' + starPrefix + hydrated.name + ' <span class="badge ' + rarity.cls + ' dex-inline-badge">' + rarity.label + '</span> ' + specialBadge + '</div>' +
+      '<div class="dex-meta">' + (itemA ? itemA.name : idA) + ' + ' + (itemB ? itemB.name : idB) + ' <span class="dex-tier-chip" style="color:' + getTierColor(mt) + ';">[T' + mt + ']</span></div>' +
+      '<div class="dex-desc">' + hydrated.desc + '</div>' +
+    '</div>';
+  row.addEventListener("click", () => openWeaponInspect(hydrated));
+  return row;
+}
+
+function renderLockedRecipeRow(itemA, itemB, mt, badgeHtml) {
+  const aUnl = isItemTierUnlocked(itemA);
+  const bUnl = isItemTierUnlocked(itemB);
+  const row = document.createElement("div");
+  row.className = "dex-row locked";
+
+  if (!aUnl && !bUnl) {
+    row.innerHTML =
+      '<div class="dex-mystery-thumb" aria-label="Locked recipe">?</div>' +
+      '<div class="dex-info">' +
+        '<div class="dex-name">??? ' + badgeHtml + '</div>' +
+        '<div class="dex-meta dex-meta-locked">&#128274; Unlock T' + mt + ' to reveal</div>' +
+      '</div>';
+    return row;
+  }
+
+  if (aUnl !== bUnl) {
+    const knownIt = aUnl ? itemA : itemB;
+    const lockedIt = aUnl ? itemB : itemA;
+    const hdCls = (SpriteEngine.hasHDItem && SpriteEngine.hasHDItem(knownIt.id)) ? ' class="hd-item"' : '';
+    row.innerHTML =
+      '<img loading="lazy"' + hdCls + ' src="' + SpriteEngine.getItemURL(knownIt.id) + '" style="filter:brightness(0) invert(0.45);background:transparent;" alt="Locked" />' +
+      '<div class="dex-info">' +
+        '<div class="dex-name">??? ' + badgeHtml + '</div>' +
+        '<div class="dex-meta">' + knownIt.name + ' + ??? <span class="dex-meta-locked">(Unlock T' + lockedIt.tier + ')</span></div>' +
+      '</div>';
+    return row;
+  }
+
+  const bothOwned = isForgeItemAvailable(itemA) && isForgeItemAvailable(itemB);
+  const hdCls = (SpriteEngine.hasHDItem && SpriteEngine.hasHDItem(itemA.id)) ? ' class="hd-item"' : '';
+  const bHint = (bothOwned || state.craftedCount >= 5)
+    ? (itemB.name.split(" ")[0].slice(0, 1).toUpperCase() + '...' + (bothOwned ? ' &#10003;' : ''))
+    : ('T' + itemB.tier);
+  row.innerHTML =
+    '<img loading="lazy"' + hdCls + ' src="' + SpriteEngine.getItemURL(itemA.id) + '" style="filter:brightness(0) invert(0.45);background:transparent;" alt="Locked" />' +
+    '<div class="dex-info">' +
+      '<div class="dex-name">??? ' + badgeHtml + '</div>' +
+      '<div class="dex-meta">' + itemA.name + ' + ' + bHint + '</div>' +
+    '</div>';
+  return row;
+}
+
+function renderAllCombosDex(list, tierBar, controlsEl, searchEl, discoveredSet, discoveredCount) {
+  const unlockedItems = ITEMS.filter(i => isItemTierUnlocked(i));
+  const lockedItems = ITEMS.filter(i => !isItemTierUnlocked(i));
+  const availTotal = Math.floor((unlockedItems.length * (unlockedItems.length - 1)) / 2);
+
+  // Fast single-pass per-item counts
+  const itemTotalCrafted = {};
+  const itemAvailCrafted = {};
+  let availDiscovered = 0;
+  Object.keys(discoveredSet).forEach(k => {
+    const parts = k.split("+");
+    const a = parts[0];
+    const b = parts[1];
+    itemTotalCrafted[a] = (itemTotalCrafted[a] || 0) + 1;
+    itemTotalCrafted[b] = (itemTotalCrafted[b] || 0) + 1;
+    if (isItemTierUnlocked(a) && isItemTierUnlocked(b)) {
+      availDiscovered++;
+      itemAvailCrafted[a] = (itemAvailCrafted[a] || 0) + 1;
+      itemAvailCrafted[b] = (itemAvailCrafted[b] || 0) + 1;
+    }
+  });
+
+  if (dexSelectedItemId && !isItemTierUnlocked(dexSelectedItemId)) {
+    dexSelectedItemId = null;
+  }
+
+  if (controlsEl) {
+    controlsEl.style.display = "flex";
+    const availPct = availTotal > 0 ? Math.round((availDiscovered / availTotal) * 100) : 0;
+    controlsEl.innerHTML =
+      '<div class="dex-all-summary px-box">' +
+        '<div class="dex-all-stat">' +
+          '<span class="dex-all-stat-lbl">ALL COMBOS</span>' +
+          '<span class="dex-all-stat-val">' + discoveredCount + ' / ' + TOTAL_ALL_COMBOS + '</span>' +
+        '</div>' +
+        '<div class="dex-all-stat dex-all-stat-right">' +
+          '<span class="dex-all-stat-lbl">AVAILABLE NOW</span>' +
+          '<span class="dex-all-stat-val dex-all-stat-cyan">' + availDiscovered + ' / ' + availTotal + ' (' + availPct + '%)</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="dex-sub-tabs" role="tablist" aria-label="Combinations view">' +
+        '<button type="button" class="dex-sub-tab' + (dexAllSubView === "items" ? ' active' : '') + '" data-dex-sub="items" role="tab" aria-selected="' + (dexAllSubView === "items" ? 'true' : 'false') + '">BY ITEM</button>' +
+        '<button type="button" class="dex-sub-tab' + (dexAllSubView === "discovered" ? ' active' : '') + '" data-dex-sub="discovered" role="tab" aria-selected="' + (dexAllSubView === "discovered" ? 'true' : 'false') + '">DISCOVERED (' + discoveredCount + ')</button>' +
+      '</div>';
+
+    controlsEl.querySelectorAll("[data-dex-sub]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (SFX.nav) SFX.nav(); else SFX.tap();
+        const next = btn.getAttribute("data-dex-sub") || "items";
+        dexAllSubView = next;
+        dexSelectedItemId = null;
+        dexDiscoveredPage = 1;
+        renderDexFilters();
+        renderDex();
+      });
+    });
+  }
+
+  const q = dexSearchQuery.trim().toLowerCase();
+
+  // ---- SUB-VIEW 2: DISCOVERED GALLERY ----
+  if (dexAllSubView === "discovered") {
+    if (tierBar) tierBar.style.display = "flex";
+    if (searchEl) searchEl.placeholder = "Search discovered weapons...";
+
+    const allDiscKeys = Object.keys(discoveredSet);
+    const matching = [];
+    for (let i = 0; i < allDiscKeys.length; i++) {
+      const k = allDiscKeys[i];
+      const parts = k.split("+");
+      const itemA = getItem(parts[0]);
+      const itemB = getItem(parts[1]);
+      if (!itemA || !itemB) continue;
+      const mt = Math.max(itemA.tier || 0, itemB.tier || 0);
+      if (dexTierFilter >= 0 && mt !== dexTierFilter) continue;
+      if (q) {
+        const w = craftWeapon(parts[0], parts[1], null);
+        const hay = ((w ? (w.name + " " + w.desc) : "") + " " + itemA.name + " " + itemB.name).toLowerCase();
+        if (hay.indexOf(q) === -1) continue;
+      }
+      const isSpecial = !!(STAR_RECIPES[k] || EASTER_EGG_RECIPES[k]);
+      matching.push({ key: k, a: parts[0], b: parts[1], mt: mt, isSpecial: isSpecial });
+    }
+
+    matching.sort((x, y) => {
+      if (x.mt !== y.mt) return y.mt - x.mt;
+      if (x.isSpecial !== y.isSpecial) return x.isSpecial ? -1 : 1;
+      return x.key.localeCompare(y.key);
+    });
+
+    if (!matching.length) {
+      list.innerHTML = '<div class="empty-msg">' + (discoveredCount === 0 ? 'Craft weapons in the Forge to fill your Dex!' : 'No discovered combinations match this filter.') + '</div>';
+      return;
+    }
+
+    const limit = dexDiscoveredPage * DEX_PAGE_SIZE;
+    const slice = matching.slice(0, limit);
+    slice.forEach(entry => {
+      list.appendChild(buildDiscoveredComboRow(entry.a, entry.b));
+    });
+
+    if (matching.length > limit) {
+      const moreWrap = document.createElement("div");
+      moreWrap.className = "dex-load-more-wrap";
+      const moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "btn btn-ghost btn-sm dex-load-more-btn";
+      moreBtn.textContent = "LOAD MORE (" + slice.length + " / " + matching.length + ")";
+      moreBtn.addEventListener("click", () => {
+        if (SFX.tap) SFX.tap();
+        dexDiscoveredPage++;
+        renderDex();
+      });
+      moreWrap.appendChild(moreBtn);
+      list.appendChild(moreWrap);
+    }
+    setupDexLazyThumbs(list);
+    return;
+  }
+
+  // ---- SUB-VIEW 1 / LEVEL 2: SELECTED ITEM PARTNER LIST (<= 110 PARTNERS) ----
+  if (dexSelectedItemId) {
+    if (tierBar) tierBar.style.display = "none";
+    if (searchEl) searchEl.placeholder = "Filter partners...";
+    const selItem = getItem(dexSelectedItemId);
+    if (!selItem) {
+      dexSelectedItemId = null;
+      renderDex();
+      return;
+    }
+
+    const unlockedPartners = unlockedItems.filter(it => it.id !== selItem.id);
+    const lockedPartners = lockedItems.filter(it => it.id !== selItem.id);
+    const availPartnersCount = unlockedPartners.length;
+    const totalPartnersCount = ITEMS.length - 1;
+    const craftedAvail = itemAvailCrafted[selItem.id] || 0;
+    const craftedTotal = itemTotalCrafted[selItem.id] || 0;
+    const missingAvail = Math.max(0, availPartnersCount - craftedAvail);
+    const hdSel = (SpriteEngine.hasHDItem && SpriteEngine.hasHDItem(selItem.id)) ? ' class="hd-item"' : '';
+
+    const header = document.createElement("div");
+    header.className = "px-box dex-drill-header";
+    header.innerHTML =
+      '<div class="dex-drill-top">' +
+        '<button type="button" class="btn btn-ghost btn-sm btn-inline dex-back-btn" id="dexBackToItemsBtn">&larr; ITEMS</button>' +
+        '<div class="dex-drill-prog">' +
+          '<span class="badge ' + (craftedAvail >= availPartnersCount && availPartnersCount > 0 ? 'badge-ok' : 'badge-star') + '">' + craftedAvail + ' / ' + availPartnersCount + '</span>' +
+          (lockedPartners.length > 0 ? '<span class="dex-drill-total">(' + craftedTotal + '/' + totalPartnersCount + ')</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="dex-drill-item">' +
+        '<img' + hdSel + ' src="' + SpriteEngine.getItemURL(selItem.id) + '" alt="' + selItem.name + '" />' +
+        '<div class="dex-drill-meta">' +
+          '<div class="dex-drill-name">' + selItem.name + ' <span class="dex-tier-chip" style="color:' + getTierColor(selItem.tier) + ';">[T' + selItem.tier + ']</span></div>' +
+          '<div class="dex-drill-pills">' + TypeSystem.renderElementPill(selItem.physicsType || "NEUTRAL", false) + (!isForgeItemAvailable(selItem) ? '<span class="dex-need-tag">' + (selItem.isConsumableBooster ? 'BUY STOCK' : 'IN SHOP') + '</span>' : '') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="dex-partner-filters" role="group" aria-label="Filter combinations">' +
+        '<button type="button" class="dex-pf-btn' + (dexPartnerFilter === "all" ? ' active' : '') + '" data-pf="all">ALL (' + availPartnersCount + ')</button>' +
+        '<button type="button" class="dex-pf-btn' + (dexPartnerFilter === "crafted" ? ' active' : '') + '" data-pf="crafted">CRAFTED (' + craftedAvail + ')</button>' +
+        '<button type="button" class="dex-pf-btn' + (dexPartnerFilter === "missing" ? ' active' : '') + '" data-pf="missing">MISSING (' + missingAvail + ')</button>' +
+      '</div>';
+    list.appendChild(header);
+
+    const backBtn = header.querySelector("#dexBackToItemsBtn");
+    if (backBtn) {
+      backBtn.addEventListener("click", () => {
+        if (SFX.nav) SFX.nav(); else SFX.tap();
+        dexSelectedItemId = null;
+        dexSearchQuery = "";
+        if (searchEl) searchEl.value = "";
+        renderDexFilters();
+        renderDex();
+      });
+    }
+    header.querySelectorAll("[data-pf]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (SFX.nav) SFX.nav(); else SFX.tap();
+        dexPartnerFilter = btn.getAttribute("data-pf") || "all";
+        renderDex();
+      });
+    });
+
+    const filteredPartners = unlockedPartners.filter(partner => {
+      const k = pairKey(selItem.id, partner.id);
+      const crafted = !!discoveredSet[k];
+      if (dexPartnerFilter === "crafted" && !crafted) return false;
+      if (dexPartnerFilter === "missing" && crafted) return false;
+      if (q) {
+        let hay = partner.name + " " + (partner.physicsType || "");
+        if (crafted) {
+          const w = craftWeapon(selItem.id, partner.id, null);
+          if (w) hay += " " + w.name + " " + w.desc;
+        }
+        if (hay.toLowerCase().indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    filteredPartners.sort((a, b) => {
+      const ca = discoveredSet[pairKey(selItem.id, a.id)] ? 0 : 1;
+      const cb = discoveredSet[pairKey(selItem.id, b.id)] ? 0 : 1;
+      if (ca !== cb) return ca - cb;
+      if (a.tier !== b.tier) return a.tier - b.tier;
+      return a.name.localeCompare(b.name);
+    });
+
+    if (!filteredPartners.length) {
+      const emptyEl = document.createElement("div");
+      emptyEl.className = "empty-msg";
+      emptyEl.textContent = dexPartnerFilter === "crafted"
+        ? ("No crafted combinations with " + selItem.name + " yet.")
+        : (dexPartnerFilter === "missing"
+          ? ("All available " + selItem.name + " combinations crafted!")
+          : "No matching combinations.");
+      list.appendChild(emptyEl);
+    } else {
+      const selOwned = isForgeItemAvailable(selItem);
+      filteredPartners.forEach(partner => {
+        const k = pairKey(selItem.id, partner.id);
+        const crafted = !!discoveredSet[k];
+        if (crafted) {
+          list.appendChild(buildDiscoveredComboRow(selItem.id, partner.id));
+        } else {
+          const row = document.createElement("div");
+          row.className = "dex-row locked dex-partner-missing";
+          const partnerOwned = isForgeItemAvailable(partner);
+          const canQuickForge = selOwned && partnerOwned;
+          const hdP = (SpriteEngine.hasHDItem && SpriteEngine.hasHDItem(partner.id)) ? ' class="hd-item dex-partner-ico"' : ' class="dex-partner-ico"';
+          const mt = Math.max(selItem.tier || 0, partner.tier || 0);
+          const actionHtml = canQuickForge
+            ? '<button type="button" class="btn btn-gold btn-sm dex-quick-forge-btn">FORGE</button>'
+            : '<span class="dex-need-tag">' + (!partnerOwned ? (partner.isConsumableBooster ? 'BUY STOCK' : 'IN SHOP') : (selItem.isConsumableBooster ? 'BUY STOCK' : 'IN SHOP')) + '</span>';
+
+          row.innerHTML =
+            '<div class="dex-missing-thumb-wrap">' +
+              '<img loading="lazy"' + hdP + ' src="' + SpriteEngine.getItemURL(partner.id) + '" alt="' + partner.name + '" />' +
+              '<span class="dex-missing-q" aria-hidden="true">?</span>' +
+            '</div>' +
+            '<div class="dex-info">' +
+              '<div class="dex-name">??? <span class="dex-tier-chip" style="color:' + getTierColor(mt) + ';">[T' + mt + ']</span></div>' +
+              '<div class="dex-meta">' + selItem.name + ' + ' + partner.name + '</div>' +
+              '<div class="dex-missing-pills">' + TypeSystem.renderElementPill(partner.physicsType || "NEUTRAL", false) + '</div>' +
+            '</div>' +
+            '<div class="dex-row-action">' + actionHtml + '</div>';
+
+          if (canQuickForge) {
+            const fBtn = row.querySelector(".dex-quick-forge-btn");
+            if (fBtn) {
+              fBtn.addEventListener("click", (ev) => {
+                ev.stopPropagation();
+                loadComboIntoForge(selItem.id, partner.id);
+              });
+            }
+          }
+          list.appendChild(row);
+        }
+      });
+    }
+
+    if (lockedPartners.length > 0 && dexPartnerFilter !== "crafted") {
+      const nextT = getNextLockedTier();
+      const nextCount = nextT ? lockedPartners.filter(it => it.tier === nextT).length : 0;
+      const restCount = Math.max(0, lockedPartners.length - nextCount);
+      const callout = document.createElement("div");
+      callout.className = "px-box dex-locked-callout";
+      callout.innerHTML =
+        '<div class="dex-locked-title">&#128274; Unlock T' + nextT + ' to reveal ' + nextCount + ' more combination' + (nextCount === 1 ? '' : 's') + '</div>' +
+        (restCount > 0 ? '<div class="dex-locked-sub">+' + restCount + ' more locked across T' + (nextT + 1) + '&ndash;T20</div>' : '');
+      list.appendChild(callout);
+    }
+
+    setupDexLazyThumbs(list);
+    return;
+  }
+
+  // ---- SUB-VIEW 1 / LEVEL 1: ITEM INDEX (<= 111 ITEMS) ----
+  if (tierBar) tierBar.style.display = "flex";
+  if (searchEl) searchEl.placeholder = "Search items or crafted weapons...";
+
+  const availPartnersPerItem = Math.max(0, unlockedItems.length - 1);
+  const visibleItems = unlockedItems.filter(it => {
+    if (dexTierFilter >= 0 && it.tier !== dexTierFilter) return false;
+    if (q) {
+      const hay = (it.name + " " + (it.physicsType || "") + " t" + it.tier).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+
+  if (visibleItems.length > 0) {
+    const grid = document.createElement("div");
+    grid.className = "dex-item-grid";
+    visibleItems.forEach(item => {
+      const cAvail = itemAvailCrafted[item.id] || 0;
+      const completeAvail = availPartnersPerItem > 0 && cAvail >= availPartnersPerItem;
+      const pct = availPartnersPerItem > 0 ? Math.min(100, Math.round((cAvail / availPartnersPerItem) * 100)) : 0;
+      const owned = isForgeItemAvailable(item);
+      const hdCls = (SpriteEngine.hasHDItem && SpriteEngine.hasHDItem(item.id)) ? ' class="hd-item"' : '';
+      const elSvg = TypeSystem.getElementSvg ? TypeSystem.getElementSvg(item.physicsType || "NEUTRAL", 13) : "";
+
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "px-box dex-item-card" + (completeAvail ? " complete" : "") + (!owned ? " unowned-item" : "");
+      card.innerHTML =
+        '<div class="dex-item-top">' +
+          '<span class="dex-item-tier" style="color:' + getTierColor(item.tier) + ';">T' + item.tier + '</span>' +
+          '<span class="dex-item-el" aria-hidden="true">' + elSvg + '</span>' +
+        '</div>' +
+        '<img loading="lazy"' + hdCls + ' src="' + SpriteEngine.getItemURL(item.id) + '" alt="' + item.name + '" />' +
+        '<div class="dex-item-name">' + item.name + '</div>' +
+        '<div class="dex-item-prog-bar"><div class="dex-item-prog-fill" style="width:' + pct + '%;"></div></div>' +
+        '<div class="dex-item-prog-txt">' + (completeAvail ? '&#10003; ' : '') + cAvail + '/' + availPartnersPerItem + '</div>';
+
+      card.addEventListener("click", () => {
+        if (SFX.tap) SFX.tap();
+        dexSelectedItemId = item.id;
+        dexPartnerFilter = "all";
+        dexSearchQuery = "";
+        if (searchEl) searchEl.value = "";
+        renderDex();
+      });
+      grid.appendChild(card);
+    });
+    list.appendChild(grid);
+  }
+
+  // If searching from Level 1, also show directly matching DISCOVERED weapon combos
+  if (q) {
+    const discMatches = [];
+    Object.keys(discoveredSet).forEach(k => {
+      const parts = k.split("+");
+      const a = getItem(parts[0]);
+      const b = getItem(parts[1]);
+      if (!a || !b) return;
+      const w = craftWeapon(parts[0], parts[1], null);
+      const hay = ((w ? (w.name + " " + w.desc) : "") + " " + a.name + " " + b.name).toLowerCase();
+      if (hay.indexOf(q) !== -1) {
+        discMatches.push({ a: parts[0], b: parts[1], mt: Math.max(a.tier || 0, b.tier || 0) });
+      }
+    });
+    discMatches.sort((x, y) => y.mt - x.mt);
+
+    if (discMatches.length > 0) {
+      const secHdr = document.createElement("div");
+      secHdr.className = "section-title dex-search-sec-title";
+      secHdr.innerHTML = '<span>CRAFTED MATCHES</span><span class="section-sub">' + discMatches.length + ' found</span>';
+      list.appendChild(secHdr);
+
+      const limit = dexDiscoveredPage * DEX_PAGE_SIZE;
+      discMatches.slice(0, limit).forEach(m => {
+        list.appendChild(buildDiscoveredComboRow(m.a, m.b));
+      });
+      if (discMatches.length > limit) {
+        const moreWrap = document.createElement("div");
+        moreWrap.className = "dex-load-more-wrap";
+        const moreBtn = document.createElement("button");
+        moreBtn.type = "button";
+        moreBtn.className = "btn btn-ghost btn-sm dex-load-more-btn";
+        moreBtn.textContent = "LOAD MORE (" + limit + " / " + discMatches.length + ")";
+        moreBtn.addEventListener("click", () => {
+          if (SFX.tap) SFX.tap();
+          dexDiscoveredPage++;
+          renderDex();
+        });
+        moreWrap.appendChild(moreBtn);
+        list.appendChild(moreWrap);
+      }
+      setupDexLazyThumbs(list);
+    } else if (!visibleItems.length) {
+      list.innerHTML = '<div class="empty-msg">No unlocked items or crafted weapons match "' + dexSearchQuery.trim() + '".</div>';
+    }
+    return;
+  }
+
+  // Locked-tier teaser banner ("Unlock T# to reveal")
+  if (lockedItems.length > 0 && dexTierFilter === -1) {
+    const nextT = getNextLockedTier();
+    const nextTierItems = nextT ? lockedItems.filter(it => it.tier === nextT).length : 0;
+    const nextTierNewCombos = nextTierItems * unlockedItems.length + Math.floor((nextTierItems * (nextTierItems - 1)) / 2);
+    const totalLockedCombos = Math.max(0, TOTAL_ALL_COMBOS - availTotal);
+    const callout = document.createElement("div");
+    callout.className = "px-box dex-locked-callout";
+    callout.innerHTML =
+      '<div class="dex-locked-title">&#128274; Unlock T' + nextT + ' to reveal</div>' +
+      '<div class="dex-locked-sub">+' + nextTierItems + ' new items (+' + nextTierNewCombos + ' combos) in T' + nextT + ' &middot; ' + lockedItems.length + ' items (' + totalLockedCombos + ' combos) left in T' + nextT + '&ndash;T20</div>';
+    list.appendChild(callout);
+  }
 }
 
 function renderMasteryBadges() {
@@ -2704,37 +3396,27 @@ function renderMasteryBadges() {
   const countEl = document.getElementById("masteryCount");
   if (!grid || !countEl) return;
 
-  const mutSet = {};
-  if (state.craftedCombos && typeof state.craftedCombos === "object") {
-    Object.keys(state.craftedCombos).forEach(k => {
-      const idx = k.indexOf("@");
-      if (idx !== -1) mutSet[k.slice(idx + 1)] = true;
-    });
-  }
-  const distinctMuts = Object.keys(mutSet).length;
-  const stars = state.discoveredStars.length;
-  const wins = state.battlesWon || 0;
-  const streak = state.bestStreak || 0;
-  const maxT = getMaxUnlockedTier();
-
-  const badges = [
-    { title: "Star Hunter",   prog: stars + "/10 Stars",        earned: stars >= 10 },
-    { title: "Master Forger", prog: stars + "/45 Stars",        earned: stars >= 45 },
-    { title: "Alchemist",     prog: distinctMuts + "/4 Elements", earned: distinctMuts >= 4 },
-    { title: "Arena Champ",   prog: wins + "/5 Wins",           earned: wins >= 5 },
-    { title: "Hot Streak",    prog: streak + "/3 Streak",       earned: streak >= 3 },
-    { title: "Grand Champion", prog: "Tier " + maxT + "/20",    earned: maxT >= 20 }
-  ];
+  const badges = getMasteryBadgeSpecs();
 
   let earnedCount = 0;
   grid.innerHTML = "";
   badges.forEach(b => {
     if (b.earned) earnedCount++;
-    const el = document.createElement("div");
+    const el = document.createElement("button");
+    el.type = "button";
     el.className = "mastery-badge" + (b.earned ? " earned" : "");
     el.innerHTML =
-      '<div class="mastery-title">' + (b.earned ? "&#9733; " : "") + b.title + '</div>' +
+      '<div class="mastery-title">' + (b.earned ? "&#10003; " : "") + b.title + '</div>' +
       '<div class="mastery-prog">' + b.prog + '</div>';
+    el.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const statusTxt = b.earned ? "Unlocked! " : ("Progress: " + b.prog + " — ");
+      if (typeof UIInspect !== "undefined" && UIInspect.showInfoPopover) {
+        UIInspect.showInfoPopover(el, b.title, statusTxt + b.rule);
+      } else {
+        showToast(b.title + ": " + b.rule);
+      }
+    });
     grid.appendChild(el);
   });
   countEl.textContent = earnedCount + " / " + badges.length + " earned";
@@ -2753,6 +3435,8 @@ function renderDex() {
   document.getElementById("recEarned").textContent = state.totalEarned;
   renderMasteryBadges();
 
+  const discoveredSet = getDiscoveredBaseCombosSet();
+  const discoveredAllCount = Object.keys(discoveredSet).length;
   const starFound = state.discoveredStars.length;
   const starTotal = Object.keys(STAR_RECIPES).length;
   const eggFound = (state.discoveredEasterEggs || []).length;
@@ -2765,14 +3449,32 @@ function renderDex() {
     const active = cat === dexCategory;
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-selected", active ? "true" : "false");
-    if (cat === "stars") btn.textContent = "STARS " + starFound + "/" + starTotal;
-    else if (cat === "eggs") btn.textContent = "EGGS " + eggFound + "/" + eggTotal;
-    else if (cat === "blunders") btn.textContent = "BLUNDERS " + blFound + "/" + blTotal;
+    if (cat === "stars") btn.innerHTML = '<span class="dex-cat-lbl">ICONIC WEAPONS</span><span class="dex-cat-cnt">' + starFound + '/' + starTotal + '</span>';
+    else if (cat === "all") btn.innerHTML = '<span class="dex-cat-lbl">ALL</span><span class="dex-cat-cnt">' + discoveredAllCount + '/' + TOTAL_ALL_COMBOS + '</span>';
+    else if (cat === "eggs") btn.innerHTML = '<span class="dex-cat-lbl">SECRETS</span><span class="dex-cat-cnt">' + eggFound + '/' + eggTotal + '</span>';
+    else if (cat === "blunders") btn.innerHTML = '<span class="dex-cat-lbl">BACKFIRES</span><span class="dex-cat-cnt">' + blFound + '/' + blTotal + '</span>';
   });
 
   const tierBar = document.getElementById("dexTierPills");
+  const controlsEl = document.getElementById("dexAllControls");
+  const searchEl = document.getElementById("dexSearch");
   const list = document.getElementById("dexList");
+  if (dexLazyObserver) {
+    dexLazyObserver.disconnect();
+    dexLazyObserver = null;
+  }
   list.innerHTML = "";
+
+  if (dexCategory === "all") {
+    renderAllCombosDex(list, tierBar, controlsEl, searchEl, discoveredSet, discoveredAllCount);
+    return;
+  }
+
+  if (controlsEl) {
+    controlsEl.style.display = "none";
+    controlsEl.innerHTML = "";
+  }
+  if (searchEl) searchEl.placeholder = "Search recipes...";
 
   if (dexCategory === "eggs" || dexCategory === "blunders") {
     if (tierBar) tierBar.style.display = "none";
@@ -2784,28 +3486,46 @@ function renderDex() {
     const filtered = allKeys.filter(k => {
       const r = table[k];
       if (!q) return true;
-      return (foundList.indexOf(k) !== -1 && (r.name + " " + r.desc).toLowerCase().indexOf(q) !== -1) || k.toLowerCase().indexOf(q) !== -1;
+      const found = foundList.indexOf(k) !== -1;
+      const parts = k.split("+");
+      const a = getItem(parts[0]);
+      const b = getItem(parts[1]);
+      if (found) {
+        return (r.name + " " + r.desc + " " + (a ? a.name : "") + " " + (b ? b.name : "")).toLowerCase().indexOf(q) !== -1;
+      }
+      const aUnl = isItemTierUnlocked(a);
+      const bUnl = isItemTierUnlocked(b);
+      let hay = "";
+      if (aUnl && bUnl) hay = a ? a.name : "";
+      else if (aUnl) hay = a ? a.name : "";
+      else if (bUnl) hay = b ? b.name : "";
+      return hay.toLowerCase().indexOf(q) !== -1;
     });
     if (!filtered.length) {
       list.innerHTML = '<div class="empty-msg">No matching entries.</div>';
       return;
     }
+    const subLine = document.createElement("div");
+    subLine.className = "dex-tab-sub";
+    subLine.textContent = isEggs
+      ? "Hidden joke combos discovered by mixing unexpected gear."
+      : "Hilarious crafting misfires that pay a workshop safety stipend.";
+    list.appendChild(subLine);
     filtered.forEach(key => {
       const r = table[key];
       const parts = key.split("+");
       const itemA = getItem(parts[0]);
       const itemB = getItem(parts[1]);
       const found = foundList.indexOf(key) !== -1;
-      const row = document.createElement("div");
-      row.className = "dex-row" + (found ? "" : " locked");
+      const mt = getRecipeMaxTier(key);
       if (found) {
+        const row = document.createElement("div");
+        row.className = "dex-row";
         const fakeW = craftWeapon(parts[0], parts[1], null);
-        const badgeCls = isEggs ? "badge-egg" : "badge-blunder";
-        const badgeTxt = isEggs ? "EASTER EGG" : "BACKFIRE!";
         row.innerHTML =
           '<img loading="lazy" class="hd-smooth" src="' + FusionRenderer.getWeaponSnapshotURL(fakeW) + '" alt="' + r.name + '" />' +
           '<div class="dex-info">' +
-            '<div class="dex-name">' + r.name + ' <span class="badge ' + badgeCls + '">' + badgeTxt + '</span></div>' +
+            '<div class="dex-name">' + r.name + '</div>' +
             '<div class="dex-meta">' + (itemA ? itemA.name : parts[0]) + ' + ' + (itemB ? itemB.name : parts[1]) + '</div>' +
             '<div class="dex-desc">' + r.desc + '</div>' +
           '</div>';
@@ -2813,15 +3533,11 @@ function renderDex() {
           row.classList.add("inspectable-row");
           row.addEventListener("click", () => openWeaponInspect(fakeW));
         }
+        list.appendChild(row);
       } else {
-        row.innerHTML =
-          '<img loading="lazy" src="' + SpriteEngine.getItemURL(parts[0]) + '" style="filter:brightness(0) invert(0.45);background:transparent;" alt="Locked" />' +
-          '<div class="dex-info">' +
-            '<div class="dex-name">??? <span class="badge ' + (isEggs ? 'badge-egg' : 'badge-blunder') + '">' + (isEggs ? 'EGG' : 'FAIL') + '</span></div>' +
-            '<div class="dex-meta">' + (itemA ? itemA.name : parts[0]) + ' + ' + (itemB ? itemB.name.slice(0, 1) + '...' : '???') + '</div>' +
-          '</div>';
+        const badgeHtml = '<span class="dex-tier-chip" style="color:' + getTierColor(mt) + ';">Tier ' + mt + '</span>';
+        list.appendChild(renderLockedRecipeRow(itemA, itemB, mt, badgeHtml));
       }
-      list.appendChild(row);
     });
     return;
   }
@@ -2838,10 +3554,20 @@ function renderDex() {
     if (q) {
       const found = state.discoveredStars.indexOf(key) !== -1;
       const parts = key.split("+");
-      const a = ITEMS.find(i => i.id === parts[0]);
-      const b = ITEMS.find(i => i.id === parts[1]);
-      const hay = (found ? r.name + " " + r.desc + " " : "") + (a ? a.name : "") + " " + (found && b ? b.name : "");
-      if (hay.toLowerCase().indexOf(q) === -1) return false;
+      const a = getItem(parts[0]);
+      const b = getItem(parts[1]);
+      if (found) {
+        const hay = (r.name + " " + r.desc + " " + (a ? a.name : "") + " " + (b ? b.name : "")).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      } else {
+        const aUnl = isItemTierUnlocked(a);
+        const bUnl = isItemTierUnlocked(b);
+        let hay = "";
+        if (aUnl && bUnl) hay = a ? a.name : "";
+        else if (aUnl) hay = a ? a.name : "";
+        else if (bUnl) hay = b ? b.name : "";
+        if (hay.toLowerCase().indexOf(q) === -1) return false;
+      }
     }
     return true;
   });
@@ -2863,40 +3589,30 @@ function renderDex() {
     const parts = key.split("+");
     const idA = parts[0];
     const idB = parts[1];
-    const itemA = ITEMS.find(i => i.id === idA);
-    const itemB = ITEMS.find(i => i.id === idB);
+    const itemA = getItem(idA);
+    const itemB = getItem(idB);
     const mt = getRecipeMaxTier(key);
     const found = state.discoveredStars.indexOf(key) !== -1;
-    const row = document.createElement("div");
-    row.className = "dex-row" + (found ? "" : " locked");
 
     if (found) {
+      const row = document.createElement("div");
+      row.className = "dex-row inspectable-row";
       const hydrated = craftWeapon(idA, idB, null) || { key: key, items: [idA, idB], itemNames: [itemA.name, itemB.name], maxTier: mt, name: r.name, desc: r.desc, isStar: true, mutation: null, seed: hashString(key), eff: r.eff, silly: r.silly, precision: 55, speed: 55 };
       const rarity = getWeaponRarity(hydrated);
       const isHD = FusionRenderer.hasHDArt && FusionRenderer.hasHDArt(key);
-      row.classList.add("inspectable-row");
       row.innerHTML =
         '<img loading="lazy" class="' + rarity.frameCls + (isHD ? ' hd-art' : '') + '" src="' + FusionRenderer.getWeaponSnapshotURL(hydrated) + '" alt="' + r.name + '" title="Tap to inspect weapon" />' +
         '<div class="dex-info">' +
-          '<div class="dex-name" style="color:' + rarity.color + ';">&#9733; ' + r.name + ' <span class="badge ' + rarity.cls + '" style="font-size:12px;padding:2px 6px;vertical-align:middle;">' + rarity.label + '</span></div>' +
+          '<div class="dex-name" style="color:' + rarity.color + ';">' + r.name + ' <span class="badge ' + rarity.cls + '" style="font-size:12px;padding:2px 6px;vertical-align:middle;">' + rarity.label + '</span></div>' +
           '<div class="dex-meta">' + itemA.name + ' + ' + itemB.name + '</div>' +
           '<div class="dex-desc">' + r.desc + '</div>' +
         '</div>';
       row.addEventListener("click", () => openWeaponInspect(hydrated));
+      list.appendChild(row);
     } else {
-      const bothUnlocked = state.unlocked.indexOf(idA) !== -1 && state.unlocked.indexOf(idB) !== -1;
-      const hdCls = (SpriteEngine.hasHDItem && SpriteEngine.hasHDItem(idA)) ? ' class="hd-item"' : '';
-      const bHint = (bothUnlocked || state.craftedCount >= 5)
-        ? (itemB.name.split(" ")[0].slice(0, 1).toUpperCase() + '...' + (bothUnlocked ? ' &#10003;' : ''))
-        : ('T' + itemB.tier);
-      row.innerHTML =
-        '<img loading="lazy"' + hdCls + ' src="' + SpriteEngine.getItemURL(idA) + '" style="filter:brightness(0) invert(0.45);background:transparent;" alt="Locked" />' +
-        '<div class="dex-info">' +
-          '<div class="dex-name">??? <span class="dex-tier-chip" style="color:' + getTierColor(mt) + ';">[T' + mt + ']</span></div>' +
-          '<div class="dex-meta">' + itemA.name + ' + ' + bHint + '</div>' +
-        '</div>';
+      const badgeHtml = '<span class="dex-tier-chip" style="color:' + getTierColor(mt) + ';">[T' + mt + ']</span>';
+      list.appendChild(renderLockedRecipeRow(itemA, itemB, mt, badgeHtml));
     }
-    list.appendChild(row);
   });
 }
 
@@ -3200,11 +3916,11 @@ function renderHallOfFame() {
       '<img' + (isHD ? ' class="hd-art"' : (isHDSmooth ? ' class="hd-smooth"' : '')) + ' src="' + FusionRenderer.getWeaponSnapshotURL(fakeW) + '" alt="' + h.name + '" />' +
       '<div class="hof-info">' +
         '<div class="hof-name">' + h.name + '</div>' +
-        '<div class="hof-meta"><span class="btype-pill btype-' + h.battleType + '">' + h.battleType + '</span> &bull; ' + h.wins + ' WIN' + (h.wins === 1 ? '' : 'S') + (h.bestUpsetOdds < 40 ? ' &bull; UNDERDOG!' : '') + '</div>' +
+        '<div class="hof-meta">' + (TypeSystem.renderElementPill ? TypeSystem.renderElementPill(h.battleType, false) : ('<span class="btype-pill btype-' + h.battleType + '">' + h.battleType + '</span>')) + ' &bull; ' + h.wins + ' WIN' + (h.wins === 1 ? '' : 'S') + '</div>' +
       '</div>' +
       '<span class="fate-pill fate-' + (h.fate || 'ACTIVE') + '">' + fateTxt + '</span>';
     card.classList.add("inspectable-row");
-    card.addEventListener("click", () => openWeaponInspect(fakeW, { hofMeta: { wins: h.wins, fate: h.fate, soldPrice: h.soldPrice } }));
+    card.addEventListener("click", () => openWeaponInspect(fakeW, { hofMeta: { wins: h.wins, fate: h.fate, soldPrice: h.soldPrice, upsetWin: (typeof h.bestUpsetOdds === "number" && h.bestUpsetOdds < 40) } }));
     list.appendChild(card);
   });
 }
@@ -3273,6 +3989,7 @@ function closeFighterPickerModal(silent) {
   if (!modal || !modal.classList.contains("open")) return;
   if (!silent) { if (SFX.close) SFX.close(); else SFX.tap(); }
   closeModalEl(modal);
+  syncPlayerAvatarUI();
   syncModalBodyClass();
 }
 
@@ -3333,7 +4050,10 @@ function renderPreBattleModal() {
   const pName = document.getElementById("pbPlayerName");
   if (pName) { pName.textContent = fighter.name; pName.style.color = pRarity.color; }
   const pType = document.getElementById("pbPlayerType");
-  if (pType) { pType.textContent = matchup.pType; pType.className = "btype-pill btype-" + matchup.pType; }
+  if (pType) {
+    pType.innerHTML = (TypeSystem.getElementSvg ? (TypeSystem.getElementSvg(matchup.pType, 12) + ' ') : '') + '<span>' + matchup.pType + '</span>';
+    pType.className = "btype-pill btype-" + matchup.pType;
+  }
   const pPwr = document.getElementById("pbPlayerPwr");
   if (pPwr) pPwr.textContent = "PWR " + BattleSystem.getWeaponCombatPower(fighter);
   const swBtn = document.getElementById("pbSwitchFighterBtn");
@@ -3351,7 +4071,10 @@ function renderPreBattleModal() {
   const rwName = document.getElementById("pbRivalWeaponName");
   if (rwName) { rwName.textContent = (rv.weapon.isStar ? "★ " : "") + rv.weapon.name; rwName.style.color = rRarity.color; }
   const rType = document.getElementById("pbRivalType");
-  if (rType) { rType.textContent = matchup.rType; rType.className = "btype-pill btype-" + matchup.rType; }
+  if (rType) {
+    rType.innerHTML = (TypeSystem.getElementSvg ? (TypeSystem.getElementSvg(matchup.rType, 12) + ' ') : '') + '<span>' + matchup.rType + '</span>';
+    rType.className = "btype-pill btype-" + matchup.rType;
+  }
   const rPwr = document.getElementById("pbRivalPwr");
   if (rPwr) rPwr.textContent = "PWR " + BattleSystem.getWeaponCombatPower(rv.weapon);
 
@@ -3675,6 +4398,7 @@ function hydrateBuyerState(entry) {
 }
 
 function showRewardStep(idx) {
+  const modalBox = document.getElementById("battleModalBox");
   const stepBox = document.getElementById("unlockStepBox");
   const resBox = document.getElementById("battleResultBox");
   if (!stepBox || !pendingRewardQueue.length || idx >= pendingRewardQueue.length) {
@@ -3682,6 +4406,7 @@ function showRewardStep(idx) {
     return;
   }
   pendingRewardIdx = idx;
+  if (modalBox) modalBox.classList.add("is-result-view");
   if (resBox) resBox.style.display = "none";
   stepBox.style.display = "flex";
 
@@ -3761,6 +4486,77 @@ function showRewardStep(idx) {
   if (SFX.unlock) SFX.unlock(); else SFX.tap();
 }
 
+function drawShatteredWeaponOnCanvas(canvas, imgUrl, seed) {
+  if (!canvas || !imgUrl) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const S = canvas.width || 160;
+  const drawFromImg = (im) => {
+    if (!im || !im.naturalWidth) return;
+    ctx.clearRect(0, 0, S, S);
+    const s = ((seed || 1) * 9301 + 49297) % 233280;
+    const rng = (k) => {
+      const x = Math.sin(s * 0.001 + k * 12.9898) * 43758.5453;
+      return x - Math.floor(x);
+    };
+    const cx = S * (0.46 + rng(1) * 0.08);
+    const cy = S * (0.46 + rng(2) * 0.08);
+    const j1 = S * (0.12 + rng(3) * 0.14);
+    const j2 = S * (0.74 + rng(4) * 0.14);
+    const j3 = S * (0.14 + rng(5) * 0.14);
+    const j4 = S * (0.74 + rng(6) * 0.14);
+    const shards = [
+      { poly: [[0, 0], [S, 0], [S, j3], [cx, cy], [j1, 0]], dx: -4 - rng(7) * 5, dy: -5 - rng(8) * 4, rot: -0.14 - rng(9) * 0.08 },
+      { poly: [[S, j3], [S, S], [j2, S], [cx, cy]], dx: 5 + rng(10) * 5, dy: 2 + rng(11) * 5, rot: 0.12 + rng(12) * 0.09 },
+      { poly: [[j2, S], [0, S], [0, j4], [cx, cy]], dx: -3 - rng(13) * 5, dy: 5 + rng(14) * 5, rot: -0.10 - rng(15) * 0.08 },
+      { poly: [[0, j4], [0, 0], [j1, 0], [cx, cy]], dx: -6 - rng(16) * 4, dy: -1 + rng(17) * 4, rot: 0.08 + rng(18) * 0.08 }
+    ];
+    const pad = S * 0.11;
+    const drawSz = S - pad * 2;
+    for (let i = 0; i < shards.length; i++) {
+      const sh = shards[i];
+      ctx.save();
+      ctx.translate(cx + sh.dx, cy + sh.dy);
+      ctx.rotate(sh.rot);
+      ctx.translate(-cx, -cy);
+      ctx.beginPath();
+      for (let p = 0; p < sh.poly.length; p++) {
+        if (p === 0) ctx.moveTo(sh.poly[p][0], sh.poly[p][1]);
+        else ctx.lineTo(sh.poly[p][0], sh.poly[p][1]);
+      }
+      ctx.closePath();
+      ctx.clip();
+      ctx.filter = "saturate(0.45) brightness(0.86)";
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(im, pad, pad, drawSz, drawSz);
+      ctx.filter = "none";
+      ctx.strokeStyle = "rgba(14, 10, 22, 0.92)";
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 118, 134, 0.55)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+    // Crisp dark fracture core & tiny impact sparks
+    ctx.save();
+    ctx.fillStyle = "#ff6b7d";
+    for (let k = 0; k < 5; k++) {
+      const a = rng(20 + k) * Math.PI * 2;
+      const dist = 10 + rng(30 + k) * 26;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist, 1.8 + rng(40 + k) * 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+  const im = new Image();
+  im.onload = () => drawFromImg(im);
+  im.src = imgUrl;
+  if (im.complete && im.naturalWidth > 0) drawFromImg(im);
+}
+
 function renderResultWeaponClash(result) {
   const host = document.getElementById("bResWeaponClash");
   if (!host || !result || !result.playerWeapon || !result.rival || !result.rival.weapon) return;
@@ -3772,10 +4568,9 @@ function renderResultWeaponClash(result) {
 
   const vUrl = (typeof FusionRenderer !== "undefined" && FusionRenderer.getWeaponSnapshotURL) ? FusionRenderer.getWeaponSnapshotURL(victorWpn) : "";
   const lUrl = (typeof FusionRenderer !== "undefined" && FusionRenderer.getWeaponSnapshotURL) ? FusionRenderer.getWeaponSnapshotURL(loserWpn) : "";
-  const shatterUrl = (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtURL) ? SpriteEngine.getUIArtURL("weapon_shatter_overlay") : "";
 
   const isSaved = !isWin && (result.outcome === "SHIELD_SAVE" || result.outcome === "GATE_DEFEAT");
-  const showCrack = !isSaved && !!shatterUrl;
+  const useDynamicShatter = !isSaved && !!lUrl;
   const loserBadgeTxt = isWin
     ? "KO"
     : (result.outcome === "SHIELD_SAVE"
@@ -3795,13 +4590,29 @@ function renderResultWeaponClash(result) {
     '<div class="clash-vs-sep" aria-hidden="true">' + (isWin ? "&#9876;" : "&#128165;") + '</div>' +
     '<div class="clash-slot defeated' + (isSaved ? ' is-saved' : '') + '">' +
       '<span class="clash-badge ' + loserBadgeCls + '">' + loserBadgeTxt + '</span>' +
-      '<div class="clash-wpn-frame defeated-frame">' +
-        '<img class="clash-wpn-img defeated-img" src="' + lUrl + '" alt="' + (loserWpn.name || "Defeated weapon") + '" />' +
-        (showCrack ? '<img class="clash-shatter-overlay" src="' + shatterUrl + '" alt="" aria-hidden="true" />' : '') +
+      '<div class="clash-wpn-frame defeated-frame" id="bResDefeatedFrame">' +
+        (useDynamicShatter
+          ? '<canvas class="clash-shatter-canvas" id="bResShatterCanvas" width="160" height="160" aria-label="' + (loserWpn.name || "Shattered weapon") + '"></canvas>'
+          : '<img class="clash-wpn-img defeated-img" src="' + lUrl + '" alt="' + (loserWpn.name || "Defeated weapon") + '" />') +
       '</div>' +
       '<div class="clash-wpn-name">' + (loserWpn.name || "Weapon") + '</div>' +
       '<div class="clash-wpn-owner">' + loserOwner + '</div>' +
     '</div>';
+
+  if (useDynamicShatter) {
+    const shatterCanvas = host.querySelector("#bResShatterCanvas");
+    const defeatedFrame = host.querySelector("#bResDefeatedFrame");
+    let sliceSeed = 1 + Math.floor(Math.random() * 999);
+    drawShatteredWeaponOnCanvas(shatterCanvas, lUrl, sliceSeed);
+    // Silent discoverable Easter egg: tapping the shattered weapon re-slices its shards!
+    if (defeatedFrame && shatterCanvas) {
+      defeatedFrame.addEventListener("click", () => {
+        sliceSeed++;
+        drawShatteredWeaponOnCanvas(shatterCanvas, lUrl, sliceSeed);
+        if (typeof SFX !== "undefined" && SFX.tap) SFX.tap();
+      });
+    }
+  }
 }
 
 function animateResultReward(rewEl, totalReward, payout, wager, discoBonus, royalBonus, antiFlexBonus) {
@@ -3861,6 +4672,8 @@ function closeBattleAndRewards(targetTab, targetShopTier, opts) {
   flushCoinFlightAndHud();
   BattleSystem.stopBattle();
   closeModalEl("battleModal");
+  const modalBox = document.getElementById("battleModalBox");
+  if (modalBox) modalBox.classList.remove("is-result-view");
   const liveChrome = document.getElementById("battleLiveChrome");
   if (liveChrome) liveChrome.style.display = "block";
   const stepBox = document.getElementById("unlockStepBox");
@@ -3984,7 +4797,7 @@ function onBattleComplete(result) {
       state.tierLadderProgress = {};
     }
     if (result.rival && typeof result.rival.ladderStage === "number") {
-      const rvTier = result.rival.ladderTier || getArenaTier();
+      const rvTier = (typeof result.rival.ladderTier === "number") ? result.rival.ladderTier : getArenaTier();
       const sc = BattleSystem.getStageCountForTier ? BattleSystem.getStageCountForTier(rvTier) : 3;
       const bossStage = sc - 1;
       const tp = ensureTierProgress(rvTier);
@@ -4337,6 +5150,7 @@ function openWeaponModal(weapon, opts) {
       mutationId: weapon.mutation ? weapon.mutation.id : null,
       mutationCharges: weapon.mutation ? (weapon.mutationCharges != null ? weapon.mutationCharges : weapon.mutation.maxCharges) : 0,
       mutationMaxCharges: weapon.mutation ? (weapon.mutationMaxCharges || weapon.mutation.maxCharges) : 0,
+      bonusTrait: weapon.bonusTrait || null,
       paidCraftCost: typeof weapon.paidCraftCost === "number" ? weapon.paidCraftCost : (weapon.craftCost || 0),
       boosterSunkCost: typeof weapon.boosterSunkCost === "number" ? weapon.boosterSunkCost : 0,
       isSellable: weapon.isSellable !== false,
@@ -4416,14 +5230,14 @@ function openWeaponModal(weapon, opts) {
 
   const classBadge = document.getElementById("mTypeClassBadge");
   if (classBadge) {
-    classBadge.textContent = bt;
+    classBadge.innerHTML = (TypeSystem.getElementSvg ? (TypeSystem.getElementSvg(bt, 12) + ' ') : '') + '<span>' + bt + '</span>';
     classBadge.className = "btype-pill btype-" + bt;
   }
   const classBadge2 = document.getElementById("mTypeClassBadge2");
   if (classBadge2) {
     if (weapon.secondaryType && weapon.secondaryType !== bt) {
-      classBadge2.style.display = "inline-block";
-      classBadge2.textContent = weapon.secondaryType;
+      classBadge2.style.display = "inline-flex";
+      classBadge2.innerHTML = (TypeSystem.getElementSvg ? (TypeSystem.getElementSvg(weapon.secondaryType, 12) + ' ') : '') + '<span>' + weapon.secondaryType + '</span>';
       classBadge2.className = "btype-pill btype-" + weapon.secondaryType;
     } else {
       classBadge2.style.display = "none";
@@ -4479,10 +5293,10 @@ function openWeaponModal(weapon, opts) {
   }
 
   const titleEl = document.getElementById("mWeaponName");
-  titleEl.textContent = (weapon.isStar ? "★ " : "") + weapon.name;
+  titleEl.textContent = weapon.name;
   titleEl.style.color = rarity.color;
 
-  // Single clean Star/Secret celebration banner (no triple repetition)
+  // Single clean Iconic/Secret celebration banner (★ reserved strictly for Coins)
   const starBanner = document.getElementById("mStarRevealBanner");
   const heroShowcase = document.getElementById("mHeroShowcase");
   const burstLayer = document.getElementById("mStarBurstLayer");
@@ -4498,15 +5312,15 @@ function openWeaponModal(weapon, opts) {
     if (isNewStar) {
       starBanner.style.display = "block";
       starBanner.className = "star-reveal-banner new";
-      starBanner.textContent = "★ NEW STAR WEAPON · #" + state.discoveredStars.length + " / " + Object.keys(STAR_RECIPES).length;
+      starBanner.textContent = "✦ NEW ICONIC WEAPON · #" + state.discoveredStars.length + " / " + Object.keys(STAR_RECIPES).length;
     } else if (isNewEgg) {
       starBanner.style.display = "block";
       starBanner.className = "star-reveal-banner egg";
-      starBanner.textContent = "SECRET EASTER EGG DISCOVERED!";
+      starBanner.textContent = "SECRET WEAPON DISCOVERED!";
     } else if (weapon.isStar) {
       starBanner.style.display = "block";
       starBanner.className = "star-reveal-banner known";
-      starBanner.textContent = "★ STAR RECIPE · +12% POWER";
+      starBanner.textContent = "✦ ICONIC RECIPE · +12% POWER";
     } else {
       starBanner.style.display = "none";
     }
@@ -4546,7 +5360,18 @@ function openWeaponModal(weapon, opts) {
   if (dEl) dEl.textContent = mDef + " (" + mHp + ")";
   if (spEl) spEl.textContent = mSpd.label;
   if (crEl) crEl.textContent = mCrit.label;
-  if (trRow) trRow.innerHTML = renderTraitsHtml(weapon.traits);
+  if (trRow) {
+    const baseTrHtml = renderTraitsHtml(weapon.traits);
+    if (weapon.bonusTrait && isNew) {
+      trRow.innerHTML =
+        '<div class="bonus-trait-callout">' +
+          '<span class="bonus-trait-heading">&#10024; BONUS TRAIT!</span>' +
+          '<span class="bonus-trait-chip-slot">' + baseTrHtml + '</span>' +
+        '</div>';
+    } else {
+      trRow.innerHTML = baseTrHtml;
+    }
+  }
 
   if (!isNew && SFX.open) SFX.open();
 
@@ -4663,7 +5488,7 @@ function showBuyer() {
       swCard.onclick = () => openWeaponInspect(currentWeapon);
     }
     if (swName) {
-      swName.textContent = (currentWeapon.isStar ? "★ " : "") + currentWeapon.name;
+      swName.textContent = currentWeapon.name;
       swName.style.color = rarity.color;
     }
     if (swRarity) {
@@ -4892,7 +5717,11 @@ document.getElementById("confirmFuseBtn").addEventListener("click", () => {
 document.querySelectorAll("#dexCategoryTabs .dex-cat-tab").forEach(btn => {
   btn.addEventListener("click", () => {
     if (SFX.nav) SFX.nav(); else SFX.tap();
-    dexCategory = btn.getAttribute("data-dex-cat") || "stars";
+    const nextCat = btn.getAttribute("data-dex-cat") || "stars";
+    dexCategory = nextCat;
+    dexSelectedItemId = null;
+    dexDiscoveredPage = 1;
+    renderDexFilters();
     renderDex();
   });
 });
@@ -4964,7 +5793,7 @@ function playForgeAnimation(opts, onDone) {
   const reduced = isReducedMotionNow();
   const isSpecial = !!(opts && opts.isSpecial);
   const isFuse = !!(opts && opts.isFuse);
-  const totalMs = reduced ? 420 : (isSpecial ? 2750 : 2150);
+  const totalMs = reduced ? 420 : (isSpecial ? 3100 : 2680);
 
   if (!overlay || !canvas) {
     if (typeof onDone === "function") onDone();
@@ -5015,13 +5844,16 @@ function playForgeAnimation(opts, onDone) {
   }
 
   function triggerForgeSlam(finalImpact) {
-    if (!slam1Played) {
+    if (!finalImpact && !slam1Played) {
       slam1Played = true;
-      if (typeof SFX !== "undefined" && SFX.forge) SFX.forge(isFuse, isSpecial);
+      if (typeof SFX !== "undefined") {
+        if (SFX.forgeAnvilHit) SFX.forgeAnvilHit();
+        else if (SFX.forge) SFX.forge(isFuse, false);
+      }
     }
     if (finalImpact && !slam2Played) {
       slam2Played = true;
-      if (isSpecial && typeof SFX !== "undefined" && SFX.forge) SFX.forge(isFuse, isSpecial);
+      if (typeof SFX !== "undefined" && SFX.forge) SFX.forge(isFuse, isSpecial);
       if (isFuse) {
         if (typeof SFX !== "undefined" && SFX.fusionReveal) SFX.fusionReveal();
         if (typeof Music !== "undefined" && Music.playStinger) Music.playStinger("fusion", -6);
@@ -5190,17 +6022,15 @@ function playForgeAnimation(opts, onDone) {
       return;
     }
 
-    // Choreography:
-    // Normal (2150ms): Act 1 (0..620ms) merge -> Act 2 (620..980ms wind-up, 980..1060ms slam, 1060..1160ms 100ms hit-stop, 1160..1320ms sparks) -> Act 3 (1320..2150ms elastic pop + 530ms hold)
-    // Special (2750ms): Act 1 (0..620ms) -> Slam 1 (940..1010ms + 80ms freeze) -> Slam 2 (1460..1540ms + 120ms freeze + 160ms burst) -> Act 3 (1820..2750ms hero hold)
+    // Choreography (paced to 4-hit cast-iron forging + 500ms ringout -> deep warm chime reveal at 1660ms):
     const mergeEnd = 620;
-    const slam1T = 940;
-    const slam1ImpactT = 1010;
-    const slam1FreezeEnd = 1090;
-    const slamT = isSpecial ? 1460 : 980;
-    const slamImpactT = isSpecial ? 1540 : 1060;
-    const slamFreezeEnd = isSpecial ? 1660 : 1160;
-    const revealT = isSpecial ? 1820 : 1320;
+    const slam1T = 1080;
+    const slam1ImpactT = 1160;
+    const slam1FreezeEnd = 1250;
+    const slamT = isSpecial ? 1740 : 1580;
+    const slamImpactT = isSpecial ? 1820 : 1660;
+    const slamFreezeEnd = isSpecial ? 1940 : 1760;
+    const revealT = isSpecial ? 2100 : 1900;
 
     // Camera impact trauma shake
     let shakeX = 0, shakeY = 0;
@@ -5442,7 +6272,7 @@ document.getElementById("forgeBtn").addEventListener("click", () => {
 
   const itemA = slots[0];
   const itemB = slots[1];
-  const weapon = craftWeapon(itemA, itemB, null);
+  const weapon = craftWeapon(itemA, itemB, null, { rollBonusTrait: true });
   if (!weapon) { renderSlots(); return; }
 
   isForging = true;
@@ -5542,7 +6372,7 @@ document.getElementById("noticeGoBattleBtn").addEventListener("click", () => {
 });
 document.getElementById("arenaTierPrevBtn").addEventListener("click", () => {
   const cur = getArenaTier();
-  if (cur <= 1) return;
+  if (cur <= 0) return;
   state.selectedArenaTier = cur - 1;
   activeRivals = ensureTierRivals(state.selectedArenaTier);
   if (typeof UIArena !== "undefined") {
@@ -5920,10 +6750,6 @@ document.getElementById("bSellAfterWinBtn").addEventListener("click", () => {
   }
 });
 
-document.getElementById("respawnDummyBtn").addEventListener("click", () => {
-  DummyArena.respawn();
-});
-
 document.getElementById("swapDummyBtn").addEventListener("click", () => {
   const owned = Array.isArray(state.unlockedDummies) ? state.unlockedDummies : ["straw"];
   if (owned.length <= 1) return;
@@ -6186,6 +7012,7 @@ if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
 
 document.getElementById("dexSearch").addEventListener("input", (e) => {
   dexSearchQuery = e.target.value;
+  dexDiscoveredPage = 1;
   renderDex();
 });
 
@@ -6224,10 +7051,15 @@ document.getElementById("confirmResetBtn").addEventListener("click", () => {
   dexTierFilter = -1;
   dexCategory = "stars";
   dexSearchQuery = "";
+  dexAllSubView = "items";
+  dexSelectedItemId = null;
+  dexPartnerFilter = "all";
+  dexDiscoveredPage = 1;
   DummyArena.setDummy("straw", false);
   document.getElementById("dexSearch").value = "";
   closeResetModal();
   syncSettingsUI();
+  syncPlayerAvatarUI();
   lastKnownRank = getRankNumber();
   lastMasteryEarnedCount = countEarnedMastery();
   renderHUD({ skipRankSfx: true });
@@ -6443,8 +7275,14 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     saveState();
     stopWeaponPreviewLoop();
-  } else if (document.getElementById("weaponModal").classList.contains("open")) {
-    startWeaponPreviewLoop();
+  } else {
+    if (typeof AvatarComposer !== "undefined" && AvatarComposer.clearCache) {
+      AvatarComposer.clearCache();
+    }
+    syncPlayerAvatarUI();
+    if (document.getElementById("weaponModal").classList.contains("open")) {
+      startWeaponPreviewLoop();
+    }
   }
   if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
 });
@@ -6555,7 +7393,8 @@ function renderShopWardrobe() {
     const isEq = isOwned && isCosmeticEquipped(item);
     const tOk = isTrophy ? isOwned : maxT >= (item.tier || 1);
     const canBuy = !isTrophy && !isOwned && tOk && state.coins >= (item.cost || 0);
-    const thumb = AvatarComposer.getLayerPreviewURL(item.id) || "";
+    const activeHeroId = (state.avatarConfig && state.avatarConfig.heroId) || "hero_01";
+    const thumb = AvatarComposer.getLayerPreviewURL(item.id, activeHeroId) || "";
     let btnCls = "btn-ghost";
     let btnTxt = "LOCKED";
     let disabled = true;
@@ -6573,13 +7412,19 @@ function renderShopWardrobe() {
       }
     }
     const subTxt = isTrophy ? (item.milestoneLabel || "Trophy Drop") : ("Tier " + item.tier);
-    return '<div class="px-box wardrobe-card' + (isOwned ? ' owned' : '') + (isEq ? ' equipped' : '') + '">' +
+    const hideShopLocked = !isTrophy && !tOk;
+    const thumbHtml = hideShopLocked
+      ? '<div class="wardrobe-mystery-box" aria-label="Locked tier cosmetic">?</div>'
+      : (thumb ? '<img class="wardrobe-thumb' + (!isOwned && isTrophy ? ' locked-sil' : '') + '" src="' + thumb + '" alt="' + item.name + '" />' : '');
+    const displayName = hideShopLocked ? '???' : item.name;
+    const displayTag = hideShopLocked ? 'LOCKED' : (item.tag || '');
+    return '<div class="px-box wardrobe-card' + (isOwned ? ' owned' : '') + (isEq ? ' equipped' : '') + (hideShopLocked ? ' locked-item' : '') + '">' +
       '<div class="wardrobe-thumb-wrap">' +
-        (thumb ? '<img class="wardrobe-thumb' + (!isOwned && isTrophy ? ' locked-sil' : '') + '" src="' + thumb + '" alt="' + item.name + '" />' : '') +
+        thumbHtml +
       '</div>' +
-      '<div class="wardrobe-name">' + item.name + '</div>' +
+      '<div class="wardrobe-name">' + displayName + '</div>' +
       '<div class="wardrobe-sub">' + subTxt + '</div>' +
-      '<div class="wardrobe-tag">' + (item.tag || '') + '</div>' +
+      '<div class="wardrobe-tag">' + displayTag + '</div>' +
       '<button type="button" class="btn ' + btnCls + ' btn-sm wardrobe-act-btn" data-ward-id="' + item.id + '"' + (disabled ? ' disabled' : '') + '>' + btnTxt + '</button>' +
     '</div>';
   };
@@ -6777,6 +7622,7 @@ function closeOpponentDetailModal() {
   if (!modal || !modal.classList.contains("open")) return;
   if (SFX.close) SFX.close(); else SFX.tap();
   closeModalEl(modal);
+  syncPlayerAvatarUI();
   syncModalBodyClass();
 }
 
@@ -6800,18 +7646,19 @@ function renderAvatarModal() {
   const heroes = AvatarComposer.HERO_PRESETS || [];
   const ownedSkins = [{ id: "", label: "None", thumb: "" }].concat(
     cat.filter(c => c.slot === "skin" && owned.indexOf(c.id) !== -1)
-      .map(c => ({ id: c.id, label: c.name, thumb: AvatarComposer.getLayerPreviewURL(c.id) || "" }))
+      .map(c => ({ id: c.id, label: c.name, thumb: AvatarComposer.getLayerPreviewURL(c.id, cfg.heroId) || "" }))
   );
   const ownedAuras = [{ id: "", label: "None", thumb: "" }].concat(
     cat.filter(c => c.slot === "aura" && owned.indexOf(c.id) !== -1)
-      .map(c => ({ id: c.id, label: c.name, thumb: AvatarComposer.getLayerPreviewURL(c.id) || "" }))
+      .map(c => ({ id: c.id, label: c.name, thumb: AvatarComposer.getLayerPreviewURL(c.id, cfg.heroId) || "" }))
   );
 
+  const isActiveTrophy = !!(AvatarComposer.isTrophySkin && AvatarComposer.isTrophySkin(cfg.skinId));
   const renderTileSection = (label, field, list, isHeroSec) => {
     return '<div class="av-sec"><div class="av-sec-lbl">' + label + '</div><div class="avatar-tile-grid">' +
       list.map(x => {
         const curVal = cfg[field] || "";
-        const active = isHeroSec ? (!cfg.skinId && cfg.heroId === x.id) : (curVal === x.id);
+        const active = isHeroSec ? ((!cfg.skinId || isActiveTrophy) && cfg.heroId === x.id) : (curVal === x.id);
         const thumb = isHeroSec ? (AvatarComposer.getLayerPreviewURL(x.id) || "") : x.thumb;
         const inner = thumb
           ? '<img class="av-tile-img" src="' + thumb + '" alt="' + x.label + '" />'
@@ -6826,7 +7673,7 @@ function renderAvatarModal() {
 
   wrap.innerHTML =
     renderTileSection("STARTER HERO", "heroId", heroes, true) +
-    renderTileSection("COSTUME SKINS", "skinId", ownedSkins, false) +
+    renderTileSection("TROPHIES & COSTUMES", "skinId", ownedSkins, false) +
     renderTileSection("AURAS & CAPES", "aura", ownedAuras, false);
 
   wrap.querySelectorAll("[data-av-field]").forEach(btn => {
@@ -6835,10 +7682,14 @@ function renderAvatarModal() {
       const v = btn.getAttribute("data-av-val");
       if (f === "heroId") {
         state.avatarConfig.heroId = v || "hero_01";
-        state.avatarConfig.skinId = null;
+        // Preserve Boss Trophy outfits when switching heroes (Option A persistent hero identity); clear standalone full-suit shop skins
+        if (state.avatarConfig.skinId && !(AvatarComposer.isTrophySkin && AvatarComposer.isTrophySkin(state.avatarConfig.skinId))) {
+          state.avatarConfig.skinId = null;
+        }
       } else {
         state.avatarConfig[f] = v === "" ? null : v;
       }
+      if (AvatarComposer.preloadConfig) AvatarComposer.preloadConfig(state.avatarConfig, syncPlayerAvatarUI);
       AvatarComposer.clearCache();
       saveState();
       if (SFX.tap) SFX.tap();
@@ -6866,6 +7717,7 @@ function closeAvatarModal() {
   if (!modal || !modal.classList.contains("open")) return;
   if (SFX.close) SFX.close(); else SFX.tap();
   closeModalEl(modal);
+  syncPlayerAvatarUI();
   syncModalBodyClass();
   if (shopSectionTab === "wardrobe") renderShopWardrobe();
 }
@@ -6917,6 +7769,11 @@ BackgroundStage.init();
 if (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtURL) {
   document.querySelectorAll("img[data-nav-art]").forEach(img => {
     const key = img.getAttribute("data-nav-art");
+    const url = SpriteEngine.getUIArtURL(key);
+    if (url) img.src = url;
+  });
+  document.querySelectorAll("img[data-ui-art]").forEach(img => {
+    const key = img.getAttribute("data-ui-art");
     const url = SpriteEngine.getUIArtURL(key);
     if (url) img.src = url;
   });

@@ -1641,10 +1641,10 @@ const DummyArena = (() => {
       ctx.save();
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(wreckImg, DUMMY_X - 46, DUMMY_BASE_Y - 58, 92, 70);
+      ctx.drawImage(wreckImg, DUMMY_X - 46, DUMMY_BASE_Y - 46, 92, 70);
       ctx.restore();
       if (tick % 10 < 5) {
-        px(ctx, DUMMY_X - 1, DUMMY_BASE_Y - 22, 2, 2, col("o"));
+        px(ctx, DUMMY_X - 1, DUMMY_BASE_Y - 12, 2, 2, col("o"));
       }
       return;
     }
@@ -1744,7 +1744,9 @@ const DummyArena = (() => {
       // Leaning heavily & trembling anxiously!
       sway = 0.24 + Math.sin(tick * 0.36) * 0.045;
     } else if (st === 2) {
-      sway = 0.07 + Math.sin(tick * 0.10) * 0.04;
+      sway = 0.09 + Math.sin(tick * 0.12) * 0.042;
+    } else if (st === 1) {
+      sway = 0.035 + Math.sin(tick * 0.08) * 0.032;
     }
 
     const baseX = Math.round(DUMMY_X + dummyPushX + grooveX);
@@ -1837,6 +1839,58 @@ const DummyArena = (() => {
           ctx.strokeStyle = "#e3fdff";
           ctx.lineWidth = 2;
           ctx.beginPath(); ctx.roundRect(-34, -80, 68, 82, 10); ctx.fill(); ctx.stroke();
+        }
+        // Progressive SCUFFED (<=75%) & BY A THREAD (<=25%) visual wear overlays on HD dummies
+        if (st >= 1) {
+          ctx.save();
+          ctx.strokeStyle = st >= 3 ? "rgba(255, 110, 90, 0.72)" : "rgba(24, 16, 32, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-14, -46); ctx.lineTo(-4, -38);
+          ctx.moveTo(-12, -39); ctx.lineTo(-5, -45);
+          if (st >= 2) {
+            ctx.moveTo(6, -34); ctx.lineTo(15, -24);
+            ctx.moveTo(14, -33); ctx.lineTo(7, -25);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (st >= 2) {
+          // Rising smoke wisps for BATTERED & BY A THREAD
+          const wispCount = st === 3 ? 3 : 2;
+          for (let wi = 0; wi < wispCount; wi++) {
+            const p = ((tick * 0.025 + wi * 0.37) % 1);
+            const wx = (wi - 1) * 11 + Math.sin(tick * 0.08 + wi * 2.1) * 4;
+            const wy = -56 - p * 26;
+            const wr = 3.5 + p * 5.5;
+            ctx.save();
+            ctx.fillStyle = st === 3
+              ? ("rgba(56, 48, 66, " + ((1 - p) * 0.62).toFixed(2) + ")")
+              : ("rgba(155, 148, 172, " + ((1 - p) * 0.42).toFixed(2) + ")");
+            ctx.beginPath();
+            ctx.arc(wx, wy, wr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+        if (st === 3) {
+          // Flickering danger sparks when hanging BY A THREAD (<=25% HP)
+          for (let si = 0; si < 3; si++) {
+            const spPhase = (tick + si * 7) % 18;
+            if (spPhase < 9) {
+              const ang = (si * 2.1 + tick * 0.06);
+              const rad = 18 + spPhase * 1.6;
+              const sx = Math.cos(ang) * rad;
+              const sy = -42 + Math.sin(ang) * (rad * 0.65);
+              ctx.save();
+              ctx.fillStyle = spPhase % 2 === 0 ? "#ffd447" : "#ff6b35";
+              ctx.beginPath();
+              ctx.arc(sx, sy, 2.3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
         }
       }
       ctx.restore();

@@ -61,31 +61,31 @@ const TypeSystem = (() => {
   const PHYSICAL_TRAITS = {
     SLIPPY: {
       id: "SLIPPY", label: "SLIPPY", icon: "🍌", chip: "TRIP SLIDE", color: "#5ce1e6", ink: "#052226",
-      desc: "Every 2nd rival attack trips: -30% dmg & -15% recovery."
+      desc: "Every 2nd enemy hit slips for 30% less damage and pushes their Turn Bar back 15%."
     },
     STINKY: {
-      id: "STINKY", label: "STINKY", icon: "☁️", chip: "STINK DOT", color: "#a3e635", ink: "#142402",
-      desc: "Applies Stink (max 2x, 9s): 2.5% max HP dmg every 4.5s."
+      id: "STINKY", label: "STINKY", icon: "☁️", chip: "STINK CLOUD", color: "#a3e635", ink: "#142402",
+      desc: "Deals 2.5% of the rival's Max HP every 4.5s (stacks up to 2x)."
     },
     STICKY: {
-      id: "STICKY", label: "STICKY", icon: "🩷", chip: "GOO SLOW", color: "#f472b6", ink: "#2b081b",
-      desc: "Hits apply Goo (max 3x, 6s): -7% rival speed per stack."
+      id: "STICKY", label: "STICKY", icon: "🩷", chip: "SLOWED GOO", color: "#f472b6", ink: "#2b081b",
+      desc: "Hits coat the rival in goo, slowing their Turn Bar by 7% per stack (up to 3x)."
     },
     LOUD: {
       id: "LOUD", label: "LOUD", icon: "📢", chip: "HORN BLAST", color: "#facc15", ink: "#2b2000",
-      desc: "Start of fight: +22% your bar, -18% theirs, +25% 1st hit."
+      desc: "At fight start, boosts your Turn Bar +22%, pushes the rival back 18%, and adds +25% to your 1st hit."
     },
     BOUNCY: {
-      id: "BOUNCY", label: "BOUNCY", icon: "🏀", chip: "2ND BOING", color: "#38bdf8", ink: "#042230",
-      desc: "Gold Crits & every 3rd hit bounce for +35% bonus dmg."
+      id: "BOUNCY", label: "BOUNCY", icon: "🏀", chip: "EXTRA BOUNCE", color: "#38bdf8", ink: "#042230",
+      desc: "Gold Crits and every 3rd hit bounce for +35% bonus damage."
     },
     COSMIC: {
       id: "COSMIC", label: "COSMIC", icon: "🌌", chip: "WARP PIERCE", color: "#c084fc", ink: "#210a38",
-      desc: "Ignores 0.75x weakness, +10% Void dmg, +12% Crit width."
+      desc: "Ignores weak element penalties, adds +10% damage, and widens your Gold Crit zone by 12%."
     },
     ROYAL: {
-      id: "ROYAL", label: "ROYAL", icon: "👑", chip: "GOLD BOUNTY", color: "#fbbf24", ink: "#291800",
-      desc: "Start w/ 10% shield HP. Gold Crits drop +8% bonus coins."
+      id: "ROYAL", label: "ROYAL", icon: "👑", chip: "GOLD SHIELD", color: "#fbbf24", ink: "#291800",
+      desc: "Starts battle with a 10% shield and drops +8% extra Coins on every Gold Crit."
     }
   };
 

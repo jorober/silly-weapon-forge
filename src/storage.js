@@ -14,15 +14,16 @@ const SaveManager = (() => {
   const V5_STARTER_IDS = ["cushion", "nunchucks", "hairbobble", "ducttape", "banana"];
   const V6_NEW_FREE_STARTER_REFUNDS = { sponge: 25, torch: 22, battery: 26 };
   const V6_BOOSTER_IDS = ["guitaramp", "carturbo", "nitrokit"];
-  const TIER_STAGE_COUNTS = [0, 3, 5, 9, 10, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12];
+  const TIER_STAGE_COUNTS = [3, 3, 5, 9, 10, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12];
   const migrationHooks = [];
 
   function getTierStageCount(tier) {
-    const t = Math.max(1, Math.min(20, Math.floor(typeof tier === "number" ? tier : 1)));
+    const raw = (typeof tier === "number" && !isNaN(tier)) ? Math.floor(tier) : 0;
+    const t = Math.max(0, Math.min(20, raw));
     if (typeof BattleSystem !== "undefined" && BattleSystem && typeof BattleSystem.getStageCountForTier === "function") {
       return BattleSystem.getStageCountForTier(t);
     }
-    return TIER_STAGE_COUNTS[t] || 12;
+    return TIER_STAGE_COUNTS[t] || 3;
   }
 
   let activeSlotId = null;
@@ -82,10 +83,10 @@ const SaveManager = (() => {
 
   function normalizeV6Fields(merged, parsed) {
     const src = (parsed && typeof parsed === "object") ? parsed : {};
-    const tiers = Array.isArray(merged.unlockedTiers) && merged.unlockedTiers.length ? merged.unlockedTiers : [1];
-    const maxT = Math.max(1, Math.max.apply(null, tiers));
+    const tiers = Array.isArray(merged.unlockedTiers) && merged.unlockedTiers.length ? merged.unlockedTiers : [0];
+    const maxT = Math.max(0, Math.max.apply(null, tiers));
 
-    if (typeof merged.selectedArenaTier !== "number" || merged.selectedArenaTier < 1 || merged.selectedArenaTier > maxT) {
+    if (typeof merged.selectedArenaTier !== "number" || isNaN(merged.selectedArenaTier) || merged.selectedArenaTier < 0 || merged.selectedArenaTier > maxT) {
       merged.selectedArenaTier = maxT;
     }
     if (!merged.tierProgress || typeof merged.tierProgress !== "object" || Array.isArray(merged.tierProgress)) {
@@ -98,8 +99,8 @@ const SaveManager = (() => {
       merged.tierRivals = {};
     }
 
-    // Clamp & reconcile stage progress and persisted rival arrays across expanded stage curve (T1..T20)
-    for (let t = 1; t <= 20; t++) {
+    // Clamp & reconcile stage progress and persisted rival arrays across expanded stage curve (T0..T20)
+    for (let t = 0; t <= 20; t++) {
       const k = String(t);
       const sc = getTierStageCount(t);
       const hasTp = merged.tierProgress[k] && typeof merged.tierProgress[k] === "object" && !Array.isArray(merged.tierProgress[k]);
@@ -230,6 +231,9 @@ const SaveManager = (() => {
       for (let r = 0; r < merged.rack.length; r++) {
         const w = merged.rack[r];
         if (!w || typeof w !== "object") continue;
+        if (typeof w.bonusTrait !== "string") {
+          w.bonusTrait = null;
+        }
         if (typeof w.paidCraftCost !== "number" || w.paidCraftCost < 0) {
           let inferred = (typeof w.craftCost === "number" && w.craftCost > 0) ? Math.floor(w.craftCost) : 0;
           if (inferred <= 0) {
@@ -238,7 +242,7 @@ const SaveManager = (() => {
                 const hw = hydrateWeaponSpec(w);
                 if (hw && typeof hw.paidCraftCost === "number") inferred = hw.paidCraftCost;
               } else if (Array.isArray(w.items) && w.items.length >= 2 && typeof craftWeapon === "function") {
-                const cw = craftWeapon(w.items[0], w.items[1], w.mutationId || null, { mutationCharges: w.mutationCharges });
+                const cw = craftWeapon(w.items[0], w.items[1], w.mutationId || null, { mutationCharges: w.mutationCharges, bonusTrait: w.bonusTrait });
                 if (cw && typeof cw.paidCraftCost === "number") inferred = cw.paidCraftCost;
               }
             } catch (_) {}
@@ -432,6 +436,9 @@ const SaveManager = (() => {
       maxTier: maxT,
       starsFound: Array.isArray(stateObj.discoveredStars) ? stateObj.discoveredStars.length : 0,
       battlesWon: typeof stateObj.battlesWon === "number" ? stateObj.battlesWon : 0,
+      avatarConfig: (stateObj && stateObj.avatarConfig && typeof stateObj.avatarConfig === "object")
+        ? Object.assign({}, stateObj.avatarConfig)
+        : ((existingMeta && existingMeta.avatarConfig) ? Object.assign({}, existingMeta.avatarConfig) : null),
       updatedAt: Date.now(),
       importedFromV3: !!(existingMeta && existingMeta.importedFromV3),
       incompatible: false
@@ -443,8 +450,8 @@ const SaveManager = (() => {
     const parsed = (raw && typeof raw === "object") ? raw : {};
     const merged = Object.assign({}, base, parsed);
 
-    if (!Array.isArray(merged.unlockedTiers) || merged.unlockedTiers.indexOf(1) === -1) {
-      merged.unlockedTiers = [0, 1];
+    if (!Array.isArray(merged.unlockedTiers) || merged.unlockedTiers.length === 0) {
+      merged.unlockedTiers = [0];
     } else if (merged.unlockedTiers.indexOf(0) === -1) {
       merged.unlockedTiers.unshift(0);
     }

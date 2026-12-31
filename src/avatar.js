@@ -28,29 +28,60 @@ const AvatarComposer = (() => {
   ];
 
   // 16 Wardrobe Items: 6 Shop Costume Skins + 4 Shop Auras + 6 Prestige Boss Trophies (zero P2W)
+  // Boss Trophies preserve your chosen Starter Hero's identity (hero_01..hero_06) via dedicated drawn variants!
   const WARDROBE_CATALOG = [
     // Costume Skins (Shop - 6)
-    { id: "skin_ducttape", name: "Duct-Tape Defender", slot: "skin", source: "shop", tier: 1, cost: 120, tag: "Quilted silver tape armor built in one driveway hour." },
-    { id: "skin_pirate",   name: "Captain Tinkers",    slot: "skin", source: "shop", tier: 5, cost: 480, tag: "Navy captain coat & tricorne rescued from a garage sale." },
-    { id: "skin_knight",   name: "Backyard Knight",    slot: "skin", source: "shop", tier: 9, cost: 960, tag: "Toy tin-can visor helmet topped with a brave red feather." },
-    { id: "skin_ninja",    name: "Sneaker Ninja",      slot: "skin", source: "shop", tier: 12, cost: 1550, tag: "Dark dojo stealth wrap that still squeaks on sneakers." },
-    { id: "skin_hazmat",   name: "Cafeteria Hazmat",   slot: "skin", source: "shop", tier: 15, cost: 2250, tag: "Bright yellow hazard suit ready for chaotic science." },
-    { id: "skin_wizard",   name: "Backyard Wizard",    slot: "skin", source: "shop", tier: 17, cost: 2850, tag: "Tall indigo star-hat and enchanted workshop robe." },
+    { id: "skin_ducttape", name: "Duct-Tape Defender", slot: "skin", source: "shop", tier: 1, cost: 120, tag: "Quilted silver tape armor & cardboard crest built in one driveway hour." },
+    { id: "skin_pirate",   name: "Captain Tinkers",    slot: "skin", source: "shop", tier: 5, cost: 480, tag: "Navy captain coat, eyepatch & rubber-duck tricorne from a garage sale." },
+    { id: "skin_knight",   name: "Backyard Knight",    slot: "skin", source: "shop", tier: 9, cost: 960, tag: "Dented tin-can visor helmet with silver tape patch and red feather plume." },
+    { id: "skin_ninja",    name: "Sneaker Ninja",      slot: "skin", source: "shop", tier: 12, cost: 1550, tag: "Dark indigo stealth hood, star headband & crimson scarf that squeaks on sneakers." },
+    { id: "skin_hazmat",   name: "Cafeteria Hazmat",   slot: "skin", source: "shop", tier: 15, cost: 2250, tag: "Hazard-yellow lab coat, cyan wrap goggles & puffy teal gloves for chaotic science." },
+    { id: "skin_wizard",   name: "Backyard Wizard",    slot: "skin", source: "shop", tier: 17, cost: 2850, tag: "Floppy starry indigo wizard hat, violet robe & glowing cyan gem clasp." },
 
     // Capes & Auras (Shop - 4)
-    { id: "aura_towel_cape",    name: "Towel Cape",         slot: "aura", source: "shop", tier: 3,  cost: 260,  tag: "Striped beach towel fastened with a trusty clothespin." },
-    { id: "aura_bubble_stream", name: "Bubble Stream Aura", slot: "aura", source: "shop", tier: 7,  cost: 690,  tag: "Swirling soap bubbles drifting off both shoulders." },
-    { id: "aura_disco_halo",    name: "Disco Sparkle Halo", slot: "aura", source: "shop", tier: 11, cost: 1380, tag: "Floating ring of tiny mirror-ball star glints." },
+    { id: "aura_towel_cape",    name: "Towel Cape",         slot: "aura", source: "shop", tier: 3,  cost: 260,  tag: "Striped beach towel fastened behind your hero with a trusty clothespin." },
+    { id: "aura_bubble_stream", name: "Bubble Stream Aura", slot: "aura", source: "shop", tier: 7,  cost: 690,  tag: "Swirling soap bubbles drifting behind both shoulders." },
+    { id: "aura_disco_halo",    name: "Disco Sparkle Halo", slot: "aura", source: "shop", tier: 11, cost: 1380, tag: "Floating ring of mirror-ball star glints framing your hero." },
     { id: "aura_void_mantle",   name: "Void Nebula Mantle", slot: "aura", source: "shop", tier: 17, cost: 3200, tag: "Deep-violet starfield cloak edged in glowing teal." },
 
-    // Exclusive Prestige Trophy Drops (6 Boss Milestones)
-    { id: "skin_principal",       name: "Detention Monarch",   slot: "skin", source: "trophy", milestone: "boss_t1_principal",               milestoneLabel: "Beat Principal Strict (T1)",            tag: "Won off Principal Strict's desk. Bent cardboard crown included." },
-    { id: "skin_chef",            name: "Flame Sous-Chef",     slot: "skin", source: "trophy", milestone: "boss_t4_chef",                    milestoneLabel: "Beat Chef Sizzle (T4)",                 tag: "Pleated chef toque toasted crisp by Chef Sizzle." },
-    { id: "skin_dj",              name: "Neon Turntablist",    slot: "skin", source: "trophy", milestone: "boss_t10_dj_or_dex10",            milestoneLabel: "Beat DJ Sparkles (T10) or 10 KOs",      tag: "Claimed from DJ Sparkles after surviving the bass." },
-    { id: "skin_tesla",           name: "Mad Coil Inventor",   slot: "skin", source: "trophy", milestone: "boss_t14_scientist",              milestoneLabel: "Beat Dr. Fizz (T14)",                   tag: "Dr. Fizz's spare copper coils, still faintly buzzing." },
-    { id: "skin_monarch",         name: "Golden Duck Monarch", slot: "skin", source: "trophy", milestone: "boss_t18_butterscotch_or_dex18",  milestoneLabel: "Beat Queen Butterscotch (T18) or 18 KOs", tag: "Royal duck crown plus gilded armor. Pure bragging rights." },
-    { id: "aura_supernova_wings", name: "Supernova Wings",     slot: "aura", source: "trophy", milestone: "boss_t20_alien",                  milestoneLabel: "Beat Zorp from Mars (T20)",             tag: "Radiant wings awarded for defeating Zorp from Mars at Tier 20." }
+    // Exclusive Prestige Trophy Drops (6 Boss Milestones — keep your Starter Hero's face & hair!)
+    { id: "skin_principal",       name: "Detention Monarch",   slot: "skin", source: "trophy", milestone: "boss_t1_principal",               milestoneLabel: "Beat Principal Strict (T1)",            tag: "Outfits your hero in Principal Strict's bent cardboard crown, glasses, blazer & brass whistle." },
+    { id: "skin_chef",            name: "Flame Sous-Chef",     slot: "skin", source: "trophy", milestone: "boss_t4_chef",                    milestoneLabel: "Beat Chef Sizzle (T4)",                 tag: "Outfits your hero in Chef Sizzle's flame-toasted toque, red neckerchief & chef jacket." },
+    { id: "skin_dj",              name: "Neon Turntablist",    slot: "skin", source: "trophy", milestone: "boss_t10_dj_or_dex10",            milestoneLabel: "Beat DJ Sparkles (T10) or 10 KOs",      tag: "Outfits your hero in DJ Sparkles' neon headphones, star shades & holographic bomber." },
+    { id: "skin_tesla",           name: "Mad Coil Inventor",   slot: "skin", source: "trophy", milestone: "boss_t14_scientist",              milestoneLabel: "Beat Dr. Fizz (T14)",                   tag: "Outfits your hero in Dr. Fizz's sparking copper Tesla coils, cyan goggles & lab coat." },
+    { id: "skin_monarch",         name: "Golden Duck Monarch", slot: "skin", source: "trophy", milestone: "boss_t18_butterscotch_or_dex18",  milestoneLabel: "Beat Queen Butterscotch (T18) or 18 KOs", tag: "Outfits your hero in the royal rubber-duck crown & gilded ermine armor." },
+    { id: "aura_supernova_wings", name: "Supernova Wings",     slot: "aura", source: "trophy", milestone: "boss_t20_alien",                  milestoneLabel: "Beat Zorp from Mars (T20)",             tag: "Radiant supernova wings worn behind your hero for defeating Zorp from Mars at Tier 20." }
   ];
+
+  const TROPHY_SKIN_MAP = {
+    skin_principal: "principal",
+    skin_chef:      "chef",
+    skin_dj:        "dj",
+    skin_tesla:     "tesla",
+    skin_monarch:   "monarch"
+  };
+
+  function isTrophySkin(skinId) {
+    return !!(skinId && TROPHY_SKIN_MAP[skinId]);
+  }
+
+  function resolveCharacterId(cfg) {
+    const heroId = (cfg && cfg.heroId && VALID_HERO_IDS.indexOf(cfg.heroId) !== -1) ? cfg.heroId : "hero_01";
+    const skinId = (cfg && cfg.skinId) ? cfg.skinId : null;
+    if (skinId && TROPHY_SKIN_MAP[skinId]) {
+      const heroTrophyId = heroId + "_" + TROPHY_SKIN_MAP[skinId];
+      if (typeof HD_AVATAR_ART !== "undefined" && HD_AVATAR_ART && HD_AVATAR_ART[heroTrophyId + "_idle"]) {
+        return heroTrophyId;
+      }
+      return skinId;
+    }
+    return skinId || heroId;
+  }
+
+  function normalizeMood(mood) {
+    if (mood === "attack" || mood === "hit" || mood === "duress" || mood === "winning") return mood;
+    return "idle";
+  }
 
   const AURA_KEY_MAP = {
     aura_towel_cape:      "aura_towel",
@@ -149,13 +180,50 @@ const AvatarComposer = (() => {
     return (img && img.complete && img.naturalWidth > 0) ? img : null;
   }
 
+  function preloadConfig(config, onReady) {
+    if (typeof onReady === "function" && _avatarReadyListeners.indexOf(onReady) === -1) {
+      _avatarReadyListeners.push(onReady);
+    }
+    if (typeof HD_AVATAR_ART === "undefined" || !HD_AVATAR_ART) return false;
+    const cfg = normalizeConfig(config);
+    const charId = resolveCharacterId(cfg);
+    const keys = [
+      charId + "_idle", charId + "_attack", charId + "_hit",
+      charId + "_duress", charId + "_winning"
+    ];
+    if (cfg.aura && AURA_KEY_MAP[cfg.aura]) keys.push(AURA_KEY_MAP[cfg.aura]);
+    let pending = 0;
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (!HD_AVATAR_ART[k]) continue;
+      if (!_avatarImgCache[k]) {
+        const img = new Image();
+        pending++;
+        img.onload = () => {
+          clearCache();
+          if (typeof onReady === "function") { try { onReady(); } catch (_) {} }
+          notifyAvatarReady();
+        };
+        img.src = HD_AVATAR_ART[k];
+        _avatarImgCache[k] = img;
+      }
+    }
+    if (pending === 0 && typeof onReady === "function") {
+      try { onReady(); } catch (_) {}
+    }
+    return true;
+  }
+
   function preloadAll(onReady) {
     if (typeof onReady === "function" && _avatarReadyListeners.indexOf(onReady) === -1) {
       _avatarReadyListeners.push(onReady);
     }
     if (typeof HD_AVATAR_ART === "undefined" || !HD_AVATAR_ART) return false;
     let pending = 0;
-    const keys = Object.keys(HD_AVATAR_ART);
+    // Preload base hero/skin poses + auras (hero×trophy variants load lazily on select/equip)
+    const keys = Object.keys(HD_AVATAR_ART).filter(function (k) {
+      return k.indexOf("aura_") === 0 || /^hero_0[1-6]_(idle|attack|hit|duress|winning)$/.test(k) || /^skin_[a-z]+_idle$/.test(k);
+    });
     for (let i = 0; i < keys.length; i++) {
       const k = keys[i];
       if (!_avatarImgCache[k]) {
@@ -184,7 +252,7 @@ const AvatarComposer = (() => {
     return null;
   }
 
-  function getLayerPreviewURL(wardrobeOrHeroId) {
+  function getLayerPreviewURL(wardrobeOrHeroId, activeHeroId) {
     if (!wardrobeOrHeroId || typeof HD_AVATAR_ART === "undefined" || !HD_AVATAR_ART) return null;
     if (AURA_KEY_MAP[wardrobeOrHeroId]) {
       const auraKey = AURA_KEY_MAP[wardrobeOrHeroId];
@@ -235,6 +303,11 @@ const AvatarComposer = (() => {
       return HD_AVATAR_ART[auraKey];
     }
 
+    if (TROPHY_SKIN_MAP[wardrobeOrHeroId]) {
+      const hid = (activeHeroId && VALID_HERO_IDS.indexOf(activeHeroId) !== -1) ? activeHeroId : "hero_01";
+      const htIdle = hid + "_" + TROPHY_SKIN_MAP[wardrobeOrHeroId] + "_idle";
+      if (HD_AVATAR_ART[htIdle]) return HD_AVATAR_ART[htIdle];
+    }
     const idleKey = wardrobeOrHeroId + "_idle";
     if (HD_AVATAR_ART[idleKey]) return HD_AVATAR_ART[idleKey];
     if (HD_AVATAR_ART[wardrobeOrHeroId]) return HD_AVATAR_ART[wardrobeOrHeroId];
@@ -244,11 +317,12 @@ const AvatarComposer = (() => {
   function getComposedCanvas(config, mood) {
     if (typeof document === "undefined") return null;
     const cfg = normalizeConfig(config);
-    const m = (mood === "attack" || mood === "hit") ? mood : "idle";
-    const charId = cfg.skinId || cfg.heroId || "hero_01";
+    const m = normalizeMood(mood);
+    const charId = resolveCharacterId(cfg);
     const poseKey = charId + "_" + m;
+    const duressFallback = m === "duress" ? getAvatarLayerImg(charId + "_hit") : null;
     const fallbackIdleKey = charId + "_idle";
-    const charImg = getAvatarLayerImg(poseKey) || getAvatarLayerImg(fallbackIdleKey) || getAvatarLayerImg("hero_01_idle");
+    const charImg = getAvatarLayerImg(poseKey) || duressFallback || getAvatarLayerImg(fallbackIdleKey) || getAvatarLayerImg("hero_01_idle");
     if (!charImg) return null;
 
     const auraKey = (cfg.aura && AURA_KEY_MAP[cfg.aura]) ? AURA_KEY_MAP[cfg.aura] : "";
@@ -287,10 +361,11 @@ const AvatarComposer = (() => {
       try { return composed.toDataURL("image/png"); } catch (_) {}
     }
     const cfg = normalizeConfig(config);
-    const charId = cfg.skinId || cfg.heroId || "hero_01";
-    const m = (mood === "attack" || mood === "hit") ? mood : "idle";
+    const charId = resolveCharacterId(cfg);
+    const m = normalizeMood(mood);
     if (typeof HD_AVATAR_ART !== "undefined" && HD_AVATAR_ART) {
       if (HD_AVATAR_ART[charId + "_" + m]) return HD_AVATAR_ART[charId + "_" + m];
+      if (m === "duress" && HD_AVATAR_ART[charId + "_hit"]) return HD_AVATAR_ART[charId + "_hit"];
       if (HD_AVATAR_ART[charId + "_idle"]) return HD_AVATAR_ART[charId + "_idle"];
       if (HD_AVATAR_ART["hero_01_idle"]) return HD_AVATAR_ART["hero_01_idle"];
     }
@@ -303,16 +378,25 @@ const AvatarComposer = (() => {
   function drawPlayerAvatar(ctx, x, y, size, opts) {
     if (!ctx) return;
     const o = opts || {};
-    const composed = getComposedCanvas(o.config, o.mood || "idle");
+    const hpPct = typeof o.hpPct === "number" ? o.hpPct : 1;
+    const leadPct = typeof o.leadPct === "number" ? o.leadPct : 0;
+    let resolvedMood = o.mood || "idle";
+    if (resolvedMood === "idle") {
+      if (o.outcome === "win_gloat") resolvedMood = "winning";
+      else if (o.outcome === "ko_cry") resolvedMood = "hit";
+      else if (hpPct <= 0.40) resolvedMood = "duress";
+      else if (leadPct >= 0.30) resolvedMood = "winning";
+    }
+    const composed = getComposedCanvas(o.config, resolvedMood);
     if (composed) {
       const transparentBg = !!o.transparentBg;
       const t = o.tick || 0;
       const reduced = !!o.reducedMotion;
-      const hpPct = typeof o.hpPct === "number" ? o.hpPct : 1;
       let cardMood = "smug";
       if (o.outcome === "win_gloat") cardMood = "win_gloat";
       else if (o.outcome === "ko_cry") cardMood = "ko_cry";
       else if (hpPct <= 0.40) cardMood = "battered";
+      else if (leadPct >= 0.30) cardMood = "winning";
 
       const s = Math.round(size);
       const r = Math.max(4, Math.round(s * 0.14));
@@ -359,7 +443,15 @@ const AvatarComposer = (() => {
 
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(composed, -s / 2, -s / 2, s, s);
+      const shouldFlip = (o.faceLeft === true) || (o.faceRight === false);
+      if (shouldFlip) {
+        ctx.save();
+        ctx.scale(-1, 1);
+        ctx.drawImage(composed, -s / 2, -s / 2, s, s);
+        ctx.restore();
+      } else {
+        ctx.drawImage(composed, -s / 2, -s / 2, s, s);
+      }
 
       if (!transparentBg && o.hitFlash > 0) {
         ctx.fillStyle = reduced ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.68)";
@@ -405,11 +497,15 @@ const AvatarComposer = (() => {
     HERO_PRESETS: HERO_PRESETS,
     WARDROBE_CATALOG: WARDROBE_CATALOG,
     AURA_KEY_MAP: AURA_KEY_MAP,
+    TROPHY_SKIN_MAP: TROPHY_SKIN_MAP,
     LEGACY_COSMETIC_TO_SKIN: LEGACY_COSMETIC_TO_SKIN,
+    isTrophySkin: isTrophySkin,
+    resolveCharacterId: resolveCharacterId,
     createDefaultConfig: createDefaultConfig,
     normalizeConfig: normalizeConfig,
     getWardrobeItem: getWardrobeItem,
     getLayerPreviewURL: getLayerPreviewURL,
+    preloadConfig: preloadConfig,
     preloadAll: preloadAll,
     getComposedCanvas: getComposedCanvas,
     getPortraitURL: getPortraitURL,

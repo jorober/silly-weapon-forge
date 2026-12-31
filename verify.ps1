@@ -73,7 +73,7 @@ $defCount = [regex]::Matches($itemsText, 'defense:\s*(?:1[0-9]|[2-8][0-9]|9[0-5]
 $uniqueIds = $itemIds | Sort-Object -Unique
 if ($uniqueIds.Count -eq 111 -and $itemIds.Count -eq 111) { Pass "ITEMS: 111 unique items" } else { Fail "ITEMS: expected 111 unique with no dupes, got $($uniqueIds.Count) (total $($itemIds.Count))" }
 if ($t0Count -eq 6 -and $starterCount -eq 6) { Pass "T0 free starters: 6 (cost 0)" } else { Fail "T0 free starters: expected 6 with cost 0, got t0=$t0Count free=$starterCount" }
-if ($toolCount -eq 5 -and $supplyCount -eq 100) { Pass "Catalog split: 100 supplies (20x5) + 5 workshop tools + 6 T0 = 111" } else { Fail "Catalog split mismatch: supplies=$supplyCount tools=$toolCount t0=$t0Count" }
+if ($toolCount -eq 3 -and $supplyCount -eq 102) { Pass "Catalog split: 102 weapons + 3 consumable boosters + 6 T0 = 111" } else { Fail "Catalog split mismatch: weapons=$supplyCount boosters=$toolCount t0=$t0Count" }
 if ($defCount -eq 111) { Pass "DEFENSE: all 111 items have defense in [10..95]" } else { Fail "DEFENSE: expected 111 items with defense 10..95, got $defCount" }
 if ($itemsText -match 'tier:\s*0,\s*name:\s*"[^"]+",\s*craftFee:\s*0') { Pass "Anti-softlock: Tier 0 craftFee is 0" } else { Fail "Tier 0 craftFee is NOT 0 or format unexpected" }
 
@@ -353,8 +353,8 @@ if (Test-Path -LiteralPath $battlePath) {
   $slotAsc = ($slotCosts.Count -eq 9)
   for ($i = 1; $i -lt $slotCosts.Count; $i++) { if ($slotCosts[$i] -le $slotCosts[$i-1]) { $slotAsc = $false } }
   $bossCount = [regex]::Matches($battleText, 'id:\s*"gate_t\d+"').Count
-  if ($slotAsc -and ($bossCount -eq 20) -and ($battleText -match 'computeCritWindow') -and ($battleText -match 'isActive:') -and ($battleText -match 'TIER_GATE_BOSSES') -and ($battleText -match 'triggerMutation') -and ($battleText -match 'triggerQte') -and ($battleText -match 'braceCharges|localBraceStock')) {
-    Pass "BATTLE: ATB/RaceTrack/QTE, 20 Gate Bosses, Brace Kit, & 9 ascending slot costs ($($slotCosts -join ' < '))"
+  if ($slotAsc -and ($bossCount -eq 21) -and ($battleText -match 'computeCritWindow') -and ($battleText -match 'isActive:') -and ($battleText -match 'TIER_GATE_BOSSES') -and ($battleText -match 'triggerMutation') -and ($battleText -match 'triggerQte') -and ($battleText -match 'braceCharges|localBraceStock')) {
+    Pass "BATTLE: ATB/RaceTrack/QTE, 21 Gate Bosses (T0-T20), Brace Kit, & 9 ascending slot costs ($($slotCosts -join ' < '))"
   } else {
     Fail "BATTLE issues - slotAsc: $slotAsc, bossCount: $bossCount, slotCosts: $($slotCosts -join ',')"
   }
@@ -552,9 +552,10 @@ if ($missingBg.Count -eq 0 -and ($buildText -match '"hd_bg\.js"')) {
   Fail "ANIMATED BACKGROUNDS issues - missing: $($missingBg -join ', ')"
 }
 
-# 8e. WAVE 4A/4B + SUB-PLAN C UI, CUT-INS, COHESIVE AVATARS, VFX & 5-TAB NAV CHECKS
+# 8e. WAVE 4A/4B + SUB-PLAN C + v6.3 PHASE 3 UI, CUT-INS, COHESIVE AVATARS, RIVAL MOODS & VFX CHECKS
 $reqUiFiles = @(
-  "crit_gauge_trim.webp", "dummy_wreckage.webp", "gear_brace.webp",
+  "crit_gauge_trim.webp", "crit_striker_diamond.webp", "ui_coin.webp", "ui_settings.webp",
+  "dummy_wreckage.webp", "gear_brace.webp",
   "weapon_shatter_overlay.webp", "victory_coin_burst.webp",
   "nav_forge.webp", "nav_arena.webp", "nav_arsenal.webp", "nav_shop.webp", "nav_dex.webp",
   "ui_race_track_frame.webp",
@@ -570,15 +571,18 @@ foreach ($uf in $reqUiFiles) {
 }
 $cutinSrcCnt = (Get-ChildItem (Join-Path $root "assets\webp\cutins") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
 $cutinDstCnt = (Get-ChildItem (Join-Path $root "dist\assets\webp\cutins") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
+$custSrcCnt = (Get-ChildItem (Join-Path $root "assets\webp\customers") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
+$custDstCnt = (Get-ChildItem (Join-Path $root "dist\assets\webp\customers") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
 $avSrcCnt = (Get-ChildItem (Join-Path $root "assets\webp\avatar") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
 $avDstCnt = (Get-ChildItem (Join-Path $root "dist\assets\webp\avatar") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
 $vfxSrcCnt = (Get-ChildItem (Join-Path $root "assets\webp\vfx") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
 $vfxDstCnt = (Get-ChildItem (Join-Path $root "dist\assets\webp\vfx") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
 $hasHero01Idle = (Test-Path (Join-Path $root "assets\webp\avatar\hero_01_idle.webp")) -and (Test-Path (Join-Path $root "dist\assets\webp\avatar\hero_01_idle.webp"))
-if ($missingUi.Count -eq 0 -and $cutinSrcCnt -eq 40 -and $cutinDstCnt -eq 40 -and $avSrcCnt -ge 53 -and $avDstCnt -ge 53 -and $hasHero01Idle -and $vfxSrcCnt -eq 23 -and $vfxDstCnt -eq 23) {
-  Pass "HD ART PACK ASSETS: $($reqUiFiles.Count) UI WebPs (incl. 5 nav + race track), 40 cut-ins, $avSrcCnt cohesive avatars+auras, 23 battle VFX synced"
+$hasHeroTrophy = (Test-Path (Join-Path $root "assets\webp\avatar\hero_06_monarch_winning.webp")) -and (Test-Path (Join-Path $root "dist\assets\webp\avatar\hero_06_monarch_winning.webp"))
+if ($missingUi.Count -eq 0 -and $cutinSrcCnt -eq 40 -and $cutinDstCnt -eq 40 -and $custSrcCnt -eq 80 -and $custDstCnt -eq 80 -and $avSrcCnt -ge 230 -and $avDstCnt -ge 230 -and $hasHero01Idle -and $hasHeroTrophy -and $vfxSrcCnt -eq 23 -and $vfxDstCnt -eq 23) {
+  Pass "HD ART PACK ASSETS: $($reqUiFiles.Count) UI WebPs, 40 cut-ins, $custSrcCnt rival portraits (incl. duress/winning), $avSrcCnt avatars+trophies+auras, 23 VFX synced"
 } else {
-  Fail "HD ART PACK ASSETS mismatch - missingUi=$($missingUi -join ','), cutins=$cutinSrcCnt/$cutinDstCnt, avatar=$avSrcCnt/$avDstCnt, hero01Idle=$hasHero01Idle, vfx=$vfxSrcCnt/$vfxDstCnt"
+  Fail "HD ART PACK ASSETS mismatch - missingUi=$($missingUi -join ','), cutins=$cutinSrcCnt/$cutinDstCnt, customers=$custSrcCnt/$custDstCnt, avatar=$avSrcCnt/$avDstCnt, hero01Idle=$hasHero01Idle, heroTrophy=$hasHeroTrophy, vfx=$vfxSrcCnt/$vfxDstCnt"
 }
 
 $navTabs = [regex]::Matches($tplCheck, 'class="nav-btn[^"]*"\s+data-tab="([^"]+)"') | ForEach-Object { $_.Groups[1].Value }

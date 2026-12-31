@@ -73,11 +73,13 @@ function Get-DirectoryContentHash([string]$DirPath) {
 
 $webpSrc = Join-Path $root "assets\webp"
 $audioSrc = Join-Path $root "assets\audio"
+$videoBgSrc = Join-Path $root "assets\video\bg"
 $webpHash = Get-DirectoryContentHash $webpSrc
 $audioHash = Get-DirectoryContentHash $audioSrc
+$videoBgHash = Get-DirectoryContentHash $videoBgSrc
 $shaCombined = [System.Security.Cryptography.SHA256]::Create()
 try {
-  $combBytes = (New-Object System.Text.UTF8Encoding($false)).GetBytes($webpHash + "|" + $audioHash)
+  $combBytes = (New-Object System.Text.UTF8Encoding($false)).GetBytes($webpHash + "|" + $audioHash + "|" + $videoBgHash)
   $assetHash = ([System.BitConverter]::ToString($shaCombined.ComputeHash($combBytes))).Replace("-", "").ToLowerInvariant().Substring(0, 12)
 } finally {
   $shaCombined.Dispose()
@@ -115,9 +117,26 @@ if (Test-Path $sfxSrc) {
     }
   }
 }
+$bgVideoEntries = @()
+if (Test-Path $videoBgSrc) {
+  $knownScenes = @("landing", "forge", "battle", "shop", "dex")
+  foreach ($sc in $knownScenes) {
+    $mp4Path = Join-Path $videoBgSrc ($sc + ".mp4")
+    $webmPath = Join-Path $videoBgSrc ($sc + ".webm")
+    $hasMp4 = (Test-Path -LiteralPath $mp4Path) -and ((Get-Item -LiteralPath $mp4Path).Length -gt 0)
+    $hasWebm = (Test-Path -LiteralPath $webmPath) -and ((Get-Item -LiteralPath $webmPath).Length -gt 0)
+    if ($hasMp4 -or $hasWebm) {
+      $mp4Rel = if ($hasMp4) { './assets/video/bg/' + $sc + '.mp4?v=' + $assetHash } else { '' }
+      $webmRel = if ($hasWebm) { './assets/video/bg/' + $sc + '.webm?v=' + $assetHash } else { '' }
+      $bgVideoEntries += '{"scene":"' + $sc + '","mp4":"' + $mp4Rel + '","webm":"' + $webmRel + '"}'
+    }
+  }
+}
+$bgVideosJsonDist = "[" + ($bgVideoEntries -join ",") + "]"
 $audioFilesJson = "[" + (($audioIdsList | ForEach-Object { '"' + $_ + '"' }) -join ",") + "]"
 $sfxFilesJson = "[" + (($sfxIdsList | ForEach-Object { '"' + $_ + '"' }) -join ",") + "]"
-$buildMetaJs = 'window.__SWF_BUILD__ = { version: "' + $buildVersion + '", schemaVersion: ' + $schemaVersion + ', minCompatSchema: ' + $minCompatSchema + ', assetHash: "' + $assetHash + '", audioFiles: ' + $audioFilesJson + ', sfxFiles: ' + $sfxFilesJson + ', builtAt: "' + $builtAt + '" };'
+$buildMetaJsOffline = 'window.__SWF_BUILD__ = { version: "' + $buildVersion + '", schemaVersion: ' + $schemaVersion + ', minCompatSchema: ' + $minCompatSchema + ', assetHash: "' + $assetHash + '", audioFiles: ' + $audioFilesJson + ', sfxFiles: ' + $sfxFilesJson + ', bgVideos: [], builtAt: "' + $builtAt + '" };'
+$buildMetaJsDist = 'window.__SWF_BUILD__ = { version: "' + $buildVersion + '", schemaVersion: ' + $schemaVersion + ', minCompatSchema: ' + $minCompatSchema + ', assetHash: "' + $assetHash + '", audioFiles: ' + $audioFilesJson + ', sfxFiles: ' + $sfxFilesJson + ', bgVideos: ' + $bgVideosJsonDist + ', builtAt: "' + $builtAt + '" };'
 
 $template = [System.IO.File]::ReadAllText((Join-Path $src "template.html"), [System.Text.Encoding]::UTF8)
 $css      = [System.IO.File]::ReadAllText((Join-Path $src "styles.css"), [System.Text.Encoding]::UTF8)
@@ -126,6 +145,12 @@ if (Test-Path $fontPath) {
   $fontB64 = [System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes($fontPath))
   $fontFace = "@font-face { font-family: 'SwfDisplay'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('data:font/woff2;base64," + $fontB64 + "') format('woff2'); }"
   $css = $fontFace + "`n" + $css
+}
+$bodyFontPath = Join-Path $root "assets\fonts\nunito-latin.woff2"
+if (Test-Path $bodyFontPath) {
+  $bodyFontB64 = [System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes($bodyFontPath))
+  $bodyFontFace = "@font-face { font-family: 'SwfBody'; font-style: normal; font-weight: 500 900; font-display: swap; src: url('data:font/woff2;base64," + $bodyFontB64 + "') format('woff2'); }"
+  $css = $bodyFontFace + "`n" + $css
 }
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
@@ -209,14 +234,40 @@ function Get-OfflineBgAllowSet([string]$BgDir) {
   return $allow
 }
 
+function Get-OfflineCustomerAllowSet([string]$CustDir) {
+  $allow = New-Object 'System.Collections.Generic.HashSet[string]'
+  foreach ($wf in (Get-ChildItem -Path $CustDir -Filter "*.webp")) {
+    $key = [System.IO.Path]::GetFileNameWithoutExtension($wf.Name)
+    # Keep single-file offline index.html <15MB: embed base + _defeat portraits; serve _duress/_winning externally in dist/
+    if ($key -notlike "*_duress" -and $key -notlike "*_winning") {
+      [void]$allow.Add($key)
+    }
+  }
+  return $allow
+}
+
+function Get-OfflineAvatarAllowSet([string]$AvatarDir) {
+  $allow = New-Object 'System.Collections.Generic.HashSet[string]'
+  foreach ($wf in (Get-ChildItem -Path $AvatarDir -Filter "*.webp")) {
+    $key = [System.IO.Path]::GetFileNameWithoutExtension($wf.Name)
+    # Keep single-file offline index.html <15MB: embed 5 auras, 6 starter heroes (5 poses), and 11 base skins (_idle/_attack/_hit);
+    # serve all 150 hero*trophy combos and skin _duress/_winning externally in dist/
+    if ($key -like "aura_*" -or $key -match '^hero_0[1-6]_(idle|attack|hit|duress|winning)$' -or $key -match '^skin_[a-z]+_(idle|attack|hit)$') {
+      [void]$allow.Add($key)
+    }
+  }
+  return $allow
+}
+
 # Build root single-file offline index.html (WebP base64 diet; weapons capped to Flagship + T0-T1 & static BGs so offline HTML stays <15MB)
 $embeddedWebpMaps = $null
 if ($hasWebp) {
   $offlineWeaponAllow = Get-OfflineWeaponAllowSet $src
+  $offlineCustAllow = Get-OfflineCustomerAllowSet $webpCustDir
   $embeddedWebpMaps = @{
     "hd_items.js"     = (New-EmbeddedWebpMapJs "HD_ITEM_ART"     $webpItemsDir)
     "hd_weapons.js"   = (New-EmbeddedWebpMapJs "HD_WEAPON_ART"   $webpWeaponsDir $offlineWeaponAllow)
-    "hd_customers.js" = (New-EmbeddedWebpMapJs "HD_CUSTOMER_ART" $webpCustDir)
+    "hd_customers.js" = (New-EmbeddedWebpMapJs "HD_CUSTOMER_ART" $webpCustDir    $offlineCustAllow)
   }
   if ($hasWebpUi) {
     $embeddedWebpMaps["hd_ui.js"] = (New-EmbeddedWebpMapJs "HD_UI_ART" $webpUiDir)
@@ -229,7 +280,8 @@ if ($hasWebp) {
     $embeddedWebpMaps["__cutins__"] = (New-EmbeddedWebpMapJs "HD_CUTIN_ART" $webpCutinsDir)
   }
   if ($hasWebpAvatar) {
-    $embeddedWebpMaps["__avatar__"] = (New-EmbeddedWebpMapJs "HD_AVATAR_ART" $webpAvatarDir)
+    $offlineAvatarAllow = Get-OfflineAvatarAllowSet $webpAvatarDir
+    $embeddedWebpMaps["__avatar__"] = (New-EmbeddedWebpMapJs "HD_AVATAR_ART" $webpAvatarDir $offlineAvatarAllow)
   }
 }
 
@@ -255,7 +307,7 @@ foreach ($file in $jsOrder) {
 }
 $bundleJs = $jsParts -join "`n`n"
 
-$outHtml = $template.Replace("/*__CSS__*/", $css).Replace("/*__BUILD_META__*/", $buildMetaJs).Replace("/*__JS__*/", $bundleJs)
+$outHtml = $template.Replace("/*__CSS__*/", $css).Replace("/*__BUILD_META__*/", $buildMetaJsOffline).Replace("/*__JS__*/", $bundleJs)
 $outPath = Join-Path $root "index.html"
 [System.IO.File]::WriteAllText($outPath, $outHtml, $utf8NoBom)
 
@@ -310,7 +362,7 @@ if ($hasWebp) {
     }
   }
   $distBundleJs = $distJsParts -join "`n`n"
-  $distHtml = $template.Replace("/*__CSS__*/", $css).Replace("/*__BUILD_META__*/", $buildMetaJs).Replace("/*__JS__*/", $distBundleJs)
+  $distHtml = $template.Replace("/*__CSS__*/", $css).Replace("/*__BUILD_META__*/", $buildMetaJsDist).Replace("/*__JS__*/", $distBundleJs)
   $distOutPath = Join-Path $distDir "index.html"
   [System.IO.File]::WriteAllText($distOutPath, $distHtml, $utf8NoBom)
 
@@ -320,6 +372,20 @@ if ($hasWebp) {
   }
   New-Item -ItemType Directory -Path $distWebpDst -Force | Out-Null
   Copy-Item -Path (Join-Path $webpSrc "*") -Destination $distWebpDst -Recurse -Force
+
+  $distVideoBgDst = Join-Path $distDir "assets\video\bg"
+  if (Test-Path $videoBgSrc) {
+    if (-not (Test-Path $distVideoBgDst)) {
+      New-Item -ItemType Directory -Path $distVideoBgDst -Force | Out-Null
+    } else {
+      Get-ChildItem -Path $distVideoBgDst -File | Where-Object { $_.Extension -in @(".mp4", ".webm") } | Remove-Item -Force
+    }
+    Get-ChildItem -Path $videoBgSrc -File | Where-Object { $_.Extension -in @(".mp4", ".webm") } | ForEach-Object {
+      Copy-Item -Path $_.FullName -Destination (Join-Path $distVideoBgDst $_.Name) -Force
+    }
+  } elseif (Test-Path $distVideoBgDst) {
+    Remove-Item -Path $distVideoBgDst -Recurse -Force
+  }
 
   $distKb = [Math]::Round((Get-Item $distOutPath).Length / 1024, 1)
   $webpBytes = (Get-ChildItem -Path $distWebpDst -Recurse -File | Measure-Object -Property Length -Sum).Sum

@@ -71,21 +71,22 @@ const ITEMS = [
     chassis: "staff", motif: "nib", palette: ["u","U","s"], texture: "striped",
     physicsType: "NEUTRAL", traits: ["STICKY"], precision: 76, speed: 78
   },
-  // ---- WORKSHOP TOOLS (SHOP > GEAR) ----
+  // ---- PRECISION WEAPONS (STANDARD WEAPONS POOL: T1 & T12) ----
   {
-    id: "ruler", name: "Slap Ruler", tier: 1, cost: 28, isWorkshopTool: true, isPrecisionTool: true,
+    id: "ruler", name: "Slap Ruler", tier: 1, cost: 28,
     power: 14, defense: 22, silly: 48, adj: "Metric", noun: "Ruler", effect: "twang", motion: "swing",
     tag: "SNAP", flavor: "Twelve inches of pure classroom desk-drumming power.",
     chassis: "blade", motif: "nib", palette: ["t","y","G"], texture: "wood",
-    physicsType: "WOOD", traits: [], precision: 88, speed: 66
+    physicsType: "METAL", traits: [], precision: 88, speed: 66
   },
   {
-    id: "calipers", name: "Laser Calipers", tier: 12, cost: 250, isWorkshopTool: true, isPrecisionTool: true,
+    id: "calipers", name: "Laser Calipers", tier: 12, cost: 250,
     power: 44, defense: 26, silly: 56, adj: "Micron", noun: "Caliper", effect: "laser", motion: "beam",
     tag: "PREC", flavor: "Measures monster noses down to the nearest millimeter.",
     chassis: "blade", motif: "nib", palette: ["s","z","d"], texture: "chrome",
     physicsType: "METAL", traits: [], precision: 96, speed: 64
   },
+  // ---- WORKSHOP BOOSTERS (SHOP > GEAR) ----
   {
     id: "guitaramp", name: "Mini Guitar Amp", tier: 3, cost: 45, isWorkshopTool: true, isBooster: true, isConsumableBooster: true,
     boostTier: 1, boostPrefix: "Amped",
@@ -126,7 +127,7 @@ const ITEMS = [
     power: 24, defense: 62, silly: 62, adj: "Taped", noun: "Roll", effect: "sticky", motion: "swing",
     tag: "TAPE", flavor: "Fixes leaky pipes, wobbly chairs, and bad ideas.",
     chassis: "shield", motif: "magnet", palette: ["s","g","d"], texture: "chrome",
-    physicsType: "NEUTRAL", traits: ["STICKY"], precision: 52, speed: 46
+    physicsType: "WATER", traits: ["STICKY"], precision: 52, speed: 46
   },
   {
     id: "banana", name: "Slippery Banana", tier: 1, cost: 22,
@@ -140,14 +141,14 @@ const ITEMS = [
     power: 9, defense: 12, silly: 72, adj: "Folded", noun: "Dart", effect: "twang", motion: "shoot",
     tag: "ZOOM", flavor: "Flies like a stealth jet until it hits one breeze.",
     chassis: "blade", motif: "rocket", palette: ["w","W","e"], texture: "plain",
-    physicsType: "WOOD", traits: [], precision: 78, speed: 92
+    physicsType: "ELECTRIC", traits: [], precision: 78, speed: 92
   },
   {
     id: "plasticfork", name: "Plastic Fork", tier: 1, cost: 26,
     power: 15, defense: 20, silly: 55, adj: "Sporky", noun: "Fork", effect: "whack", motion: "swing",
     tag: "POKE", flavor: "Three tines bent instantly by a potato wedge.",
     chassis: "blade", motif: "nib", palette: ["w","s","g"], texture: "plain",
-    physicsType: "WOOD", traits: [], precision: 72, speed: 74
+    physicsType: "FIRE", traits: [], precision: 72, speed: 74
   },
   // ---- TIER 2: RECESS & PRANK LOCKER (5) ----
   {
@@ -162,21 +163,21 @@ const ITEMS = [
     power: 11, defense: 28, silly: 66, adj: "Stretchy", noun: "Band", effect: "twang", motion: "shoot",
     tag: "SNAP", flavor: "Pulled at max tension, it basically bends spacetime.",
     chassis: "sling", motif: "pillow", palette: ["p","P","z"], texture: "dots",
-    physicsType: "WOOD", traits: ["BOUNCY"], precision: 62, speed: 84
+    physicsType: "ELECTRIC", traits: ["BOUNCY"], precision: 62, speed: 84
   },
   {
     id: "rubberband", name: "Giant Rubber Band", tier: 2, cost: 28,
     power: 19, defense: 26, silly: 60, adj: "Bouncy", noun: "Sling", effect: "twang", motion: "shoot",
     tag: "SNAP", flavor: "The ultimate hallway sniper warning shot.",
     chassis: "sling", motif: "lightning", palette: ["o","O","y"], texture: "striped",
-    physicsType: "WOOD", traits: ["BOUNCY"], precision: 66, speed: 86
+    physicsType: "FIRE", traits: ["BOUNCY"], precision: 66, speed: 86
   },
   {
     id: "yoyo", name: "Tangled Yo-Yo", tier: 2, cost: 30,
     power: 26, defense: 38, silly: 58, adj: "Looping", noun: "Yo-Yo", effect: "whack", motion: "spin",
     tag: "SPIN", flavor: "Walk the dog, rock the baby, knot the string.",
     chassis: "chucks", motif: "disco", palette: ["r","y","D"], texture: "dots",
-    physicsType: "WOOD", traits: ["BOUNCY"], precision: 54, speed: 80
+    physicsType: "METAL", traits: ["BOUNCY"], precision: 54, speed: 80
   },
   {
     id: "whoopee", name: "Whoopee Cushion", tier: 2, cost: 32,
@@ -191,14 +192,14 @@ const ITEMS = [
     power: 12, defense: 28, silly: 92, adj: "Toasty", noun: "Sock", effect: "poof", motion: "spin",
     tag: "STINK", flavor: "Marinated in a locker since October 2019.",
     chassis: "chucks", motif: "slime", palette: ["W","g","l"], texture: "striped",
-    physicsType: "NEUTRAL", traits: ["STINKY"], precision: 24, speed: 62
+    physicsType: "FIRE", traits: ["STINKY"], precision: 24, speed: 62
   },
   {
     id: "marbles", name: "Bag of Marbles", tier: 3, cost: 32,
     power: 28, defense: 42, silly: 70, adj: "Clacky", noun: "Marbles", effect: "slip", motion: "shoot",
     tag: "TRIP", flavor: "Turns any serious chase scene into slapstick ballet.",
     chassis: "bomb", motif: "disco", palette: ["e","u","p"], texture: "glitter",
-    physicsType: "NEUTRAL", traits: ["SLIPPY"], precision: 38, speed: 76
+    physicsType: "ELECTRIC", traits: ["SLIPPY"], precision: 38, speed: 76
   },
   {
     id: "waterballoon", name: "Water Balloon", tier: 3, cost: 34,
@@ -227,7 +228,7 @@ const ITEMS = [
     power: 10, defense: 54, silly: 82, adj: "Poppy", noun: "Wrap", effect: "poof", motion: "swing",
     tag: "POP", flavor: "Impossible to hold for five seconds without popping.",
     chassis: "shield", motif: "pillow", palette: ["E","w","s"], texture: "dots",
-    physicsType: "WOOD", traits: ["BOUNCY"], precision: 46, speed: 58
+    physicsType: "ELECTRIC", traits: ["BOUNCY"], precision: 46, speed: 58
   },
   {
     id: "chicken", name: "Rubber Chicken", tier: 4, cost: 38,
@@ -241,7 +242,7 @@ const ITEMS = [
     power: 12, defense: 30, silly: 92, adj: "Honking", noun: "Horn", effect: "honk", motion: "beam",
     tag: "HONK", flavor: "Squeeze once to assert total circus dominance.",
     chassis: "blaster", motif: "chicken", palette: ["r","y","s"], texture: "plain",
-    physicsType: "NEUTRAL", traits: ["LOUD"], precision: 48, speed: 66
+    physicsType: "METAL", traits: ["LOUD"], precision: 48, speed: 66
   },
   {
     id: "woodenspoon", name: "Wooden Spoon", tier: 4, cost: 46,
@@ -270,21 +271,21 @@ const ITEMS = [
     power: 8, defense: 26, silly: 82, adj: "Tickly", noun: "Duster", effect: "poof", motion: "swing",
     tag: "TICKLE", flavor: "Defeats dust bunnies and causes uncontrollable giggles.",
     chassis: "staff", motif: "pillow", palette: ["p","P","b"], texture: "plush",
-    physicsType: "WOOD", traits: [], precision: 64, speed: 70
+    physicsType: "ELECTRIC", traits: [], precision: 64, speed: 70
   },
   {
     id: "glue", name: "Super Glue", tier: 5, cost: 52,
     power: 22, defense: 38, silly: 66, adj: "Sticky", noun: "Glue", effect: "sticky", motion: "shoot",
     tag: "GLUE", flavor: "Somehow always bonds your thumb to the lid first.",
     chassis: "blaster", motif: "slime", palette: ["w","u","r"], texture: "plain",
-    physicsType: "NEUTRAL", traits: ["STICKY"], precision: 54, speed: 42
+    physicsType: "FIRE", traits: ["STICKY"], precision: 54, speed: 42
   },
   {
     id: "poolnoodle", name: "Pool Noodle", tier: 5, cost: 56,
     power: 10, defense: 46, silly: 86, adj: "Floppy", noun: "Noodle", effect: "water", motion: "swing",
     tag: "BOOP", flavor: "The honorable dueling sword of summer camp legends.",
     chassis: "blade", motif: "tentacle", palette: ["e","E","u"], texture: "plush",
-    physicsType: "WATER", traits: ["BOUNCY"], precision: 52, speed: 72
+    physicsType: "WOOD", traits: ["BOUNCY"], precision: 52, speed: 72
   },
   {
     id: "gardenhose", name: "Garden Hose", tier: 5, cost: 62,
@@ -299,21 +300,21 @@ const ITEMS = [
     power: 22, defense: 58, silly: 84, adj: "Breezy", noun: "Hammock", effect: "poof", motion: "swing",
     tag: "CHILL", flavor: "Woven for maximum napping and accidental slingshots.",
     chassis: "shield", motif: "pillow", palette: ["e","y","p"], texture: "striped",
-    physicsType: "WOOD", traits: ["BOUNCY"], precision: 46, speed: 48
+    physicsType: "WATER", traits: ["BOUNCY"], precision: 46, speed: 48
   },
   {
     id: "frisbee", name: "Pro Frisbee", tier: 6, cost: 60,
     power: 35, defense: 44, silly: 48, adj: "Gliding", noun: "Disc", effect: "twang", motion: "spin",
     tag: "SPIN", flavor: "Curved straight into the neighbor's rose bushes.",
     chassis: "shield", motif: "disco", palette: ["e","u","w"], texture: "plain",
-    physicsType: "WOOD", traits: ["BOUNCY"], precision: 75, speed: 82
+    physicsType: "ELECTRIC", traits: ["BOUNCY"], precision: 75, speed: 82
   },
   {
     id: "bubblegum", name: "Bubblegum Blob", tier: 6, cost: 64,
     power: 16, defense: 36, silly: 84, adj: "Chewy", noun: "Gum", effect: "sticky", motion: "shoot",
     tag: "BLOB", flavor: "One sneeze away from claiming your eyebrows forever.",
     chassis: "bomb", motif: "slime", palette: ["p","P","z"], texture: "slime",
-    physicsType: "NEUTRAL", traits: ["STICKY"], precision: 40, speed: 46
+    physicsType: "FIRE", traits: ["STICKY"], precision: 40, speed: 46
   },
   {
     id: "pan", name: "Frying Pan", tier: 6, cost: 70,

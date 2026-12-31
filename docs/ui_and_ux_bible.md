@@ -19,6 +19,7 @@
 | **`1280×720`** | Desktop preview | Centered shell (`max-width: 480px` portrait / responsive battle stage), zero overflow |
 
 ### Touch, Typography & Contrast Floors
+- **Typography Pairing (v6.3 LOCKED):** Display headlines use **`SwfDisplay` (Lilita One)** paired with bundled **`Nunito`** for all UI body copy, stat chips, prices, records, and popovers (replacing generic system `Segoe UI`).
 - **Touch Targets:** **100%** of buttons, icon pills, search inputs, and slider wrappers measure **`>= 44×44px`** (primary CTAs **`52–58px`**).
 - **Typography Floor:** **Zero `font-size: 11px` declarations** in `src/styles.css`.
   - Micro-badges / element chips: `>= 12px`
@@ -27,6 +28,13 @@
 - **WCAG AA Contrast:** `--muted` lifted from `#a6adc4` → **`#bcc3db`** (`>= 5.2:1` over frosted glass panels).
 - **Safe Areas & Focus:** Preserve `env(safe-area-inset-top/bottom)` and `:focus-visible` outlines.
 - **Reduced Motion:** Honor both `@media (prefers-reduced-motion: reduce)` and in-game *Reduce Shake & Flash* toggle (details in `docs/audio_and_feel_bible.md`).
+
+### Visual-First, Zero-Redundancy & Intuitive Discovery Rule (v6.3 LOCKED)
+> **Show, don't instruct.** Players discover intuitive controls and playful interactions naturally through clean visual affordances — never clutter screens with helper captions or redundant copy.
+- **Zero Micro-Instructions:** Never add explanatory captions like *"Tap anywhere here"*, *"Tap to re-slice"*, *"1 tap = +1 kit"*, *"Tap row to inspect"*, *"Tap any badge"*, or *"Traits hidden until forged"*.
+- **Zero Redundant Copy:** Never pair coin visuals with *"SPEND COINS"* (`QUICK RESTOCK`, not `QUICK RESTOCK · SPEND COINS`), and never stamp redundant `EGG`/`FAIL` pills inside the `SECRETS`/`BACKFIRES` tabs.
+- **Intuitive Easter Eggs Stay Silent:** Delightful secondary touches (e.g., tapping a dynamically shattered weapon on the Result screen to re-slice its shards, or tapping anywhere inside `#minigameDeck` during Brace) work immediately with zero instructional callouts.
+- **Explicit Metric Labels Only:** Reserve short text strictly for clear, unambiguous data labels (`Weapons Forged`, `Weapons Sold`, `Best Sale ★`, `Total ★ Earned`, `Tier 1`, `Craft cost: ★6`) and plain-English combat feedback (`Turn Bar`, `Pushed Back`, `Slowed ×2`).
 
 ### Z-Index Layer Contract
 | Layer | `z-index` | Elements |
