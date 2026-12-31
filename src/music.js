@@ -90,7 +90,11 @@ const Music = (() => {
 
   let ext = ".webm";
   try {
-    if (typeof document !== "undefined") {
+    const ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+    const isAppleWebKit = /AppleWebKit/i.test(ua) && !/(Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS)/i.test(ua);
+    if (isAppleWebKit) {
+      ext = ".m4a";
+    } else if (typeof document !== "undefined") {
       const probe = document.createElement("audio");
       const canOpus = probe.canPlayType('audio/webm; codecs="opus"');
       ext = canOpus ? ".webm" : ".m4a";
@@ -317,6 +321,11 @@ const Music = (() => {
             if (!muted && volume > 0 && (!activeTrack || activeTrack.stopping)) {
               startDesiredState(0.35);
             }
+          } else if (unlocked && !muted && volume > 0 && c.state !== "closed") {
+            attachUnlockListeners();
+            if (typeof document === "undefined" || !document.hidden) {
+              c.resume().catch(() => {});
+            }
           }
         });
       }
@@ -364,26 +373,47 @@ const Music = (() => {
     return id;
   }
 
-  function prefetchRaw(trackId) {
+  function prefetchRaw(trackId, overrideExt) {
     if (!trackId || isFileProtocol()) return Promise.resolve(null);
-    if (bufferCache.has(trackId)) return Promise.resolve(null);
-    if (rawCache.has(trackId)) return Promise.resolve(rawCache.get(trackId));
-    if (rawInFlight.has(trackId)) return rawInFlight.get(trackId);
+    const useExt = overrideExt || ext;
+    if (!overrideExt && bufferCache.has(trackId)) return Promise.resolve(null);
+    if (!overrideExt && rawCache.has(trackId)) return Promise.resolve(rawCache.get(trackId));
+    const cacheKey = trackId + useExt;
+    if (rawInFlight.has(cacheKey)) return rawInFlight.get(cacheKey);
 
-    const url = AUDIO_BASE + trackId + ext;
+    const url = AUDIO_BASE + trackId + useExt;
     const p = fetch(url)
       .then((res) => (res && res.ok ? res.arrayBuffer() : null))
       .then((arr) => {
-        rawInFlight.delete(trackId);
-        if (arr) rawCache.set(trackId, arr);
+        rawInFlight.delete(cacheKey);
+        if (arr && !overrideExt) rawCache.set(trackId, arr);
         return arr || null;
       })
       .catch(() => {
-        rawInFlight.delete(trackId);
+        rawInFlight.delete(cacheKey);
         return null;
       });
-    rawInFlight.set(trackId, p);
+    rawInFlight.set(cacheKey, p);
     return p;
+  }
+
+  function decodeRawBuffer(c, arr) {
+    if (!arr) return Promise.resolve(null);
+    const copy = arr.slice(0);
+    return new Promise((resolve) => {
+      try {
+        const ret = c.decodeAudioData(
+          copy,
+          (buf) => resolve(buf),
+          () => resolve(null)
+        );
+        if (ret && typeof ret.then === "function") {
+          ret.then(resolve).catch(() => resolve(null));
+        }
+      } catch (_) {
+        resolve(null);
+      }
+    });
   }
 
   function loadBuffer(trackId) {
@@ -394,25 +424,12 @@ const Music = (() => {
     const c = ensureGraph();
     if (!c) return Promise.resolve(null);
 
+    const altExt = ext === ".webm" ? ".m4a" : ".webm";
     const p = prefetchRaw(trackId)
-      .then((arr) => {
-        if (!arr) return null;
-        // Slice buffer so cached bytes remain reusable if decode detaches ArrayBuffer
-        const copy = arr.slice(0);
-        return new Promise((resolve) => {
-          try {
-            const ret = c.decodeAudioData(
-              copy,
-              (buf) => resolve(buf),
-              () => resolve(null)
-            );
-            if (ret && typeof ret.then === "function") {
-              ret.then(resolve).catch(() => resolve(null));
-            }
-          } catch (_) {
-            resolve(null);
-          }
-        });
+      .then((arr) => decodeRawBuffer(c, arr))
+      .then((buf) => {
+        if (buf) return buf;
+        return prefetchRaw(trackId, altExt).then((altArr) => decodeRawBuffer(c, altArr));
       })
       .then((buf) => {
         decodeInFlight.delete(trackId);
@@ -500,7 +517,7 @@ const Music = (() => {
     if (!trackId || !unlocked || muted || volume <= 0) return Promise.resolve(false);
     const c = ensureGraph();
     if (!c) return Promise.resolve(false);
-    if (c.state === "suspended") {
+    if (c.state !== "running" && c.state !== "closed") {
       c.resume().catch(() => {});
     }
 
@@ -1043,11 +1060,14 @@ const Music = (() => {
     if (typeof document !== "undefined" && document.hidden) return;
     const c = ensureGraph();
     if (!unlocked || muted || volume <= 0) return;
-    if (c && c.state === "suspended") {
+    if (c && c.state !== "running" && c.state !== "closed") {
       c.resume().then(() => {
         autoplayBlocked = c.state !== "running";
+        if (autoplayBlocked) attachUnlockListeners();
         notifyAutoplayChange();
-      }).catch(() => {});
+      }).catch(() => {
+        attachUnlockListeners();
+      });
     }
     if (!activeTrack || activeTrack.stopping) {
       startDesiredState(0.9);

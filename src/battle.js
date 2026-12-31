@@ -1089,11 +1089,60 @@ const BattleSystem = (() => {
   let ARENA_STATUS_Y = 342;
   let ARENA_PORTRAIT_SZ = 78;
 
+  let domCache = {};
+  let canvasMetrics = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+  let arenaStageDirty = true;
+  let resizeObserver = null;
+  let resizeHandler = null;
+  let visHandler = null;
+
+  function getCachedEl(id) {
+    if (typeof document === "undefined") return null;
+    const cached = domCache[id];
+    if (cached && cached.isConnected !== false) return cached;
+    const el = document.getElementById(id);
+    if (el) domCache[id] = el;
+    return el;
+  }
+
+  function getCachedCtx(canvasId, ctxKey) {
+    const canvas = getCachedEl(canvasId);
+    if (!canvas) return null;
+    if (!domCache[ctxKey] || domCache[ctxKey].canvas !== canvas) {
+      domCache[ctxKey] = canvas.getContext("2d");
+    }
+    return domCache[ctxKey];
+  }
+
+  function markCanvasLayoutDirty() {
+    arenaStageDirty = true;
+    canvasMetrics = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+  }
+
+  function bindCombatDOM() {
+    domCache = {};
+    [
+      "battleCanvas", "turnRaceCanvas", "critGaugeCanvas", "minigameCanvas",
+      "bPlayerHpBar", "bRivalHpBar", "bPlayerHpTrail", "bRivalHpTrail",
+      "bPlayerHpTxt", "bRivalHpTxt", "bPlayerPortrait", "bRivalPortrait",
+      "qteBarFill", "minigameTimerFill", "minigameTitle",
+      "battleModalBox", "battleLiveChrome", "critBarSection", "qteDeck",
+      "minigameDeck", "battleResultBox", "unlockStepBox"
+    ].forEach(getCachedEl);
+    getCachedCtx("battleCanvas", "__battleCtx");
+    getCachedCtx("turnRaceCanvas", "__turnRaceCtx");
+    getCachedCtx("critGaugeCanvas", "__critGaugeCtx");
+    getCachedCtx("minigameCanvas", "__minigameCtx");
+    markCanvasLayoutDirty();
+  }
+
   function syncArenaStageSize(canvas) {
     if (!canvas || typeof window === "undefined") return;
+    if (!arenaStageDirty) return;
     const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
-    const rw = rect && rect.width > 40 ? rect.width : CW;
-    const rh = rect && rect.height > 40 ? rect.height : 360;
+    const hasRealRect = !!(rect && rect.width > 40 && rect.height > 40);
+    const rw = hasRealRect ? rect.width : CW;
+    const rh = hasRealRect ? rect.height : 360;
     CH = Math.max(185, Math.min(460, Math.round(CW * (rh / rw))));
     const t = Math.max(0, Math.min(1, (CH - 200) / 190));
     ARENA_PORTRAIT_SZ = CH < 240 ? 58 : 78;
@@ -1102,6 +1151,7 @@ const BattleSystem = (() => {
     ARENA_FLOOR_Y = Math.round(ARENA_WPN_Y + ARENA_WPN_SZ * 0.30);
     ARENA_SHADOW_Y = Math.min(CH - 18, Math.round(ARENA_WPN_Y + ARENA_WPN_SZ * 0.46));
     ARENA_STATUS_Y = Math.min(CH - 10, ARENA_SHADOW_Y + 26);
+    if (hasRealRect) arenaStageDirty = false;
   }
   const PARRY_W = 280;
   const PARRY_H = 280;
@@ -1295,7 +1345,16 @@ const BattleSystem = (() => {
 
   function setPaused(flag) {
     paused = !!flag;
-    if (!paused && session) session.lastTs = 0;
+    if (paused) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (session && active) drawArenaFrame();
+    } else if (session && active) {
+      session.lastTs = 0;
+      const isHidden = typeof document !== "undefined" && document.hidden;
+      if (!isHidden && !rafId) {
+        rafId = requestAnimationFrame(loop);
+      }
+    }
   }
 
   function debugGetMinigameState() {
@@ -1351,9 +1410,21 @@ const BattleSystem = (() => {
 
   function syncHiDPICanvas(canvas, ctx, logicalW, logicalH) {
     if (!canvas || !ctx) return 1;
+    if (canvasMetrics) {
+      const m = canvasMetrics.get(canvas);
+      if (m && m.logicalW === logicalW && m.logicalH === logicalH && m.bw > 0) {
+        if (canvas.width !== m.bw || canvas.height !== m.bh) {
+          canvas.width = m.bw;
+          canvas.height = m.bh;
+        }
+        ctx.setTransform(m.bw / logicalW, 0, 0, m.bh / logicalH, 0, 0);
+        return m.scale;
+      }
+    }
     const dpr = Math.min(3, Math.max(1, (typeof window !== "undefined" && window.devicePixelRatio) ? window.devicePixelRatio : 1));
-    const cssW = canvas.clientWidth || logicalW;
-    const scale = Math.min(3.5, Math.max(dpr, (cssW * dpr) / logicalW));
+    const rawCssW = canvas.clientWidth || 0;
+    const cssW = rawCssW > 0 ? rawCssW : logicalW;
+    const scale = Math.min(2.25, Math.max(dpr, (cssW * dpr) / logicalW));
     const bw = Math.round(logicalW * scale);
     const bh = Math.round(logicalH * scale);
     if (canvas.width !== bw || canvas.height !== bh) {
@@ -1361,6 +1432,9 @@ const BattleSystem = (() => {
       canvas.height = bh;
     }
     ctx.setTransform(bw / logicalW, 0, 0, bh / logicalH, 0, 0);
+    if (canvasMetrics && rawCssW > 0) {
+      canvasMetrics.set(canvas, { logicalW, logicalH, bw, bh, scale });
+    }
     return scale;
   }
 
@@ -1414,9 +1488,9 @@ const BattleSystem = (() => {
 
   function drawCritGauge() {
     if (typeof document === "undefined") return;
-    const canvas = document.getElementById("critGaugeCanvas");
+    const canvas = getCachedEl("critGaugeCanvas");
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = getCachedCtx("critGaugeCanvas", "__critGaugeCtx");
     if (!ctx) return;
 
     const W = 360;
@@ -1689,36 +1763,42 @@ const BattleSystem = (() => {
     }
   }
 
-  // Reusable offscreen buffer for crisp weapon silhouette hit-flash
-  let flashBufCanvas = null;
-  let flashBufCtx = null;
-  function drawWeaponWithSilhouetteFlash(ctx, weaponObj, size, tickVal, flashFrames, reduced) {
+  // Reusable per-weapon silhouette cache for crisp hit-flashes without redrawing weapons twice per frame
+  const _silCache = {};
+  function getWeaponSilhouette(weaponObj) {
+    const hdNow = !!(typeof FusionRenderer !== "undefined" && FusionRenderer.hasHDVisual && FusionRenderer.hasHDVisual(weaponObj));
+    const key = (weaponObj && (weaponObj.key || weaponObj.uid || weaponObj.name) || "w") + (hdNow ? "_hd" : "_px");
+    if (_silCache[key]) return _silCache[key];
+    if (typeof document === "undefined") return null;
+    const dim = 160;
+    const c = document.createElement("canvas");
+    c.width = dim;
+    c.height = dim;
+    const sctx = c.getContext("2d");
+    if (!sctx) return null;
+    FusionRenderer.drawAnimatedWeapon(sctx, weaponObj, 0, 0, dim, 0);
+    sctx.globalCompositeOperation = "source-atop";
+    sctx.fillStyle = "#ffffff";
+    sctx.fillRect(0, 0, dim, dim);
+    sctx.globalCompositeOperation = "source-over";
+    _silCache[key] = c;
+    return c;
+  }
+  function drawWeaponWithSilhouetteFlash(ctx, weaponObj, size, tickVal, flashFrames, reduced, fastMotion) {
     if (typeof FusionRenderer === "undefined") return;
     const half = Math.round(size / 2);
-    FusionRenderer.drawAnimatedWeapon(ctx, weaponObj, -half, -half, size, tickVal);
+    FusionRenderer.drawAnimatedWeapon(ctx, weaponObj, -half, -half, size, tickVal, fastMotion ? { fastMotion: true } : null);
     if (flashFrames > 0) {
       if (reduced) {
         ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
         ctx.beginPath(); ctx.arc(0, 0, half * 0.85, 0, Math.PI * 2); ctx.fill();
         return;
       }
-      if (!flashBufCanvas && typeof document !== "undefined") {
-        flashBufCanvas = document.createElement("canvas");
-        flashBufCanvas.width = 140;
-        flashBufCanvas.height = 140;
-        flashBufCtx = flashBufCanvas.getContext("2d");
-      }
-      if (flashBufCtx) {
-        flashBufCtx.globalCompositeOperation = "source-over";
-        flashBufCtx.clearRect(0, 0, 140, 140);
-        FusionRenderer.drawAnimatedWeapon(flashBufCtx, weaponObj, 11, 11, 118, tickVal);
-        flashBufCtx.globalCompositeOperation = "source-atop";
-        flashBufCtx.fillStyle = "#ffffff";
-        flashBufCtx.fillRect(0, 0, 140, 140);
-        flashBufCtx.globalCompositeOperation = "source-over";
+      const sil = getWeaponSilhouette(weaponObj);
+      if (sil) {
         ctx.save();
         ctx.globalAlpha = Math.min(0.88, 0.35 + flashFrames * 0.16);
-        ctx.drawImage(flashBufCanvas, -half - 11, -half - 11, 140, 140);
+        ctx.drawImage(sil, -half, -half, size, size);
         ctx.restore();
       }
     }
@@ -2089,25 +2169,40 @@ const BattleSystem = (() => {
     const rShield = Math.max(0, Math.round(session.rivalShieldHp || 0));
     const pPct = Math.max(0, Math.min(100, Math.round((pHp / pMax) * 100))) + "%";
     const rPct = Math.max(0, Math.min(100, Math.round((rHp / rMax) * 100))) + "%";
-    const pBar = document.getElementById("bPlayerHpBar");
-    const rBar = document.getElementById("bRivalHpBar");
-    const pTrail = document.getElementById("bPlayerHpTrail");
-    const rTrail = document.getElementById("bRivalHpTrail");
-    const pTxt = document.getElementById("bPlayerHpTxt");
-    const rTxt = document.getElementById("bRivalHpTxt");
-    if (pBar) pBar.style.width = pPct;
-    if (rBar) rBar.style.width = rPct;
-    if (pTrail) pTrail.style.width = pPct;
-    if (rTrail) rTrail.style.width = rPct;
-    if (pTxt) pTxt.textContent = pShield > 0 ? (pHp + "+" + pShield + "🛡/" + pMax) : (pHp + "/" + pMax);
-    if (rTxt) rTxt.textContent = rShield > 0 ? (rHp + "+" + rShield + "🛡/" + rMax) : (rHp + "/" + rMax);
+    const pTxtVal = pShield > 0 ? (pHp + "+" + pShield + "🛡/" + pMax) : (pHp + "/" + pMax);
+    const rTxtVal = rShield > 0 ? (rHp + "+" + rShield + "🛡/" + rMax) : (rHp + "/" + rMax);
+    const ds = session._domState || (session._domState = {});
+    const pBar = getCachedEl("bPlayerHpBar");
+    const rBar = getCachedEl("bRivalHpBar");
+    const pTrail = getCachedEl("bPlayerHpTrail");
+    const rTrail = getCachedEl("bRivalHpTrail");
+    const pTxt = getCachedEl("bPlayerHpTxt");
+    const rTxt = getCachedEl("bRivalHpTxt");
+    if (ds.pPct !== pPct) {
+      ds.pPct = pPct;
+      if (pBar) pBar.style.width = pPct;
+      if (pTrail) pTrail.style.width = pPct;
+    }
+    if (ds.rPct !== rPct) {
+      ds.rPct = rPct;
+      if (rBar) rBar.style.width = rPct;
+      if (rTrail) rTrail.style.width = rPct;
+    }
+    if (ds.pTxt !== pTxtVal) {
+      ds.pTxt = pTxtVal;
+      if (pTxt) pTxt.textContent = pTxtVal;
+    }
+    if (ds.rTxt !== rTxtVal) {
+      ds.rTxt = rTxtVal;
+      if (rTxt) rTxt.textContent = rTxtVal;
+    }
   }
 
   function drawTurnRaceTrack() {
     if (typeof document === "undefined" || !session) return;
-    const canvas = document.getElementById("turnRaceCanvas");
+    const canvas = getCachedEl("turnRaceCanvas");
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = getCachedCtx("turnRaceCanvas", "__turnRaceCtx");
     if (!ctx) return;
 
     syncHiDPICanvas(canvas, ctx, RACE_W, RACE_H);
@@ -2264,7 +2359,7 @@ const BattleSystem = (() => {
     }
 
     // Player racer mini icon (cyan ring + weapon thumbnail fallback to P)
-    const pTokenImg = document.getElementById("bPlayerPortrait");
+    const pTokenImg = getCachedEl("bPlayerPortrait");
     ctx.save();
     ctx.beginPath();
     ctx.arc(px, pY, 7.6, 0, Math.PI * 2);
@@ -2292,7 +2387,7 @@ const BattleSystem = (() => {
     ctx.restore();
 
     // Rival racer mini icon (crimson ring + rival thumbnail fallback to R) + Frost ice cube
-    const rTokenImg = document.getElementById("bRivalPortrait");
+    const rTokenImg = getCachedEl("bRivalPortrait");
     ctx.save();
     ctx.beginPath();
     ctx.arc(rx, rY, 7.6, 0, Math.PI * 2);
@@ -2374,13 +2469,13 @@ const BattleSystem = (() => {
   }
 
   function showActionDeck(mode) {
-    const modalBox = document.getElementById("battleModalBox");
-    const liveChrome = document.getElementById("battleLiveChrome");
-    const critSec = document.getElementById("critBarSection");
-    const qteDeck = document.getElementById("qteDeck");
-    const mgDeck = document.getElementById("minigameDeck");
-    const resBox = document.getElementById("battleResultBox");
-    const unlockBox = document.getElementById("unlockStepBox");
+    const modalBox = getCachedEl("battleModalBox");
+    const liveChrome = getCachedEl("battleLiveChrome");
+    const critSec = getCachedEl("critBarSection");
+    const qteDeck = getCachedEl("qteDeck");
+    const mgDeck = getCachedEl("minigameDeck");
+    const resBox = getCachedEl("battleResultBox");
+    const unlockBox = getCachedEl("unlockStepBox");
     if (modalBox) modalBox.classList.toggle("is-result-view", mode === "result");
     if (liveChrome) liveChrome.style.display = mode === "result" ? "none" : "flex";
     if (critSec) critSec.style.display = mode === "crit" ? "flex" : "none";
@@ -2388,6 +2483,7 @@ const BattleSystem = (() => {
     if (mgDeck) mgDeck.style.display = mode === "minigame" ? "flex" : "none";
     if (resBox) resBox.style.display = mode === "result" ? "flex" : "none";
     if (unlockBox) unlockBox.style.display = "none";
+    markCanvasLayoutDirty();
   }
 
   function getCurrentCritWindow() {
@@ -3029,10 +3125,11 @@ const BattleSystem = (() => {
   }
 
   function drawMinigameCanvas() {
-    const canvas = document.getElementById("minigameCanvas");
+    const canvas = getCachedEl("minigameCanvas");
     if (!canvas || !session || !session.minigame) return;
     const mg = session.minigame;
-    const ctx = canvas.getContext("2d");
+    const ctx = getCachedCtx("minigameCanvas", "__minigameCtx");
+    if (!ctx) return;
     const lw = mg.kind === "counter" ? COUNTER_W : (mg.kind === "brace" ? BRACE_W : PARRY_W);
     const lh = mg.kind === "counter" ? COUNTER_H : (mg.kind === "brace" ? BRACE_H : PARRY_H);
     syncHiDPICanvas(canvas, ctx, lw, lh);
@@ -3575,6 +3672,7 @@ const BattleSystem = (() => {
     session.phase = "DONE";
     session.outcome = outcome;
     active = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
 
     const titleEl = document.getElementById("bResultTitle");
     const subEl = document.getElementById("bResultSub");
@@ -4118,10 +4216,11 @@ const BattleSystem = (() => {
   }
 
   function drawArenaFrame() {
-    const canvas = document.getElementById("battleCanvas");
+    const canvas = getCachedEl("battleCanvas");
     if (!canvas || !session) return;
     syncArenaStageSize(canvas);
-    const ctx = canvas.getContext("2d");
+    const ctx = getCachedCtx("battleCanvas", "__battleCtx");
+    if (!ctx) return;
     syncHiDPICanvas(canvas, ctx, CW, CH);
 
     const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
@@ -4594,7 +4693,8 @@ const BattleSystem = (() => {
     ctx.translate(Math.round(px), Math.round(py));
     ctx.rotate(pRot);
     ctx.scale(pSx, pSy);
-    drawWeaponWithSilhouetteFlash(ctx, session.playerWeapon, ARENA_WPN_SZ, session.tick, session.playerFlash, reduced);
+    const isFastWpnMotion = !reduced && (session.trauma > 0.08 || session.phase === "PLAYER_ANIM" || session.phase === "PLAYER_MUT_ANIM" || session.phase === "RIVAL_ANIM");
+    drawWeaponWithSilhouetteFlash(ctx, session.playerWeapon, ARENA_WPN_SZ, session.tick, session.playerFlash, reduced, isFastWpnMotion);
     if (session.voidAutoParry) {
       if (shieldBubbleImg) {
         ctx.save();
@@ -4626,7 +4726,7 @@ const BattleSystem = (() => {
     ctx.translate(Math.round(rx), Math.round(ry));
     ctx.rotate(rRot);
     ctx.scale(-rSx, rSy);
-    drawWeaponWithSilhouetteFlash(ctx, session.rival.weapon, ARENA_WPN_SZ, session.tick + 17, session.rivalFlash, reduced);
+    drawWeaponWithSilhouetteFlash(ctx, session.rival.weapon, ARENA_WPN_SZ, session.tick + 17, session.rivalFlash, reduced, isFastWpnMotion);
     ctx.restore();
 
     // Frozen ice-cube overlay encasing rival weapon
@@ -5108,10 +5208,10 @@ const BattleSystem = (() => {
   }
 
   function loop(now) {
-    if (!session) return;
+    if (!session || !active) { rafId = null; return; }
     if (typeof document !== "undefined" && document.hidden) {
       session.lastTs = 0;
-      rafId = requestAnimationFrame(loop);
+      rafId = null;
       return;
     }
     const ts = typeof now === "number" ? now : performance.now();
@@ -5125,7 +5225,7 @@ const BattleSystem = (() => {
     if (paused) {
       session.lastTs = 0;
       drawArenaFrame();
-      if (session) rafId = requestAnimationFrame(loop);
+      rafId = null;
       return;
     }
 
@@ -5134,7 +5234,8 @@ const BattleSystem = (() => {
       // Decay camera trauma in real time while holding flashes & squash-stretch during freeze!
       if (session.trauma > 0) session.trauma = Math.max(0, session.trauma - 2.7 * dt);
       drawArenaFrame();
-      if (session) rafId = requestAnimationFrame(loop);
+      if (session && active && !paused) rafId = requestAnimationFrame(loop);
+      else rafId = null;
       return;
     }
 
@@ -5497,8 +5598,13 @@ const BattleSystem = (() => {
     } else if (active && session.phase === "RIVAL_QTE") {
       session.phaseTime += dt;
       const pct = Math.min(100, (session.phaseTime / Math.max(0.1, session.qteDuration)) * 100);
-      const bar = document.getElementById("qteBarFill");
-      if (bar) bar.style.width = pct.toFixed(1) + "%";
+      const qPctStr = pct.toFixed(1) + "%";
+      const dsQ = session._domState || (session._domState = {});
+      if (dsQ.qtePct !== qPctStr) {
+        dsQ.qtePct = qPctStr;
+        const bar = getCachedEl("qteBarFill");
+        if (bar) bar.style.width = qPctStr;
+      }
       if (session.phaseTime >= session.qteDuration && !session.qteResolved) {
         session.qteResolved = true;
         session.qteOutcome = "HIT";
@@ -5514,14 +5620,19 @@ const BattleSystem = (() => {
         mg.lastShownIdx = shown;
         if (typeof SFX !== "undefined" && SFX.parryNode) SFX.parryNode(shown, false);
       }
-      const fill = document.getElementById("minigameTimerFill");
-      if (fill) fill.style.width = Math.min(100, (session.phaseTime / Math.max(0.1, mg.watchDur)) * 100).toFixed(1) + "%";
+      const pwPctStr = Math.min(100, (session.phaseTime / Math.max(0.1, mg.watchDur)) * 100).toFixed(1) + "%";
+      const dsPw = session._domState || (session._domState = {});
+      if (dsPw.mgPct !== pwPctStr) {
+        dsPw.mgPct = pwPctStr;
+        const fill = getCachedEl("minigameTimerFill");
+        if (fill) fill.style.width = pwPctStr;
+      }
       drawMinigameCanvas();
       if (session.phaseTime >= mg.watchDur) {
         session.phase = "PARRY_SWIPE";
         session.phaseTime = 0;
         if (typeof SFX !== "undefined" && SFX.minigameGo) SFX.minigameGo();
-        const title = document.getElementById("minigameTitle");
+        const title = getCachedEl("minigameTitle");
         if (title) title.textContent = "TRACE!";
         renderMinigamePips(0, mg.target.length, "#4fd1e8");
         drawMinigameCanvas();
@@ -5529,9 +5640,13 @@ const BattleSystem = (() => {
     } else if (active && session.phase === "PARRY_SWIPE" && session.minigame) {
       session.phaseTime += dt;
       const mg = session.minigame;
-      const fill = document.getElementById("minigameTimerFill");
-      const remPct = Math.max(0, 100 - (session.phaseTime / Math.max(0.1, mg.inputDur)) * 100);
-      if (fill) fill.style.width = remPct.toFixed(1) + "%";
+      const remPctStr = Math.max(0, 100 - (session.phaseTime / Math.max(0.1, mg.inputDur)) * 100).toFixed(1) + "%";
+      const dsPs = session._domState || (session._domState = {});
+      if (dsPs.mgPct !== remPctStr) {
+        dsPs.mgPct = remPctStr;
+        const fill = getCachedEl("minigameTimerFill");
+        if (fill) fill.style.width = remPctStr;
+      }
       drawMinigameCanvas();
       if (session.phaseTime >= mg.inputDur) {
         resolveParryMinigame();
@@ -5545,14 +5660,19 @@ const BattleSystem = (() => {
           if (typeof SFX !== "undefined" && SFX.counterCue) SFX.counterCue(mg.pads[i].freq);
         }
       }
-      const fill = document.getElementById("minigameTimerFill");
-      if (fill) fill.style.width = Math.min(100, (session.phaseTime / Math.max(0.1, mg.watchDur)) * 100).toFixed(1) + "%";
+      const cwPctStr = Math.min(100, (session.phaseTime / Math.max(0.1, mg.watchDur)) * 100).toFixed(1) + "%";
+      const dsCw = session._domState || (session._domState = {});
+      if (dsCw.mgPct !== cwPctStr) {
+        dsCw.mgPct = cwPctStr;
+        const fill = getCachedEl("minigameTimerFill");
+        if (fill) fill.style.width = cwPctStr;
+      }
       drawMinigameCanvas();
       if (session.phaseTime >= mg.watchDur) {
         session.phase = "COUNTER_TAP";
         session.phaseTime = 0;
         if (typeof SFX !== "undefined" && SFX.minigameGo) SFX.minigameGo();
-        const title = document.getElementById("minigameTitle");
+        const title = getCachedEl("minigameTitle");
         if (title) title.textContent = mg.rhythmMode ? "TAP!" : "TAP ORDER!";
         renderMinigamePips(0, mg.pads.length, "#ffca3a");
         drawMinigameCanvas();
@@ -5573,9 +5693,13 @@ const BattleSystem = (() => {
         mg.tapFeedback[i].time += dt;
         if (mg.tapFeedback[i].time >= 0.55) mg.tapFeedback.splice(i, 1);
       }
-      const fill = document.getElementById("minigameTimerFill");
-      const remPct = Math.max(0, 100 - (session.phaseTime / Math.max(0.1, mg.inputDur)) * 100);
-      if (fill) fill.style.width = remPct.toFixed(1) + "%";
+      const ctPctStr = Math.max(0, 100 - (session.phaseTime / Math.max(0.1, mg.inputDur)) * 100).toFixed(1) + "%";
+      const dsCt = session._domState || (session._domState = {});
+      if (dsCt.mgPct !== ctPctStr) {
+        dsCt.mgPct = ctPctStr;
+        const fill = getCachedEl("minigameTimerFill");
+        if (fill) fill.style.width = ctPctStr;
+      }
       drawMinigameCanvas();
       if (session.phaseTime >= mg.inputDur) {
         resolveCounterMinigame();
@@ -5602,8 +5726,13 @@ const BattleSystem = (() => {
       } else {
         mg.travel += mg.speed * dt;
         const passLimit = mg.targetDist + mg.halfArc + 0.16;
-        const fill = document.getElementById("minigameTimerFill");
-        if (fill) fill.style.width = Math.min(100, (mg.travel / Math.max(0.1, passLimit)) * 100).toFixed(1) + "%";
+        const brPctStr = Math.min(100, (mg.travel / Math.max(0.1, passLimit)) * 100).toFixed(1) + "%";
+        const dsBr = session._domState || (session._domState = {});
+        if (dsBr.mgPct !== brPctStr) {
+          dsBr.mgPct = brPctStr;
+          const fill = getCachedEl("minigameTimerFill");
+          if (fill) fill.style.width = brPctStr;
+        }
         if (mg.travel > passLimit) {
           const redPct = calcBraceRedPct(mg, mg.hits);
           mg.flash = { type: "miss", angle: mg.spawnAngle + mg.dir * mg.travel, time: 0, text: "TOO LATE!" };
@@ -5884,7 +6013,8 @@ const BattleSystem = (() => {
     }
 
     drawArenaFrame();
-    if (session) rafId = requestAnimationFrame(loop);
+    if (session && active && !paused) rafId = requestAnimationFrame(loop);
+    else rafId = null;
   }
 
   function startBattle(playerWeapon, rival, onComplete, opts) {
@@ -6105,6 +6235,28 @@ const BattleSystem = (() => {
     const modal = document.getElementById("battleModal");
     if (modal) modal.classList.add("open");
     if (typeof document !== "undefined" && document.body) document.body.classList.add("modal-open");
+    bindCombatDOM();
+    if (typeof window !== "undefined") {
+      resizeHandler = markCanvasLayoutDirty;
+      window.addEventListener("resize", resizeHandler, { passive: true });
+      window.addEventListener("orientationchange", resizeHandler, { passive: true });
+    }
+    if (typeof ResizeObserver !== "undefined") {
+      const bc = getCachedEl("battleCanvas");
+      if (bc && bc.parentElement) {
+        resizeObserver = new ResizeObserver(markCanvasLayoutDirty);
+        resizeObserver.observe(bc.parentElement);
+      }
+    }
+    if (typeof document !== "undefined") {
+      visHandler = () => {
+        if (!document.hidden && session && active && !paused && !rafId) {
+          session.lastTs = 0;
+          rafId = requestAnimationFrame(loop);
+        }
+      };
+      document.addEventListener("visibilitychange", visHandler);
+    }
 
     attachMinigameListeners();
     keyHandler = function (e) {
@@ -6147,6 +6299,21 @@ const BattleSystem = (() => {
     detachMinigameListeners();
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (keyHandler) { window.removeEventListener("keydown", keyHandler); keyHandler = null; }
+    if (resizeHandler && typeof window !== "undefined") {
+      window.removeEventListener("resize", resizeHandler);
+      window.removeEventListener("orientationchange", resizeHandler);
+      resizeHandler = null;
+    }
+    if (resizeObserver) {
+      try { resizeObserver.disconnect(); } catch (_) {}
+      resizeObserver = null;
+    }
+    if (visHandler && typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", visHandler);
+      visHandler = null;
+    }
+    domCache = {};
+    markCanvasLayoutDirty();
     if (typeof document !== "undefined") {
       const modalBox = document.getElementById("battleModalBox");
       if (modalBox) modalBox.classList.remove("is-result-view");

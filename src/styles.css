@@ -42,10 +42,13 @@
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   user-select: none;
 }
 
 input {
+  -webkit-user-select: text;
   user-select: text;
 }
 
@@ -57,6 +60,7 @@ html, body {
   font-family: var(--font);
   font-weight: 600;
   overflow-x: hidden;
+  min-height: 100vh;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
 }
@@ -67,6 +71,7 @@ body {
 
 .app {
   max-width: 480px;
+  height: 100vh;
   height: 100dvh;
   margin: 0 auto;
   display: flex;
@@ -3941,6 +3946,7 @@ html.reduce-motion *::after {
   justify-content: center;
   background: rgba(10, 11, 18, 0.88);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   padding: 16px;
 }
 .forge-stage-overlay.open {
@@ -4607,6 +4613,7 @@ html.reduce-motion *::after {
   text-align: center;
   cursor: pointer;
   backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
 .dummy-mini-btn:active {
   transform: scale(0.94);
@@ -5118,6 +5125,7 @@ html, body {
   z-index: 2;
   width: 100%;
   max-width: 430px;
+  height: 100vh;
   height: 100dvh;
   margin: 0 auto;
   display: flex;
@@ -6853,6 +6861,7 @@ body.coin-flight-elevate #coinPill { z-index: 97; }
   border: 1.5px solid var(--glass-border);
   background: rgba(14, 18, 32, 0.78);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   color: var(--text);
   font-size: 22px;
   font-weight: 900;
@@ -8641,10 +8650,15 @@ body.reduce-motion .battle-result-box.outcome-enter {
 #battleModal #battleModalBox {
   width: 100%;
   max-width: 520px;
+  height: 100vh;
   height: 100dvh;
+  max-height: 100vh;
   max-height: 100dvh;
   border-radius: 0;
   border: none;
+  background: linear-gradient(180deg, rgba(28, 25, 42, 0.98) 0%, rgba(16, 14, 26, 0.99) 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   /* Comfortable bezel clearance so Crit, Parry, Counter & Brace use full vertical space */
   padding: calc(8px + env(safe-area-inset-top)) 10px calc(18px + env(safe-area-inset-bottom));
   display: flex;
@@ -10013,6 +10027,49 @@ img.el-img,
     min-height: 40px;
     font-size: 13px;
   }
+}
+
+/* ============================================================================
+   PERFORMANCE PASS: REDUNDANT NESTED BACKDROP-FILTER REMOVAL & CONTAINMENT
+   Preserves full frosted glass on top-level cards floating over living scenes
+   while removing redundant inner/occluded GPU blur readbacks.
+   ============================================================================ */
+.px-box .btype-pill,
+.modal .btype-pill,
+.item-card .btype-pill,
+.dex-row .btype-pill,
+.supply-card .btype-pill,
+.rival-card .btype-pill,
+.arsenal-card .btype-pill,
+.slot .btype-pill,
+.px-box .trait-chip-btn,
+.modal .trait-chip-btn,
+.arsenal-card .trait-chip-btn,
+.px-box .upgrade-card,
+.px-box .dummy-shop-card,
+.modal .pb-matchup-card,
+.modal .fp-row,
+.modal .sell-weapon-card,
+.modal .customer-card,
+.modal .unlock-step-visual,
+.modal .px-box {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (max-width: 520px) {
+  #battleModal.modal-backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Layout & style containment only (never paint, so 3D lips & inspect pips stay unclipped) */
+.item-card,
+.dex-row,
+.supply-card,
+.arsenal-card {
+  contain: layout style;
 }
 
 

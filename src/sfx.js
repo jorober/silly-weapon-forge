@@ -37,7 +37,11 @@ const SFX = (() => {
   ];
   let sfxExt = ".webm";
   try {
-    if (typeof document !== "undefined" && typeof document.createElement === "function") {
+    const ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+    const isAppleWebKit = /AppleWebKit/i.test(ua) && !/(Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS)/i.test(ua);
+    if (isAppleWebKit) {
+      sfxExt = ".m4a";
+    } else if (typeof document !== "undefined" && typeof document.createElement === "function") {
       const probe = document.createElement("audio");
       const canOpus = probe && typeof probe.canPlayType === "function" && probe.canPlayType('audio/webm; codecs="opus"');
       sfxExt = canOpus ? ".webm" : ".m4a";
@@ -136,8 +140,13 @@ const SFX = (() => {
         if (ctx && ctx.state === "running") {
           ctx.suspend().catch(() => {});
         }
-      } else if (typeof Music !== "undefined" && Music.onForeground) {
-        Music.onForeground();
+      } else {
+        if (typeof Music !== "undefined" && Music.onForeground) {
+          Music.onForeground();
+        }
+        if (ctx && !muted && volume > 0 && iosBufferUnlocked && ctx.state !== "running" && ctx.state !== "closed") {
+          ctx.resume().catch(() => {});
+        }
       }
     });
   }
@@ -315,27 +324,31 @@ const SFX = (() => {
     if (!c || typeof c.decodeAudioData !== "function") {
       return Promise.resolve(null);
     }
-    const url = SFX_BASE + id + sfxExt;
-    const p = fetch(url)
-      .then((res) => (res && res.ok ? res.arrayBuffer() : null))
-      .then((arr) => {
-        if (!arr) return null;
-        const copy = arr.slice(0);
-        return new Promise((resolve) => {
-          try {
-            const ret = c.decodeAudioData(
-              copy,
-              (buf) => resolve(buf),
-              () => resolve(null)
-            );
-            if (ret && typeof ret.then === "function") {
-              ret.then(resolve).catch(() => resolve(null));
+    const fetchAndDecode = (extToTry) =>
+      fetch(SFX_BASE + id + extToTry)
+        .then((res) => (res && res.ok ? res.arrayBuffer() : null))
+        .then((arr) => {
+          if (!arr) return null;
+          const copy = arr.slice(0);
+          return new Promise((resolve) => {
+            try {
+              const ret = c.decodeAudioData(
+                copy,
+                (buf) => resolve(buf),
+                () => resolve(null)
+              );
+              if (ret && typeof ret.then === "function") {
+                ret.then(resolve).catch(() => resolve(null));
+              }
+            } catch (_) {
+              resolve(null);
             }
-          } catch (_) {
-            resolve(null);
-          }
-        });
-      })
+          });
+        })
+        .catch(() => null);
+    const altExt = sfxExt === ".webm" ? ".m4a" : ".webm";
+    const p = fetchAndDecode(sfxExt)
+      .then((buf) => buf || fetchAndDecode(altExt))
       .then((buf) => {
         sampleInFlight.delete(id);
         if (buf) {
@@ -355,7 +368,14 @@ const SFX = (() => {
     return p;
   }
 
-  function scheduleSfxPreload() {
+  let sfxPreloadStarted = false;
+  let startSfxPump = null;
+
+  function scheduleSfxPreload(immediate) {
+    if (immediate && startSfxPump) {
+      startSfxPump();
+      return;
+    }
     if (samplePreloadScheduled || !canFetchSamples() || typeof setTimeout !== "function") return;
     samplePreloadScheduled = true;
     const queue = SFX_PRELOAD_ORDER.filter((id) => availSfxSet.has(id));
@@ -377,7 +397,18 @@ const SFX = (() => {
         }
       });
     };
-    setTimeout(pumpBatch, 120);
+    startSfxPump = () => {
+      if (sfxPreloadStarted) return;
+      sfxPreloadStarted = true;
+      pumpBatch();
+    };
+    if (immediate || iosBufferUnlocked || (typeof document !== "undefined" && document.readyState === "complete")) {
+      setTimeout(startSfxPump, immediate ? 0 : 250);
+    } else if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      window.addEventListener("load", () => setTimeout(startSfxPump, 250), { once: true });
+    } else {
+      setTimeout(startSfxPump, 250);
+    }
   }
 
   function hasSample(id) {
@@ -446,10 +477,12 @@ const SFX = (() => {
         gain.gain.linearRampToValueAtTime(0.0001, t0 + playDur);
       }
       chain.connect(gain);
-      connectOut(c, gain, o.pan);
+      const outNode = connectOut(c, gain, o.pan);
 
       if (o.trackForgeHandle) {
         registerForgeHandle(src, gain);
+      } else {
+        cleanupNodesOnEnd(src, [src, chain !== src ? chain : null, gain, outNode]);
       }
 
       if (o.duration != null) {
@@ -486,7 +519,7 @@ const SFX = (() => {
       if (c.state !== "running" && c.state !== "closed") {
         c.resume().catch(() => {});
       }
-      scheduleSfxPreload();
+      scheduleSfxPreload(true);
     }
     return c;
   }
@@ -505,7 +538,7 @@ const SFX = (() => {
       c.resume().catch(() => {});
     }
     if (!samplePreloadScheduled) {
-      scheduleSfxPreload();
+      scheduleSfxPreload(true);
     }
     return c;
   }
@@ -536,6 +569,20 @@ const SFX = (() => {
     return curve;
   }
 
+  function cleanupNodesOnEnd(srcNode, nodes) {
+    if (!srcNode) return;
+    try {
+      srcNode.onended = () => {
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (n && typeof n.disconnect === "function") {
+            try { n.disconnect(); } catch (_) {}
+          }
+        }
+      };
+    } catch (_) {}
+  }
+
   function connectOut(c, node, pan) {
     const dest = sfxPreGain || sfxGain || c.destination;
     const p = pan != null ? pan : (voiceMod && voiceMod.pan != null ? voiceMod.pan : 0);
@@ -544,8 +591,10 @@ const SFX = (() => {
       panner.pan.value = Math.max(-0.5, Math.min(0.5, p));
       node.connect(panner);
       panner.connect(dest);
+      return panner;
     } else {
       node.connect(dest);
+      return node;
     }
   }
 
@@ -606,7 +655,8 @@ const SFX = (() => {
     }
     chain.connect(gain);
 
-    connectOut(c, gain, o.pan);
+    const outNode = connectOut(c, gain, o.pan);
+    cleanupNodesOnEnd(osc, [osc, chain !== osc ? chain : null, gain, outNode]);
     osc.start(t0);
     osc.stop(t0 + d + 0.015);
   }
@@ -636,17 +686,19 @@ const SFX = (() => {
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
 
     const lpFreq = o.filterFreq != null ? o.filterFreq : (voiceMod && voiceMod.lowpassHz ? voiceMod.lowpassHz : null);
+    let fltNode = null;
     if (lpFreq != null && typeof c.createBiquadFilter === "function") {
-      const flt = c.createBiquadFilter();
-      flt.type = o.filterType || "lowpass";
-      flt.frequency.setValueAtTime(Math.max(40, lpFreq), t0);
-      osc.connect(flt);
-      flt.connect(gain);
+      fltNode = c.createBiquadFilter();
+      fltNode.type = o.filterType || "lowpass";
+      fltNode.frequency.setValueAtTime(Math.max(40, lpFreq), t0);
+      osc.connect(fltNode);
+      fltNode.connect(gain);
     } else {
       osc.connect(gain);
     }
 
-    connectOut(c, gain, o.pan);
+    const outNode = connectOut(c, gain, o.pan);
+    cleanupNodesOnEnd(osc, [lfo, lfoGain, osc, fltNode, gain, outNode]);
     lfo.start(t0);
     osc.start(t0);
     lfo.stop(t0 + d + 0.02);
@@ -687,7 +739,8 @@ const SFX = (() => {
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
     src.connect(flt);
     flt.connect(gain);
-    connectOut(c, gain, o.pan);
+    const outNode = connectOut(c, gain, o.pan);
+    cleanupNodesOnEnd(src, [src, flt, gain, outNode]);
 
     const maxStart = Math.max(0.01, buf.duration - d - 0.05);
     const offset = Math.random() * maxStart;
@@ -716,15 +769,18 @@ const SFX = (() => {
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
 
     osc.connect(gain);
+    let shaper = null;
+    let outNode = null;
     if (typeof c.createWaveShaper === "function") {
-      const shaper = c.createWaveShaper();
+      shaper = c.createWaveShaper();
       shaper.curve = getSoftClipCurve();
       shaper.oversample = "2x";
       gain.connect(shaper);
-      connectOut(c, shaper, pan);
+      outNode = connectOut(c, shaper, pan);
     } else {
-      connectOut(c, gain, pan);
+      outNode = connectOut(c, gain, pan);
     }
+    cleanupNodesOnEnd(osc, [osc, gain, shaper, outNode]);
     osc.start(t0);
     osc.stop(t0 + d + 0.02);
 
@@ -764,15 +820,18 @@ const SFX = (() => {
     modGain.connect(carOsc.frequency);
     carOsc.connect(gain);
 
+    let fltNode = null;
+    let outNode = null;
     if (voiceMod && voiceMod.lowpassHz && typeof c.createBiquadFilter === "function") {
-      const flt = c.createBiquadFilter();
-      flt.type = "lowpass";
-      flt.frequency.setValueAtTime(voiceMod.lowpassHz, t0);
-      gain.connect(flt);
-      connectOut(c, flt, pan);
+      fltNode = c.createBiquadFilter();
+      fltNode.type = "lowpass";
+      fltNode.frequency.setValueAtTime(voiceMod.lowpassHz, t0);
+      gain.connect(fltNode);
+      outNode = connectOut(c, fltNode, pan);
     } else {
-      connectOut(c, gain, pan);
+      outNode = connectOut(c, gain, pan);
     }
+    cleanupNodesOnEnd(carOsc, [modOsc, modGain, carOsc, gain, fltNode, outNode]);
 
     modOsc.start(t0);
     carOsc.start(t0);
@@ -834,32 +893,36 @@ const SFX = (() => {
 
     osc.connect(gain);
     let tail = gain;
+    let shaper = null;
     if (typeof c.createWaveShaper === "function") {
-      const shaper = c.createWaveShaper();
+      shaper = c.createWaveShaper();
       shaper.curve = getSoftClipCurve();
       shaper.oversample = "2x";
       tail.connect(shaper);
       tail = shaper;
     }
+    let hpNode = null;
     if (o.highpassHz != null && typeof c.createBiquadFilter === "function") {
-      const hp = c.createBiquadFilter();
-      hp.type = "highpass";
-      hp.frequency.setValueAtTime(Math.max(20, o.highpassHz), t0);
-      hp.Q.setValueAtTime(0.707, t0);
-      tail.connect(hp);
-      tail = hp;
+      hpNode = c.createBiquadFilter();
+      hpNode.type = "highpass";
+      hpNode.frequency.setValueAtTime(Math.max(20, o.highpassHz), t0);
+      hpNode.Q.setValueAtTime(0.707, t0);
+      tail.connect(hpNode);
+      tail = hpNode;
     }
+    let lpNode = null;
     if (o.filterFreq != null && typeof c.createBiquadFilter === "function") {
-      const flt = c.createBiquadFilter();
-      flt.type = o.filterType || "lowpass";
-      flt.frequency.setValueAtTime(Math.max(40, o.filterFreq), t0);
+      lpNode = c.createBiquadFilter();
+      lpNode.type = o.filterType || "lowpass";
+      lpNode.frequency.setValueAtTime(Math.max(40, o.filterFreq), t0);
       if (o.filterEnd != null) {
-        flt.frequency.exponentialRampToValueAtTime(Math.max(40, o.filterEnd), t0 + d);
+        lpNode.frequency.exponentialRampToValueAtTime(Math.max(40, o.filterEnd), t0 + d);
       }
-      tail.connect(flt);
-      tail = flt;
+      tail.connect(lpNode);
+      tail = lpNode;
     }
-    connectOut(c, tail, o.pan);
+    const outNode = connectOut(c, tail, o.pan);
+    cleanupNodesOnEnd(osc, [osc, gain, shaper, hpNode, lpNode, outNode]);
     osc.start(t0);
     osc.stop(t0 + d + 0.018);
   }
@@ -915,7 +978,8 @@ const SFX = (() => {
     src.connect(flt);
     flt.connect(amGain);
     amGain.connect(env);
-    connectOut(c, env, o.pan);
+    const outNode = connectOut(c, env, o.pan);
+    cleanupNodesOnEnd(src, [src, am1, am2, am1Depth, am2Depth, flt, amGain, env, outNode]);
 
     const maxStart = Math.max(0.01, buf.duration - d - 0.05);
     const offset = Math.random() * maxStart;
@@ -964,17 +1028,19 @@ const SFX = (() => {
     gain.gain.linearRampToValueAtTime(v, t0 + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
 
+    let fltNode = null;
     if (o.filterFreq != null && typeof c.createBiquadFilter === "function") {
-      const flt = c.createBiquadFilter();
-      flt.type = o.filterType || "lowpass";
-      flt.frequency.setValueAtTime(Math.max(60, o.filterFreq), t0);
-      osc.connect(flt);
-      flt.connect(gain);
+      fltNode = c.createBiquadFilter();
+      fltNode.type = o.filterType || "lowpass";
+      fltNode.frequency.setValueAtTime(Math.max(60, o.filterFreq), t0);
+      osc.connect(fltNode);
+      fltNode.connect(gain);
     } else {
       osc.connect(gain);
     }
 
-    connectOut(c, gain, o.pan);
+    const outNode = connectOut(c, gain, o.pan);
+    cleanupNodesOnEnd(osc, [lfo, lfoGain, osc, fltNode, gain, outNode]);
     lfo.start(t0);
     osc.start(t0);
     lfo.stop(t0 + d + 0.02);

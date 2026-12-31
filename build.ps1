@@ -154,6 +154,30 @@ if (Test-Path $bodyFontPath) {
 }
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
+function Write-TextSafe([string]$Path, [string]$Text, $Enc) {
+  for ($i = 1; $i -le 8; $i++) {
+    try {
+      [System.IO.File]::WriteAllText($Path, $Text, $Enc)
+      return
+    } catch [System.IO.IOException] {
+      if ($i -eq 8) { throw }
+      Start-Sleep -Milliseconds 250
+    }
+  }
+}
+
+function Copy-FileSafe([string]$Src, [string]$Dst) {
+  for ($i = 1; $i -le 8; $i++) {
+    try {
+      Copy-Item -LiteralPath $Src -Destination $Dst -Force
+      return
+    } catch [System.IO.IOException] {
+      if ($i -eq 8) { throw }
+      Start-Sleep -Milliseconds 250
+    }
+  }
+}
+
 $webpItemsDir = Join-Path $webpSrc "items"
 $webpWeaponsDir = Join-Path $webpSrc "weapons"
 $webpCustDir = Join-Path $webpSrc "customers"
@@ -322,7 +346,7 @@ $bundleJs = $jsParts -join "`n`n"
 
 $outHtml = $template.Replace("/*__CSS__*/", $css).Replace("/*__BUILD_META__*/", $buildMetaJsOffline).Replace("/*__JS__*/", $bundleJs)
 $outPath = Join-Path $root "index.html"
-[System.IO.File]::WriteAllText($outPath, $outHtml, $utf8NoBom)
+Write-TextSafe $outPath $outHtml $utf8NoBom
 
 # Also sync clean static deploy bundle into dist/ for GitHub Pages / drag-and-drop hosting
 $distDir = Join-Path $root "dist"
@@ -375,9 +399,18 @@ if ($hasWebp) {
     }
   }
   $distBundleJs = $distJsParts -join "`n`n"
-  $distHtml = $template.Replace("/*__CSS__*/", $css).Replace("/*__BUILD_META__*/", $buildMetaJsDist).Replace("/*__JS__*/", $distBundleJs)
+  $distCssPath = Join-Path $distDir "styles.css"
+  $distAppJsPath = Join-Path $distDir "app.js"
+  Write-TextSafe $distCssPath $css $utf8NoBom
+  Write-TextSafe $distAppJsPath ($buildMetaJsDist + "`n`n" + $distBundleJs) $utf8NoBom
+
+  $distHtml = [regex]::Replace($template, '(?s)<style>\s*/\*__CSS__\*/\s*</style>', '<link rel="stylesheet" href="./styles.css?v=' + $buildVersion + '" />')
+  $distHtml = [regex]::Replace($distHtml, '(?s)<script>\s*/\*__BUILD_META__\*/\s*/\*__JS__\*/\s*</script>', '<script src="./app.js?v=' + $buildVersion + '"></script>')
+  if ($distHtml.Contains("/*__CSS__*/") -or $distHtml.Contains("/*__BUILD_META__*/") -or $distHtml.Contains("/*__JS__*/")) {
+    throw "dist/index.html still contains unreplaced bundle placeholders!"
+  }
   $distOutPath = Join-Path $distDir "index.html"
-  [System.IO.File]::WriteAllText($distOutPath, $distHtml, $utf8NoBom)
+  Write-TextSafe $distOutPath $distHtml $utf8NoBom
 
   $distWebpDst = Join-Path $distDir "assets\webp"
   if (Test-Path $distWebpDst) {
@@ -401,30 +434,32 @@ if ($hasWebp) {
   }
 
   $distKb = [Math]::Round((Get-Item $distOutPath).Length / 1024, 1)
+  $distCssKb = [Math]::Round((Get-Item $distCssPath).Length / 1024, 1)
+  $distJsKb = [Math]::Round((Get-Item $distAppJsPath).Length / 1024, 1)
   $webpBytes = (Get-ChildItem -Path $distWebpDst -Recurse -File | Measure-Object -Property Length -Sum).Sum
   $webpKb = [Math]::Round($webpBytes / 1024, 1)
-  $distInfo = " + dist/ WebP build (dist/index.html: $distKb KB, webp assets: $webpKb KB)"
+  $distInfo = " + dist/ WebP build (dist/index.html: $distKb KB, styles.css: $distCssKb KB, app.js: $distJsKb KB, webp assets: $webpKb KB)"
 } else {
   Copy-Item -Path $outPath -Destination (Join-Path $distDir "index.html") -Force
   $distInfo = " + synced dist/ (single-file fallback)"
 }
-[System.IO.File]::WriteAllText((Join-Path $distDir ".nojekyll"), "", $utf8NoBom)
+Write-TextSafe (Join-Path $distDir ".nojekyll") "" $utf8NoBom
 
 # Stamp manifest.webmanifest & sw.js (replacing __BUILD_VERSION__ and __ASSET_HASH__)
 $manifestSrc = Join-Path $root "manifest.webmanifest"
 if (Test-Path $manifestSrc) {
-  Copy-Item -Path $manifestSrc -Destination (Join-Path $distDir "manifest.webmanifest") -Force
+  Copy-FileSafe $manifestSrc (Join-Path $distDir "manifest.webmanifest")
 }
 $swSrc = Join-Path $root "sw.js"
 if (Test-Path $swSrc) {
   $swContent = [System.IO.File]::ReadAllText($swSrc, [System.Text.Encoding]::UTF8)
   $swStamped = $swContent.Replace("__BUILD_VERSION__", $buildVersion).Replace("__ASSET_HASH__", $assetHash)
-  [System.IO.File]::WriteAllText((Join-Path $distDir "sw.js"), $swStamped, $utf8NoBom)
+  Write-TextSafe (Join-Path $distDir "sw.js") $swStamped $utf8NoBom
 }
 
 # Emit dist/version.json for forced PWA update polling
 $versionJson = '{"version":"' + $buildVersion + '","schemaVersion":' + $schemaVersion + ',"minCompatSchema":' + $minCompatSchema + ',"assetHash":"' + $assetHash + '","breaking":false,"builtAt":"' + $builtAt + '"}'
-[System.IO.File]::WriteAllText((Join-Path $distDir "version.json"), $versionJson, $utf8NoBom)
+Write-TextSafe (Join-Path $distDir "version.json") $versionJson $utf8NoBom
 
 $iconsSrc = Join-Path $root "icons"
 if (Test-Path $iconsSrc) {

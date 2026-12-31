@@ -127,13 +127,77 @@ function isComboKnown(idA, idB, mutationId) {
   return false;
 }
 
+const dirtyTabs = { forge: false, arena: false, arsenal: false, shop: false, dex: false };
+let checkpointSaveTimer = null;
+let checkpointSavePending = false;
+
+function isBattleModalOpen() {
+  if (typeof document === "undefined") return false;
+  const bm = document.getElementById("battleModal");
+  return !!(bm && bm.classList.contains("open"));
+}
+
+function flushDirtyTab(tab) {
+  if (!tab || !dirtyTabs[tab]) return;
+  dirtyTabs[tab] = false;
+  if (tab === "forge") {
+    renderInvFilters();
+    renderItemGrid();
+    renderSlots();
+  } else if (tab === "arena") {
+    renderBattleScreen();
+  } else if (tab === "arsenal") {
+    renderRack();
+  } else if (tab === "shop") {
+    renderSupplyShop();
+    if (shopSectionTab === "wardrobe") renderShopWardrobe();
+  } else if (tab === "dex") {
+    renderDexFilters();
+    renderDex();
+    renderOpponentDex();
+    renderHallOfFame();
+  }
+}
+
 function saveState() {
+  if (checkpointSaveTimer) {
+    clearTimeout(checkpointSaveTimer);
+    checkpointSaveTimer = null;
+  }
+  checkpointSavePending = false;
   const sid = SaveManager.getActiveSlotId();
   if (!sid) return;
   const res = SaveManager.saveSlot(sid, state);
   if (res && !res.ok && res.error === "quota") {
     showToast("Storage full! Delete an unused save slot.");
   }
+}
+
+function scheduleCheckpointSave() {
+  checkpointSavePending = true;
+  if (checkpointSaveTimer) return;
+  const runWrite = () => {
+    checkpointSaveTimer = null;
+    if (!checkpointSavePending) return;
+    checkpointSavePending = false;
+    const sid = SaveManager.getActiveSlotId();
+    if (!sid) return;
+    const res = SaveManager.saveSlot(sid, state, { checkpointOnly: true });
+    if (res && !res.ok && res.error === "quota") {
+      showToast("Storage full! Delete an unused save slot.");
+    }
+  };
+  checkpointSaveTimer = setTimeout(() => {
+    if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(runWrite, { timeout: 300 });
+    } else {
+      runWrite();
+    }
+  }, 160);
+}
+
+function flushPendingSave() {
+  if (checkpointSavePending) saveState();
 }
 
 function recordDiscoveredMatchup(atkType, defType, res) {
@@ -143,7 +207,8 @@ function recordDiscoveredMatchup(atkType, defType, res) {
   const key = TypeSystem.matchupKey(atkType, defType);
   if (!state.discoveredMatchups[key]) {
     state.discoveredMatchups[key] = res.cls || "neutral";
-    saveState();
+    if (isBattleModalOpen()) scheduleCheckpointSave();
+    else saveState();
   }
 }
 
@@ -565,14 +630,11 @@ function enterGameWithSlot(slotId) {
   lastKnownRank = getRankNumber();
   lastMasteryEarnedCount = countEarnedMastery();
   renderHUD({ skipRankSfx: true });
-  renderSlots();
-  renderInvFilters();
-  renderItemGrid();
-  renderRack();
-  renderBattleScreen();
-  renderSupplyShop();
-  renderDexFilters();
-  renderDex();
+  dirtyTabs.forge = false;
+  dirtyTabs.arena = true;
+  dirtyTabs.arsenal = true;
+  dirtyTabs.shop = true;
+  dirtyTabs.dex = true;
   switchTab("forge");
   if (state.pendingBattle && state.pendingBattle.fighterUid && state.pendingBattle.rival && getRackEntry(state.pendingBattle.fighterUid)) {
     const pb = state.pendingBattle;
@@ -590,6 +652,7 @@ function enterGameWithSlot(slotId) {
 }
 
 function returnToMainMenu() {
+  flushPendingSave();
   saveState();
   BattleSystem.stopBattle();
   DummyArena.close();
@@ -1002,7 +1065,7 @@ const BackgroundStage = (() => {
     } catch (_) {}
     return null;
   }
-  function syncSceneVideo(sceneKey, shouldPlay) {
+  function syncSceneVideo(sceneKey, shouldPlay, freezeInPlace) {
     const vid = document.getElementById(VIDEO_IDS[sceneKey]);
     if (!vid) return false;
     const spec = getBgVideoSpec(sceneKey);
@@ -1016,6 +1079,16 @@ const BackgroundStage = (() => {
     const posterUrl = getSceneUrl(sceneKey, false);
     if (posterUrl && vid.getAttribute("poster") !== posterUrl) {
       vid.setAttribute("poster", posterUrl);
+    }
+    vid.muted = true;
+    vid.defaultMuted = true;
+    vid.playsInline = true;
+    if (freezeInPlace) {
+      if (vid.classList.contains("active")) {
+        try { if (!vid.paused) vid.pause(); } catch (_) {}
+        return true;
+      }
+      return false;
     }
     if (vid.dataset.bgVideoBound !== sceneKey) {
       vid.dataset.bgVideoBound = sceneKey;
@@ -1120,13 +1193,18 @@ const BackgroundStage = (() => {
     const menuOpen = !!(mm && mm.classList.contains("open"));
     const bm = document.getElementById("battleModal");
     const battleModalOpen = !!(bm && bm.classList.contains("open"));
+    const fm = document.getElementById("forgeStageOverlay");
+    const forgeOpen = !!(fm && fm.classList.contains("open"));
+    const wm = document.getElementById("weaponModal");
+    const weaponModalOpen = !!(wm && wm.classList.contains("open"));
+    const freezeTabVideo = forgeOpen || weaponModalOpen;
 
     // 1. Main Menu Landing Scene (animates ONLY while menu is open & motion allowed; prefers <video> in dist/ PWA builds)
     const menuImg = document.getElementById("menuBgImg");
     const menuBleed = document.getElementById("menuBgBleedImg");
     if (menuBleed) setImgUrl(menuBleed, getSceneUrl("landing", false));
     const wantMenuAnim = menuOpen && !reduced && !hidden;
-    const menuVideoActive = syncSceneVideo("landing", wantMenuAnim);
+    const menuVideoActive = syncSceneVideo("landing", wantMenuAnim, false);
     if (menuImg) {
       setImgUrl(menuImg, getSceneUrl("landing", wantMenuAnim && !menuVideoActive));
     }
@@ -1137,9 +1215,9 @@ const BackgroundStage = (() => {
     if (atmoBleed) setImgUrl(atmoBleed, getSceneUrl(activeScene, false));
 
     const canAnimateTab = !menuOpen && !reduced && !hidden && !battleModalOpen && currentTab !== "info";
-    const tabVideoActive = syncSceneVideo(activeScene, canAnimateTab);
+    const tabVideoActive = syncSceneVideo(activeScene, canAnimateTab, freezeTabVideo);
     const activeImg = document.getElementById(SCENE_IDS[activeScene]);
-    if (activeImg) setImgUrl(activeImg, getSceneUrl(activeScene, canAnimateTab && !tabVideoActive));
+    if (activeImg) setImgUrl(activeImg, getSceneUrl(activeScene, canAnimateTab && !freezeTabVideo && !tabVideoActive));
 
     const atmoEl = document.getElementById("appAtmosphere");
     if (atmoEl) {
@@ -1592,6 +1670,7 @@ function switchTab(tab) {
     applyStagger(document.getElementById("dexList"), ".dex-row", 8);
   }
   if (nextTab === "info") syncSettingsUI();
+  dirtyTabs[nextTab] = false;
   if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
   syncAmbientMusicState();
 }
@@ -4337,6 +4416,7 @@ function beginBattle(fighter, rival, resumeState, wagerSpecArg) {
     }).unlocked;
   }
   if (SFX.open) SFX.open();
+  if (SaveManager.requestPersistentStorage) SaveManager.requestPersistentStorage();
   BattleSystem.startBattle(fighter, rival, onBattleComplete, {
     resumeState: resumeState || null,
     firstBattle: (state.battlesWon === 0 && state.battlesLost === 0),
@@ -4356,21 +4436,23 @@ function beginBattle(fighter, rival, resumeState, wagerSpecArg) {
       if (kind === "brace") state.braceCharges = Math.max(0, (state.braceCharges || 0) - 1);
       else if (kind === "parry") state.parryCharges = Math.max(0, (state.parryCharges || 0) - 1);
       else if (kind === "counter") state.counterCharges = Math.max(0, (state.counterCharges || 0) - 1);
-      saveState();
-      renderRack();
+      dirtyTabs.arsenal = true;
+      dirtyTabs.shop = true;
+      scheduleCheckpointSave();
     },
     onTurnCheckpoint: (snap) => {
       if (snap) {
         state.pendingBattle = snap;
-        saveState();
+        scheduleCheckpointSave();
       }
     },
     onMutationSpent: (uid, chargesLeft) => {
       const entry = getRackEntry(uid);
       if (entry) {
         entry.mutationCharges = chargesLeft;
-        saveState();
-        renderRack();
+        dirtyTabs.arsenal = true;
+        dirtyTabs.arena = true;
+        scheduleCheckpointSave();
       }
     }
   });
@@ -4726,13 +4808,13 @@ function closeBattleAndRewards(targetTab, targetShopTier, opts) {
   }
   syncAmbientMusicState(opts);
   syncModalBodyClass();
-  renderInvFilters();
-  renderBattleScreen();
-  renderSupplyShop();
   if (targetTab === "shop") {
+    dirtyTabs.shop = true;
     if (targetShopTier) shopTierTab = targetShopTier;
     setShopSectionTab("supplies");
     switchTab("shop");
+  } else {
+    flushDirtyTab(currentTab);
   }
   AppUpdater.flushPendingUpdate();
 }
@@ -5125,11 +5207,11 @@ function onBattleComplete(result) {
   saveState();
   const deferHudCoins = !!(result.outcome === "WIN" && result.totalReward > 0 && !isReducedMotionNow());
   renderHUD({ skipRankSfx: playedTierUp, skipRankToast: pendingRewardQueue.length > 0, deferCoinRollup: deferHudCoins });
-  renderInvFilters();
-  renderSlots();
-  renderRack();
-  renderSupplyShop();
-  renderBattleScreen();
+  dirtyTabs.forge = true;
+  dirtyTabs.arena = true;
+  dirtyTabs.arsenal = true;
+  dirtyTabs.shop = true;
+  dirtyTabs.dex = true;
 }
 
 function renderPostBattleUpsells(result) {
@@ -5147,8 +5229,8 @@ function renderPostBattleUpsells(result) {
         }
         syncModalCoinPills(-(p && p.cost ? p.cost : 0));
         renderHUD({ skipRankSfx: true, skipRankToast: true });
-        renderRack();
-        renderSupplyShop();
+        dirtyTabs.arsenal = true;
+        dirtyTabs.shop = true;
       },
       onCantAfford: (p, shortBy) => {
         if (SFX.denied) SFX.denied();
@@ -5892,6 +5974,7 @@ function playForgeAnimation(opts, onDone) {
   const revealT = isSpecial ? 2100 : 1940;
 
   overlay.classList.add("open");
+  if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
   if (labelEl) labelEl.textContent = isFuse ? "FUSING WEAPONS..." : "HEATING ANVIL...";
   if (skipEl) skipEl.style.opacity = reduced ? "0.9" : "0.35";
   const initialWindupSec = ((isSpecial ? slam1ImpactT : slamImpactT) - 50) / 1000;
@@ -5950,6 +6033,7 @@ function playForgeAnimation(opts, onDone) {
     if (!revealPlayed) triggerForgeReveal(hadSlam2 ? 0 : 0.24);
     if (raf) cancelAnimationFrame(raf);
     overlay.classList.remove("open");
+    if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
     overlay.removeEventListener("click", onSkip);
     window.removeEventListener("keydown", onKey);
     if (typeof onDone === "function") onDone();
@@ -5978,6 +6062,32 @@ function playForgeAnimation(opts, onDone) {
   ];
   const revealCrestImg = (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage) ? SpriteEngine.getUIArtImage("forge_reveal_crest") : null;
 
+  const _preShadowCache = {};
+  function getPreShadowedProp(img, key, drawW, drawH, blurPx, offsetY, color) {
+    if (!img || !img.complete || img.naturalWidth <= 0 || typeof document === "undefined") return null;
+    const w = Math.round(drawW);
+    const h = Math.round(drawH);
+    const pad = Math.ceil(blurPx * 2 + Math.abs(offsetY) + 4);
+    const cKey = key + "_" + w + "x" + h + "_" + blurPx;
+    if (_preShadowCache[cKey]) return _preShadowCache[cKey];
+    const sc = 2;
+    const cw = w + pad * 2;
+    const ch = h + pad * 2;
+    const off = document.createElement("canvas");
+    off.width = cw * sc;
+    off.height = ch * sc;
+    const octx = off.getContext("2d");
+    if (!octx) return null;
+    octx.scale(sc, sc);
+    octx.shadowColor = color;
+    octx.shadowBlur = blurPx;
+    octx.shadowOffsetY = offsetY;
+    octx.drawImage(img, pad, pad, w, h);
+    const entry = { canvas: off, pad: pad, w: cw, h: ch, dw: w, dh: h };
+    _preShadowCache[cKey] = entry;
+    return entry;
+  }
+
   function drawCartoonHammer(x, y, rot, sx, sy, swingBlur) {
     ctx.save();
     ctx.translate(x, y);
@@ -5997,11 +6107,12 @@ function playForgeAnimation(opts, onDone) {
     if (hammerPropImg && hammerPropImg.complete && hammerPropImg.naturalWidth > 0) {
       const hh = 104;
       const hw = hh * (hammerPropImg.naturalWidth / hammerPropImg.naturalHeight);
-      ctx.shadowColor = "rgba(0, 0, 0, 0.48)";
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 4;
-      ctx.drawImage(hammerPropImg, -hw * 0.5, -hh * 0.84, hw, hh);
-      ctx.shadowColor = "transparent";
+      const baked = getPreShadowedProp(hammerPropImg, "hammer", hw, hh, 10, 4, "rgba(0, 0, 0, 0.48)");
+      if (baked) {
+        ctx.drawImage(baked.canvas, -baked.dw * 0.5 - baked.pad, -baked.dh * 0.84 - baked.pad, baked.w, baked.h);
+      } else {
+        ctx.drawImage(hammerPropImg, -hw * 0.5, -hh * 0.84, hw, hh);
+      }
       ctx.restore();
       return;
     }
@@ -6036,11 +6147,12 @@ function playForgeAnimation(opts, onDone) {
     if (anvilPropImg && anvilPropImg.complete && anvilPropImg.naturalWidth > 0) {
       const aw = 160;
       const ah = aw * (anvilPropImg.naturalHeight / anvilPropImg.naturalWidth);
-      ctx.shadowColor = "rgba(0, 0, 0, 0.58)";
-      ctx.shadowBlur = 14;
-      ctx.shadowOffsetY = 6;
-      ctx.drawImage(anvilPropImg, -aw * 0.50, -ah * 0.94, aw, ah);
-      ctx.shadowColor = "transparent";
+      const bakedAnvil = getPreShadowedProp(anvilPropImg, "anvil", aw, ah, 14, 6, "rgba(0, 0, 0, 0.58)");
+      if (bakedAnvil) {
+        ctx.drawImage(bakedAnvil.canvas, -bakedAnvil.dw * 0.50 - bakedAnvil.pad, -bakedAnvil.dh * 0.94 - bakedAnvil.pad, bakedAnvil.w, bakedAnvil.h);
+      } else {
+        ctx.drawImage(anvilPropImg, -aw * 0.50, -ah * 0.94, aw, ah);
+      }
       // Cross-fade bespoke incandescent red-hot anvil sprite as furnace heat builds & hammer lands
       if (anvilHotImg && anvilHotImg.complete && anvilHotImg.naturalWidth > 0 && hotGlow > 0.08) {
         ctx.save();
@@ -6302,9 +6414,10 @@ function playForgeAnimation(opts, onDone) {
         const rx = CX - s / 2;
         const ry = REVEAL_Y - s / 2;
         ctx.save();
-        ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
-        ctx.shadowBlur = 16;
-        ctx.shadowOffsetY = 5;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+        ctx.beginPath();
+        ctx.roundRect(rx + 2, ry + 7, s - 4, s - 2, 16);
+        ctx.fill();
         ctx.beginPath();
         ctx.roundRect(rx, ry, s, s, 14);
         ctx.clip();
@@ -7160,14 +7273,11 @@ document.getElementById("confirmResetBtn").addEventListener("click", () => {
   lastKnownRank = getRankNumber();
   lastMasteryEarnedCount = countEarnedMastery();
   renderHUD({ skipRankSfx: true });
-  renderSlots();
-  renderInvFilters();
-  renderItemGrid();
-  renderRack();
-  renderBattleScreen();
-  renderSupplyShop();
-  renderDexFilters();
-  renderDex();
+  dirtyTabs.forge = false;
+  dirtyTabs.arena = true;
+  dirtyTabs.arsenal = true;
+  dirtyTabs.shop = true;
+  dirtyTabs.dex = true;
   switchTab("forge");
   showToast("Save slot reset!");
 });
@@ -7913,8 +8023,29 @@ if (typeof UIDexShop !== "undefined" && UIDexShop.init) {
     renderShopWardrobe: renderShopWardrobe
   });
 }
-if (typeof AvatarComposer !== "undefined" && AvatarComposer.preloadAll) {
-  AvatarComposer.preloadAll(syncPlayerAvatarUI);
+if (typeof AvatarComposer !== "undefined") {
+  if (AvatarComposer.preloadConfig) {
+    AvatarComposer.preloadConfig(state.avatarConfig, syncPlayerAvatarUI);
+  }
+  if (AvatarComposer.preloadAll) {
+    const deferAvatarAll = () => setTimeout(() => AvatarComposer.preloadAll(syncPlayerAvatarUI), 400);
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      if (typeof document !== "undefined" && document.readyState === "complete") deferAvatarAll();
+      else window.addEventListener("load", deferAvatarAll, { once: true });
+    }
+  }
+}
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", flushPendingSave);
+  window.addEventListener("beforeunload", flushPendingSave);
+}
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) flushPendingSave();
+  });
+}
+if (typeof SaveManager !== "undefined" && SaveManager.restoreFromMirrorIfEmpty) {
+  SaveManager.restoreFromMirrorIfEmpty(defaultState, () => renderMainMenu());
 }
 const _hudAvBtn = document.getElementById("hudAvatarBtn");
 if (_hudAvBtn) {
@@ -7929,7 +8060,7 @@ if (typeof Music !== "undefined") {
   if (Music.init) Music.init();
 }
 AppUpdater.init({
-  onBeforeReload: () => saveState(),
+  onBeforeReload: () => { flushPendingSave(); saveState(); },
   onToast: (msg) => showToast(msg),
   onManualReloadNeeded: () => showToast("New update ready — refresh when convenient!")
 });
@@ -7937,10 +8068,6 @@ syncSettingsUI();
 lastKnownRank = getRankNumber();
 lastMasteryEarnedCount = countEarnedMastery();
 renderMainMenu();
-renderHUD({ skipRankSfx: true });
-renderSlots();
-renderInvFilters();
-renderItemGrid();
 if (typeof location !== "undefined" && location.search.indexOf("autoload=1") !== -1) {
   const autoSlot = SaveManager.getIndex().lastPlayedSlotId;
   if (autoSlot) enterGameWithSlot(autoSlot);

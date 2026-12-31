@@ -3,6 +3,8 @@ const ASSET_CACHE = "swf-assets-__ASSET_HASH__";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./styles.css?v=__BUILD_VERSION__",
+  "./app.js?v=__BUILD_VERSION__",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -46,6 +48,30 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Bypass SW for byte-range requests and MP4 videos so iOS Safari 206 streaming works natively
+  if (event.request.headers.has("range") || reqUrl.pathname.indexOf("/assets/video/") !== -1) {
+    return;
+  }
+
+  // Version-stamped shell JS/CSS bundles: cache-first in SHELL_CACHE to unlock V8/SW bytecode caching
+  if (
+    (reqUrl.pathname.endsWith("/app.js") || reqUrl.pathname.endsWith("/styles.css")) &&
+    reqUrl.search.indexOf("v=__BUILD_VERSION__") !== -1
+  ) {
+    event.respondWith(
+      caches.open(SHELL_CACHE).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request).then((res) => {
+            if (res && res.status === 200) cache.put(event.request, res.clone());
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
+
   // Static media assets: cache-first in ASSET_CACHE to save mobile bandwidth on JS updates
   if (
     reqUrl.pathname.indexOf("/assets/webp/") !== -1 ||
@@ -56,7 +82,7 @@ self.addEventListener("fetch", (event) => {
         cache.match(event.request).then((cached) => {
           if (cached) return cached;
           return fetch(event.request, { cache: "no-cache" }).then((res) => {
-            if (res && res.ok) cache.put(event.request, res.clone());
+            if (res && res.status === 200) cache.put(event.request, res.clone());
             return res;
           });
         })
@@ -69,7 +95,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(event.request, { cache: "no-cache" })
       .then((res) => {
-        if (res && res.ok) {
+        if (res && res.status === 200) {
           const clone = res.clone();
           caches.open(SHELL_CACHE).then((cache) => cache.put(event.request, clone));
         }

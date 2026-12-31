@@ -59,10 +59,13 @@
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   user-select: none;
 }
 
 input {
+  -webkit-user-select: text;
   user-select: text;
 }
 
@@ -74,6 +77,7 @@ html, body {
   font-family: var(--font);
   font-weight: 600;
   overflow-x: hidden;
+  min-height: 100vh;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
 }
@@ -84,6 +88,7 @@ body {
 
 .app {
   max-width: 480px;
+  height: 100vh;
   height: 100dvh;
   margin: 0 auto;
   display: flex;
@@ -3958,6 +3963,7 @@ html.reduce-motion *::after {
   justify-content: center;
   background: rgba(10, 11, 18, 0.88);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   padding: 16px;
 }
 .forge-stage-overlay.open {
@@ -4624,6 +4630,7 @@ html.reduce-motion *::after {
   text-align: center;
   cursor: pointer;
   backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
 .dummy-mini-btn:active {
   transform: scale(0.94);
@@ -5135,6 +5142,7 @@ html, body {
   z-index: 2;
   width: 100%;
   max-width: 430px;
+  height: 100vh;
   height: 100dvh;
   margin: 0 auto;
   display: flex;
@@ -6870,6 +6878,7 @@ body.coin-flight-elevate #coinPill { z-index: 97; }
   border: 1.5px solid var(--glass-border);
   background: rgba(14, 18, 32, 0.78);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   color: var(--text);
   font-size: 22px;
   font-weight: 900;
@@ -8658,10 +8667,15 @@ body.reduce-motion .battle-result-box.outcome-enter {
 #battleModal #battleModalBox {
   width: 100%;
   max-width: 520px;
+  height: 100vh;
   height: 100dvh;
+  max-height: 100vh;
   max-height: 100dvh;
   border-radius: 0;
   border: none;
+  background: linear-gradient(180deg, rgba(28, 25, 42, 0.98) 0%, rgba(16, 14, 26, 0.99) 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   /* Comfortable bezel clearance so Crit, Parry, Counter & Brace use full vertical space */
   padding: calc(8px + env(safe-area-inset-top)) 10px calc(18px + env(safe-area-inset-bottom));
   display: flex;
@@ -10032,6 +10046,49 @@ img.el-img,
   }
 }
 
+/* ============================================================================
+   PERFORMANCE PASS: REDUNDANT NESTED BACKDROP-FILTER REMOVAL & CONTAINMENT
+   Preserves full frosted glass on top-level cards floating over living scenes
+   while removing redundant inner/occluded GPU blur readbacks.
+   ============================================================================ */
+.px-box .btype-pill,
+.modal .btype-pill,
+.item-card .btype-pill,
+.dex-row .btype-pill,
+.supply-card .btype-pill,
+.rival-card .btype-pill,
+.arsenal-card .btype-pill,
+.slot .btype-pill,
+.px-box .trait-chip-btn,
+.modal .trait-chip-btn,
+.arsenal-card .trait-chip-btn,
+.px-box .upgrade-card,
+.px-box .dummy-shop-card,
+.modal .pb-matchup-card,
+.modal .fp-row,
+.modal .sell-weapon-card,
+.modal .customer-card,
+.modal .unlock-step-visual,
+.modal .px-box {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (max-width: 520px) {
+  #battleModal.modal-backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Layout & style containment only (never paint, so 3D lips & inspect pips stay unclipped) */
+.item-card,
+.dex-row,
+.supply-card,
+.arsenal-card {
+  contain: layout style;
+}
+
 
 
 
@@ -10988,7 +11045,7 @@ img.el-img,
 </div>
 
 <script>
-window.__SWF_BUILD__ = { version: "v6.20261231202258-312ac4f", schemaVersion: 6, minCompatSchema: 1, assetHash: "85fd89b56703", audioFiles: ["arena_01","arena_02","arena_03","arena_04","arena_05","boss_01","boss_02","forge_01","forge_02","forge_03","forge_04","forge_05","shop_01","stinger_battle","stinger_defeat","stinger_fusion","stinger_shop","stinger_star_discovery","stinger_tier_up","stinger_victory","victory_01","victory_02"], sfxFiles: ["forge_impact","forge_reveal","forge_windup","hit_boom","hit_crit","hit_freeze","hit_honk","hit_laser","hit_slime","hit_splash","hit_whack","hit_zap","ko_bell","parry_clang","shatter_crash","shield_block","ui_buy","ui_coin","ui_denied","ui_nav","ui_slot","ui_tap","ui_tape_rip"], bgVideos: [], builtAt: "2026-12-31T20:22:58Z" };
+window.__SWF_BUILD__ = { version: "v6.20261231225717-b1ce1f8", schemaVersion: 6, minCompatSchema: 1, assetHash: "85fd89b56703", audioFiles: ["arena_01","arena_02","arena_03","arena_04","arena_05","boss_01","boss_02","forge_01","forge_02","forge_03","forge_04","forge_05","shop_01","stinger_battle","stinger_defeat","stinger_fusion","stinger_shop","stinger_star_discovery","stinger_tier_up","stinger_victory","victory_01","victory_02"], sfxFiles: ["forge_impact","forge_reveal","forge_windup","hit_boom","hit_crit","hit_freeze","hit_honk","hit_laser","hit_slime","hit_splash","hit_whack","hit_zap","ko_bell","parry_clang","shatter_crash","shield_block","ui_buy","ui_coin","ui_denied","ui_nav","ui_slot","ui_tap","ui_tape_rip"], bgVideos: [], builtAt: "2026-12-31T22:57:17Z" };
 /* ===== hd_cutins.js (embedded WebP diet) ===== */
 const HD_CUTIN_ART = {
   "alien_atk": "data:image/webp;base64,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",
@@ -11115,6 +11172,48 @@ const HD_VFX_ART = {};
 /* ============================================================================
    SILLY WEAPON FORGE v3 - SHARED PALETTE, UTILITIES & SPRITE REGISTRIES
 ============================================================================ */
+
+// Spec-compliant roundRect polyfill for iOS < 16 Safari & older Android WebViews
+if (
+  typeof CanvasRenderingContext2D !== "undefined" &&
+  CanvasRenderingContext2D.prototype &&
+  typeof CanvasRenderingContext2D.prototype.roundRect !== "function"
+) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+    if (typeof w !== "number" || typeof h !== "number") return;
+    if (w < 0) { x += w; w = -w; }
+    if (h < 0) { y += h; h = -h; }
+    const norm = (r) => {
+      const rx = (r && typeof r === "object") ? Math.max(0, Number(r.x) || 0) : Math.max(0, Number(r) || 0);
+      const ry = (r && typeof r === "object") ? Math.max(0, Number(r.y) || 0) : rx;
+      return [rx, ry];
+    };
+    const arr = Array.isArray(radii) ? radii : (radii == null ? [0] : [radii]);
+    let tl, tr, br, bl;
+    if (arr.length === 1) { tl = tr = br = bl = norm(arr[0]); }
+    else if (arr.length === 2) { tl = br = norm(arr[0]); tr = bl = norm(arr[1]); }
+    else if (arr.length === 3) { tl = norm(arr[0]); tr = bl = norm(arr[1]); br = norm(arr[2]); }
+    else { tl = norm(arr[0]); tr = norm(arr[1]); br = norm(arr[2]); bl = norm(arr[3]); }
+    const s = Math.min(1,
+      w / Math.max(1e-6, tl[0] + tr[0]),
+      w / Math.max(1e-6, br[0] + bl[0]),
+      h / Math.max(1e-6, tl[1] + bl[1]),
+      h / Math.max(1e-6, tr[1] + br[1])
+    );
+    const sc = (p) => [p[0] * s, p[1] * s];
+    tl = sc(tl); tr = sc(tr); br = sc(br); bl = sc(bl);
+    this.moveTo(x + tl[0], y);
+    this.lineTo(x + w - tr[0], y);
+    if (tr[0] > 0 || tr[1] > 0) this.ellipse(x + w - tr[0], y + tr[1], tr[0], tr[1], 0, -Math.PI / 2, 0);
+    this.lineTo(x + w, y + h - br[1]);
+    if (br[0] > 0 || br[1] > 0) this.ellipse(x + w - br[0], y + h - br[1], br[0], br[1], 0, 0, Math.PI / 2);
+    this.lineTo(x + bl[0], y + h);
+    if (bl[0] > 0 || bl[1] > 0) this.ellipse(x + bl[0], y + h - bl[1], bl[0], bl[1], 0, Math.PI / 2, Math.PI);
+    this.lineTo(x, y + tl[1]);
+    if (tl[0] > 0 || tl[1] > 0) this.ellipse(x + tl[0], y + tl[1], tl[0], tl[1], 0, Math.PI, Math.PI * 1.5);
+    this.closePath();
+  };
+}
 
 function pairKey(a, b) {
   return [a, b].sort().join("+");
@@ -24639,12 +24738,68 @@ const SpriteEngine = (function () {
     }
   }
 
+  const _idleImgQueue = [];
+  let _idleImgTimer = null;
+  let _idleImgLoadBound = false;
+  function pumpIdleImgQueue() {
+    _idleImgTimer = null;
+    if (!_idleImgQueue.length || typeof Image === "undefined") return;
+    const batch = _idleImgQueue.splice(0, 8);
+    for (let i = 0; i < batch.length; i++) {
+      const job = batch[i];
+      if (!job.cache[job.key]) {
+        const img = new Image();
+        if (job.onload) img.onload = job.onload;
+        img.src = job.url;
+        job.cache[job.key] = img;
+      }
+    }
+    if (_idleImgQueue.length) {
+      if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+        _idleImgTimer = window.requestIdleCallback(pumpIdleImgQueue, { timeout: 250 });
+      } else {
+        _idleImgTimer = setTimeout(pumpIdleImgQueue, 45);
+      }
+    }
+  }
+  function queueIdleImage(cache, key, url, onload) {
+    if (!url || cache[key] || typeof Image === "undefined") return;
+    if (isDataURI(url)) {
+      const pre = new Image();
+      if (onload) pre.onload = onload;
+      pre.src = url;
+      cache[key] = pre;
+      return;
+    }
+    _idleImgQueue.push({ cache, key, url, onload });
+    if (!_idleImgLoadBound && typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      _idleImgLoadBound = true;
+      const kick = () => {
+        if (!_idleImgTimer && _idleImgQueue.length) {
+          _idleImgTimer = setTimeout(pumpIdleImgQueue, 180);
+        }
+      };
+      if (typeof document !== "undefined" && document.readyState === "complete") kick();
+      else window.addEventListener("load", kick, { once: true });
+    } else if (!_idleImgTimer && (typeof document === "undefined" || document.readyState === "complete")) {
+      _idleImgTimer = setTimeout(pumpIdleImgQueue, 45);
+    }
+  }
+
   if (typeof HD_UI_ART !== "undefined" && HD_UI_ART && typeof Image !== "undefined") {
+    const DUMMY_STAGE_RE = /^dummy_[a-z]+_(scuffed|battered|thread|obliterated|wreckage)$/;
+    const CORE_CHROME_RE = /^(ui_game_logo|ui_coin|ui_settings|nav_|el_|mut_)/;
     for (const uiKey in HD_UI_ART) {
       if (!Object.prototype.hasOwnProperty.call(HD_UI_ART, uiKey)) continue;
-      const preUi = new Image();
-      preUi.src = HD_UI_ART[uiKey];
-      hdUiImgCache[uiKey] = preUi;
+      const uiUrl = HD_UI_ART[uiKey];
+      if (!isDataURI(uiUrl) && DUMMY_STAGE_RE.test(uiKey)) continue; // DummyArena.setDummy preloads active dummy stages
+      if (isDataURI(uiUrl) || CORE_CHROME_RE.test(uiKey)) {
+        const preUi = new Image();
+        preUi.src = uiUrl;
+        hdUiImgCache[uiKey] = preUi;
+      } else {
+        queueIdleImage(hdUiImgCache, uiKey, uiUrl, null);
+      }
     }
   }
 
@@ -24691,9 +24846,7 @@ const SpriteEngine = (function () {
         const meta = ITEMS.find(function (it) { return it.id === hiKey; });
         if (meta && meta.tier > 2) continue; // Lazy-load T3-T5 WebP items on demand
       }
-      const pre = new Image();
-      pre.src = hiUrl;
-      hdItemImgCache[hiKey] = pre;
+      queueIdleImage(hdItemImgCache, hiKey, hiUrl, null);
     }
   }
 
@@ -24805,6 +24958,7 @@ const SpriteEngine = (function () {
     hasVfxArt: hasVfxArt,
     getVfxArtImage: getVfxArtImage,
     preloadVfxArt: preloadVfxArt,
+    queueIdleImage: queueIdleImage,
     hasHDItem: hasHDItem,
     hasHDCustomer: hasHDCustomer,
     getHDCustomerURL: getHDCustomerURL,
@@ -25259,15 +25413,19 @@ const FusionRenderer = (function () {
     return out;
   }
 
-  // Eagerly preload embedded HD weapon data URIs; for external WebP builds (dist/), only preload starter pairs so 200-2,000+ weapons lazy-load on demand
+  // Eagerly preload embedded HD weapon data URIs; for external WebP builds (dist/), queue starter pairs gently on idle
   if (typeof HD_WEAPON_ART !== "undefined" && HD_WEAPON_ART && typeof Image !== "undefined") {
     for (const hdKey in HD_WEAPON_ART) {
       if (!Object.prototype.hasOwnProperty.call(HD_WEAPON_ART, hdKey)) continue;
       const hdUrl = HD_WEAPON_ART[hdKey];
       if (typeof hdUrl === "string" && hdUrl.indexOf("data:") !== 0 && !isStarterPair(hdKey)) continue;
-      const pre = new Image();
-      pre.src = hdUrl;
-      hdImgCache[hdKey] = pre;
+      if (typeof SpriteEngine !== "undefined" && SpriteEngine.queueIdleImage) {
+        SpriteEngine.queueIdleImage(hdImgCache, hdKey, hdUrl, null);
+      } else {
+        const pre = new Image();
+        pre.src = hdUrl;
+        hdImgCache[hdKey] = pre;
+      }
     }
   }
 
@@ -26405,8 +26563,9 @@ const FusionRenderer = (function () {
     }
   }
 
-  function drawAnimatedWeapon(ctx, weapon, x, y, size, tick) {
+  function drawAnimatedWeapon(ctx, weapon, x, y, size, tick, opts) {
     if (!ctx || !weapon) return;
+    const smoothQ = (opts && opts.fastMotion) ? "medium" : "high";
     const hybridCanvas = (weapon.fusionDepth >= 1 && weapon.parents) ? getHybridWeaponCanvas(weapon) : null;
     const hdImg = hybridCanvas || getHDImage(weapon.key) || getHDContraptionCanvas(weapon.key);
     const base = hdImg ? null : getBaseWeaponCanvas(weapon);
@@ -26447,7 +26606,7 @@ const FusionRenderer = (function () {
           const auraSz = s * (0.98 + Math.sin(t * 0.06) * 0.035);
           ctx.save();
           ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
+          ctx.imageSmoothingQuality = smoothQ;
           ctx.globalAlpha = 0.62 + Math.sin(t * 0.08) * 0.08;
           ctx.translate(dx + s * 0.5, dy + s * 0.5);
           ctx.rotate(t * 0.015);
@@ -26464,7 +26623,7 @@ const FusionRenderer = (function () {
     // Crisp HD Cartoon weapon PNG (high-quality smooth scaling) or 24x24 retro fallback sprite
     if (hdImg) {
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
+      ctx.imageSmoothingQuality = smoothQ;
       ctx.drawImage(hdImg, dx, dy, s, s);
       ctx.imageSmoothingEnabled = false;
     } else {
@@ -26747,7 +26906,11 @@ const SFX = (() => {
   ];
   let sfxExt = ".webm";
   try {
-    if (typeof document !== "undefined" && typeof document.createElement === "function") {
+    const ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+    const isAppleWebKit = /AppleWebKit/i.test(ua) && !/(Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS)/i.test(ua);
+    if (isAppleWebKit) {
+      sfxExt = ".m4a";
+    } else if (typeof document !== "undefined" && typeof document.createElement === "function") {
       const probe = document.createElement("audio");
       const canOpus = probe && typeof probe.canPlayType === "function" && probe.canPlayType('audio/webm; codecs="opus"');
       sfxExt = canOpus ? ".webm" : ".m4a";
@@ -26846,8 +27009,13 @@ const SFX = (() => {
         if (ctx && ctx.state === "running") {
           ctx.suspend().catch(() => {});
         }
-      } else if (typeof Music !== "undefined" && Music.onForeground) {
-        Music.onForeground();
+      } else {
+        if (typeof Music !== "undefined" && Music.onForeground) {
+          Music.onForeground();
+        }
+        if (ctx && !muted && volume > 0 && iosBufferUnlocked && ctx.state !== "running" && ctx.state !== "closed") {
+          ctx.resume().catch(() => {});
+        }
       }
     });
   }
@@ -27025,27 +27193,31 @@ const SFX = (() => {
     if (!c || typeof c.decodeAudioData !== "function") {
       return Promise.resolve(null);
     }
-    const url = SFX_BASE + id + sfxExt;
-    const p = fetch(url)
-      .then((res) => (res && res.ok ? res.arrayBuffer() : null))
-      .then((arr) => {
-        if (!arr) return null;
-        const copy = arr.slice(0);
-        return new Promise((resolve) => {
-          try {
-            const ret = c.decodeAudioData(
-              copy,
-              (buf) => resolve(buf),
-              () => resolve(null)
-            );
-            if (ret && typeof ret.then === "function") {
-              ret.then(resolve).catch(() => resolve(null));
+    const fetchAndDecode = (extToTry) =>
+      fetch(SFX_BASE + id + extToTry)
+        .then((res) => (res && res.ok ? res.arrayBuffer() : null))
+        .then((arr) => {
+          if (!arr) return null;
+          const copy = arr.slice(0);
+          return new Promise((resolve) => {
+            try {
+              const ret = c.decodeAudioData(
+                copy,
+                (buf) => resolve(buf),
+                () => resolve(null)
+              );
+              if (ret && typeof ret.then === "function") {
+                ret.then(resolve).catch(() => resolve(null));
+              }
+            } catch (_) {
+              resolve(null);
             }
-          } catch (_) {
-            resolve(null);
-          }
-        });
-      })
+          });
+        })
+        .catch(() => null);
+    const altExt = sfxExt === ".webm" ? ".m4a" : ".webm";
+    const p = fetchAndDecode(sfxExt)
+      .then((buf) => buf || fetchAndDecode(altExt))
       .then((buf) => {
         sampleInFlight.delete(id);
         if (buf) {
@@ -27065,7 +27237,14 @@ const SFX = (() => {
     return p;
   }
 
-  function scheduleSfxPreload() {
+  let sfxPreloadStarted = false;
+  let startSfxPump = null;
+
+  function scheduleSfxPreload(immediate) {
+    if (immediate && startSfxPump) {
+      startSfxPump();
+      return;
+    }
     if (samplePreloadScheduled || !canFetchSamples() || typeof setTimeout !== "function") return;
     samplePreloadScheduled = true;
     const queue = SFX_PRELOAD_ORDER.filter((id) => availSfxSet.has(id));
@@ -27087,7 +27266,18 @@ const SFX = (() => {
         }
       });
     };
-    setTimeout(pumpBatch, 120);
+    startSfxPump = () => {
+      if (sfxPreloadStarted) return;
+      sfxPreloadStarted = true;
+      pumpBatch();
+    };
+    if (immediate || iosBufferUnlocked || (typeof document !== "undefined" && document.readyState === "complete")) {
+      setTimeout(startSfxPump, immediate ? 0 : 250);
+    } else if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      window.addEventListener("load", () => setTimeout(startSfxPump, 250), { once: true });
+    } else {
+      setTimeout(startSfxPump, 250);
+    }
   }
 
   function hasSample(id) {
@@ -27156,10 +27346,12 @@ const SFX = (() => {
         gain.gain.linearRampToValueAtTime(0.0001, t0 + playDur);
       }
       chain.connect(gain);
-      connectOut(c, gain, o.pan);
+      const outNode = connectOut(c, gain, o.pan);
 
       if (o.trackForgeHandle) {
         registerForgeHandle(src, gain);
+      } else {
+        cleanupNodesOnEnd(src, [src, chain !== src ? chain : null, gain, outNode]);
       }
 
       if (o.duration != null) {
@@ -27196,7 +27388,7 @@ const SFX = (() => {
       if (c.state !== "running" && c.state !== "closed") {
         c.resume().catch(() => {});
       }
-      scheduleSfxPreload();
+      scheduleSfxPreload(true);
     }
     return c;
   }
@@ -27215,7 +27407,7 @@ const SFX = (() => {
       c.resume().catch(() => {});
     }
     if (!samplePreloadScheduled) {
-      scheduleSfxPreload();
+      scheduleSfxPreload(true);
     }
     return c;
   }
@@ -27246,6 +27438,20 @@ const SFX = (() => {
     return curve;
   }
 
+  function cleanupNodesOnEnd(srcNode, nodes) {
+    if (!srcNode) return;
+    try {
+      srcNode.onended = () => {
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (n && typeof n.disconnect === "function") {
+            try { n.disconnect(); } catch (_) {}
+          }
+        }
+      };
+    } catch (_) {}
+  }
+
   function connectOut(c, node, pan) {
     const dest = sfxPreGain || sfxGain || c.destination;
     const p = pan != null ? pan : (voiceMod && voiceMod.pan != null ? voiceMod.pan : 0);
@@ -27254,8 +27460,10 @@ const SFX = (() => {
       panner.pan.value = Math.max(-0.5, Math.min(0.5, p));
       node.connect(panner);
       panner.connect(dest);
+      return panner;
     } else {
       node.connect(dest);
+      return node;
     }
   }
 
@@ -27316,7 +27524,8 @@ const SFX = (() => {
     }
     chain.connect(gain);
 
-    connectOut(c, gain, o.pan);
+    const outNode = connectOut(c, gain, o.pan);
+    cleanupNodesOnEnd(osc, [osc, chain !== osc ? chain : null, gain, outNode]);
     osc.start(t0);
     osc.stop(t0 + d + 0.015);
   }
@@ -27346,17 +27555,19 @@ const SFX = (() => {
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
 
     const lpFreq = o.filterFreq != null ? o.filterFreq : (voiceMod && voiceMod.lowpassHz ? voiceMod.lowpassHz : null);
+    let fltNode = null;
     if (lpFreq != null && typeof c.createBiquadFilter === "function") {
-      const flt = c.createBiquadFilter();
-      flt.type = o.filterType || "lowpass";
-      flt.frequency.setValueAtTime(Math.max(40, lpFreq), t0);
-      osc.connect(flt);
-      flt.connect(gain);
+      fltNode = c.createBiquadFilter();
+      fltNode.type = o.filterType || "lowpass";
+      fltNode.frequency.setValueAtTime(Math.max(40, lpFreq), t0);
+      osc.connect(fltNode);
+      fltNode.connect(gain);
     } else {
       osc.connect(gain);
     }
 
-    connectOut(c, gain, o.pan);
+    const outNode = connectOut(c, gain, o.pan);
+    cleanupNodesOnEnd(osc, [lfo, lfoGain, osc, fltNode, gain, outNode]);
     lfo.start(t0);
     osc.start(t0);
     lfo.stop(t0 + d + 0.02);
@@ -27397,7 +27608,8 @@ const SFX = (() => {
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
     src.connect(flt);
     flt.connect(gain);
-    connectOut(c, gain, o.pan);
+    const outNode = connectOut(c, gain, o.pan);
+    cleanupNodesOnEnd(src, [src, flt, gain, outNode]);
 
     const maxStart = Math.max(0.01, buf.duration - d - 0.05);
     const offset = Math.random() * maxStart;
@@ -27426,15 +27638,18 @@ const SFX = (() => {
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
 
     osc.connect(gain);
+    let shaper = null;
+    let outNode = null;
     if (typeof c.createWaveShaper === "function") {
-      const shaper = c.createWaveShaper();
+      shaper = c.createWaveShaper();
       shaper.curve = getSoftClipCurve();
       shaper.oversample = "2x";
       gain.connect(shaper);
-      connectOut(c, shaper, pan);
+      outNode = connectOut(c, shaper, pan);
     } else {
-      connectOut(c, gain, pan);
+      outNode = connectOut(c, gain, pan);
     }
+    cleanupNodesOnEnd(osc, [osc, gain, shaper, outNode]);
     osc.start(t0);
     osc.stop(t0 + d + 0.02);
 
@@ -27474,15 +27689,18 @@ const SFX = (() => {
     modGain.connect(carOsc.frequency);
     carOsc.connect(gain);
 
+    let fltNode = null;
+    let outNode = null;
     if (voiceMod && voiceMod.lowpassHz && typeof c.createBiquadFilter === "function") {
-      const flt = c.createBiquadFilter();
-      flt.type = "lowpass";
-      flt.frequency.setValueAtTime(voiceMod.lowpassHz, t0);
-      gain.connect(flt);
-      connectOut(c, flt, pan);
+      fltNode = c.createBiquadFilter();
+      fltNode.type = "lowpass";
+      fltNode.frequency.setValueAtTime(voiceMod.lowpassHz, t0);
+      gain.connect(fltNode);
+      outNode = connectOut(c, fltNode, pan);
     } else {
-      connectOut(c, gain, pan);
+      outNode = connectOut(c, gain, pan);
     }
+    cleanupNodesOnEnd(carOsc, [modOsc, modGain, carOsc, gain, fltNode, outNode]);
 
     modOsc.start(t0);
     carOsc.start(t0);
@@ -27544,32 +27762,36 @@ const SFX = (() => {
 
     osc.connect(gain);
     let tail = gain;
+    let shaper = null;
     if (typeof c.createWaveShaper === "function") {
-      const shaper = c.createWaveShaper();
+      shaper = c.createWaveShaper();
       shaper.curve = getSoftClipCurve();
       shaper.oversample = "2x";
       tail.connect(shaper);
       tail = shaper;
     }
+    let hpNode = null;
     if (o.highpassHz != null && typeof c.createBiquadFilter === "function") {
-      const hp = c.createBiquadFilter();
-      hp.type = "highpass";
-      hp.frequency.setValueAtTime(Math.max(20, o.highpassHz), t0);
-      hp.Q.setValueAtTime(0.707, t0);
-      tail.connect(hp);
-      tail = hp;
+      hpNode = c.createBiquadFilter();
+      hpNode.type = "highpass";
+      hpNode.frequency.setValueAtTime(Math.max(20, o.highpassHz), t0);
+      hpNode.Q.setValueAtTime(0.707, t0);
+      tail.connect(hpNode);
+      tail = hpNode;
     }
+    let lpNode = null;
     if (o.filterFreq != null && typeof c.createBiquadFilter === "function") {
-      const flt = c.createBiquadFilter();
-      flt.type = o.filterType || "lowpass";
-      flt.frequency.setValueAtTime(Math.max(40, o.filterFreq), t0);
+      lpNode = c.createBiquadFilter();
+      lpNode.type = o.filterType || "lowpass";
+      lpNode.frequency.setValueAtTime(Math.max(40, o.filterFreq), t0);
       if (o.filterEnd != null) {
-        flt.frequency.exponentialRampToValueAtTime(Math.max(40, o.filterEnd), t0 + d);
+        lpNode.frequency.exponentialRampToValueAtTime(Math.max(40, o.filterEnd), t0 + d);
       }
-      tail.connect(flt);
-      tail = flt;
+      tail.connect(lpNode);
+      tail = lpNode;
     }
-    connectOut(c, tail, o.pan);
+    const outNode = connectOut(c, tail, o.pan);
+    cleanupNodesOnEnd(osc, [osc, gain, shaper, hpNode, lpNode, outNode]);
     osc.start(t0);
     osc.stop(t0 + d + 0.018);
   }
@@ -27625,7 +27847,8 @@ const SFX = (() => {
     src.connect(flt);
     flt.connect(amGain);
     amGain.connect(env);
-    connectOut(c, env, o.pan);
+    const outNode = connectOut(c, env, o.pan);
+    cleanupNodesOnEnd(src, [src, am1, am2, am1Depth, am2Depth, flt, amGain, env, outNode]);
 
     const maxStart = Math.max(0.01, buf.duration - d - 0.05);
     const offset = Math.random() * maxStart;
@@ -27674,17 +27897,19 @@ const SFX = (() => {
     gain.gain.linearRampToValueAtTime(v, t0 + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
 
+    let fltNode = null;
     if (o.filterFreq != null && typeof c.createBiquadFilter === "function") {
-      const flt = c.createBiquadFilter();
-      flt.type = o.filterType || "lowpass";
-      flt.frequency.setValueAtTime(Math.max(60, o.filterFreq), t0);
-      osc.connect(flt);
-      flt.connect(gain);
+      fltNode = c.createBiquadFilter();
+      fltNode.type = o.filterType || "lowpass";
+      fltNode.frequency.setValueAtTime(Math.max(60, o.filterFreq), t0);
+      osc.connect(fltNode);
+      fltNode.connect(gain);
     } else {
       osc.connect(gain);
     }
 
-    connectOut(c, gain, o.pan);
+    const outNode = connectOut(c, gain, o.pan);
+    cleanupNodesOnEnd(osc, [lfo, lfoGain, osc, fltNode, gain, outNode]);
     lfo.start(t0);
     osc.start(t0);
     lfo.stop(t0 + d + 0.02);
@@ -29365,7 +29590,11 @@ const Music = (() => {
 
   let ext = ".webm";
   try {
-    if (typeof document !== "undefined") {
+    const ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+    const isAppleWebKit = /AppleWebKit/i.test(ua) && !/(Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS)/i.test(ua);
+    if (isAppleWebKit) {
+      ext = ".m4a";
+    } else if (typeof document !== "undefined") {
       const probe = document.createElement("audio");
       const canOpus = probe.canPlayType('audio/webm; codecs="opus"');
       ext = canOpus ? ".webm" : ".m4a";
@@ -29592,6 +29821,11 @@ const Music = (() => {
             if (!muted && volume > 0 && (!activeTrack || activeTrack.stopping)) {
               startDesiredState(0.35);
             }
+          } else if (unlocked && !muted && volume > 0 && c.state !== "closed") {
+            attachUnlockListeners();
+            if (typeof document === "undefined" || !document.hidden) {
+              c.resume().catch(() => {});
+            }
           }
         });
       }
@@ -29639,26 +29873,47 @@ const Music = (() => {
     return id;
   }
 
-  function prefetchRaw(trackId) {
+  function prefetchRaw(trackId, overrideExt) {
     if (!trackId || isFileProtocol()) return Promise.resolve(null);
-    if (bufferCache.has(trackId)) return Promise.resolve(null);
-    if (rawCache.has(trackId)) return Promise.resolve(rawCache.get(trackId));
-    if (rawInFlight.has(trackId)) return rawInFlight.get(trackId);
+    const useExt = overrideExt || ext;
+    if (!overrideExt && bufferCache.has(trackId)) return Promise.resolve(null);
+    if (!overrideExt && rawCache.has(trackId)) return Promise.resolve(rawCache.get(trackId));
+    const cacheKey = trackId + useExt;
+    if (rawInFlight.has(cacheKey)) return rawInFlight.get(cacheKey);
 
-    const url = AUDIO_BASE + trackId + ext;
+    const url = AUDIO_BASE + trackId + useExt;
     const p = fetch(url)
       .then((res) => (res && res.ok ? res.arrayBuffer() : null))
       .then((arr) => {
-        rawInFlight.delete(trackId);
-        if (arr) rawCache.set(trackId, arr);
+        rawInFlight.delete(cacheKey);
+        if (arr && !overrideExt) rawCache.set(trackId, arr);
         return arr || null;
       })
       .catch(() => {
-        rawInFlight.delete(trackId);
+        rawInFlight.delete(cacheKey);
         return null;
       });
-    rawInFlight.set(trackId, p);
+    rawInFlight.set(cacheKey, p);
     return p;
+  }
+
+  function decodeRawBuffer(c, arr) {
+    if (!arr) return Promise.resolve(null);
+    const copy = arr.slice(0);
+    return new Promise((resolve) => {
+      try {
+        const ret = c.decodeAudioData(
+          copy,
+          (buf) => resolve(buf),
+          () => resolve(null)
+        );
+        if (ret && typeof ret.then === "function") {
+          ret.then(resolve).catch(() => resolve(null));
+        }
+      } catch (_) {
+        resolve(null);
+      }
+    });
   }
 
   function loadBuffer(trackId) {
@@ -29669,25 +29924,12 @@ const Music = (() => {
     const c = ensureGraph();
     if (!c) return Promise.resolve(null);
 
+    const altExt = ext === ".webm" ? ".m4a" : ".webm";
     const p = prefetchRaw(trackId)
-      .then((arr) => {
-        if (!arr) return null;
-        // Slice buffer so cached bytes remain reusable if decode detaches ArrayBuffer
-        const copy = arr.slice(0);
-        return new Promise((resolve) => {
-          try {
-            const ret = c.decodeAudioData(
-              copy,
-              (buf) => resolve(buf),
-              () => resolve(null)
-            );
-            if (ret && typeof ret.then === "function") {
-              ret.then(resolve).catch(() => resolve(null));
-            }
-          } catch (_) {
-            resolve(null);
-          }
-        });
+      .then((arr) => decodeRawBuffer(c, arr))
+      .then((buf) => {
+        if (buf) return buf;
+        return prefetchRaw(trackId, altExt).then((altArr) => decodeRawBuffer(c, altArr));
       })
       .then((buf) => {
         decodeInFlight.delete(trackId);
@@ -29775,7 +30017,7 @@ const Music = (() => {
     if (!trackId || !unlocked || muted || volume <= 0) return Promise.resolve(false);
     const c = ensureGraph();
     if (!c) return Promise.resolve(false);
-    if (c.state === "suspended") {
+    if (c.state !== "running" && c.state !== "closed") {
       c.resume().catch(() => {});
     }
 
@@ -30318,11 +30560,14 @@ const Music = (() => {
     if (typeof document !== "undefined" && document.hidden) return;
     const c = ensureGraph();
     if (!unlocked || muted || volume <= 0) return;
-    if (c && c.state === "suspended") {
+    if (c && c.state !== "running" && c.state !== "closed") {
       c.resume().then(() => {
         autoplayBlocked = c.state !== "running";
+        if (autoplayBlocked) attachUnlockListeners();
         notifyAutoplayChange();
-      }).catch(() => {});
+      }).catch(() => {
+        attachUnlockListeners();
+      });
     }
     if (!activeTrack || activeTrack.stopping) {
       startDesiredState(0.9);
@@ -31124,7 +31369,9 @@ const SaveManager = (() => {
 
   function writeIndex() {
     if (!indexData) indexData = emptyIndex();
-    return safeSetItem(INDEX_KEY, JSON.stringify(indexData));
+    const raw = JSON.stringify(indexData);
+    scheduleMirrorWrite(INDEX_KEY, raw);
+    return safeSetItem(INDEX_KEY, raw);
   }
 
   function init(defaultStateFn) {
@@ -31237,14 +31484,131 @@ const SaveManager = (() => {
     return { ok: true, state: stateObj, slotId: slotId, meta: indexData.slots[slotId] };
   }
 
-  function saveSlot(slotId, stateObj) {
+  const IDB_NAME = "swf_save_mirror_v1";
+  const IDB_STORE = "kv";
+  let _idbPending = {};
+  let _idbFlushTimer = null;
+  let _persistRequested = false;
+
+  function canUseIDB() {
+    try { return typeof indexedDB !== "undefined" && indexedDB && typeof indexedDB.open === "function"; } catch (_) { return false; }
+  }
+
+  function openMirrorDB() {
+    return new Promise((resolve, reject) => {
+      if (!canUseIDB()) { reject(new Error("no_idb")); return; }
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error("idb_open_failed"));
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  function flushMirrorQueue() {
+    _idbFlushTimer = null;
+    const keys = Object.keys(_idbPending);
+    if (!keys.length || !canUseIDB()) return;
+    const snap = _idbPending;
+    _idbPending = {};
+    openMirrorDB().then((db) => {
+      try {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        const st = tx.objectStore(IDB_STORE);
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          const v = snap[k];
+          if (v === null) st.delete(k);
+          else st.put(v, k);
+        }
+        tx.oncomplete = () => { try { db.close(); } catch (_) {} };
+        tx.onerror = () => { try { db.close(); } catch (_) {} };
+      } catch (_) {
+        try { db.close(); } catch (__) {}
+      }
+    }).catch(() => {});
+  }
+
+  function scheduleMirrorWrite(key, value) {
+    if (!canUseIDB() || !key) return;
+    _idbPending[key] = value == null ? null : String(value);
+    if (_idbFlushTimer) clearTimeout(_idbFlushTimer);
+    _idbFlushTimer = setTimeout(flushMirrorQueue, 500);
+  }
+
+  function requestPersistentStorage() {
+    if (_persistRequested) return;
+    _persistRequested = true;
+    try {
+      if (typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.persist === "function") {
+        navigator.storage.persist().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function restoreFromMirrorIfEmpty(defaultStateFn, onRestored) {
+    if (!canUseIDB()) return;
+    const hasAnyLocal = SLOT_IDS.some((id) => !!safeGetItem(SLOT_PREFIX + id));
+    if (hasAnyLocal) return;
+    openMirrorDB().then((db) => {
+      try {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const st = tx.objectStore(IDB_STORE);
+        const restored = {};
+        const targets = [INDEX_KEY].concat(SLOT_IDS.map((id) => SLOT_PREFIX + id));
+        let done = 0;
+        let foundSlot = false;
+        targets.forEach((k) => {
+          const g = st.get(k);
+          g.onsuccess = () => {
+            if (typeof g.result === "string" && g.result.length > 0) {
+              restored[k] = g.result;
+              if (k.indexOf(SLOT_PREFIX) === 0) foundSlot = true;
+            }
+            done++;
+            if (done === targets.length) {
+              try { db.close(); } catch (_) {}
+              if (foundSlot) {
+                for (const rk in restored) {
+                  if (Object.prototype.hasOwnProperty.call(restored, rk)) {
+                    safeSetItem(rk, restored[rk]);
+                  }
+                }
+                init(defaultStateFn);
+                if (typeof onRestored === "function") onRestored();
+              }
+            }
+          };
+          g.onerror = () => {
+            done++;
+            if (done === targets.length) { try { db.close(); } catch (_) {} }
+          };
+        });
+      } catch (_) {
+        try { db.close(); } catch (__) {}
+      }
+    }).catch(() => {});
+  }
+
+  function saveSlot(slotId, stateObj, opts) {
     const target = slotId || activeSlotId;
     if (!target || SLOT_IDS.indexOf(target) === -1 || !stateObj) return { ok: false, error: "no_slot" };
+    const o = opts || {};
     const key = SLOT_PREFIX + target;
-    const prevRaw = safeGetItem(key);
-    if (prevRaw) {
-      // Keep single-step rolling backup best-effort
-      try { localStorage.setItem(key + "_bak", prevRaw); } catch (_) {}
+    if (!o.checkpointOnly) {
+      const prevRaw = safeGetItem(key);
+      if (prevRaw) {
+        // Keep single-step rolling backup best-effort
+        try { localStorage.setItem(key + "_bak", prevRaw); } catch (_) {}
+      }
     }
     const meta = getBuildMeta();
     const env = {
@@ -31253,13 +31617,17 @@ const SaveManager = (() => {
       savedAt: Date.now(),
       data: stateObj
     };
-    const res = safeSetItem(key, JSON.stringify(env));
+    const serialized = JSON.stringify(env);
+    const res = safeSetItem(key, serialized);
     if (!res.ok) return res;
-    if (!indexData) indexData = emptyIndex();
-    const existing = indexData.slots[target];
-    indexData.slots[target] = buildSummary(target, existing ? existing.name : null, stateObj, existing);
-    indexData.lastPlayedSlotId = target;
-    writeIndex();
+    scheduleMirrorWrite(key, serialized);
+    if (!o.checkpointOnly) {
+      if (!indexData) indexData = emptyIndex();
+      const existing = indexData.slots[target];
+      indexData.slots[target] = buildSummary(target, existing ? existing.name : null, stateObj, existing);
+      indexData.lastPlayedSlotId = target;
+      writeIndex();
+    }
     return { ok: true };
   }
 
@@ -31281,6 +31649,7 @@ const SaveManager = (() => {
     safeRemoveItem(SLOT_PREFIX + slotId);
     safeRemoveItem(SLOT_PREFIX + slotId + "_bak");
     safeRemoveItem(SLOT_PREFIX + slotId + V5_BACKUP_SUFFIX);
+    scheduleMirrorWrite(SLOT_PREFIX + slotId, null);
     if (!indexData) indexData = emptyIndex();
     indexData.slots[slotId] = null;
     if (activeSlotId === slotId) activeSlotId = null;
@@ -31315,6 +31684,8 @@ const SaveManager = (() => {
     getSlotIds: getSlotIds,
     loadSlot: loadSlot,
     saveSlot: saveSlot,
+    requestPersistentStorage: requestPersistentStorage,
+    restoreFromMirrorIfEmpty: restoreFromMirrorIfEmpty,
     createSlot: createSlot,
     overwriteSlot: overwriteSlot,
     deleteSlot: deleteSlot,
@@ -36565,28 +36936,39 @@ const AvatarComposer = (() => {
       _avatarReadyListeners.push(onReady);
     }
     if (typeof HD_AVATAR_ART === "undefined" || !HD_AVATAR_ART) return false;
-    let pending = 0;
-    // Preload base hero/skin poses + auras (hero×trophy variants load lazily on select/equip)
+    // Preload base hero/skin poses + auras in gentle idle batches (hero×trophy variants load lazily on select/equip)
     const keys = Object.keys(HD_AVATAR_ART).filter(function (k) {
-      return k.indexOf("aura_") === 0 || /^hero_0[1-6]_(idle|attack|hit|duress|winning)$/.test(k) || /^skin_[a-z]+_idle$/.test(k);
+      return (k.indexOf("aura_") === 0 || /^hero_0[1-6]_(idle|attack|hit|duress|winning)$/.test(k) || /^skin_[a-z]+_idle$/.test(k)) && !_avatarImgCache[k];
     });
-    for (let i = 0; i < keys.length; i++) {
-      const k = keys[i];
-      if (!_avatarImgCache[k]) {
-        const img = new Image();
-        pending++;
-        img.onload = () => {
-          clearCache();
-          if (typeof onReady === "function") { try { onReady(); } catch (_) {} }
-          notifyAvatarReady();
-        };
-        img.src = HD_AVATAR_ART[k];
-        _avatarImgCache[k] = img;
+    if (keys.length === 0) {
+      if (typeof onReady === "function") { try { onReady(); } catch (_) {} }
+      return true;
+    }
+    let idx = 0;
+    const pump = () => {
+      const end = Math.min(keys.length, idx + 6);
+      for (; idx < end; idx++) {
+        const k = keys[idx];
+        if (!_avatarImgCache[k]) {
+          const img = new Image();
+          img.onload = () => {
+            clearCache();
+            if (typeof onReady === "function") { try { onReady(); } catch (_) {} }
+            notifyAvatarReady();
+          };
+          img.src = HD_AVATAR_ART[k];
+          _avatarImgCache[k] = img;
+        }
       }
-    }
-    if (pending === 0 && typeof onReady === "function") {
-      try { onReady(); } catch (_) {}
-    }
+      if (idx < keys.length) {
+        if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+          window.requestIdleCallback(pump, { timeout: 260 });
+        } else {
+          setTimeout(pump, 60);
+        }
+      }
+    };
+    pump();
     return true;
   }
 
@@ -37953,11 +38335,60 @@ const BattleSystem = (() => {
   let ARENA_STATUS_Y = 342;
   let ARENA_PORTRAIT_SZ = 78;
 
+  let domCache = {};
+  let canvasMetrics = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+  let arenaStageDirty = true;
+  let resizeObserver = null;
+  let resizeHandler = null;
+  let visHandler = null;
+
+  function getCachedEl(id) {
+    if (typeof document === "undefined") return null;
+    const cached = domCache[id];
+    if (cached && cached.isConnected !== false) return cached;
+    const el = document.getElementById(id);
+    if (el) domCache[id] = el;
+    return el;
+  }
+
+  function getCachedCtx(canvasId, ctxKey) {
+    const canvas = getCachedEl(canvasId);
+    if (!canvas) return null;
+    if (!domCache[ctxKey] || domCache[ctxKey].canvas !== canvas) {
+      domCache[ctxKey] = canvas.getContext("2d");
+    }
+    return domCache[ctxKey];
+  }
+
+  function markCanvasLayoutDirty() {
+    arenaStageDirty = true;
+    canvasMetrics = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+  }
+
+  function bindCombatDOM() {
+    domCache = {};
+    [
+      "battleCanvas", "turnRaceCanvas", "critGaugeCanvas", "minigameCanvas",
+      "bPlayerHpBar", "bRivalHpBar", "bPlayerHpTrail", "bRivalHpTrail",
+      "bPlayerHpTxt", "bRivalHpTxt", "bPlayerPortrait", "bRivalPortrait",
+      "qteBarFill", "minigameTimerFill", "minigameTitle",
+      "battleModalBox", "battleLiveChrome", "critBarSection", "qteDeck",
+      "minigameDeck", "battleResultBox", "unlockStepBox"
+    ].forEach(getCachedEl);
+    getCachedCtx("battleCanvas", "__battleCtx");
+    getCachedCtx("turnRaceCanvas", "__turnRaceCtx");
+    getCachedCtx("critGaugeCanvas", "__critGaugeCtx");
+    getCachedCtx("minigameCanvas", "__minigameCtx");
+    markCanvasLayoutDirty();
+  }
+
   function syncArenaStageSize(canvas) {
     if (!canvas || typeof window === "undefined") return;
+    if (!arenaStageDirty) return;
     const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
-    const rw = rect && rect.width > 40 ? rect.width : CW;
-    const rh = rect && rect.height > 40 ? rect.height : 360;
+    const hasRealRect = !!(rect && rect.width > 40 && rect.height > 40);
+    const rw = hasRealRect ? rect.width : CW;
+    const rh = hasRealRect ? rect.height : 360;
     CH = Math.max(185, Math.min(460, Math.round(CW * (rh / rw))));
     const t = Math.max(0, Math.min(1, (CH - 200) / 190));
     ARENA_PORTRAIT_SZ = CH < 240 ? 58 : 78;
@@ -37966,6 +38397,7 @@ const BattleSystem = (() => {
     ARENA_FLOOR_Y = Math.round(ARENA_WPN_Y + ARENA_WPN_SZ * 0.30);
     ARENA_SHADOW_Y = Math.min(CH - 18, Math.round(ARENA_WPN_Y + ARENA_WPN_SZ * 0.46));
     ARENA_STATUS_Y = Math.min(CH - 10, ARENA_SHADOW_Y + 26);
+    if (hasRealRect) arenaStageDirty = false;
   }
   const PARRY_W = 280;
   const PARRY_H = 280;
@@ -38159,7 +38591,16 @@ const BattleSystem = (() => {
 
   function setPaused(flag) {
     paused = !!flag;
-    if (!paused && session) session.lastTs = 0;
+    if (paused) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (session && active) drawArenaFrame();
+    } else if (session && active) {
+      session.lastTs = 0;
+      const isHidden = typeof document !== "undefined" && document.hidden;
+      if (!isHidden && !rafId) {
+        rafId = requestAnimationFrame(loop);
+      }
+    }
   }
 
   function debugGetMinigameState() {
@@ -38215,9 +38656,21 @@ const BattleSystem = (() => {
 
   function syncHiDPICanvas(canvas, ctx, logicalW, logicalH) {
     if (!canvas || !ctx) return 1;
+    if (canvasMetrics) {
+      const m = canvasMetrics.get(canvas);
+      if (m && m.logicalW === logicalW && m.logicalH === logicalH && m.bw > 0) {
+        if (canvas.width !== m.bw || canvas.height !== m.bh) {
+          canvas.width = m.bw;
+          canvas.height = m.bh;
+        }
+        ctx.setTransform(m.bw / logicalW, 0, 0, m.bh / logicalH, 0, 0);
+        return m.scale;
+      }
+    }
     const dpr = Math.min(3, Math.max(1, (typeof window !== "undefined" && window.devicePixelRatio) ? window.devicePixelRatio : 1));
-    const cssW = canvas.clientWidth || logicalW;
-    const scale = Math.min(3.5, Math.max(dpr, (cssW * dpr) / logicalW));
+    const rawCssW = canvas.clientWidth || 0;
+    const cssW = rawCssW > 0 ? rawCssW : logicalW;
+    const scale = Math.min(2.25, Math.max(dpr, (cssW * dpr) / logicalW));
     const bw = Math.round(logicalW * scale);
     const bh = Math.round(logicalH * scale);
     if (canvas.width !== bw || canvas.height !== bh) {
@@ -38225,6 +38678,9 @@ const BattleSystem = (() => {
       canvas.height = bh;
     }
     ctx.setTransform(bw / logicalW, 0, 0, bh / logicalH, 0, 0);
+    if (canvasMetrics && rawCssW > 0) {
+      canvasMetrics.set(canvas, { logicalW, logicalH, bw, bh, scale });
+    }
     return scale;
   }
 
@@ -38278,9 +38734,9 @@ const BattleSystem = (() => {
 
   function drawCritGauge() {
     if (typeof document === "undefined") return;
-    const canvas = document.getElementById("critGaugeCanvas");
+    const canvas = getCachedEl("critGaugeCanvas");
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = getCachedCtx("critGaugeCanvas", "__critGaugeCtx");
     if (!ctx) return;
 
     const W = 360;
@@ -38553,36 +39009,42 @@ const BattleSystem = (() => {
     }
   }
 
-  // Reusable offscreen buffer for crisp weapon silhouette hit-flash
-  let flashBufCanvas = null;
-  let flashBufCtx = null;
-  function drawWeaponWithSilhouetteFlash(ctx, weaponObj, size, tickVal, flashFrames, reduced) {
+  // Reusable per-weapon silhouette cache for crisp hit-flashes without redrawing weapons twice per frame
+  const _silCache = {};
+  function getWeaponSilhouette(weaponObj) {
+    const hdNow = !!(typeof FusionRenderer !== "undefined" && FusionRenderer.hasHDVisual && FusionRenderer.hasHDVisual(weaponObj));
+    const key = (weaponObj && (weaponObj.key || weaponObj.uid || weaponObj.name) || "w") + (hdNow ? "_hd" : "_px");
+    if (_silCache[key]) return _silCache[key];
+    if (typeof document === "undefined") return null;
+    const dim = 160;
+    const c = document.createElement("canvas");
+    c.width = dim;
+    c.height = dim;
+    const sctx = c.getContext("2d");
+    if (!sctx) return null;
+    FusionRenderer.drawAnimatedWeapon(sctx, weaponObj, 0, 0, dim, 0);
+    sctx.globalCompositeOperation = "source-atop";
+    sctx.fillStyle = "#ffffff";
+    sctx.fillRect(0, 0, dim, dim);
+    sctx.globalCompositeOperation = "source-over";
+    _silCache[key] = c;
+    return c;
+  }
+  function drawWeaponWithSilhouetteFlash(ctx, weaponObj, size, tickVal, flashFrames, reduced, fastMotion) {
     if (typeof FusionRenderer === "undefined") return;
     const half = Math.round(size / 2);
-    FusionRenderer.drawAnimatedWeapon(ctx, weaponObj, -half, -half, size, tickVal);
+    FusionRenderer.drawAnimatedWeapon(ctx, weaponObj, -half, -half, size, tickVal, fastMotion ? { fastMotion: true } : null);
     if (flashFrames > 0) {
       if (reduced) {
         ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
         ctx.beginPath(); ctx.arc(0, 0, half * 0.85, 0, Math.PI * 2); ctx.fill();
         return;
       }
-      if (!flashBufCanvas && typeof document !== "undefined") {
-        flashBufCanvas = document.createElement("canvas");
-        flashBufCanvas.width = 140;
-        flashBufCanvas.height = 140;
-        flashBufCtx = flashBufCanvas.getContext("2d");
-      }
-      if (flashBufCtx) {
-        flashBufCtx.globalCompositeOperation = "source-over";
-        flashBufCtx.clearRect(0, 0, 140, 140);
-        FusionRenderer.drawAnimatedWeapon(flashBufCtx, weaponObj, 11, 11, 118, tickVal);
-        flashBufCtx.globalCompositeOperation = "source-atop";
-        flashBufCtx.fillStyle = "#ffffff";
-        flashBufCtx.fillRect(0, 0, 140, 140);
-        flashBufCtx.globalCompositeOperation = "source-over";
+      const sil = getWeaponSilhouette(weaponObj);
+      if (sil) {
         ctx.save();
         ctx.globalAlpha = Math.min(0.88, 0.35 + flashFrames * 0.16);
-        ctx.drawImage(flashBufCanvas, -half - 11, -half - 11, 140, 140);
+        ctx.drawImage(sil, -half, -half, size, size);
         ctx.restore();
       }
     }
@@ -38953,25 +39415,40 @@ const BattleSystem = (() => {
     const rShield = Math.max(0, Math.round(session.rivalShieldHp || 0));
     const pPct = Math.max(0, Math.min(100, Math.round((pHp / pMax) * 100))) + "%";
     const rPct = Math.max(0, Math.min(100, Math.round((rHp / rMax) * 100))) + "%";
-    const pBar = document.getElementById("bPlayerHpBar");
-    const rBar = document.getElementById("bRivalHpBar");
-    const pTrail = document.getElementById("bPlayerHpTrail");
-    const rTrail = document.getElementById("bRivalHpTrail");
-    const pTxt = document.getElementById("bPlayerHpTxt");
-    const rTxt = document.getElementById("bRivalHpTxt");
-    if (pBar) pBar.style.width = pPct;
-    if (rBar) rBar.style.width = rPct;
-    if (pTrail) pTrail.style.width = pPct;
-    if (rTrail) rTrail.style.width = rPct;
-    if (pTxt) pTxt.textContent = pShield > 0 ? (pHp + "+" + pShield + "🛡/" + pMax) : (pHp + "/" + pMax);
-    if (rTxt) rTxt.textContent = rShield > 0 ? (rHp + "+" + rShield + "🛡/" + rMax) : (rHp + "/" + rMax);
+    const pTxtVal = pShield > 0 ? (pHp + "+" + pShield + "🛡/" + pMax) : (pHp + "/" + pMax);
+    const rTxtVal = rShield > 0 ? (rHp + "+" + rShield + "🛡/" + rMax) : (rHp + "/" + rMax);
+    const ds = session._domState || (session._domState = {});
+    const pBar = getCachedEl("bPlayerHpBar");
+    const rBar = getCachedEl("bRivalHpBar");
+    const pTrail = getCachedEl("bPlayerHpTrail");
+    const rTrail = getCachedEl("bRivalHpTrail");
+    const pTxt = getCachedEl("bPlayerHpTxt");
+    const rTxt = getCachedEl("bRivalHpTxt");
+    if (ds.pPct !== pPct) {
+      ds.pPct = pPct;
+      if (pBar) pBar.style.width = pPct;
+      if (pTrail) pTrail.style.width = pPct;
+    }
+    if (ds.rPct !== rPct) {
+      ds.rPct = rPct;
+      if (rBar) rBar.style.width = rPct;
+      if (rTrail) rTrail.style.width = rPct;
+    }
+    if (ds.pTxt !== pTxtVal) {
+      ds.pTxt = pTxtVal;
+      if (pTxt) pTxt.textContent = pTxtVal;
+    }
+    if (ds.rTxt !== rTxtVal) {
+      ds.rTxt = rTxtVal;
+      if (rTxt) rTxt.textContent = rTxtVal;
+    }
   }
 
   function drawTurnRaceTrack() {
     if (typeof document === "undefined" || !session) return;
-    const canvas = document.getElementById("turnRaceCanvas");
+    const canvas = getCachedEl("turnRaceCanvas");
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = getCachedCtx("turnRaceCanvas", "__turnRaceCtx");
     if (!ctx) return;
 
     syncHiDPICanvas(canvas, ctx, RACE_W, RACE_H);
@@ -39128,7 +39605,7 @@ const BattleSystem = (() => {
     }
 
     // Player racer mini icon (cyan ring + weapon thumbnail fallback to P)
-    const pTokenImg = document.getElementById("bPlayerPortrait");
+    const pTokenImg = getCachedEl("bPlayerPortrait");
     ctx.save();
     ctx.beginPath();
     ctx.arc(px, pY, 7.6, 0, Math.PI * 2);
@@ -39156,7 +39633,7 @@ const BattleSystem = (() => {
     ctx.restore();
 
     // Rival racer mini icon (crimson ring + rival thumbnail fallback to R) + Frost ice cube
-    const rTokenImg = document.getElementById("bRivalPortrait");
+    const rTokenImg = getCachedEl("bRivalPortrait");
     ctx.save();
     ctx.beginPath();
     ctx.arc(rx, rY, 7.6, 0, Math.PI * 2);
@@ -39238,13 +39715,13 @@ const BattleSystem = (() => {
   }
 
   function showActionDeck(mode) {
-    const modalBox = document.getElementById("battleModalBox");
-    const liveChrome = document.getElementById("battleLiveChrome");
-    const critSec = document.getElementById("critBarSection");
-    const qteDeck = document.getElementById("qteDeck");
-    const mgDeck = document.getElementById("minigameDeck");
-    const resBox = document.getElementById("battleResultBox");
-    const unlockBox = document.getElementById("unlockStepBox");
+    const modalBox = getCachedEl("battleModalBox");
+    const liveChrome = getCachedEl("battleLiveChrome");
+    const critSec = getCachedEl("critBarSection");
+    const qteDeck = getCachedEl("qteDeck");
+    const mgDeck = getCachedEl("minigameDeck");
+    const resBox = getCachedEl("battleResultBox");
+    const unlockBox = getCachedEl("unlockStepBox");
     if (modalBox) modalBox.classList.toggle("is-result-view", mode === "result");
     if (liveChrome) liveChrome.style.display = mode === "result" ? "none" : "flex";
     if (critSec) critSec.style.display = mode === "crit" ? "flex" : "none";
@@ -39252,6 +39729,7 @@ const BattleSystem = (() => {
     if (mgDeck) mgDeck.style.display = mode === "minigame" ? "flex" : "none";
     if (resBox) resBox.style.display = mode === "result" ? "flex" : "none";
     if (unlockBox) unlockBox.style.display = "none";
+    markCanvasLayoutDirty();
   }
 
   function getCurrentCritWindow() {
@@ -39893,10 +40371,11 @@ const BattleSystem = (() => {
   }
 
   function drawMinigameCanvas() {
-    const canvas = document.getElementById("minigameCanvas");
+    const canvas = getCachedEl("minigameCanvas");
     if (!canvas || !session || !session.minigame) return;
     const mg = session.minigame;
-    const ctx = canvas.getContext("2d");
+    const ctx = getCachedCtx("minigameCanvas", "__minigameCtx");
+    if (!ctx) return;
     const lw = mg.kind === "counter" ? COUNTER_W : (mg.kind === "brace" ? BRACE_W : PARRY_W);
     const lh = mg.kind === "counter" ? COUNTER_H : (mg.kind === "brace" ? BRACE_H : PARRY_H);
     syncHiDPICanvas(canvas, ctx, lw, lh);
@@ -40439,6 +40918,7 @@ const BattleSystem = (() => {
     session.phase = "DONE";
     session.outcome = outcome;
     active = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
 
     const titleEl = document.getElementById("bResultTitle");
     const subEl = document.getElementById("bResultSub");
@@ -40982,10 +41462,11 @@ const BattleSystem = (() => {
   }
 
   function drawArenaFrame() {
-    const canvas = document.getElementById("battleCanvas");
+    const canvas = getCachedEl("battleCanvas");
     if (!canvas || !session) return;
     syncArenaStageSize(canvas);
-    const ctx = canvas.getContext("2d");
+    const ctx = getCachedCtx("battleCanvas", "__battleCtx");
+    if (!ctx) return;
     syncHiDPICanvas(canvas, ctx, CW, CH);
 
     const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
@@ -41458,7 +41939,8 @@ const BattleSystem = (() => {
     ctx.translate(Math.round(px), Math.round(py));
     ctx.rotate(pRot);
     ctx.scale(pSx, pSy);
-    drawWeaponWithSilhouetteFlash(ctx, session.playerWeapon, ARENA_WPN_SZ, session.tick, session.playerFlash, reduced);
+    const isFastWpnMotion = !reduced && (session.trauma > 0.08 || session.phase === "PLAYER_ANIM" || session.phase === "PLAYER_MUT_ANIM" || session.phase === "RIVAL_ANIM");
+    drawWeaponWithSilhouetteFlash(ctx, session.playerWeapon, ARENA_WPN_SZ, session.tick, session.playerFlash, reduced, isFastWpnMotion);
     if (session.voidAutoParry) {
       if (shieldBubbleImg) {
         ctx.save();
@@ -41490,7 +41972,7 @@ const BattleSystem = (() => {
     ctx.translate(Math.round(rx), Math.round(ry));
     ctx.rotate(rRot);
     ctx.scale(-rSx, rSy);
-    drawWeaponWithSilhouetteFlash(ctx, session.rival.weapon, ARENA_WPN_SZ, session.tick + 17, session.rivalFlash, reduced);
+    drawWeaponWithSilhouetteFlash(ctx, session.rival.weapon, ARENA_WPN_SZ, session.tick + 17, session.rivalFlash, reduced, isFastWpnMotion);
     ctx.restore();
 
     // Frozen ice-cube overlay encasing rival weapon
@@ -41972,10 +42454,10 @@ const BattleSystem = (() => {
   }
 
   function loop(now) {
-    if (!session) return;
+    if (!session || !active) { rafId = null; return; }
     if (typeof document !== "undefined" && document.hidden) {
       session.lastTs = 0;
-      rafId = requestAnimationFrame(loop);
+      rafId = null;
       return;
     }
     const ts = typeof now === "number" ? now : performance.now();
@@ -41989,7 +42471,7 @@ const BattleSystem = (() => {
     if (paused) {
       session.lastTs = 0;
       drawArenaFrame();
-      if (session) rafId = requestAnimationFrame(loop);
+      rafId = null;
       return;
     }
 
@@ -41998,7 +42480,8 @@ const BattleSystem = (() => {
       // Decay camera trauma in real time while holding flashes & squash-stretch during freeze!
       if (session.trauma > 0) session.trauma = Math.max(0, session.trauma - 2.7 * dt);
       drawArenaFrame();
-      if (session) rafId = requestAnimationFrame(loop);
+      if (session && active && !paused) rafId = requestAnimationFrame(loop);
+      else rafId = null;
       return;
     }
 
@@ -42361,8 +42844,13 @@ const BattleSystem = (() => {
     } else if (active && session.phase === "RIVAL_QTE") {
       session.phaseTime += dt;
       const pct = Math.min(100, (session.phaseTime / Math.max(0.1, session.qteDuration)) * 100);
-      const bar = document.getElementById("qteBarFill");
-      if (bar) bar.style.width = pct.toFixed(1) + "%";
+      const qPctStr = pct.toFixed(1) + "%";
+      const dsQ = session._domState || (session._domState = {});
+      if (dsQ.qtePct !== qPctStr) {
+        dsQ.qtePct = qPctStr;
+        const bar = getCachedEl("qteBarFill");
+        if (bar) bar.style.width = qPctStr;
+      }
       if (session.phaseTime >= session.qteDuration && !session.qteResolved) {
         session.qteResolved = true;
         session.qteOutcome = "HIT";
@@ -42378,14 +42866,19 @@ const BattleSystem = (() => {
         mg.lastShownIdx = shown;
         if (typeof SFX !== "undefined" && SFX.parryNode) SFX.parryNode(shown, false);
       }
-      const fill = document.getElementById("minigameTimerFill");
-      if (fill) fill.style.width = Math.min(100, (session.phaseTime / Math.max(0.1, mg.watchDur)) * 100).toFixed(1) + "%";
+      const pwPctStr = Math.min(100, (session.phaseTime / Math.max(0.1, mg.watchDur)) * 100).toFixed(1) + "%";
+      const dsPw = session._domState || (session._domState = {});
+      if (dsPw.mgPct !== pwPctStr) {
+        dsPw.mgPct = pwPctStr;
+        const fill = getCachedEl("minigameTimerFill");
+        if (fill) fill.style.width = pwPctStr;
+      }
       drawMinigameCanvas();
       if (session.phaseTime >= mg.watchDur) {
         session.phase = "PARRY_SWIPE";
         session.phaseTime = 0;
         if (typeof SFX !== "undefined" && SFX.minigameGo) SFX.minigameGo();
-        const title = document.getElementById("minigameTitle");
+        const title = getCachedEl("minigameTitle");
         if (title) title.textContent = "TRACE!";
         renderMinigamePips(0, mg.target.length, "#4fd1e8");
         drawMinigameCanvas();
@@ -42393,9 +42886,13 @@ const BattleSystem = (() => {
     } else if (active && session.phase === "PARRY_SWIPE" && session.minigame) {
       session.phaseTime += dt;
       const mg = session.minigame;
-      const fill = document.getElementById("minigameTimerFill");
-      const remPct = Math.max(0, 100 - (session.phaseTime / Math.max(0.1, mg.inputDur)) * 100);
-      if (fill) fill.style.width = remPct.toFixed(1) + "%";
+      const remPctStr = Math.max(0, 100 - (session.phaseTime / Math.max(0.1, mg.inputDur)) * 100).toFixed(1) + "%";
+      const dsPs = session._domState || (session._domState = {});
+      if (dsPs.mgPct !== remPctStr) {
+        dsPs.mgPct = remPctStr;
+        const fill = getCachedEl("minigameTimerFill");
+        if (fill) fill.style.width = remPctStr;
+      }
       drawMinigameCanvas();
       if (session.phaseTime >= mg.inputDur) {
         resolveParryMinigame();
@@ -42409,14 +42906,19 @@ const BattleSystem = (() => {
           if (typeof SFX !== "undefined" && SFX.counterCue) SFX.counterCue(mg.pads[i].freq);
         }
       }
-      const fill = document.getElementById("minigameTimerFill");
-      if (fill) fill.style.width = Math.min(100, (session.phaseTime / Math.max(0.1, mg.watchDur)) * 100).toFixed(1) + "%";
+      const cwPctStr = Math.min(100, (session.phaseTime / Math.max(0.1, mg.watchDur)) * 100).toFixed(1) + "%";
+      const dsCw = session._domState || (session._domState = {});
+      if (dsCw.mgPct !== cwPctStr) {
+        dsCw.mgPct = cwPctStr;
+        const fill = getCachedEl("minigameTimerFill");
+        if (fill) fill.style.width = cwPctStr;
+      }
       drawMinigameCanvas();
       if (session.phaseTime >= mg.watchDur) {
         session.phase = "COUNTER_TAP";
         session.phaseTime = 0;
         if (typeof SFX !== "undefined" && SFX.minigameGo) SFX.minigameGo();
-        const title = document.getElementById("minigameTitle");
+        const title = getCachedEl("minigameTitle");
         if (title) title.textContent = mg.rhythmMode ? "TAP!" : "TAP ORDER!";
         renderMinigamePips(0, mg.pads.length, "#ffca3a");
         drawMinigameCanvas();
@@ -42437,9 +42939,13 @@ const BattleSystem = (() => {
         mg.tapFeedback[i].time += dt;
         if (mg.tapFeedback[i].time >= 0.55) mg.tapFeedback.splice(i, 1);
       }
-      const fill = document.getElementById("minigameTimerFill");
-      const remPct = Math.max(0, 100 - (session.phaseTime / Math.max(0.1, mg.inputDur)) * 100);
-      if (fill) fill.style.width = remPct.toFixed(1) + "%";
+      const ctPctStr = Math.max(0, 100 - (session.phaseTime / Math.max(0.1, mg.inputDur)) * 100).toFixed(1) + "%";
+      const dsCt = session._domState || (session._domState = {});
+      if (dsCt.mgPct !== ctPctStr) {
+        dsCt.mgPct = ctPctStr;
+        const fill = getCachedEl("minigameTimerFill");
+        if (fill) fill.style.width = ctPctStr;
+      }
       drawMinigameCanvas();
       if (session.phaseTime >= mg.inputDur) {
         resolveCounterMinigame();
@@ -42466,8 +42972,13 @@ const BattleSystem = (() => {
       } else {
         mg.travel += mg.speed * dt;
         const passLimit = mg.targetDist + mg.halfArc + 0.16;
-        const fill = document.getElementById("minigameTimerFill");
-        if (fill) fill.style.width = Math.min(100, (mg.travel / Math.max(0.1, passLimit)) * 100).toFixed(1) + "%";
+        const brPctStr = Math.min(100, (mg.travel / Math.max(0.1, passLimit)) * 100).toFixed(1) + "%";
+        const dsBr = session._domState || (session._domState = {});
+        if (dsBr.mgPct !== brPctStr) {
+          dsBr.mgPct = brPctStr;
+          const fill = getCachedEl("minigameTimerFill");
+          if (fill) fill.style.width = brPctStr;
+        }
         if (mg.travel > passLimit) {
           const redPct = calcBraceRedPct(mg, mg.hits);
           mg.flash = { type: "miss", angle: mg.spawnAngle + mg.dir * mg.travel, time: 0, text: "TOO LATE!" };
@@ -42748,7 +43259,8 @@ const BattleSystem = (() => {
     }
 
     drawArenaFrame();
-    if (session) rafId = requestAnimationFrame(loop);
+    if (session && active && !paused) rafId = requestAnimationFrame(loop);
+    else rafId = null;
   }
 
   function startBattle(playerWeapon, rival, onComplete, opts) {
@@ -42969,6 +43481,28 @@ const BattleSystem = (() => {
     const modal = document.getElementById("battleModal");
     if (modal) modal.classList.add("open");
     if (typeof document !== "undefined" && document.body) document.body.classList.add("modal-open");
+    bindCombatDOM();
+    if (typeof window !== "undefined") {
+      resizeHandler = markCanvasLayoutDirty;
+      window.addEventListener("resize", resizeHandler, { passive: true });
+      window.addEventListener("orientationchange", resizeHandler, { passive: true });
+    }
+    if (typeof ResizeObserver !== "undefined") {
+      const bc = getCachedEl("battleCanvas");
+      if (bc && bc.parentElement) {
+        resizeObserver = new ResizeObserver(markCanvasLayoutDirty);
+        resizeObserver.observe(bc.parentElement);
+      }
+    }
+    if (typeof document !== "undefined") {
+      visHandler = () => {
+        if (!document.hidden && session && active && !paused && !rafId) {
+          session.lastTs = 0;
+          rafId = requestAnimationFrame(loop);
+        }
+      };
+      document.addEventListener("visibilitychange", visHandler);
+    }
 
     attachMinigameListeners();
     keyHandler = function (e) {
@@ -43011,6 +43545,21 @@ const BattleSystem = (() => {
     detachMinigameListeners();
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (keyHandler) { window.removeEventListener("keydown", keyHandler); keyHandler = null; }
+    if (resizeHandler && typeof window !== "undefined") {
+      window.removeEventListener("resize", resizeHandler);
+      window.removeEventListener("orientationchange", resizeHandler);
+      resizeHandler = null;
+    }
+    if (resizeObserver) {
+      try { resizeObserver.disconnect(); } catch (_) {}
+      resizeObserver = null;
+    }
+    if (visHandler && typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", visHandler);
+      visHandler = null;
+    }
+    domCache = {};
+    markCanvasLayoutDirty();
     if (typeof document !== "undefined") {
       const modalBox = document.getElementById("battleModalBox");
       if (modalBox) modalBox.classList.remove("is-result-view");
@@ -44404,13 +44953,77 @@ function isComboKnown(idA, idB, mutationId) {
   return false;
 }
 
+const dirtyTabs = { forge: false, arena: false, arsenal: false, shop: false, dex: false };
+let checkpointSaveTimer = null;
+let checkpointSavePending = false;
+
+function isBattleModalOpen() {
+  if (typeof document === "undefined") return false;
+  const bm = document.getElementById("battleModal");
+  return !!(bm && bm.classList.contains("open"));
+}
+
+function flushDirtyTab(tab) {
+  if (!tab || !dirtyTabs[tab]) return;
+  dirtyTabs[tab] = false;
+  if (tab === "forge") {
+    renderInvFilters();
+    renderItemGrid();
+    renderSlots();
+  } else if (tab === "arena") {
+    renderBattleScreen();
+  } else if (tab === "arsenal") {
+    renderRack();
+  } else if (tab === "shop") {
+    renderSupplyShop();
+    if (shopSectionTab === "wardrobe") renderShopWardrobe();
+  } else if (tab === "dex") {
+    renderDexFilters();
+    renderDex();
+    renderOpponentDex();
+    renderHallOfFame();
+  }
+}
+
 function saveState() {
+  if (checkpointSaveTimer) {
+    clearTimeout(checkpointSaveTimer);
+    checkpointSaveTimer = null;
+  }
+  checkpointSavePending = false;
   const sid = SaveManager.getActiveSlotId();
   if (!sid) return;
   const res = SaveManager.saveSlot(sid, state);
   if (res && !res.ok && res.error === "quota") {
     showToast("Storage full! Delete an unused save slot.");
   }
+}
+
+function scheduleCheckpointSave() {
+  checkpointSavePending = true;
+  if (checkpointSaveTimer) return;
+  const runWrite = () => {
+    checkpointSaveTimer = null;
+    if (!checkpointSavePending) return;
+    checkpointSavePending = false;
+    const sid = SaveManager.getActiveSlotId();
+    if (!sid) return;
+    const res = SaveManager.saveSlot(sid, state, { checkpointOnly: true });
+    if (res && !res.ok && res.error === "quota") {
+      showToast("Storage full! Delete an unused save slot.");
+    }
+  };
+  checkpointSaveTimer = setTimeout(() => {
+    if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(runWrite, { timeout: 300 });
+    } else {
+      runWrite();
+    }
+  }, 160);
+}
+
+function flushPendingSave() {
+  if (checkpointSavePending) saveState();
 }
 
 function recordDiscoveredMatchup(atkType, defType, res) {
@@ -44420,7 +45033,8 @@ function recordDiscoveredMatchup(atkType, defType, res) {
   const key = TypeSystem.matchupKey(atkType, defType);
   if (!state.discoveredMatchups[key]) {
     state.discoveredMatchups[key] = res.cls || "neutral";
-    saveState();
+    if (isBattleModalOpen()) scheduleCheckpointSave();
+    else saveState();
   }
 }
 
@@ -44842,14 +45456,11 @@ function enterGameWithSlot(slotId) {
   lastKnownRank = getRankNumber();
   lastMasteryEarnedCount = countEarnedMastery();
   renderHUD({ skipRankSfx: true });
-  renderSlots();
-  renderInvFilters();
-  renderItemGrid();
-  renderRack();
-  renderBattleScreen();
-  renderSupplyShop();
-  renderDexFilters();
-  renderDex();
+  dirtyTabs.forge = false;
+  dirtyTabs.arena = true;
+  dirtyTabs.arsenal = true;
+  dirtyTabs.shop = true;
+  dirtyTabs.dex = true;
   switchTab("forge");
   if (state.pendingBattle && state.pendingBattle.fighterUid && state.pendingBattle.rival && getRackEntry(state.pendingBattle.fighterUid)) {
     const pb = state.pendingBattle;
@@ -44867,6 +45478,7 @@ function enterGameWithSlot(slotId) {
 }
 
 function returnToMainMenu() {
+  flushPendingSave();
   saveState();
   BattleSystem.stopBattle();
   DummyArena.close();
@@ -45279,7 +45891,7 @@ const BackgroundStage = (() => {
     } catch (_) {}
     return null;
   }
-  function syncSceneVideo(sceneKey, shouldPlay) {
+  function syncSceneVideo(sceneKey, shouldPlay, freezeInPlace) {
     const vid = document.getElementById(VIDEO_IDS[sceneKey]);
     if (!vid) return false;
     const spec = getBgVideoSpec(sceneKey);
@@ -45293,6 +45905,16 @@ const BackgroundStage = (() => {
     const posterUrl = getSceneUrl(sceneKey, false);
     if (posterUrl && vid.getAttribute("poster") !== posterUrl) {
       vid.setAttribute("poster", posterUrl);
+    }
+    vid.muted = true;
+    vid.defaultMuted = true;
+    vid.playsInline = true;
+    if (freezeInPlace) {
+      if (vid.classList.contains("active")) {
+        try { if (!vid.paused) vid.pause(); } catch (_) {}
+        return true;
+      }
+      return false;
     }
     if (vid.dataset.bgVideoBound !== sceneKey) {
       vid.dataset.bgVideoBound = sceneKey;
@@ -45397,13 +46019,18 @@ const BackgroundStage = (() => {
     const menuOpen = !!(mm && mm.classList.contains("open"));
     const bm = document.getElementById("battleModal");
     const battleModalOpen = !!(bm && bm.classList.contains("open"));
+    const fm = document.getElementById("forgeStageOverlay");
+    const forgeOpen = !!(fm && fm.classList.contains("open"));
+    const wm = document.getElementById("weaponModal");
+    const weaponModalOpen = !!(wm && wm.classList.contains("open"));
+    const freezeTabVideo = forgeOpen || weaponModalOpen;
 
     // 1. Main Menu Landing Scene (animates ONLY while menu is open & motion allowed; prefers <video> in dist/ PWA builds)
     const menuImg = document.getElementById("menuBgImg");
     const menuBleed = document.getElementById("menuBgBleedImg");
     if (menuBleed) setImgUrl(menuBleed, getSceneUrl("landing", false));
     const wantMenuAnim = menuOpen && !reduced && !hidden;
-    const menuVideoActive = syncSceneVideo("landing", wantMenuAnim);
+    const menuVideoActive = syncSceneVideo("landing", wantMenuAnim, false);
     if (menuImg) {
       setImgUrl(menuImg, getSceneUrl("landing", wantMenuAnim && !menuVideoActive));
     }
@@ -45414,9 +46041,9 @@ const BackgroundStage = (() => {
     if (atmoBleed) setImgUrl(atmoBleed, getSceneUrl(activeScene, false));
 
     const canAnimateTab = !menuOpen && !reduced && !hidden && !battleModalOpen && currentTab !== "info";
-    const tabVideoActive = syncSceneVideo(activeScene, canAnimateTab);
+    const tabVideoActive = syncSceneVideo(activeScene, canAnimateTab, freezeTabVideo);
     const activeImg = document.getElementById(SCENE_IDS[activeScene]);
-    if (activeImg) setImgUrl(activeImg, getSceneUrl(activeScene, canAnimateTab && !tabVideoActive));
+    if (activeImg) setImgUrl(activeImg, getSceneUrl(activeScene, canAnimateTab && !freezeTabVideo && !tabVideoActive));
 
     const atmoEl = document.getElementById("appAtmosphere");
     if (atmoEl) {
@@ -45869,6 +46496,7 @@ function switchTab(tab) {
     applyStagger(document.getElementById("dexList"), ".dex-row", 8);
   }
   if (nextTab === "info") syncSettingsUI();
+  dirtyTabs[nextTab] = false;
   if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
   syncAmbientMusicState();
 }
@@ -48614,6 +49242,7 @@ function beginBattle(fighter, rival, resumeState, wagerSpecArg) {
     }).unlocked;
   }
   if (SFX.open) SFX.open();
+  if (SaveManager.requestPersistentStorage) SaveManager.requestPersistentStorage();
   BattleSystem.startBattle(fighter, rival, onBattleComplete, {
     resumeState: resumeState || null,
     firstBattle: (state.battlesWon === 0 && state.battlesLost === 0),
@@ -48633,21 +49262,23 @@ function beginBattle(fighter, rival, resumeState, wagerSpecArg) {
       if (kind === "brace") state.braceCharges = Math.max(0, (state.braceCharges || 0) - 1);
       else if (kind === "parry") state.parryCharges = Math.max(0, (state.parryCharges || 0) - 1);
       else if (kind === "counter") state.counterCharges = Math.max(0, (state.counterCharges || 0) - 1);
-      saveState();
-      renderRack();
+      dirtyTabs.arsenal = true;
+      dirtyTabs.shop = true;
+      scheduleCheckpointSave();
     },
     onTurnCheckpoint: (snap) => {
       if (snap) {
         state.pendingBattle = snap;
-        saveState();
+        scheduleCheckpointSave();
       }
     },
     onMutationSpent: (uid, chargesLeft) => {
       const entry = getRackEntry(uid);
       if (entry) {
         entry.mutationCharges = chargesLeft;
-        saveState();
-        renderRack();
+        dirtyTabs.arsenal = true;
+        dirtyTabs.arena = true;
+        scheduleCheckpointSave();
       }
     }
   });
@@ -49003,13 +49634,13 @@ function closeBattleAndRewards(targetTab, targetShopTier, opts) {
   }
   syncAmbientMusicState(opts);
   syncModalBodyClass();
-  renderInvFilters();
-  renderBattleScreen();
-  renderSupplyShop();
   if (targetTab === "shop") {
+    dirtyTabs.shop = true;
     if (targetShopTier) shopTierTab = targetShopTier;
     setShopSectionTab("supplies");
     switchTab("shop");
+  } else {
+    flushDirtyTab(currentTab);
   }
   AppUpdater.flushPendingUpdate();
 }
@@ -49402,11 +50033,11 @@ function onBattleComplete(result) {
   saveState();
   const deferHudCoins = !!(result.outcome === "WIN" && result.totalReward > 0 && !isReducedMotionNow());
   renderHUD({ skipRankSfx: playedTierUp, skipRankToast: pendingRewardQueue.length > 0, deferCoinRollup: deferHudCoins });
-  renderInvFilters();
-  renderSlots();
-  renderRack();
-  renderSupplyShop();
-  renderBattleScreen();
+  dirtyTabs.forge = true;
+  dirtyTabs.arena = true;
+  dirtyTabs.arsenal = true;
+  dirtyTabs.shop = true;
+  dirtyTabs.dex = true;
 }
 
 function renderPostBattleUpsells(result) {
@@ -49424,8 +50055,8 @@ function renderPostBattleUpsells(result) {
         }
         syncModalCoinPills(-(p && p.cost ? p.cost : 0));
         renderHUD({ skipRankSfx: true, skipRankToast: true });
-        renderRack();
-        renderSupplyShop();
+        dirtyTabs.arsenal = true;
+        dirtyTabs.shop = true;
       },
       onCantAfford: (p, shortBy) => {
         if (SFX.denied) SFX.denied();
@@ -50169,6 +50800,7 @@ function playForgeAnimation(opts, onDone) {
   const revealT = isSpecial ? 2100 : 1940;
 
   overlay.classList.add("open");
+  if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
   if (labelEl) labelEl.textContent = isFuse ? "FUSING WEAPONS..." : "HEATING ANVIL...";
   if (skipEl) skipEl.style.opacity = reduced ? "0.9" : "0.35";
   const initialWindupSec = ((isSpecial ? slam1ImpactT : slamImpactT) - 50) / 1000;
@@ -50227,6 +50859,7 @@ function playForgeAnimation(opts, onDone) {
     if (!revealPlayed) triggerForgeReveal(hadSlam2 ? 0 : 0.24);
     if (raf) cancelAnimationFrame(raf);
     overlay.classList.remove("open");
+    if (typeof BackgroundStage !== "undefined" && BackgroundStage.sync) BackgroundStage.sync();
     overlay.removeEventListener("click", onSkip);
     window.removeEventListener("keydown", onKey);
     if (typeof onDone === "function") onDone();
@@ -50255,6 +50888,32 @@ function playForgeAnimation(opts, onDone) {
   ];
   const revealCrestImg = (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtImage) ? SpriteEngine.getUIArtImage("forge_reveal_crest") : null;
 
+  const _preShadowCache = {};
+  function getPreShadowedProp(img, key, drawW, drawH, blurPx, offsetY, color) {
+    if (!img || !img.complete || img.naturalWidth <= 0 || typeof document === "undefined") return null;
+    const w = Math.round(drawW);
+    const h = Math.round(drawH);
+    const pad = Math.ceil(blurPx * 2 + Math.abs(offsetY) + 4);
+    const cKey = key + "_" + w + "x" + h + "_" + blurPx;
+    if (_preShadowCache[cKey]) return _preShadowCache[cKey];
+    const sc = 2;
+    const cw = w + pad * 2;
+    const ch = h + pad * 2;
+    const off = document.createElement("canvas");
+    off.width = cw * sc;
+    off.height = ch * sc;
+    const octx = off.getContext("2d");
+    if (!octx) return null;
+    octx.scale(sc, sc);
+    octx.shadowColor = color;
+    octx.shadowBlur = blurPx;
+    octx.shadowOffsetY = offsetY;
+    octx.drawImage(img, pad, pad, w, h);
+    const entry = { canvas: off, pad: pad, w: cw, h: ch, dw: w, dh: h };
+    _preShadowCache[cKey] = entry;
+    return entry;
+  }
+
   function drawCartoonHammer(x, y, rot, sx, sy, swingBlur) {
     ctx.save();
     ctx.translate(x, y);
@@ -50274,11 +50933,12 @@ function playForgeAnimation(opts, onDone) {
     if (hammerPropImg && hammerPropImg.complete && hammerPropImg.naturalWidth > 0) {
       const hh = 104;
       const hw = hh * (hammerPropImg.naturalWidth / hammerPropImg.naturalHeight);
-      ctx.shadowColor = "rgba(0, 0, 0, 0.48)";
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 4;
-      ctx.drawImage(hammerPropImg, -hw * 0.5, -hh * 0.84, hw, hh);
-      ctx.shadowColor = "transparent";
+      const baked = getPreShadowedProp(hammerPropImg, "hammer", hw, hh, 10, 4, "rgba(0, 0, 0, 0.48)");
+      if (baked) {
+        ctx.drawImage(baked.canvas, -baked.dw * 0.5 - baked.pad, -baked.dh * 0.84 - baked.pad, baked.w, baked.h);
+      } else {
+        ctx.drawImage(hammerPropImg, -hw * 0.5, -hh * 0.84, hw, hh);
+      }
       ctx.restore();
       return;
     }
@@ -50313,11 +50973,12 @@ function playForgeAnimation(opts, onDone) {
     if (anvilPropImg && anvilPropImg.complete && anvilPropImg.naturalWidth > 0) {
       const aw = 160;
       const ah = aw * (anvilPropImg.naturalHeight / anvilPropImg.naturalWidth);
-      ctx.shadowColor = "rgba(0, 0, 0, 0.58)";
-      ctx.shadowBlur = 14;
-      ctx.shadowOffsetY = 6;
-      ctx.drawImage(anvilPropImg, -aw * 0.50, -ah * 0.94, aw, ah);
-      ctx.shadowColor = "transparent";
+      const bakedAnvil = getPreShadowedProp(anvilPropImg, "anvil", aw, ah, 14, 6, "rgba(0, 0, 0, 0.58)");
+      if (bakedAnvil) {
+        ctx.drawImage(bakedAnvil.canvas, -bakedAnvil.dw * 0.50 - bakedAnvil.pad, -bakedAnvil.dh * 0.94 - bakedAnvil.pad, bakedAnvil.w, bakedAnvil.h);
+      } else {
+        ctx.drawImage(anvilPropImg, -aw * 0.50, -ah * 0.94, aw, ah);
+      }
       // Cross-fade bespoke incandescent red-hot anvil sprite as furnace heat builds & hammer lands
       if (anvilHotImg && anvilHotImg.complete && anvilHotImg.naturalWidth > 0 && hotGlow > 0.08) {
         ctx.save();
@@ -50579,9 +51240,10 @@ function playForgeAnimation(opts, onDone) {
         const rx = CX - s / 2;
         const ry = REVEAL_Y - s / 2;
         ctx.save();
-        ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
-        ctx.shadowBlur = 16;
-        ctx.shadowOffsetY = 5;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+        ctx.beginPath();
+        ctx.roundRect(rx + 2, ry + 7, s - 4, s - 2, 16);
+        ctx.fill();
         ctx.beginPath();
         ctx.roundRect(rx, ry, s, s, 14);
         ctx.clip();
@@ -51437,14 +52099,11 @@ document.getElementById("confirmResetBtn").addEventListener("click", () => {
   lastKnownRank = getRankNumber();
   lastMasteryEarnedCount = countEarnedMastery();
   renderHUD({ skipRankSfx: true });
-  renderSlots();
-  renderInvFilters();
-  renderItemGrid();
-  renderRack();
-  renderBattleScreen();
-  renderSupplyShop();
-  renderDexFilters();
-  renderDex();
+  dirtyTabs.forge = false;
+  dirtyTabs.arena = true;
+  dirtyTabs.arsenal = true;
+  dirtyTabs.shop = true;
+  dirtyTabs.dex = true;
   switchTab("forge");
   showToast("Save slot reset!");
 });
@@ -52190,8 +52849,29 @@ if (typeof UIDexShop !== "undefined" && UIDexShop.init) {
     renderShopWardrobe: renderShopWardrobe
   });
 }
-if (typeof AvatarComposer !== "undefined" && AvatarComposer.preloadAll) {
-  AvatarComposer.preloadAll(syncPlayerAvatarUI);
+if (typeof AvatarComposer !== "undefined") {
+  if (AvatarComposer.preloadConfig) {
+    AvatarComposer.preloadConfig(state.avatarConfig, syncPlayerAvatarUI);
+  }
+  if (AvatarComposer.preloadAll) {
+    const deferAvatarAll = () => setTimeout(() => AvatarComposer.preloadAll(syncPlayerAvatarUI), 400);
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      if (typeof document !== "undefined" && document.readyState === "complete") deferAvatarAll();
+      else window.addEventListener("load", deferAvatarAll, { once: true });
+    }
+  }
+}
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", flushPendingSave);
+  window.addEventListener("beforeunload", flushPendingSave);
+}
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) flushPendingSave();
+  });
+}
+if (typeof SaveManager !== "undefined" && SaveManager.restoreFromMirrorIfEmpty) {
+  SaveManager.restoreFromMirrorIfEmpty(defaultState, () => renderMainMenu());
 }
 const _hudAvBtn = document.getElementById("hudAvatarBtn");
 if (_hudAvBtn) {
@@ -52206,7 +52886,7 @@ if (typeof Music !== "undefined") {
   if (Music.init) Music.init();
 }
 AppUpdater.init({
-  onBeforeReload: () => saveState(),
+  onBeforeReload: () => { flushPendingSave(); saveState(); },
   onToast: (msg) => showToast(msg),
   onManualReloadNeeded: () => showToast("New update ready — refresh when convenient!")
 });
@@ -52214,10 +52894,6 @@ syncSettingsUI();
 lastKnownRank = getRankNumber();
 lastMasteryEarnedCount = countEarnedMastery();
 renderMainMenu();
-renderHUD({ skipRankSfx: true });
-renderSlots();
-renderInvFilters();
-renderItemGrid();
 if (typeof location !== "undefined" && location.search.indexOf("autoload=1") !== -1) {
   const autoSlot = SaveManager.getIndex().lastPlayedSlotId;
   if (autoSlot) enterGameWithSlot(autoSlot);

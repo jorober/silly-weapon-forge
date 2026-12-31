@@ -70,12 +70,68 @@ const SpriteEngine = (function () {
     }
   }
 
+  const _idleImgQueue = [];
+  let _idleImgTimer = null;
+  let _idleImgLoadBound = false;
+  function pumpIdleImgQueue() {
+    _idleImgTimer = null;
+    if (!_idleImgQueue.length || typeof Image === "undefined") return;
+    const batch = _idleImgQueue.splice(0, 8);
+    for (let i = 0; i < batch.length; i++) {
+      const job = batch[i];
+      if (!job.cache[job.key]) {
+        const img = new Image();
+        if (job.onload) img.onload = job.onload;
+        img.src = job.url;
+        job.cache[job.key] = img;
+      }
+    }
+    if (_idleImgQueue.length) {
+      if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+        _idleImgTimer = window.requestIdleCallback(pumpIdleImgQueue, { timeout: 250 });
+      } else {
+        _idleImgTimer = setTimeout(pumpIdleImgQueue, 45);
+      }
+    }
+  }
+  function queueIdleImage(cache, key, url, onload) {
+    if (!url || cache[key] || typeof Image === "undefined") return;
+    if (isDataURI(url)) {
+      const pre = new Image();
+      if (onload) pre.onload = onload;
+      pre.src = url;
+      cache[key] = pre;
+      return;
+    }
+    _idleImgQueue.push({ cache, key, url, onload });
+    if (!_idleImgLoadBound && typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      _idleImgLoadBound = true;
+      const kick = () => {
+        if (!_idleImgTimer && _idleImgQueue.length) {
+          _idleImgTimer = setTimeout(pumpIdleImgQueue, 180);
+        }
+      };
+      if (typeof document !== "undefined" && document.readyState === "complete") kick();
+      else window.addEventListener("load", kick, { once: true });
+    } else if (!_idleImgTimer && (typeof document === "undefined" || document.readyState === "complete")) {
+      _idleImgTimer = setTimeout(pumpIdleImgQueue, 45);
+    }
+  }
+
   if (typeof HD_UI_ART !== "undefined" && HD_UI_ART && typeof Image !== "undefined") {
+    const DUMMY_STAGE_RE = /^dummy_[a-z]+_(scuffed|battered|thread|obliterated|wreckage)$/;
+    const CORE_CHROME_RE = /^(ui_game_logo|ui_coin|ui_settings|nav_|el_|mut_)/;
     for (const uiKey in HD_UI_ART) {
       if (!Object.prototype.hasOwnProperty.call(HD_UI_ART, uiKey)) continue;
-      const preUi = new Image();
-      preUi.src = HD_UI_ART[uiKey];
-      hdUiImgCache[uiKey] = preUi;
+      const uiUrl = HD_UI_ART[uiKey];
+      if (!isDataURI(uiUrl) && DUMMY_STAGE_RE.test(uiKey)) continue; // DummyArena.setDummy preloads active dummy stages
+      if (isDataURI(uiUrl) || CORE_CHROME_RE.test(uiKey)) {
+        const preUi = new Image();
+        preUi.src = uiUrl;
+        hdUiImgCache[uiKey] = preUi;
+      } else {
+        queueIdleImage(hdUiImgCache, uiKey, uiUrl, null);
+      }
     }
   }
 
@@ -122,9 +178,7 @@ const SpriteEngine = (function () {
         const meta = ITEMS.find(function (it) { return it.id === hiKey; });
         if (meta && meta.tier > 2) continue; // Lazy-load T3-T5 WebP items on demand
       }
-      const pre = new Image();
-      pre.src = hiUrl;
-      hdItemImgCache[hiKey] = pre;
+      queueIdleImage(hdItemImgCache, hiKey, hiUrl, null);
     }
   }
 
@@ -236,6 +290,7 @@ const SpriteEngine = (function () {
     hasVfxArt: hasVfxArt,
     getVfxArtImage: getVfxArtImage,
     preloadVfxArt: preloadVfxArt,
+    queueIdleImage: queueIdleImage,
     hasHDItem: hasHDItem,
     hasHDCustomer: hasHDCustomer,
     getHDCustomerURL: getHDCustomerURL,
@@ -690,15 +745,19 @@ const FusionRenderer = (function () {
     return out;
   }
 
-  // Eagerly preload embedded HD weapon data URIs; for external WebP builds (dist/), only preload starter pairs so 200-2,000+ weapons lazy-load on demand
+  // Eagerly preload embedded HD weapon data URIs; for external WebP builds (dist/), queue starter pairs gently on idle
   if (typeof HD_WEAPON_ART !== "undefined" && HD_WEAPON_ART && typeof Image !== "undefined") {
     for (const hdKey in HD_WEAPON_ART) {
       if (!Object.prototype.hasOwnProperty.call(HD_WEAPON_ART, hdKey)) continue;
       const hdUrl = HD_WEAPON_ART[hdKey];
       if (typeof hdUrl === "string" && hdUrl.indexOf("data:") !== 0 && !isStarterPair(hdKey)) continue;
-      const pre = new Image();
-      pre.src = hdUrl;
-      hdImgCache[hdKey] = pre;
+      if (typeof SpriteEngine !== "undefined" && SpriteEngine.queueIdleImage) {
+        SpriteEngine.queueIdleImage(hdImgCache, hdKey, hdUrl, null);
+      } else {
+        const pre = new Image();
+        pre.src = hdUrl;
+        hdImgCache[hdKey] = pre;
+      }
     }
   }
 
@@ -1836,8 +1895,9 @@ const FusionRenderer = (function () {
     }
   }
 
-  function drawAnimatedWeapon(ctx, weapon, x, y, size, tick) {
+  function drawAnimatedWeapon(ctx, weapon, x, y, size, tick, opts) {
     if (!ctx || !weapon) return;
+    const smoothQ = (opts && opts.fastMotion) ? "medium" : "high";
     const hybridCanvas = (weapon.fusionDepth >= 1 && weapon.parents) ? getHybridWeaponCanvas(weapon) : null;
     const hdImg = hybridCanvas || getHDImage(weapon.key) || getHDContraptionCanvas(weapon.key);
     const base = hdImg ? null : getBaseWeaponCanvas(weapon);
@@ -1878,7 +1938,7 @@ const FusionRenderer = (function () {
           const auraSz = s * (0.98 + Math.sin(t * 0.06) * 0.035);
           ctx.save();
           ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
+          ctx.imageSmoothingQuality = smoothQ;
           ctx.globalAlpha = 0.62 + Math.sin(t * 0.08) * 0.08;
           ctx.translate(dx + s * 0.5, dy + s * 0.5);
           ctx.rotate(t * 0.015);
@@ -1895,7 +1955,7 @@ const FusionRenderer = (function () {
     // Crisp HD Cartoon weapon PNG (high-quality smooth scaling) or 24x24 retro fallback sprite
     if (hdImg) {
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
+      ctx.imageSmoothingQuality = smoothQ;
       ctx.drawImage(hdImg, dx, dy, s, s);
       ctx.imageSmoothingEnabled = false;
     } else {

@@ -603,7 +603,9 @@ const SaveManager = (() => {
 
   function writeIndex() {
     if (!indexData) indexData = emptyIndex();
-    return safeSetItem(INDEX_KEY, JSON.stringify(indexData));
+    const raw = JSON.stringify(indexData);
+    scheduleMirrorWrite(INDEX_KEY, raw);
+    return safeSetItem(INDEX_KEY, raw);
   }
 
   function init(defaultStateFn) {
@@ -716,14 +718,131 @@ const SaveManager = (() => {
     return { ok: true, state: stateObj, slotId: slotId, meta: indexData.slots[slotId] };
   }
 
-  function saveSlot(slotId, stateObj) {
+  const IDB_NAME = "swf_save_mirror_v1";
+  const IDB_STORE = "kv";
+  let _idbPending = {};
+  let _idbFlushTimer = null;
+  let _persistRequested = false;
+
+  function canUseIDB() {
+    try { return typeof indexedDB !== "undefined" && indexedDB && typeof indexedDB.open === "function"; } catch (_) { return false; }
+  }
+
+  function openMirrorDB() {
+    return new Promise((resolve, reject) => {
+      if (!canUseIDB()) { reject(new Error("no_idb")); return; }
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error("idb_open_failed"));
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  function flushMirrorQueue() {
+    _idbFlushTimer = null;
+    const keys = Object.keys(_idbPending);
+    if (!keys.length || !canUseIDB()) return;
+    const snap = _idbPending;
+    _idbPending = {};
+    openMirrorDB().then((db) => {
+      try {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        const st = tx.objectStore(IDB_STORE);
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          const v = snap[k];
+          if (v === null) st.delete(k);
+          else st.put(v, k);
+        }
+        tx.oncomplete = () => { try { db.close(); } catch (_) {} };
+        tx.onerror = () => { try { db.close(); } catch (_) {} };
+      } catch (_) {
+        try { db.close(); } catch (__) {}
+      }
+    }).catch(() => {});
+  }
+
+  function scheduleMirrorWrite(key, value) {
+    if (!canUseIDB() || !key) return;
+    _idbPending[key] = value == null ? null : String(value);
+    if (_idbFlushTimer) clearTimeout(_idbFlushTimer);
+    _idbFlushTimer = setTimeout(flushMirrorQueue, 500);
+  }
+
+  function requestPersistentStorage() {
+    if (_persistRequested) return;
+    _persistRequested = true;
+    try {
+      if (typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.persist === "function") {
+        navigator.storage.persist().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function restoreFromMirrorIfEmpty(defaultStateFn, onRestored) {
+    if (!canUseIDB()) return;
+    const hasAnyLocal = SLOT_IDS.some((id) => !!safeGetItem(SLOT_PREFIX + id));
+    if (hasAnyLocal) return;
+    openMirrorDB().then((db) => {
+      try {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const st = tx.objectStore(IDB_STORE);
+        const restored = {};
+        const targets = [INDEX_KEY].concat(SLOT_IDS.map((id) => SLOT_PREFIX + id));
+        let done = 0;
+        let foundSlot = false;
+        targets.forEach((k) => {
+          const g = st.get(k);
+          g.onsuccess = () => {
+            if (typeof g.result === "string" && g.result.length > 0) {
+              restored[k] = g.result;
+              if (k.indexOf(SLOT_PREFIX) === 0) foundSlot = true;
+            }
+            done++;
+            if (done === targets.length) {
+              try { db.close(); } catch (_) {}
+              if (foundSlot) {
+                for (const rk in restored) {
+                  if (Object.prototype.hasOwnProperty.call(restored, rk)) {
+                    safeSetItem(rk, restored[rk]);
+                  }
+                }
+                init(defaultStateFn);
+                if (typeof onRestored === "function") onRestored();
+              }
+            }
+          };
+          g.onerror = () => {
+            done++;
+            if (done === targets.length) { try { db.close(); } catch (_) {} }
+          };
+        });
+      } catch (_) {
+        try { db.close(); } catch (__) {}
+      }
+    }).catch(() => {});
+  }
+
+  function saveSlot(slotId, stateObj, opts) {
     const target = slotId || activeSlotId;
     if (!target || SLOT_IDS.indexOf(target) === -1 || !stateObj) return { ok: false, error: "no_slot" };
+    const o = opts || {};
     const key = SLOT_PREFIX + target;
-    const prevRaw = safeGetItem(key);
-    if (prevRaw) {
-      // Keep single-step rolling backup best-effort
-      try { localStorage.setItem(key + "_bak", prevRaw); } catch (_) {}
+    if (!o.checkpointOnly) {
+      const prevRaw = safeGetItem(key);
+      if (prevRaw) {
+        // Keep single-step rolling backup best-effort
+        try { localStorage.setItem(key + "_bak", prevRaw); } catch (_) {}
+      }
     }
     const meta = getBuildMeta();
     const env = {
@@ -732,13 +851,17 @@ const SaveManager = (() => {
       savedAt: Date.now(),
       data: stateObj
     };
-    const res = safeSetItem(key, JSON.stringify(env));
+    const serialized = JSON.stringify(env);
+    const res = safeSetItem(key, serialized);
     if (!res.ok) return res;
-    if (!indexData) indexData = emptyIndex();
-    const existing = indexData.slots[target];
-    indexData.slots[target] = buildSummary(target, existing ? existing.name : null, stateObj, existing);
-    indexData.lastPlayedSlotId = target;
-    writeIndex();
+    scheduleMirrorWrite(key, serialized);
+    if (!o.checkpointOnly) {
+      if (!indexData) indexData = emptyIndex();
+      const existing = indexData.slots[target];
+      indexData.slots[target] = buildSummary(target, existing ? existing.name : null, stateObj, existing);
+      indexData.lastPlayedSlotId = target;
+      writeIndex();
+    }
     return { ok: true };
   }
 
@@ -760,6 +883,7 @@ const SaveManager = (() => {
     safeRemoveItem(SLOT_PREFIX + slotId);
     safeRemoveItem(SLOT_PREFIX + slotId + "_bak");
     safeRemoveItem(SLOT_PREFIX + slotId + V5_BACKUP_SUFFIX);
+    scheduleMirrorWrite(SLOT_PREFIX + slotId, null);
     if (!indexData) indexData = emptyIndex();
     indexData.slots[slotId] = null;
     if (activeSlotId === slotId) activeSlotId = null;
@@ -794,6 +918,8 @@ const SaveManager = (() => {
     getSlotIds: getSlotIds,
     loadSlot: loadSlot,
     saveSlot: saveSlot,
+    requestPersistentStorage: requestPersistentStorage,
+    restoreFromMirrorIfEmpty: restoreFromMirrorIfEmpty,
     createSlot: createSlot,
     overwriteSlot: overwriteSlot,
     deleteSlot: deleteSlot,

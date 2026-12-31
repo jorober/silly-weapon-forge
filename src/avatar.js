@@ -219,28 +219,39 @@ const AvatarComposer = (() => {
       _avatarReadyListeners.push(onReady);
     }
     if (typeof HD_AVATAR_ART === "undefined" || !HD_AVATAR_ART) return false;
-    let pending = 0;
-    // Preload base hero/skin poses + auras (hero×trophy variants load lazily on select/equip)
+    // Preload base hero/skin poses + auras in gentle idle batches (hero×trophy variants load lazily on select/equip)
     const keys = Object.keys(HD_AVATAR_ART).filter(function (k) {
-      return k.indexOf("aura_") === 0 || /^hero_0[1-6]_(idle|attack|hit|duress|winning)$/.test(k) || /^skin_[a-z]+_idle$/.test(k);
+      return (k.indexOf("aura_") === 0 || /^hero_0[1-6]_(idle|attack|hit|duress|winning)$/.test(k) || /^skin_[a-z]+_idle$/.test(k)) && !_avatarImgCache[k];
     });
-    for (let i = 0; i < keys.length; i++) {
-      const k = keys[i];
-      if (!_avatarImgCache[k]) {
-        const img = new Image();
-        pending++;
-        img.onload = () => {
-          clearCache();
-          if (typeof onReady === "function") { try { onReady(); } catch (_) {} }
-          notifyAvatarReady();
-        };
-        img.src = HD_AVATAR_ART[k];
-        _avatarImgCache[k] = img;
+    if (keys.length === 0) {
+      if (typeof onReady === "function") { try { onReady(); } catch (_) {} }
+      return true;
+    }
+    let idx = 0;
+    const pump = () => {
+      const end = Math.min(keys.length, idx + 6);
+      for (; idx < end; idx++) {
+        const k = keys[idx];
+        if (!_avatarImgCache[k]) {
+          const img = new Image();
+          img.onload = () => {
+            clearCache();
+            if (typeof onReady === "function") { try { onReady(); } catch (_) {} }
+            notifyAvatarReady();
+          };
+          img.src = HD_AVATAR_ART[k];
+          _avatarImgCache[k] = img;
+        }
       }
-    }
-    if (pending === 0 && typeof onReady === "function") {
-      try { onReady(); } catch (_) {}
-    }
+      if (idx < keys.length) {
+        if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+          window.requestIdleCallback(pump, { timeout: 260 });
+        } else {
+          setTimeout(pump, 60);
+        }
+      }
+    };
+    pump();
     return true;
   }
 
