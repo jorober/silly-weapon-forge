@@ -701,10 +701,12 @@ async function main() {
     { name: "slot(1)", dur: 0.25, maxPeak: 0.85, fn: (s) => s.slot(1) },
     { name: "unslot", dur: 0.22, maxPeak: 0.85, fn: (s) => s.unslot() },
     { name: "randomize", dur: 0.42, maxPeak: 0.85, fn: (s) => s.randomize() },
-    { name: "forgeWindup(DIY)", dur: 1.15, maxPeak: 0.85, fn: (s) => s.forgeWindup(false, 0.96) },
-    { name: "forgeWindup(Fuse)", dur: 1.65, maxPeak: 0.85, fn: (s) => s.forgeWindup(true, 1.48) },
-    { name: "forge(DIY)", dur: 0.50, maxPeak: 0.89, fn: (s) => s.forge(false, false) },
+    { name: "forgeWindup(DIY)", dur: 1.65, maxPeak: 0.85, fn: (s) => s.forgeWindup(false, 1.61) },
+    { name: "forgeWindup(Fuse)", dur: 1.15, maxPeak: 0.85, fn: (s) => s.forgeWindup(true, 1.11) },
+    { name: "forgeAnvilHit", dur: 0.55, maxPeak: 0.89, fn: (s) => s.forgeAnvilHit() },
+    { name: "forge(DIY)", dur: 0.65, maxPeak: 0.89, fn: (s) => s.forge(false, false) },
     { name: "forge(Star/Fuse)", dur: 0.65, maxPeak: 0.89, fn: (s) => s.forge(true, true) },
+    { name: "forgeReveal", dur: 0.90, maxPeak: 0.85, fn: (s) => s.forgeReveal(false, false) },
     { name: "fusionReveal", dur: 0.95, maxPeak: 0.89, fn: (s) => s.fusionReveal() },
     { name: "tapeAttach", dur: 0.38, maxPeak: 0.85, fn: (s) => s.tapeAttach() },
     { name: "coin", dur: 0.45, maxPeak: 0.85, fn: (s) => s.coin() },
@@ -886,7 +888,9 @@ async function main() {
       ch[i] = Math.sin((2 * Math.PI * 520 * i) / SR) * 0.5 * env;
     }
     s._debugRegisterSample("hit_whack", testBuf);
-    s._debugRegisterSample("forge_bellows", testBuf);
+    s._debugRegisterSample("forge_windup", testBuf);
+    s._debugRegisterSample("forge_impact", testBuf);
+    s._debugRegisterSample("forge_reveal", testBuf);
     const slotFoleyBuf = octx.createBuffer(1, Math.floor(SR * 0.159), SR);
     const slotCh = slotFoleyBuf.getChannelData(0);
     for (let i = 0; i < slotCh.length; i++) {

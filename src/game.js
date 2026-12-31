@@ -5223,6 +5223,7 @@ function openWeaponModal(weapon, opts) {
         SFX.star();
       } else if (!options.skipForgeSfx) {
         SFX.forge();
+        if (SFX.forgeReveal) SFX.forgeReveal(false, false, { delay: 0.24 });
       }
     } else if (weapon.isAntiSynergy) {
       if (!Array.isArray(state.discoveredBlunders)) state.discoveredBlunders = [];
@@ -5236,11 +5237,15 @@ function openWeaponModal(weapon, opts) {
         showToast("BACKFIRE! Science Fail Trophy +★" + grant + "!");
       } else if (!options.skipForgeSfx) {
         SFX.forge();
+        if (SFX.forgeReveal) SFX.forgeReveal(false, false, { delay: 0.24 });
       }
     } else if (weapon.isStar) {
       SFX.star();
     } else {
-      if (!options.skipForgeSfx) SFX.forge();
+      if (!options.skipForgeSfx) {
+        SFX.forge();
+        if (SFX.forgeReveal) SFX.forgeReveal(false, false, { delay: 0.24 });
+      }
       const revRarity = getWeaponRarity(weapon);
       if (!weapon.fusionDepth && SFX.rarityShimmer && (revRarity.label === "EPIC" || revRarity.label === "LEGENDARY" || revRarity.label === "MYTHIC" || weapon.isBoosted)) {
         SFX.rarityShimmer(revRarity.label);
@@ -5876,14 +5881,27 @@ function playForgeAnimation(opts, onDone) {
   if (opts && opts.resultUrl) resultImg.src = opts.resultUrl;
   const accent = (opts && opts.accentColor) || "#ffca3a";
 
+  // Beat-locked choreography shared with audio cues (50ms clean silence pocket before impact, +280ms impact -> reveal)
+  const mergeEnd = 620;
+  const slam1T = 1080;
+  const slam1ImpactT = 1160;
+  const slam1FreezeEnd = 1250;
+  const slamT = isSpecial ? 1740 : 1580;
+  const slamImpactT = isSpecial ? 1820 : 1660;
+  const slamFreezeEnd = isSpecial ? 1940 : 1760;
+  const revealT = isSpecial ? 2100 : 1940;
+
   overlay.classList.add("open");
   if (labelEl) labelEl.textContent = isFuse ? "FUSING WEAPONS..." : "HEATING ANVIL...";
   if (skipEl) skipEl.style.opacity = reduced ? "0.9" : "0.35";
-  if (!reduced && typeof SFX !== "undefined" && SFX.forgeWindup) SFX.forgeWindup(isFuse, isSpecial ? 1.48 : 0.96);
+  const initialWindupSec = ((isSpecial ? slam1ImpactT : slamImpactT) - 50) / 1000;
+  if (!reduced && typeof SFX !== "undefined" && SFX.forgeWindup) SFX.forgeWindup(isFuse, initialWindupSec);
 
   let done = false;
   let slam1Played = false;
+  let windup2Started = false;
   let slam2Played = false;
+  let revealPlayed = false;
   let raf = null;
   const start = performance.now();
   const sparks = [];
@@ -5909,10 +5927,17 @@ function playForgeAnimation(opts, onDone) {
     if (finalImpact && !slam2Played) {
       slam2Played = true;
       if (typeof SFX !== "undefined" && SFX.forge) SFX.forge(isFuse, isSpecial);
-      if (isFuse) {
-        if (typeof SFX !== "undefined" && SFX.fusionReveal) SFX.fusionReveal();
-        if (typeof Music !== "undefined" && Music.playStinger) Music.playStinger("fusion", -6);
-      }
+    }
+  }
+
+  function triggerForgeReveal(delaySec) {
+    if (revealPlayed) return;
+    revealPlayed = true;
+    const d = Math.max(0, delaySec || 0);
+    if (typeof SFX !== "undefined" && SFX.forgeReveal) SFX.forgeReveal(isFuse, isSpecial, { delay: d });
+    if (isFuse) {
+      if (typeof SFX !== "undefined" && SFX.fusionReveal) SFX.fusionReveal();
+      if (typeof Music !== "undefined" && Music.playStinger) Music.playStinger("fusion", -6);
     }
   }
 
@@ -5920,7 +5945,9 @@ function playForgeAnimation(opts, onDone) {
     if (done) return;
     done = true;
     if (typeof SFX !== "undefined" && SFX.stopForgeWindup) SFX.stopForgeWindup();
-    triggerForgeSlam(true);
+    const hadSlam2 = slam2Played;
+    if (!hadSlam2) triggerForgeSlam(true);
+    if (!revealPlayed) triggerForgeReveal(hadSlam2 ? 0 : 0.24);
     if (raf) cancelAnimationFrame(raf);
     overlay.classList.remove("open");
     overlay.removeEventListener("click", onSkip);
@@ -6077,17 +6104,7 @@ function playForgeAnimation(opts, onDone) {
       return;
     }
 
-    // Choreography (paced to 4-hit cast-iron forging + 500ms ringout -> deep warm chime reveal at 1660ms):
-    const mergeEnd = 620;
-    const slam1T = 1080;
-    const slam1ImpactT = 1160;
-    const slam1FreezeEnd = 1250;
-    const slamT = isSpecial ? 1740 : 1580;
-    const slamImpactT = isSpecial ? 1820 : 1660;
-    const slamFreezeEnd = isSpecial ? 1940 : 1760;
-    const revealT = isSpecial ? 2100 : 1900;
-
-    // Camera impact trauma shake
+    // Camera impact trauma shake (uses shared beat constants defined at top of playForgeAnimation)
     let shakeX = 0, shakeY = 0;
     let anvilSquash = 1;
     let hotGlow = elapsed >= 450 ? Math.min(1, (elapsed - 450) / 450) : 0.15;
@@ -6192,7 +6209,15 @@ function playForgeAnimation(opts, onDone) {
       } else if (elapsed < slamT) {
         const wStart = isSpecial ? slam1FreezeEnd : mergeEnd;
         const wk = (elapsed - wStart) / Math.max(1, slamT - wStart);
-        if (isSpecial && labelEl) labelEl.textContent = "SUPERCHARGING...";
+        if (isSpecial) {
+          if (labelEl) labelEl.textContent = "SUPERCHARGING...";
+          if (!windup2Started) {
+            windup2Started = true;
+            if (typeof SFX !== "undefined" && SFX.forgeWindup) {
+              SFX.forgeWindup(true, Math.max(0.28, (slamImpactT - slam1FreezeEnd - 50) / 1000));
+            }
+          }
+        }
         drawCartoonHammer(CX + 44, CORE_Y + 6, 0.20 + wk * 0.72, 1 + wk * 0.08, 1 - wk * 0.06, 0);
       } else {
         if (!slam2Played && elapsed >= slamImpactT) {
@@ -6227,6 +6252,8 @@ function playForgeAnimation(opts, onDone) {
       }
     } else {
       // ACT 3: Ember streaks + God-rays + Elastic Weapon Reveal Pop + Showcase Hold!
+      if (!slam2Played) triggerForgeSlam(true);
+      if (!revealPlayed) triggerForgeReveal(0);
       const k = (elapsed - revealT) / Math.max(1, totalMs - revealT);
       const pop = k < 0.24
         ? (0.38 + (k / 0.24) * 0.78)

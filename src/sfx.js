@@ -28,10 +28,9 @@ const SFX = (() => {
   const SLOT_ANTIMASH_SEC = 0.045;
   const SFX_BASE = "assets/audio/sfx/";
   const SFX_PRELOAD_ORDER = [
-    // Priority 1: UI (6; ui_unslot is derived directly from ui_slot's physical grains) + Forge (6)
+    // Priority 1: Core Forge Ceremony (3 beat-locked stems) + UI (6; ui_unslot derived from ui_slot)
+    "forge_windup", "forge_impact", "forge_reveal",
     "ui_tap", "ui_slot", "ui_denied", "ui_coin", "ui_buy", "ui_tape_rip",
-    "forge_fire_clanks", "forge_tada", "forge_tada_iconic",
-    "forge_bellows", "forge_anvil_clang", "forge_anvil_star",
     // Priority 2: Combat & Weapon Foley (13)
     "hit_whack", "hit_crit", "hit_boom", "hit_zap", "hit_splash", "hit_slime",
     "hit_freeze", "hit_honk", "hit_laser", "parry_clang", "shield_block", "shatter_crash", "ko_bell"
@@ -430,7 +429,22 @@ const SFX = (() => {
       }
 
       const gain = c.createGain();
-      gain.gain.setValueAtTime(v, t0);
+      const offsetSec = o.offset != null ? Math.max(0, Math.min(Math.max(0, buf.duration - 0.01), o.offset)) : 0;
+      const availDur = Math.max(0.01, (buf.duration - offsetSec) / rate);
+      const playDur = o.duration != null ? Math.max(0.01, Math.min(availDur, o.duration)) : availDur;
+      if (o.fadeIn > 0) {
+        const fi = Math.min(o.fadeIn, playDur * 0.45);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(v, t0 + fi);
+      } else {
+        gain.gain.setValueAtTime(v, t0);
+      }
+      if (o.fadeOut > 0) {
+        const fo = Math.min(o.fadeOut, playDur * 0.5);
+        const foStart = Math.max(t0 + (o.fadeIn || 0), t0 + playDur - fo);
+        gain.gain.setValueAtTime(v, foStart);
+        gain.gain.linearRampToValueAtTime(0.0001, t0 + playDur);
+      }
       chain.connect(gain);
       connectOut(c, gain, o.pan);
 
@@ -438,7 +452,13 @@ const SFX = (() => {
         registerForgeHandle(src, gain);
       }
 
-      src.start(t0);
+      if (o.duration != null) {
+        src.start(t0, offsetSec, Math.max(0.01, o.duration * rate));
+      } else if (offsetSec > 0) {
+        src.start(t0, offsetSec);
+      } else {
+        src.start(t0);
+      }
       return true;
     } catch (_) {
       return false;
@@ -1233,137 +1253,134 @@ const SFX = (() => {
     const c = ensureContext();
     if (!c) return;
     const t0 = c.currentTime;
-    const dur = Math.max(0.45, durationSec || (isFuse ? 0.96 : 0.78));
+    const dur = Math.max(0.28, durationSec || 1.61);
 
-    // Lyria Forge Ceremony Hook #1: Roaring Fire + Loud Blacksmith Clanks (forge_fire_clanks.webm/.m4a)
-    if (playSample("forge_fire_clanks", {
-      vol: isFuse ? 0.86 : 0.82,
-      pitch: isFuse ? 1.05 : 1.0,
-      jitter: 0.02,
-      trackForgeHandle: true
-    })) {
-      return;
-    }
-
-    const spawnTrackedTone = (type, f0, f1, d, vol, delay, opts) => {
-      const o = opts || {};
-      const st = t0 + (delay || 0);
-      const osc = c.createOscillator();
-      const gain = c.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(f0, st);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), st + d);
-      gain.gain.setValueAtTime(0.0001, st);
-      gain.gain.linearRampToValueAtTime(vol, st + Math.min(0.08, d * 0.18));
-      gain.gain.setValueAtTime(vol, st + Math.max(0.09, d * 0.84));
-      gain.gain.exponentialRampToValueAtTime(0.0001, st + d);
-      if (o.filterFreq && typeof c.createBiquadFilter === "function") {
-        const flt = c.createBiquadFilter();
-        flt.type = "lowpass";
-        flt.frequency.setValueAtTime(o.filterFreq, st);
-        if (o.filterEnd) flt.frequency.exponentialRampToValueAtTime(o.filterEnd, st + d);
-        osc.connect(flt);
-        flt.connect(gain);
-      } else {
-        osc.connect(gain);
+    // Beat 1: Subtle rising tension whoosh/hum (forge_windup.webm/.m4a) — zero early clanks.
+    // Anchored to the tail of the buffer so the climax & 30ms clean fade-out always finish
+    // right at `dur` (leaving a crisp 50ms silence pocket before the impact frame).
+    const wBuf = sampleBuffers.get("forge_windup");
+    if (wBuf) {
+      const basePitch = isFuse ? 1.06 : 1.0;
+      const effBufDur = wBuf.duration / basePitch;
+      const pitch = effBufDur < dur ? Math.max(0.75, wBuf.duration / dur) : basePitch;
+      const offset = Math.max(0, wBuf.duration - dur * pitch);
+      if (playSample("forge_windup", {
+        vol: isFuse ? 0.17 : 0.14,
+        pitch: pitch,
+        jitter: 0,
+        offset: offset,
+        fadeIn: offset > 0.02 ? 0.035 : 0,
+        trackForgeHandle: true
+      })) {
+        return;
       }
-      connectOut(c, gain, o.pan);
-      registerForgeHandle(osc, gain);
-      osc.start(st);
-      osc.stop(st + d + 0.02);
-    };
-
-    const spawnTrackedNoise = (d, f0, f1, vol, delay, fltType, qVal) => {
-      const st = t0 + (delay || 0);
-      const buf = getNoiseBuffer(c);
-      const src = c.createBufferSource();
-      src.buffer = buf;
-      const flt = c.createBiquadFilter();
-      flt.type = fltType || "lowpass";
-      flt.Q.value = qVal == null ? 0.9 : qVal;
-      flt.frequency.setValueAtTime(f0, st);
-      flt.frequency.exponentialRampToValueAtTime(f1, st + d);
-      const gain = c.createGain();
-      gain.gain.setValueAtTime(0.0001, st);
-      gain.gain.linearRampToValueAtTime(vol, st + Math.min(0.10, d * 0.22));
-      gain.gain.setValueAtTime(vol, st + Math.max(0.11, d * 0.78));
-      gain.gain.exponentialRampToValueAtTime(0.0001, st + d);
-      src.connect(flt);
-      flt.connect(gain);
-      connectOut(c, gain, 0);
-      registerForgeHandle(src, gain);
-      const maxStart = Math.max(0.01, buf.duration - d - 0.05);
-      src.start(st, Math.random() * maxStart, d + 0.02);
-      src.stop(st + d + 0.025);
-    };
-
-    // Offline fallback: warm roaring hearth fire + rising cast-iron anvil clanks (until Lyria sample is dropped)
-    spawnTrackedNoise(dur * 1.02, 220, 420, 0.20, 0, "lowpass", 0.8);
-    spawnTrackedNoise(dur * 0.96, 360, 740, 0.09, 0.02, "bandpass", 1.1);
-    spawnTrackedTone("sine", 68, 92, dur * 0.98, 0.12, 0, { filterFreq: 170 });
-
-    const clanks = dur >= 1.25 ? [0.16, 0.46, 0.78] : [0.14, 0.44];
-    for (let i = 0; i < clanks.length; i++) {
-      const cd = clanks[i];
-      const rise = 0.94 + i * 0.10;
-      const pan = i % 2 === 0 ? -0.10 : 0.10;
-      punch(168 * rise, 44, 0.15, 0.28, cd, pan);
-      withVoiceMod({ lowpassHz: 1850 }, () => {
-        fmBell(vary(390 * rise, 0.02), 1.53, 1.35, 0.22, 0.14, cd + 0.003, pan);
-      });
-      noise(0.022, 2400 * rise, 2.2, "bandpass", 0.12, cd, 900, { attack: 0.001, pan: pan });
+    } else if (canFetchSamples() && availSfxSet.has("forge_windup")) {
+      loadSampleBuffer("forge_windup");
     }
 
-    if (isFuse) {
-      spawnTrackedTone("triangle", 196, 523, dur * 0.90, 0.065, 0.04, { filterFreq: 1100, filterEnd: 2600, pan: -0.14 });
-    }
+    // Offline fallback: clean rising 600Hz low-passed whoosh + 55->190Hz warm hum (no early metallic hits)
+    const fadeOut = Math.min(0.035, dur * 0.15);
+    const peakT = Math.max(0.05, dur - fadeOut);
+
+    const osc = c.createOscillator();
+    const humGain = c.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(isFuse ? 62 : 55, t0);
+    osc.frequency.exponentialRampToValueAtTime(isFuse ? 210 : 190, t0 + peakT);
+    humGain.gain.setValueAtTime(0.0001, t0);
+    humGain.gain.exponentialRampToValueAtTime(isFuse ? 0.11 : 0.095, t0 + peakT);
+    humGain.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(humGain);
+    connectOut(c, humGain, 0);
+    registerForgeHandle(osc, humGain);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.015);
+
+    const buf = getNoiseBuffer(c);
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const flt = c.createBiquadFilter();
+    flt.type = "lowpass";
+    flt.Q.value = 0.75;
+    flt.frequency.setValueAtTime(420, t0);
+    flt.frequency.exponentialRampToValueAtTime(620, t0 + peakT);
+    const noiseGain = c.createGain();
+    noiseGain.gain.setValueAtTime(0.0001, t0);
+    noiseGain.gain.exponentialRampToValueAtTime(isFuse ? 0.085 : 0.072, t0 + peakT);
+    noiseGain.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(flt);
+    flt.connect(noiseGain);
+    connectOut(c, noiseGain, 0);
+    registerForgeHandle(src, noiseGain);
+    const maxStart = Math.max(0.01, buf.duration - dur - 0.05);
+    src.start(t0, Math.random() * maxStart, dur + 0.015);
+    src.stop(t0 + dur + 0.02);
   }
 
   function forgeAnvilHit() {
-    if (playSample("forge_anvil_clang", { vol: 0.86, pitch: 1.15, jitter: 0.025 })) {
+    // Setup hammer strike (Hit 1 of Special/Star/Fusion double-slam): lighter, slightly brighter impact
+    stopForgeWindup();
+    if (playSample("forge_impact", { vol: 0.68, pitch: 1.08, jitter: 0.012 })) {
       vibrate(18);
       return;
     }
-    punch(190, 48, 0.16, 0.28, 0, 0);
-    withVoiceMod({ lowpassHz: 1950 }, () => {
-      fmBell(vary(440, 0.02), 1.53, 1.4, 0.22, 0.14, 0.003, 0);
+    softBodyTone(175, 50, 0.20, 0.22, 0, { type: "sine", filterFreq: 900, attack: 0.003 });
+    noise(0.015, 1400, 1.0, "highpass", 0.14, 0, null, { attack: 0.001 });
+    withVoiceMod({ lowpassHz: 3200 }, () => {
+      fmBell(850, 2.0, 1.15, 0.36, 0.11, 0.003, 0);
+      fmBell(1700, 1.48, 0.85, 0.42, 0.095, 0.003, 0);
     });
-    noise(0.022, 2600, 2.2, "bandpass", 0.12, 0, 950, { attack: 0.001 });
     vibrate(18);
   }
 
   function forge(isFuse, isSpecial) {
-    // Lyria Forge Ceremony Hook #2: Hero TA-DA! (forge_tada_iconic / forge_tada) -> legacy anvil sample -> warm synth fallback
+    // Beat 2 ("CLANG!" Impact Frame): heavy saturated bass thunk + 15ms transient crack + pitched-down anvil ring
+    stopForgeWindup();
     const special = !!(isFuse || isSpecial);
-    duckMusic(special ? -6 : -4.5, 950, 600, 15);
-    if (special) {
-      if (playSample("forge_tada_iconic", { vol: 0.72, jitter: 0.01 }) ||
-          playSample("forge_tada", { vol: 0.68, jitter: 0.01 }) ||
-          playSample("forge_anvil_star", { vol: 0.82, jitter: 0.025 })) {
-        vibrate([24, 16, 26]);
-        return;
-      }
-    } else if (playSample("forge_tada", { vol: 0.68, jitter: 0.01 }) ||
-               playSample("forge_anvil_clang", { vol: 0.80, jitter: 0.03 })) {
-      vibrate(22);
+    duckMusic(special ? -6 : -4.5, 950, 550, 12);
+    if (playSample("forge_impact", {
+      vol: special ? 0.86 : 0.82,
+      pitch: isFuse ? 0.95 : (special ? 0.98 : 1.0),
+      jitter: 0
+    })) {
+      vibrate(special ? [24, 16, 26] : 22);
       return;
     }
-    punch(190, 46, 0.20, 0.28, 0, 0);
-    noise(0.085, 2900, 2.2, "bandpass", 0.16, 0, 900);
-    withVoiceMod({ lowpassHz: 2200 }, () => {
-      fmBell(vary(523.25, 0.02), 1.53, 1.5, 0.28, 0.14, 0.008, -0.12);
-      fmBell(vary(783.99, 0.02), 2.0, 1.2, 0.24, 0.095, 0.016, 0.12);
+    // Offline fallback: saturated 160->45Hz bass slam + 15ms HP crack + heavy pitched-down G6 cast-iron ring
+    softBodyTone(160, 45, 0.22, 0.26, 0, { type: "sine", filterFreq: 1050, attack: 0.006 });
+    punch(155, 45, 0.18, 0.22, 0.008, 0);
+    noise(0.015, 1200, 0.9, "highpass", 0.15, 0, null, { attack: 0.001 });
+    withVoiceMod({ lowpassHz: 3400 }, () => {
+      fmBell(785, 2.0, 1.1, 0.22, 0.14, 0.012, -0.06);
+      fmBell(1570, 1.48, 0.85, 0.24, 0.12, 0.016, 0.06);
     });
-    if (special) {
-      chord([523.25, 659.25, 783.99, 1046.5], "triangle", 0.42, 0.09, 0.08);
-      fmBell(1046.5, 2.0, 1.2, 0.36, 0.095, 0.10, -0.18);
-      fmBell(1568.0, 2.0, 1.0, 0.38, 0.085, 0.14, 0.18);
-      noise(0.18, 5400, 2.2, "highpass", 0.04, 0.14, 8400);
-    } else {
-      chord([392.0, 523.25, 659.25], "triangle", 0.28, 0.08, 0.06);
-      fmBell(1046.5, 2.0, 0.9, 0.24, 0.085, 0.08, 0);
-    }
     vibrate(special ? [24, 16, 26] : 22);
+  }
+
+  function forgeReveal(isFuse, isSpecial, opts) {
+    // Beat 3 (Weapon Reveal Frame): warm woody/plucked rising triad (G4-B4-D5, 2.8kHz LP) — zero shrillness
+    const o = opts || {};
+    const delay = Math.max(0, o.delay || 0);
+    const special = !!(isFuse || isSpecial);
+    if (playSample("forge_reveal", {
+      vol: special ? 0.66 : 0.62,
+      pitch: 1.0,
+      jitter: 0,
+      delay: delay
+    })) {
+      return;
+    }
+    // Offline fallback matching forge_sfx_v2 make_arcade_chime()
+    const notes = [392.00, 493.88, 587.33]; // G4, B4, D5
+    const offsets = [0.0, 0.065, 0.13];
+    for (let i = 0; i < notes.length; i++) {
+      const f = notes[i];
+      const d0 = delay + offsets[i];
+      const dur = i < 2 ? 0.26 : 0.58;
+      tone("sine", f, f, dur, 0.16, d0, "exp", { attack: 0.004, filterFreq: 2800 });
+      tone("sine", f * 2.0, f * 2.0, 0.11, 0.048, d0, "exp", { attack: 0.003, filterFreq: 2800 });
+      tone("sine", f * 3.0, f * 3.0, 0.045, 0.018, d0, "exp", { attack: 0.002, filterFreq: 2800 });
+    }
   }
 
   function fusionReveal() {
@@ -2482,6 +2499,7 @@ const SFX = (() => {
     stopForgeWindup,
     forgeAnvilHit,
     forge,
+    forgeReveal,
     fusionReveal,
     star,
     starDiscovery,
