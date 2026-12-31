@@ -12,8 +12,9 @@ Default visual beat alignment (verified frame-by-frame on forge_animation_no_sfx
                     Heavy saturated bass thunk + 15ms transient crack + pitched-down
                     metallic anvil ring extracted from gemini_generated_video_902bac74.mp4.
   - 1.98s         : Weapon Reveal Frame (frames 55-56 @ 1.935s-1.996s).
-                    Warm woody/plucked 3-note rising triad (G4-B4-D5), low-passed
-                    at 2.8kHz for zero shrillness on mobile speakers.
+                    Studio acoustic treasure-chest reveal (hero_chest.mp3 @ 1.00x
+                    original speed with a gentle -6.5 dB high-shelf @ 1.95 kHz
+                    to tame upper bell sparkle while keeping crisp attack air).
 
 Notes from source-asset inspection:
   - `gemini_generated_video_902bac74.mp4` contains TWO hammer strikes ~450ms apart:
@@ -32,6 +33,7 @@ Quick tweak examples:
 from __future__ import annotations
 
 import argparse
+import math
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -41,7 +43,7 @@ from typing import Tuple
 
 import numpy as np
 from scipy.io import wavfile
-from scipy.signal import butter, filtfilt, resample_poly
+from scipy.signal import butter, filtfilt, resample_poly, sosfiltfilt
 
 
 # ---------------------------------------------------------------------------
@@ -104,9 +106,14 @@ class ForgeSFXConfig:
     anvil_attack_search_end_sec: float = 1.85
     anvil_attack_duration_sec: float = 0.095
 
-    # Layer 3: Weapon Reveal Warm Woody/Plucked Chime (at reveal_t)
-    chime_gain: float = 0.60
-    chime_notes: Tuple[float, ...] = (392.00, 493.88, 587.33)  # G4, B4, D5
+    # Layer 3: Weapon Reveal (at reveal_t) — Option 3i: hero_chest.mp3 @ 1.00x + -6.5 dB high-shelf @ 1.95 kHz
+    chime_gain: float = 0.58
+    reveal_sample_path: Path | None = REPO_ROOT / "raw_sfx" / "audition" / "hero_chest.mp3"
+    reveal_pitch_factor: float = 1.00
+    reveal_max_dur_sec: float = 2.15
+    reveal_shelf_hz: float = 1950.0
+    reveal_shelf_db: float = -6.5  # Smooths piercing upper bells without muffling crisp attack
+    chime_notes: Tuple[float, ...] = (392.00, 493.88, 587.33)  # Fallback synth triad (G4, B4, D5)
     chime_offsets: Tuple[float, ...] = (0.0, 0.065, 0.13)
     chime_harmonic2_mix: float = 0.30
     chime_harmonic2_tau: float = 0.05
@@ -117,7 +124,7 @@ class ForgeSFXConfig:
     chime_final_dur: float = 0.65
     chime_short_decay: float = 0.09
     chime_final_decay: float = 0.22
-    chime_lp_hz: float = 2800.0  # Roll off harsh highs on phone speakers
+    chime_lp_hz: float = 2800.0
 
     # Master Bus
     master_drive: float = 1.15
@@ -137,6 +144,22 @@ def highpass(sig: np.ndarray, cutoff: float, sr: int, order: int = 4) -> np.ndar
 def lowpass(sig: np.ndarray, cutoff: float, sr: int, order: int = 4) -> np.ndarray:
     b, a = butter(order, cutoff / (sr / 2.0), btype="low")
     return filtfilt(b, a, sig).astype(np.float64)
+
+
+def rbj_high_shelf_sos(sr: int, fc: float, gain_db: float, slope: float = 0.75) -> np.ndarray:
+    """RBJ biquad high-shelf filter returned as SOS for zero-phase `sosfiltfilt`."""
+    A = 10.0 ** (gain_db / 40.0)
+    w0 = 2.0 * math.pi * fc / sr
+    cw, sw = math.cos(w0), math.sin(w0)
+    alpha = sw / 2.0 * math.sqrt((A + 1.0 / A) * (1.0 / slope - 1.0) + 2.0)
+    sqA = 2.0 * math.sqrt(A) * alpha
+    b0 = A * ((A + 1.0) + (A - 1.0) * cw + sqA)
+    b1 = -2.0 * A * ((A - 1.0) + (A + 1.0) * cw)
+    b2 = A * ((A + 1.0) + (A - 1.0) * cw - sqA)
+    a0 = (A + 1.0) - (A - 1.0) * cw + sqA
+    a1 = 2.0 * ((A - 1.0) - (A + 1.0) * cw)
+    a2 = (A + 1.0) - (A - 1.0) * cw - sqA
+    return np.array([[b0 / a0, b1 / a0, b2 / a0, 1.0, a1 / a0, a2 / a0]], dtype=np.float64)
 
 
 def apply_cosine_fades(
@@ -426,8 +449,31 @@ def make_bass_thunk(cfg: ForgeSFXConfig, rng: np.random.Generator) -> np.ndarray
 
 
 def make_arcade_chime(cfg: ForgeSFXConfig) -> np.ndarray:
-    """Warm, woody/plucked 3-note rising triad (default G4-B4-D5) with zero shrillness."""
+    """
+    Weapon reveal sound: defaults to Option 3i (studio acoustic `hero_chest.mp3`
+    trimmed cleanly to onset, 1.00x speed, with gentle zero-phase -6.5 dB high-shelf
+    above 1.95 kHz). Falls back to warm synth triad if `reveal_sample_path` is None.
+    """
     sr = cfg.sr
+    if cfg.reveal_sample_path and Path(cfg.reveal_sample_path).exists():
+        raw = decode_audio_mono(Path(cfg.reveal_sample_path), sr=sr, ffmpeg_bin=cfg.ffmpeg_bin)
+        if len(raw) > 0:
+            pk = float(np.max(np.abs(raw))) + 1e-9
+            above = np.where(np.abs(raw) > 0.02 * pk)[0]
+            start = max(0, int(above[0]) - int(0.001 * sr)) if len(above) else 0
+            clip = raw[start : start + int(cfg.reveal_max_dur_sec * sr)].copy()
+            clip = apply_cosine_fades(clip, sr, fade_in_sec=0.002, fade_out_sec=0.120)
+            if abs(cfg.reveal_pitch_factor - 1.0) > 1e-4:
+                clip = pitch_shift_resample(clip, cfg.reveal_pitch_factor)
+            clip = clip[: int(cfg.reveal_max_dur_sec * sr)]
+            if abs(cfg.reveal_shelf_db) > 0.05 and cfg.reveal_shelf_hz > 0:
+                # sosfiltfilt passes twice -> half gain_db per pass for exact target dB
+                sos = rbj_high_shelf_sos(sr, cfg.reveal_shelf_hz, cfg.reveal_shelf_db * 0.5, slope=0.75)
+                clip = sosfiltfilt(sos, clip).astype(np.float64)
+            clip = apply_cosine_fades(clip, sr, fade_in_sec=0.002, fade_out_sec=0.160)
+            clip /= float(np.max(np.abs(clip))) + 1e-9
+            return clip
+
     notes = cfg.chime_notes
     offsets = cfg.chime_offsets
     if len(notes) != len(offsets):

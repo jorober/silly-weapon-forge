@@ -1358,7 +1358,7 @@ const SFX = (() => {
   }
 
   function forgeReveal(isFuse, isSpecial, opts) {
-    // Beat 3 (Weapon Reveal Frame): warm woody/plucked rising triad (G4-B4-D5, 2.8kHz LP) — zero shrillness
+    // Beat 3 (Weapon Reveal Frame): Option 3i studio treasure-chest reveal (hero_chest @ 1.00x, -6.5dB shelf @ 1.95kHz)
     const o = opts || {};
     const delay = Math.max(0, o.delay || 0);
     const special = !!(isFuse || isSpecial);

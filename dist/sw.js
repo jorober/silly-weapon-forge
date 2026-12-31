@@ -1,5 +1,5 @@
-const SHELL_CACHE = "swf-shell-v6.20261231195450-3668aa6";
-const ASSET_CACHE = "swf-assets-152272f89404";
+const SHELL_CACHE = "swf-shell-v6.20261231202258-312ac4f";
+const ASSET_CACHE = "swf-assets-85fd89b56703";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
