@@ -1,4 +1,4 @@
-window.__SWF_BUILD__ = { version: "v6.20261231231253-473a30e", schemaVersion: 6, minCompatSchema: 1, assetHash: "85fd89b56703", audioFiles: ["arena_01","arena_02","arena_03","arena_04","arena_05","boss_01","boss_02","forge_01","forge_02","forge_03","forge_04","forge_05","shop_01","stinger_battle","stinger_defeat","stinger_fusion","stinger_shop","stinger_star_discovery","stinger_tier_up","stinger_victory","victory_01","victory_02"], sfxFiles: ["forge_impact","forge_reveal","forge_windup","hit_boom","hit_crit","hit_freeze","hit_honk","hit_laser","hit_slime","hit_splash","hit_whack","hit_zap","ko_bell","parry_clang","shatter_crash","shield_block","ui_buy","ui_coin","ui_denied","ui_nav","ui_slot","ui_tap","ui_tape_rip"], bgVideos: [{"scene":"landing","mp4":"./assets/video/bg/landing.mp4?v=85fd89b56703","webm":""},{"scene":"forge","mp4":"./assets/video/bg/forge.mp4?v=85fd89b56703","webm":""},{"scene":"battle","mp4":"./assets/video/bg/battle.mp4?v=85fd89b56703","webm":""},{"scene":"shop","mp4":"./assets/video/bg/shop.mp4?v=85fd89b56703","webm":""},{"scene":"dex","mp4":"./assets/video/bg/dex.mp4?v=85fd89b56703","webm":""}], builtAt: "2026-12-31T23:12:53Z" };
+window.__SWF_BUILD__ = { version: "v6.20261231233700-bfaca1b", schemaVersion: 6, minCompatSchema: 1, assetHash: "85fd89b56703", audioFiles: ["arena_01","arena_02","arena_03","arena_04","arena_05","boss_01","boss_02","forge_01","forge_02","forge_03","forge_04","forge_05","shop_01","stinger_battle","stinger_defeat","stinger_fusion","stinger_shop","stinger_star_discovery","stinger_tier_up","stinger_victory","victory_01","victory_02"], sfxFiles: ["forge_impact","forge_reveal","forge_windup","hit_boom","hit_crit","hit_freeze","hit_honk","hit_laser","hit_slime","hit_splash","hit_whack","hit_zap","ko_bell","parry_clang","shatter_crash","shield_block","ui_buy","ui_coin","ui_denied","ui_nav","ui_slot","ui_tap","ui_tape_rip"], bgVideos: [{"scene":"landing","mp4":"./assets/video/bg/landing.mp4?v=85fd89b56703","webm":""},{"scene":"forge","mp4":"./assets/video/bg/forge.mp4?v=85fd89b56703","webm":""},{"scene":"battle","mp4":"./assets/video/bg/battle.mp4?v=85fd89b56703","webm":""},{"scene":"shop","mp4":"./assets/video/bg/shop.mp4?v=85fd89b56703","webm":""},{"scene":"dex","mp4":"./assets/video/bg/dex.mp4?v=85fd89b56703","webm":""}], builtAt: "2026-12-31T23:37:00Z" };
 
 /* ===== hd_cutins.js (external WebP map) ===== */
 const HD_CUTIN_ART = {
@@ -30012,9 +30012,13 @@ const BattleSystem = (() => {
         const pw = session.playerWeapon;
         const pwPaid = pw ? (typeof pw.paidCraftCost === "number" ? pw.paidCraftCost : (typeof pw.craftCost === "number" ? pw.craftCost : 0)) : 0;
         const pwUnsellable = !!(pw && (pw.isSellable === false || pwPaid <= 0));
-        sellBtn.style.display = "inline-flex";
-        sellBtn.textContent = pwUnsellable ? "SCRAP WEAPON" : "SELL WEAPON";
-        sellBtn.classList.toggle("act-scrap", pwUnsellable);
+        sellBtn.classList.remove("act-scrap");
+        if (pwUnsellable) {
+          sellBtn.style.display = "none";
+        } else {
+          sellBtn.style.display = "inline-flex";
+          sellBtn.textContent = "SELL WEAPON";
+        }
       }
     } else if (outcome === "GATE_DEFEAT") {
       playDefeatAudio();
@@ -40764,17 +40768,7 @@ document.getElementById("bSellAfterWinBtn").addEventListener("click", () => {
   }
   const uid = lastBattleOutcome && lastBattleOutcome.playerWeapon ? lastBattleOutcome.playerWeapon.uid : null;
   const w = getRackWeaponByUid(uid);
-  if (w && isUnsellableWeapon(w)) {
-    scrapRackWeapon(w, "Scrapped free starter (slot freed)");
-    if (pendingRewardQueue.length > 0) {
-      stopConfetti(document.getElementById("bResConfetti"));
-      flushCoinFlightAndHud();
-      showRewardStep(0);
-    } else {
-      closeBattleAndRewards();
-    }
-    return;
-  }
+  if (w && isUnsellableWeapon(w)) return;
   SFX.tap();
   keepVictoryMusic = true;
   closeBattleAndRewards(null, null, { keepVictoryMusic: true });

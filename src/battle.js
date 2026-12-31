@@ -3762,9 +3762,13 @@ const BattleSystem = (() => {
         const pw = session.playerWeapon;
         const pwPaid = pw ? (typeof pw.paidCraftCost === "number" ? pw.paidCraftCost : (typeof pw.craftCost === "number" ? pw.craftCost : 0)) : 0;
         const pwUnsellable = !!(pw && (pw.isSellable === false || pwPaid <= 0));
-        sellBtn.style.display = "inline-flex";
-        sellBtn.textContent = pwUnsellable ? "SCRAP WEAPON" : "SELL WEAPON";
-        sellBtn.classList.toggle("act-scrap", pwUnsellable);
+        sellBtn.classList.remove("act-scrap");
+        if (pwUnsellable) {
+          sellBtn.style.display = "none";
+        } else {
+          sellBtn.style.display = "inline-flex";
+          sellBtn.textContent = "SELL WEAPON";
+        }
       }
     } else if (outcome === "GATE_DEFEAT") {
       playDefeatAudio();

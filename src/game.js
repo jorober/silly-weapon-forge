@@ -6934,17 +6934,7 @@ document.getElementById("bSellAfterWinBtn").addEventListener("click", () => {
   }
   const uid = lastBattleOutcome && lastBattleOutcome.playerWeapon ? lastBattleOutcome.playerWeapon.uid : null;
   const w = getRackWeaponByUid(uid);
-  if (w && isUnsellableWeapon(w)) {
-    scrapRackWeapon(w, "Scrapped free starter (slot freed)");
-    if (pendingRewardQueue.length > 0) {
-      stopConfetti(document.getElementById("bResConfetti"));
-      flushCoinFlightAndHud();
-      showRewardStep(0);
-    } else {
-      closeBattleAndRewards();
-    }
-    return;
-  }
+  if (w && isUnsellableWeapon(w)) return;
   SFX.tap();
   keepVictoryMusic = true;
   closeBattleAndRewards(null, null, { keepVictoryMusic: true });
