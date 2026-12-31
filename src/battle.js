@@ -3640,20 +3640,8 @@ const BattleSystem = (() => {
     };
 
     if (outcome === "WIN") {
-      const useVictoryStinger = typeof Music !== "undefined" && Music.canPlayStinger && Music.canPlayStinger("victory");
-      if (useVictoryStinger) {
-        Music.playStinger("victory", -5).then((ok) => {
-          if (!ok && typeof SFX !== "undefined" && SFX.victoryFanfare) SFX.victoryFanfare(m.isUnderdog);
-        });
-        if (typeof SFX !== "undefined" && SFX.vibrate) SFX.vibrate([18, 16, 26, 16, 36]);
-        if (Music.setState) Music.setState("victory", { staggerSec: 1.2 });
-      } else {
-        if (typeof SFX !== "undefined") {
-          if (SFX.victoryFanfare) SFX.victoryFanfare(m.isUnderdog);
-          else if (SFX.star) SFX.star();
-        }
-        if (typeof Music !== "undefined" && Music.setState) Music.setState("victory");
-      }
+      if (typeof SFX !== "undefined" && SFX.vibrate) SFX.vibrate([18, 16, 26, 16, 36]);
+      if (typeof Music !== "undefined" && Music.setState) Music.setState("victory", { staggerSec: 0 });
       if (titleEl) {
         titleEl.textContent = isExhibition ? "EXHIBITION WIN!" : (m.isUnderdog ? "UNDERDOG VICTORY!" : "VICTORY!");
         titleEl.style.color = "var(--gold)";
@@ -3673,7 +3661,12 @@ const BattleSystem = (() => {
         rewEl.style.color = "var(--gold)";
       }
       if (sellBtn) {
-        sellBtn.style.display = (session.playerWeapon && session.playerWeapon.isSellable === false) ? "none" : "inline-flex";
+        const pw = session.playerWeapon;
+        const pwPaid = pw ? (typeof pw.paidCraftCost === "number" ? pw.paidCraftCost : (typeof pw.craftCost === "number" ? pw.craftCost : 0)) : 0;
+        const pwUnsellable = !!(pw && (pw.isSellable === false || pwPaid <= 0));
+        sellBtn.style.display = "inline-flex";
+        sellBtn.textContent = pwUnsellable ? "SCRAP WEAPON" : "SELL WEAPON";
+        sellBtn.classList.toggle("act-scrap", pwUnsellable);
       }
     } else if (outcome === "GATE_DEFEAT") {
       playDefeatAudio();

@@ -863,6 +863,29 @@ function hydrateRackWeapon(entry) {
   return w;
 }
 
+function isUnsellableWeapon(w) {
+  if (!w) return false;
+  const paid = typeof w.paidCraftCost === "number"
+    ? w.paidCraftCost
+    : (typeof w.craftCost === "number" ? w.craftCost : 0);
+  return w.isSellable === false || paid <= 0;
+}
+
+function scrapRackWeapon(weapon, toastMsg) {
+  if (!weapon) return false;
+  if (SFX.unslot) SFX.unslot(); else SFX.tap();
+  if ((weapon.wins || 0) >= 1) recordHallOfFame(weapon, "SCRAPPED", 0);
+  if (weapon.uid) removeRackWeapon(weapon.uid);
+  saveState();
+  renderHUD();
+  renderSlots();
+  renderItemGrid();
+  renderRack();
+  renderBattleScreen();
+  showToast(toastMsg || "Scrapped free starter (slot freed)");
+  return true;
+}
+
 function getRackEntry(uid) {
   if (!uid) return null;
   for (let i = 0; i < state.rack.length; i++) {
@@ -3779,7 +3802,7 @@ function renderRack() {
       const mutChipHtml = (mutObj && (fighter.mutationCharges || 0) > 0)
         ? ('<span class="arsenal-mut-chip">' + (mutObj.prefix || mutObj.name).toUpperCase() + ' &times;' + fighter.mutationCharges + '</span>')
         : '';
-      const fUnsellable = fighter.isSellable === false;
+      const fUnsellable = isUnsellableWeapon(fighter);
       const estOffer = fUnsellable ? 0 : Math.min(Math.floor((fighter.paidCraftCost || fighter.craftCost || 0) * 0.50), Math.max(1, Math.round((fighter.baseValue || 0) * streak.resaleMult * getMarketSaturation(fighter).mult)));
 
       const card = document.createElement("div");
@@ -3823,7 +3846,7 @@ function renderRack() {
           ((!fighter.insured && state.shields > 0)
             ? '<button type="button" class="btn btn-green btn-sm" data-act="shield">SHIELD</button>'
             : '<button type="button" class="btn btn-ghost btn-sm" data-act="dummy">DUMMY</button>') +
-          '<button type="button" class="btn btn-ghost btn-sm ' + (fUnsellable ? 'act-scrap' : 'act-sell') + '" data-act="sell">' + (fUnsellable ? 'SCRAP (FREE)' : ('SELL ~&#9733;' + estOffer)) + '</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm ' + (fUnsellable ? 'act-scrap' : 'act-sell') + '" data-act="sell">' + (fUnsellable ? 'SCRAP' : ('SELL ~&#9733;' + estOffer)) + '</button>' +
         '</div>';
 
       card.querySelector('[data-act="inspect"]').addEventListener("click", () => openWeaponInspect(fighter));
@@ -3861,15 +3884,7 @@ function renderRack() {
       }
       card.querySelector('[data-act="sell"]').addEventListener("click", () => {
         if (fUnsellable) {
-          if (SFX.unslot) SFX.unslot(); else SFX.tap();
-          if ((fighter.wins || 0) >= 1) recordHallOfFame(fighter, "SCRAPPED", 0);
-          removeRackWeapon(fighter.uid);
-          saveState();
-          renderHUD();
-          renderSlots();
-          renderRack();
-          renderBattleScreen();
-          showToast("Scrapped free starter");
+          scrapRackWeapon(fighter, "Scrapped free starter (slot freed)");
           return;
         }
         openWeaponModal(fighter, { isNew: false, startOnSell: true });
@@ -4911,13 +4926,13 @@ function onBattleComplete(result) {
         visualHtml: '<div class="unlock-items-row">' + thumbsHtml + '</div>',
         shopTier: nextT
       });
-      if (nextT === 2 && (state.rackCapacity || 1) < 2) {
+      if (nextT === 1 && (state.rackCapacity || 1) < 2) {
         state.rackCapacity = 2;
         const slotIconUrl = (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_slot")) || "";
         pendingRewardQueue.push({
           title: "ARSENAL SLOT #2 UNLOCKED!",
           color: "#5ce1e6",
-          desc: "Free Tier 1 Boss bonus! Carry 2 weapons in your Arsenal and swap elements to counter rivals.",
+          desc: "Free Tier 0 Boss bonus! Carry 2 weapons in your Arsenal and swap elements to counter rivals.",
           visualHtml: slotIconUrl
             ? '<div class="unlock-gear-row"><div class="unlock-gear-tile"><img class="unlock-gear-icon" src="' + slotIconUrl + '" alt="Arsenal Slot #2" /><strong style="color:var(--cyan);">SLOT #2</strong><span>Free Boss Bonus</span></div></div>'
             : '<div class="unlock-gear-row"><div class="unlock-gear-tile"><strong style="color:var(--cyan);">2 SLOTS</strong><span>Free Boss Bonus</span></div></div>'
@@ -5411,8 +5426,20 @@ function openWeaponModal(weapon, opts) {
   DummyArena.open(weapon, { delayAutoHitMs: isSpecialCelebrate ? 1100 : 560 });
   startWeaponPreviewLoop();
 
+  const isUnsellable = isUnsellableWeapon(weapon);
+  const goShopBtnEl = document.getElementById("goShopBtn");
+  if (goShopBtnEl) {
+    if (isUnsellable) {
+      goShopBtnEl.textContent = "SCRAP";
+      goShopBtnEl.className = "btn btn-ghost btn-cta-sm act-scrap";
+    } else {
+      goShopBtnEl.textContent = "SELL";
+      goShopBtnEl.className = "btn btn-gold btn-cta-sm";
+    }
+  }
+
   const musicSyncOpts = options && options.keepVictoryMusic ? { keepVictoryMusic: true } : undefined;
-  if (options.startOnSell) {
+  if (options.startOnSell && !isUnsellable) {
     document.getElementById("phaseTest").style.display = "none";
     document.getElementById("phaseSell").style.display = "block";
     syncAmbientMusicState(musicSyncOpts);
@@ -6765,11 +6792,22 @@ document.getElementById("bSellAfterWinBtn").addEventListener("click", () => {
   if (lastBattleOutcome && lastBattleOutcome.outcome === "WIN" && (performance.now() - victoryCardOpenedAt) < 750) {
     return;
   }
-  SFX.tap();
   const uid = lastBattleOutcome && lastBattleOutcome.playerWeapon ? lastBattleOutcome.playerWeapon.uid : null;
+  const w = getRackWeaponByUid(uid);
+  if (w && isUnsellableWeapon(w)) {
+    scrapRackWeapon(w, "Scrapped free starter (slot freed)");
+    if (pendingRewardQueue.length > 0) {
+      stopConfetti(document.getElementById("bResConfetti"));
+      flushCoinFlightAndHud();
+      showRewardStep(0);
+    } else {
+      closeBattleAndRewards();
+    }
+    return;
+  }
+  SFX.tap();
   keepVictoryMusic = true;
   closeBattleAndRewards(null, null, { keepVictoryMusic: true });
-  const w = getRackWeaponByUid(uid);
   if (w) {
     openWeaponModal(w, { isNew: false, startOnSell: true, keepVictoryMusic: true });
   } else {
@@ -6804,6 +6842,16 @@ function onDummyStatus(info) {
 }
 
 document.getElementById("goShopBtn").addEventListener("click", () => {
+  if (isUnsellableWeapon(currentWeapon)) {
+    DummyArena.close();
+    stopWeaponPreviewLoop();
+    closeModalEl("weaponModal");
+    syncModalBodyClass();
+    keepVictoryMusic = false;
+    syncAmbientMusicState();
+    scrapRackWeapon(currentWeapon, "Scrapped free starter (slot freed)");
+    return;
+  }
   if (SFX.open) SFX.open(); else SFX.tap();
   document.getElementById("phaseTest").style.display = "none";
   document.getElementById("phaseSell").style.display = "block";

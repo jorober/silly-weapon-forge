@@ -7363,7 +7363,9 @@ body.coin-flight-elevate #coinPill { z-index: 97; }
   font-size: 12px;
   padding: 6px 8px;
 }
-.arsenal-card-actions .act-scrap {
+.arsenal-card-actions .act-scrap,
+.arena-decision-row .act-scrap,
+.b-res-btns .act-scrap {
   border-color: rgba(255, 94, 120, 0.72);
   color: #ff9eb0;
 }

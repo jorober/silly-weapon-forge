@@ -461,10 +461,10 @@ const SaveManager = (() => {
     if (typeof merged.rackCapacity !== "number" || merged.rackCapacity < BattleSystem.BASE_RACK_SLOTS) {
       merged.rackCapacity = BattleSystem.BASE_RACK_SLOTS;
     }
-    const t1BossCleared = !!((merged.tierProgress && merged.tierProgress["1"] && merged.tierProgress["1"].bossDefeated) ||
-      (Array.isArray(merged.unlockedTiers) && merged.unlockedTiers.indexOf(2) !== -1) ||
-      (Array.isArray(merged.defeatedTierBosses) && merged.defeatedTierBosses.indexOf(2) !== -1));
-    if (t1BossCleared && merged.rackCapacity < 2) {
+    const t0BossCleared = !!((merged.tierProgress && merged.tierProgress["0"] && merged.tierProgress["0"].bossDefeated) ||
+      (Array.isArray(merged.unlockedTiers) && merged.unlockedTiers.indexOf(1) !== -1) ||
+      (Array.isArray(merged.defeatedTierBosses) && merged.defeatedTierBosses.indexOf(1) !== -1));
+    if (t0BossCleared && merged.rackCapacity < 2) {
       merged.rackCapacity = 2;
     }
     if (merged.rackCapacity > BattleSystem.MAX_RACK_SLOTS) {

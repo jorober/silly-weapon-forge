@@ -7380,7 +7380,9 @@ body.coin-flight-elevate #coinPill { z-index: 97; }
   font-size: 12px;
   padding: 6px 8px;
 }
-.arsenal-card-actions .act-scrap {
+.arsenal-card-actions .act-scrap,
+.arena-decision-row .act-scrap,
+.b-res-btns .act-scrap {
   border-color: rgba(255, 94, 120, 0.72);
   color: #ff9eb0;
 }
@@ -10986,7 +10988,7 @@ img.el-img,
 </div>
 
 <script>
-window.__SWF_BUILD__ = { version: "v6.20261231171513-2470be2", schemaVersion: 6, minCompatSchema: 1, assetHash: "335d657952ac", audioFiles: ["arena_01","arena_02","arena_03","arena_04","arena_05","boss_01","boss_02","forge_01","forge_02","forge_03","forge_04","forge_05","shop_01","stinger_battle","stinger_defeat","stinger_fusion","stinger_shop","stinger_star_discovery","stinger_tier_up","stinger_victory","victory_01","victory_02"], sfxFiles: ["forge_anvil_clang","forge_anvil_star","forge_bellows","forge_fire_clanks","forge_tada","forge_tada_iconic","hit_boom","hit_crit","hit_freeze","hit_honk","hit_laser","hit_slime","hit_splash","hit_whack","hit_zap","ko_bell","parry_clang","shatter_crash","shield_block","ui_buy","ui_coin","ui_denied","ui_nav","ui_slot","ui_tap","ui_tape_rip"], bgVideos: [{"scene":"landing","mp4":"./assets/video/bg/landing.mp4?v=335d657952ac","webm":""},{"scene":"forge","mp4":"./assets/video/bg/forge.mp4?v=335d657952ac","webm":""},{"scene":"battle","mp4":"./assets/video/bg/battle.mp4?v=335d657952ac","webm":""},{"scene":"shop","mp4":"./assets/video/bg/shop.mp4?v=335d657952ac","webm":""},{"scene":"dex","mp4":"./assets/video/bg/dex.mp4?v=335d657952ac","webm":""}], builtAt: "2026-12-31T17:15:13Z" };
+window.__SWF_BUILD__ = { version: "v6.20261231181435-004592e", schemaVersion: 6, minCompatSchema: 1, assetHash: "335d657952ac", audioFiles: ["arena_01","arena_02","arena_03","arena_04","arena_05","boss_01","boss_02","forge_01","forge_02","forge_03","forge_04","forge_05","shop_01","stinger_battle","stinger_defeat","stinger_fusion","stinger_shop","stinger_star_discovery","stinger_tier_up","stinger_victory","victory_01","victory_02"], sfxFiles: ["forge_anvil_clang","forge_anvil_star","forge_bellows","forge_fire_clanks","forge_tada","forge_tada_iconic","hit_boom","hit_crit","hit_freeze","hit_honk","hit_laser","hit_slime","hit_splash","hit_whack","hit_zap","ko_bell","parry_clang","shatter_crash","shield_block","ui_buy","ui_coin","ui_denied","ui_nav","ui_slot","ui_tap","ui_tape_rip"], bgVideos: [{"scene":"landing","mp4":"./assets/video/bg/landing.mp4?v=335d657952ac","webm":""},{"scene":"forge","mp4":"./assets/video/bg/forge.mp4?v=335d657952ac","webm":""},{"scene":"battle","mp4":"./assets/video/bg/battle.mp4?v=335d657952ac","webm":""},{"scene":"shop","mp4":"./assets/video/bg/shop.mp4?v=335d657952ac","webm":""},{"scene":"dex","mp4":"./assets/video/bg/dex.mp4?v=335d657952ac","webm":""}], builtAt: "2026-12-31T18:14:35Z" };
 /* ===== hd_cutins.js (external WebP map) ===== */
 const HD_CUTIN_ART = {
   "alien_atk": "./assets/webp/cutins/alien_atk.webp?v=335d657952ac",
@@ -30819,10 +30821,10 @@ const SaveManager = (() => {
     if (typeof merged.rackCapacity !== "number" || merged.rackCapacity < BattleSystem.BASE_RACK_SLOTS) {
       merged.rackCapacity = BattleSystem.BASE_RACK_SLOTS;
     }
-    const t1BossCleared = !!((merged.tierProgress && merged.tierProgress["1"] && merged.tierProgress["1"].bossDefeated) ||
-      (Array.isArray(merged.unlockedTiers) && merged.unlockedTiers.indexOf(2) !== -1) ||
-      (Array.isArray(merged.defeatedTierBosses) && merged.defeatedTierBosses.indexOf(2) !== -1));
-    if (t1BossCleared && merged.rackCapacity < 2) {
+    const t0BossCleared = !!((merged.tierProgress && merged.tierProgress["0"] && merged.tierProgress["0"].bossDefeated) ||
+      (Array.isArray(merged.unlockedTiers) && merged.unlockedTiers.indexOf(1) !== -1) ||
+      (Array.isArray(merged.defeatedTierBosses) && merged.defeatedTierBosses.indexOf(1) !== -1));
+    if (t0BossCleared && merged.rackCapacity < 2) {
       merged.rackCapacity = 2;
     }
     if (merged.rackCapacity > BattleSystem.MAX_RACK_SLOTS) {
@@ -40341,20 +40343,8 @@ const BattleSystem = (() => {
     };
 
     if (outcome === "WIN") {
-      const useVictoryStinger = typeof Music !== "undefined" && Music.canPlayStinger && Music.canPlayStinger("victory");
-      if (useVictoryStinger) {
-        Music.playStinger("victory", -5).then((ok) => {
-          if (!ok && typeof SFX !== "undefined" && SFX.victoryFanfare) SFX.victoryFanfare(m.isUnderdog);
-        });
-        if (typeof SFX !== "undefined" && SFX.vibrate) SFX.vibrate([18, 16, 26, 16, 36]);
-        if (Music.setState) Music.setState("victory", { staggerSec: 1.2 });
-      } else {
-        if (typeof SFX !== "undefined") {
-          if (SFX.victoryFanfare) SFX.victoryFanfare(m.isUnderdog);
-          else if (SFX.star) SFX.star();
-        }
-        if (typeof Music !== "undefined" && Music.setState) Music.setState("victory");
-      }
+      if (typeof SFX !== "undefined" && SFX.vibrate) SFX.vibrate([18, 16, 26, 16, 36]);
+      if (typeof Music !== "undefined" && Music.setState) Music.setState("victory", { staggerSec: 0 });
       if (titleEl) {
         titleEl.textContent = isExhibition ? "EXHIBITION WIN!" : (m.isUnderdog ? "UNDERDOG VICTORY!" : "VICTORY!");
         titleEl.style.color = "var(--gold)";
@@ -40374,7 +40364,12 @@ const BattleSystem = (() => {
         rewEl.style.color = "var(--gold)";
       }
       if (sellBtn) {
-        sellBtn.style.display = (session.playerWeapon && session.playerWeapon.isSellable === false) ? "none" : "inline-flex";
+        const pw = session.playerWeapon;
+        const pwPaid = pw ? (typeof pw.paidCraftCost === "number" ? pw.paidCraftCost : (typeof pw.craftCost === "number" ? pw.craftCost : 0)) : 0;
+        const pwUnsellable = !!(pw && (pw.isSellable === false || pwPaid <= 0));
+        sellBtn.style.display = "inline-flex";
+        sellBtn.textContent = pwUnsellable ? "SCRAP WEAPON" : "SELL WEAPON";
+        sellBtn.classList.toggle("act-scrap", pwUnsellable);
       }
     } else if (outcome === "GATE_DEFEAT") {
       playDefeatAudio();
@@ -44984,6 +44979,29 @@ function hydrateRackWeapon(entry) {
   return w;
 }
 
+function isUnsellableWeapon(w) {
+  if (!w) return false;
+  const paid = typeof w.paidCraftCost === "number"
+    ? w.paidCraftCost
+    : (typeof w.craftCost === "number" ? w.craftCost : 0);
+  return w.isSellable === false || paid <= 0;
+}
+
+function scrapRackWeapon(weapon, toastMsg) {
+  if (!weapon) return false;
+  if (SFX.unslot) SFX.unslot(); else SFX.tap();
+  if ((weapon.wins || 0) >= 1) recordHallOfFame(weapon, "SCRAPPED", 0);
+  if (weapon.uid) removeRackWeapon(weapon.uid);
+  saveState();
+  renderHUD();
+  renderSlots();
+  renderItemGrid();
+  renderRack();
+  renderBattleScreen();
+  showToast(toastMsg || "Scrapped free starter (slot freed)");
+  return true;
+}
+
 function getRackEntry(uid) {
   if (!uid) return null;
   for (let i = 0; i < state.rack.length; i++) {
@@ -47900,7 +47918,7 @@ function renderRack() {
       const mutChipHtml = (mutObj && (fighter.mutationCharges || 0) > 0)
         ? ('<span class="arsenal-mut-chip">' + (mutObj.prefix || mutObj.name).toUpperCase() + ' &times;' + fighter.mutationCharges + '</span>')
         : '';
-      const fUnsellable = fighter.isSellable === false;
+      const fUnsellable = isUnsellableWeapon(fighter);
       const estOffer = fUnsellable ? 0 : Math.min(Math.floor((fighter.paidCraftCost || fighter.craftCost || 0) * 0.50), Math.max(1, Math.round((fighter.baseValue || 0) * streak.resaleMult * getMarketSaturation(fighter).mult)));
 
       const card = document.createElement("div");
@@ -47944,7 +47962,7 @@ function renderRack() {
           ((!fighter.insured && state.shields > 0)
             ? '<button type="button" class="btn btn-green btn-sm" data-act="shield">SHIELD</button>'
             : '<button type="button" class="btn btn-ghost btn-sm" data-act="dummy">DUMMY</button>') +
-          '<button type="button" class="btn btn-ghost btn-sm ' + (fUnsellable ? 'act-scrap' : 'act-sell') + '" data-act="sell">' + (fUnsellable ? 'SCRAP (FREE)' : ('SELL ~&#9733;' + estOffer)) + '</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm ' + (fUnsellable ? 'act-scrap' : 'act-sell') + '" data-act="sell">' + (fUnsellable ? 'SCRAP' : ('SELL ~&#9733;' + estOffer)) + '</button>' +
         '</div>';
 
       card.querySelector('[data-act="inspect"]').addEventListener("click", () => openWeaponInspect(fighter));
@@ -47982,15 +48000,7 @@ function renderRack() {
       }
       card.querySelector('[data-act="sell"]').addEventListener("click", () => {
         if (fUnsellable) {
-          if (SFX.unslot) SFX.unslot(); else SFX.tap();
-          if ((fighter.wins || 0) >= 1) recordHallOfFame(fighter, "SCRAPPED", 0);
-          removeRackWeapon(fighter.uid);
-          saveState();
-          renderHUD();
-          renderSlots();
-          renderRack();
-          renderBattleScreen();
-          showToast("Scrapped free starter");
+          scrapRackWeapon(fighter, "Scrapped free starter (slot freed)");
           return;
         }
         openWeaponModal(fighter, { isNew: false, startOnSell: true });
@@ -49032,13 +49042,13 @@ function onBattleComplete(result) {
         visualHtml: '<div class="unlock-items-row">' + thumbsHtml + '</div>',
         shopTier: nextT
       });
-      if (nextT === 2 && (state.rackCapacity || 1) < 2) {
+      if (nextT === 1 && (state.rackCapacity || 1) < 2) {
         state.rackCapacity = 2;
         const slotIconUrl = (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_slot")) || "";
         pendingRewardQueue.push({
           title: "ARSENAL SLOT #2 UNLOCKED!",
           color: "#5ce1e6",
-          desc: "Free Tier 1 Boss bonus! Carry 2 weapons in your Arsenal and swap elements to counter rivals.",
+          desc: "Free Tier 0 Boss bonus! Carry 2 weapons in your Arsenal and swap elements to counter rivals.",
           visualHtml: slotIconUrl
             ? '<div class="unlock-gear-row"><div class="unlock-gear-tile"><img class="unlock-gear-icon" src="' + slotIconUrl + '" alt="Arsenal Slot #2" /><strong style="color:var(--cyan);">SLOT #2</strong><span>Free Boss Bonus</span></div></div>'
             : '<div class="unlock-gear-row"><div class="unlock-gear-tile"><strong style="color:var(--cyan);">2 SLOTS</strong><span>Free Boss Bonus</span></div></div>'
@@ -49532,8 +49542,20 @@ function openWeaponModal(weapon, opts) {
   DummyArena.open(weapon, { delayAutoHitMs: isSpecialCelebrate ? 1100 : 560 });
   startWeaponPreviewLoop();
 
+  const isUnsellable = isUnsellableWeapon(weapon);
+  const goShopBtnEl = document.getElementById("goShopBtn");
+  if (goShopBtnEl) {
+    if (isUnsellable) {
+      goShopBtnEl.textContent = "SCRAP";
+      goShopBtnEl.className = "btn btn-ghost btn-cta-sm act-scrap";
+    } else {
+      goShopBtnEl.textContent = "SELL";
+      goShopBtnEl.className = "btn btn-gold btn-cta-sm";
+    }
+  }
+
   const musicSyncOpts = options && options.keepVictoryMusic ? { keepVictoryMusic: true } : undefined;
-  if (options.startOnSell) {
+  if (options.startOnSell && !isUnsellable) {
     document.getElementById("phaseTest").style.display = "none";
     document.getElementById("phaseSell").style.display = "block";
     syncAmbientMusicState(musicSyncOpts);
@@ -50886,11 +50908,22 @@ document.getElementById("bSellAfterWinBtn").addEventListener("click", () => {
   if (lastBattleOutcome && lastBattleOutcome.outcome === "WIN" && (performance.now() - victoryCardOpenedAt) < 750) {
     return;
   }
-  SFX.tap();
   const uid = lastBattleOutcome && lastBattleOutcome.playerWeapon ? lastBattleOutcome.playerWeapon.uid : null;
+  const w = getRackWeaponByUid(uid);
+  if (w && isUnsellableWeapon(w)) {
+    scrapRackWeapon(w, "Scrapped free starter (slot freed)");
+    if (pendingRewardQueue.length > 0) {
+      stopConfetti(document.getElementById("bResConfetti"));
+      flushCoinFlightAndHud();
+      showRewardStep(0);
+    } else {
+      closeBattleAndRewards();
+    }
+    return;
+  }
+  SFX.tap();
   keepVictoryMusic = true;
   closeBattleAndRewards(null, null, { keepVictoryMusic: true });
-  const w = getRackWeaponByUid(uid);
   if (w) {
     openWeaponModal(w, { isNew: false, startOnSell: true, keepVictoryMusic: true });
   } else {
@@ -50925,6 +50958,16 @@ function onDummyStatus(info) {
 }
 
 document.getElementById("goShopBtn").addEventListener("click", () => {
+  if (isUnsellableWeapon(currentWeapon)) {
+    DummyArena.close();
+    stopWeaponPreviewLoop();
+    closeModalEl("weaponModal");
+    syncModalBodyClass();
+    keepVictoryMusic = false;
+    syncAmbientMusicState();
+    scrapRackWeapon(currentWeapon, "Scrapped free starter (slot freed)");
+    return;
+  }
   if (SFX.open) SFX.open(); else SFX.tap();
   document.getElementById("phaseTest").style.display = "none";
   document.getElementById("phaseSell").style.display = "block";
