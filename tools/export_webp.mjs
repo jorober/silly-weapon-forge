@@ -26,7 +26,8 @@ const GROUPS = [
   { name: 'customers', src: path.join(ROOT, 'assets', 'hd_customers_cutout'), dst: path.join(ROOT, 'assets', 'webp', 'customers') },
   { name: 'ui',        src: path.join(ROOT, 'assets', 'hd_ui_cutout'),        dst: path.join(ROOT, 'assets', 'webp', 'ui') },
   { name: 'cutins',    src: path.join(ROOT, 'assets', 'hd_cutins_cutout'),    dst: path.join(ROOT, 'assets', 'webp', 'cutins') },
-  { name: 'avatar',    src: path.join(ROOT, 'assets', 'hd_avatar_cutout'),    dst: path.join(ROOT, 'assets', 'webp', 'avatar') }
+  { name: 'avatar',    src: path.join(ROOT, 'assets', 'hd_avatar_cutout'),    dst: path.join(ROOT, 'assets', 'webp', 'avatar') },
+  { name: 'vfx',       src: path.join(ROOT, 'assets', 'hd_vfx_cutout'),       dst: path.join(ROOT, 'assets', 'webp', 'vfx') }
 ];
 
 const QUALITY = 0.88;

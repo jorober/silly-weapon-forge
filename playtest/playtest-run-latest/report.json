@@ -14,14 +14,48 @@
         "prompt": false,
         "ctxState": "running",
         "muted": false,
-        "track": "forge_04"
+        "track": "forge_05"
       },
       "pass": true
     },
     "audioContinuity390": {
-      "bootTrack": "forge_04",
-      "maxRms": 0.05208,
+      "bootTrack": "forge_02",
+      "maxRms": 0.04466,
       "transitionCount": 0,
+      "manifestInfo": {
+        "ambient": [
+          "forge_01",
+          "forge_02",
+          "forge_03",
+          "shop_01",
+          "forge_04",
+          "forge_05"
+        ],
+        "battle": [
+          "arena_01",
+          "arena_02",
+          "arena_03",
+          "arena_04",
+          "arena_05"
+        ],
+        "boss": [
+          "boss_01",
+          "boss_02"
+        ],
+        "victory": [
+          "victory_01",
+          "victory_02"
+        ],
+        "stingers": {
+          "battle": "stinger_battle",
+          "shop": "stinger_shop",
+          "fusion": "stinger_fusion",
+          "starDiscovery": "stinger_star_discovery",
+          "victory": "stinger_victory",
+          "defeat": "stinger_defeat",
+          "tierUp": "stinger_tier_up"
+        }
+      },
       "pass": true
     },
     "forgeAndPacing390": {
@@ -32,8 +66,8 @@
         "swapH": 44,
         "minElBtnH": 44
       },
-      "normalForgeMs": 2413,
-      "skipDelayMs": 51,
+      "normalForgeMs": 2433,
+      "skipDelayMs": 59,
       "knownPrev": true,
       "revealInfo": {
         "hasMutBtn": true,
@@ -41,6 +75,7 @@
         "hasSilly": false
       },
       "traitOk": true,
+      "sfxSamplesLoaded": 24,
       "pass": true
     },
     "economyInvariants": {
@@ -70,34 +105,40 @@
         "sawCutin": true
       },
       "portStats": {
-        "w": 164,
-        "h": 164,
+        "w": 56,
+        "h": 56,
         "natW": 320,
         "natH": 320,
         "border": "0px",
         "bg": "rgba(0, 0, 0, 0)",
         "sunVisible": true
       },
-      "confettiAt4s": 59,
+      "confettiAt4s": 60,
       "sellMusic": "victory",
       "promisedRung2": {
-        "name": "Sir Clank",
-        "customerId": "knight",
-        "weaponKey": "banana+pen"
+        "name": "Collector Carl",
+        "customerId": "collector",
+        "weaponKey": "banana+sponge"
       },
       "afterRung2": {
         "idx": 1,
-        "name": "Sir Clank",
-        "customerId": "knight",
-        "weaponKey": "banana+pen"
+        "name": "Collector Carl",
+        "customerId": "collector",
+        "weaponKey": "banana+sponge"
       },
       "pass": true
     },
     "wave4bDexWardrobeAvatar": {
       "oppCards": 20,
       "koStamps": 1,
-      "wardCards": 24,
-      "boughtGoogly": true,
+      "wardCards": 16,
+      "boughtSkin": true,
+      "navAndVfxCheck": {
+        "navCount": 5,
+        "navLoaded": 5,
+        "vfxCount": 23,
+        "hasRaceFrame": true
+      },
       "cutinCycle": [
         "FULL",
         "COMPACT",
@@ -107,12 +148,17 @@
       "pass": true
     },
     "ambientCrossfadeRMS": {
-      "startTrack": "shop_01",
-      "endTrack": "forge_05",
+      "startTrack": "forge_03",
+      "endTrack": "forge_01",
       "sawOverlap2": true,
       "returnedTo1": true,
-      "dipDb": -2.36,
-      "maxPeak": 0.3808,
+      "dipDb": -2.44,
+      "maxPeak": 0.3315,
+      "bossLoop": {
+        "ok": true,
+        "track": "boss_02",
+        "loop": true
+      },
       "pass": true
     },
     "viewport375x667": {

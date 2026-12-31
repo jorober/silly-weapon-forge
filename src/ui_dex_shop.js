@@ -6,7 +6,7 @@
 
 const UIDexShop = (() => {
   const BIOME_ERAS = [
-    { id: "E0", label: "Junk Drawer Basics", minTier: 0, maxTier: 0 },
+    { id: "E0", label: "Starter Junk", minTier: 0, maxTier: 0 },
     { id: "E1", label: "Backyard Scrapyard", minTier: 1, maxTier: 4 },
     { id: "E2", label: "Kitchen & Poolside", minTier: 5, maxTier: 8 },
     { id: "E3", label: "Neon Arcade & Garage", minTier: 9, maxTier: 12 },
@@ -163,17 +163,33 @@ const UIDexShop = (() => {
     }
     strip.style.display = "flex";
 
+    const hdr = document.createElement("div");
+    hdr.className = "upsell-strip-header";
+    hdr.textContent = "QUICK RESTOCK \u00B7 SPEND COINS";
+    strip.appendChild(hdr);
+
+    const btnRow = document.createElement("div");
+    btnRow.className = "upsell-strip-row";
+    strip.appendChild(btnRow);
+
+    const hintEl = document.createElement("div");
+    hintEl.className = "upsell-deny-hint";
+    hintEl.style.display = "none";
+    strip.appendChild(hintEl);
+    let hintTimer = null;
+
     function syncPill(btn, p) {
       const stockNow = p.getStock();
       const maxed = stockNow >= p.max;
       const canAfford = st.coins >= p.cost;
       const cnt = boughtCounts[p.id] || 0;
-      btn.disabled = maxed || !canAfford;
-      btn.className = "btn btn-ghost btn-sm upsell-pill-btn " + (maxed ? "" : p.cls);
+      btn.disabled = maxed;
+      btn.setAttribute("aria-disabled", (maxed || !canAfford) ? "true" : "false");
+      btn.className = "btn btn-ghost btn-sm upsell-pill-btn " + (maxed ? "" : p.cls) + (!maxed && !canAfford ? " unaffordable" : "");
       const countTxt = cnt > 0 ? (' <span class="upsell-cnt">(+' + cnt + ')</span>') : "";
       btn.innerHTML = maxed
-        ? (p.icon + ' ' + p.label + ' MAX')
-        : (p.icon + ' ' + p.label + ' &#9733;' + p.cost + countTxt);
+        ? (p.icon + ' ' + p.label.toUpperCase() + ' MAX')
+        : ('BUY ' + p.icon + ' ' + p.label.toUpperCase() + ' &middot; -&#9733;' + p.cost + countTxt);
     }
 
     const refs = [];
@@ -183,7 +199,20 @@ const UIDexShop = (() => {
       btn.setAttribute("data-upsell-id", p.id);
       syncPill(btn, p);
       btn.addEventListener("click", function () {
-        if (st.coins < p.cost) return;
+        if (p.getStock() >= p.max) return;
+        if (st.coins < p.cost) {
+          const shortBy = p.cost - st.coins;
+          btn.classList.remove("upsell-deny-shake");
+          void btn.offsetWidth;
+          btn.classList.add("upsell-deny-shake");
+          setTimeout(function () { btn.classList.remove("upsell-deny-shake"); }, 380);
+          hintEl.textContent = "Not enough coins! Need \u2605" + shortBy + " more for " + p.label + ".";
+          hintEl.style.display = "block";
+          clearTimeout(hintTimer);
+          hintTimer = setTimeout(function () { hintEl.style.display = "none"; }, 2200);
+          if (typeof ctx.onCantAfford === "function") ctx.onCantAfford(p, shortBy);
+          return;
+        }
         if (p.id === "brace" && (st.braceCharges || 0) < BattleSystem.MAX_BRACE_STOCK) st.braceCharges = (st.braceCharges || 0) + 1;
         else if (p.id === "parry" && (st.parryCharges || 0) < BattleSystem.MAX_PARRY_STOCK) st.parryCharges = (st.parryCharges || 0) + 1;
         else if (p.id === "counter" && (st.counterCharges || 0) < BattleSystem.MAX_COUNTER_STOCK) st.counterCharges = (st.counterCharges || 0) + 1;
@@ -196,7 +225,7 @@ const UIDexShop = (() => {
         refs.forEach(function (r) { syncPill(r.btn, r.p); });
       });
       refs.push({ btn: btn, p: p });
-      strip.appendChild(btn);
+      btnRow.appendChild(btn);
     });
     return true;
   }

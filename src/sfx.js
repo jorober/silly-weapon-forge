@@ -24,6 +24,48 @@ const SFX = (() => {
   let lastSlotSwitchCtx = null;
   let lastSlotSwitchTime = -1;
   const SLOT_ANTIMASH_SEC = 0.045;
+  const SFX_BASE = "assets/audio/sfx/";
+  const SFX_PRELOAD_ORDER = [
+    // Priority 1: UI (8) + Forge (3)
+    "ui_tap", "ui_nav", "ui_slot", "ui_unslot", "ui_denied", "ui_coin", "ui_buy", "ui_tape_rip",
+    "forge_bellows", "forge_anvil_clang", "forge_anvil_star",
+    // Priority 2: Combat & Weapon Foley (13)
+    "hit_whack", "hit_crit", "hit_boom", "hit_zap", "hit_splash", "hit_slime",
+    "hit_freeze", "hit_honk", "hit_laser", "parry_clang", "shield_block", "shatter_crash", "ko_bell"
+  ];
+  let sfxExt = ".webm";
+  try {
+    if (typeof document !== "undefined" && typeof document.createElement === "function") {
+      const probe = document.createElement("audio");
+      const canOpus = probe && typeof probe.canPlayType === "function" && probe.canPlayType('audio/webm; codecs="opus"');
+      sfxExt = canOpus ? ".webm" : ".m4a";
+    }
+  } catch (_) {
+    sfxExt = ".m4a";
+  }
+  const availSfxSet = (() => {
+    try {
+      if (typeof window !== "undefined" && window.__SWF_BUILD__ && Array.isArray(window.__SWF_BUILD__.sfxFiles)) {
+        return new Set(window.__SWF_BUILD__.sfxFiles);
+      }
+    } catch (_) {}
+    return new Set();
+  })();
+  const sampleBuffers = new Map();
+  const sampleInFlight = new Map();
+  let samplePreloadScheduled = false;
+
+  function isFileProtocol() {
+    try {
+      return typeof location !== "undefined" && location.protocol === "file:";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function canFetchSamples() {
+    return availSfxSet.size > 0 && !isFileProtocol() && typeof fetch === "function";
+  }
   let muted = false;
   let volume = 0.85;
   let hapticsEnabled = true;
@@ -190,10 +232,152 @@ const SFX = (() => {
     return debugAnalyser;
   }
 
+  function loadSampleBuffer(id) {
+    if (!id || !availSfxSet.has(id) || isFileProtocol() || typeof fetch !== "function") {
+      return Promise.resolve(null);
+    }
+    if (sampleBuffers.has(id)) {
+      return Promise.resolve(sampleBuffers.get(id));
+    }
+    if (sampleInFlight.has(id)) {
+      return sampleInFlight.get(id);
+    }
+    const c = getAudioContext();
+    if (!c || typeof c.decodeAudioData !== "function") {
+      return Promise.resolve(null);
+    }
+    const url = SFX_BASE + id + sfxExt;
+    const p = fetch(url)
+      .then((res) => (res && res.ok ? res.arrayBuffer() : null))
+      .then((arr) => {
+        if (!arr) return null;
+        const copy = arr.slice(0);
+        return new Promise((resolve) => {
+          try {
+            const ret = c.decodeAudioData(
+              copy,
+              (buf) => resolve(buf),
+              () => resolve(null)
+            );
+            if (ret && typeof ret.then === "function") {
+              ret.then(resolve).catch(() => resolve(null));
+            }
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      })
+      .then((buf) => {
+        sampleInFlight.delete(id);
+        if (buf) {
+          sampleBuffers.set(id, buf);
+        }
+        return buf || null;
+      })
+      .catch(() => {
+        sampleInFlight.delete(id);
+        return null;
+      });
+    sampleInFlight.set(id, p);
+    return p;
+  }
+
+  function scheduleSfxPreload() {
+    if (samplePreloadScheduled || !canFetchSamples() || typeof setTimeout !== "function") return;
+    samplePreloadScheduled = true;
+    const queue = SFX_PRELOAD_ORDER.filter((id) => availSfxSet.has(id));
+    // Also append any additional files declared in sfxFiles not listed in SFX_PRELOAD_ORDER
+    availSfxSet.forEach((id) => {
+      if (queue.indexOf(id) === -1) queue.push(id);
+    });
+    if (queue.length === 0) return;
+
+    const BATCH_SIZE = 4;
+    let cursor = 0;
+    const pumpBatch = () => {
+      if (cursor >= queue.length) return;
+      const slice = queue.slice(cursor, cursor + BATCH_SIZE);
+      cursor += BATCH_SIZE;
+      Promise.all(slice.map((id) => loadSampleBuffer(id))).finally(() => {
+        if (cursor < queue.length) {
+          setTimeout(pumpBatch, 55);
+        }
+      });
+    };
+    setTimeout(pumpBatch, 120);
+  }
+
+  function hasSample(id) {
+    return Boolean(id && sampleBuffers.has(id));
+  }
+
+  function playSample(id, opts) {
+    try {
+      if (!id) return false;
+      const buf = sampleBuffers.get(id);
+      if (!buf) {
+        if (canFetchSamples() && availSfxSet.has(id)) {
+          loadSampleBuffer(id);
+        }
+        return false;
+      }
+      const c = ensureContext();
+      if (!c) return false;
+
+      const o = opts || {};
+      const pMult = (voiceMod && voiceMod.pitchMult) ? voiceMod.pitchMult : 1;
+      const vMult = (voiceMod && voiceMod.volMult) ? voiceMod.volMult : 1;
+      const basePitch = o.pitch != null ? o.pitch : 1.0;
+      const jitter = o.jitter != null ? o.jitter : 0.04;
+      const pitched = jitter > 0 ? vary(basePitch, jitter) : basePitch;
+      const rate = Math.max(0.25, Math.min(4.0, pitched * pMult));
+      const baseVol = o.vol != null ? o.vol : 0.75;
+      const v = Math.max(0.001, baseVol * vMult);
+      const t0 = c.currentTime + Math.max(0, o.delay || 0);
+
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      if (src.playbackRate) {
+        if (typeof src.playbackRate.setValueAtTime === "function") {
+          src.playbackRate.setValueAtTime(rate, t0);
+        } else {
+          src.playbackRate.value = rate;
+        }
+      }
+
+      const lpFreq = o.lowpassHz != null ? o.lowpassHz : (voiceMod && voiceMod.lowpassHz ? voiceMod.lowpassHz : null);
+      let chain = src;
+      if (lpFreq != null && typeof c.createBiquadFilter === "function") {
+        const flt = c.createBiquadFilter();
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(Math.max(60, lpFreq), t0);
+        chain.connect(flt);
+        chain = flt;
+      }
+
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(v, t0);
+      chain.connect(gain);
+      connectOut(c, gain, o.pan);
+
+      if (o.trackForgeHandle) {
+        registerForgeHandle(src, gain);
+      }
+
+      src.start(t0);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function unlockAudio() {
     const c = getAudioContext();
     if (c && c.state === "suspended") {
       c.resume().catch(() => {});
+    }
+    if (c) {
+      scheduleSfxPreload();
     }
     return c;
   }
@@ -210,6 +394,9 @@ const SFX = (() => {
     if (!c) return null;
     if (c.state === "suspended") {
       c.resume().catch(() => {});
+    }
+    if (!samplePreloadScheduled) {
+      scheduleSfxPreload();
     }
     return c;
   }
@@ -704,6 +891,7 @@ const SFX = (() => {
 
   // ---- UI & Flow Sounds (v6.1 Tactile Workshop) ----
   function tap() {
+    if (playSample("ui_tap", { vol: 0.68, jitter: 0.05 })) return;
     // Warm wooden peg "tok" with ±8% filter cutoff jitter (random noise offset inside noise())
     tone("triangle", vary(340, 0.04), vary(190, 0.04), 0.046, 0.21, 0, "exp", {
       filterFreq: vary(1180, 0.08),
@@ -714,6 +902,7 @@ const SFX = (() => {
   }
 
   function nav() {
+    if (playSample("ui_nav", { vol: 0.62, jitter: 0.05 })) return;
     // Crisp cardboard-tab flip + subtle muted detent click (±5% pitch, ±8% filter cutoff jitter)
     noise(0.032, vary(1550, 0.08), 1.8, "bandpass", 0.095, 0, vary(2400, 0.08), { attack: 0.002 });
     tone("triangle", vary(310, 0.05), vary(185, 0.05), 0.034, 0.09, 0.014, "exp", {
@@ -757,6 +946,11 @@ const SFX = (() => {
     if (!allowSlotSwitch(c)) return;
     const pm = slotIdx === 1 ? 1.122 : 1.0;
     const pan = slotIdx === 1 ? 0.12 : (slotIdx === 0 ? -0.12 : 0);
+
+    if (playSample("ui_slot", { vol: 0.76, pitch: pm, jitter: 0.025, pan: pan })) {
+      vibrate(14);
+      return;
+    }
 
     // 1. Transient Snap (0ms) — switch lever contacting housing
     noise(0.016, vary(2200 * pm, 0.04), 2.6, "bandpass", 0.16, 0, null, { pan: pan, attack: 0.001 });
@@ -805,6 +999,11 @@ const SFX = (() => {
     if (!c) return;
     if (!allowSlotSwitch(c)) return;
 
+    if (playSample("ui_unslot", { vol: 0.72, jitter: 0.03 })) {
+      vibrate(8);
+      return;
+    }
+
     // 1. Release Pawl Click (0ms)
     noise(0.014, vary(1850, 0.05), 3.0, "bandpass", 0.12, 0, null, { attack: 0.001 });
 
@@ -845,6 +1044,7 @@ const SFX = (() => {
   }
 
   function denied() {
+    if (playSample("ui_denied", { vol: 0.74, jitter: 0.03 })) return;
     // Comedic rubber-duck / hollow wooden "bunk-bunk" (240->140Hz, 160->105Hz damped LP)
     tone("triangle", vary(240, 0.03), vary(140, 0.03), 0.078, 0.15, 0, "exp", {
       filterFreq: 760,
@@ -927,6 +1127,24 @@ const SFX = (() => {
     const t0 = c.currentTime;
     const dur = Math.max(0.45, durationSec || (isFuse ? 0.96 : 0.78));
 
+    if (playSample("forge_bellows", {
+      vol: isFuse ? 0.78 : 0.72,
+      pitch: isFuse ? 1.06 : 1.0,
+      jitter: 0.03,
+      trackForgeHandle: true
+    })) {
+      if (dur >= 1.25) {
+        playSample("forge_bellows", {
+          vol: isFuse ? 0.84 : 0.78,
+          pitch: isFuse ? 1.16 : 1.10,
+          jitter: 0.03,
+          delay: dur * 0.46,
+          trackForgeHandle: true
+        });
+      }
+      return;
+    }
+
     const spawnTrackedTone = (type, f0, f1, d, vol, delay, opts) => {
       const o = opts || {};
       const st = t0 + (delay || 0);
@@ -1008,6 +1226,18 @@ const SFX = (() => {
   function forge(isFuse, isSpecial) {
     // Punchy anvil strike + realistic FM metallic clang + furnace hiss
     const special = !!(isFuse || isSpecial);
+    if (special) {
+      if (playSample("forge_anvil_star", { vol: 0.82, jitter: 0.025 })) {
+        vibrate([24, 16, 26]);
+        return;
+      }
+    } else if (playSample("forge_anvil_clang", { vol: 0.80, jitter: 0.03 })) {
+      if (!playSample("ui_tape_rip", { vol: 0.68, jitter: 0.04, delay: 0.085, pan: 0.08 })) {
+        tapeRipNoise(0.09, 1400, 3800, 0.17, 0.085, { q: 1.9, pan: 0.08, attack: 0.003 });
+      }
+      vibrate(22);
+      return;
+    }
     punch(190, 46, 0.20, 0.25, 0, 0);
     noise(0.085, 2900, 2.2, "bandpass", 0.18, 0, 900);
     fmBell(vary(1046.5, 0.025), 2.756, 2.3, 0.28, 0.135, 0.008, -0.12);
@@ -1130,6 +1360,16 @@ const SFX = (() => {
   function coin(tier) {
     // Brass cash-register ka-CHING drawer rattle + bright dual bell harmonics (2093 + 2637Hz)
     const isJackpot = tier === "jackpot" || tier === "big";
+    if (playSample("ui_coin", { vol: isJackpot ? 0.82 : 0.74, jitter: 0.03 })) {
+      if (isJackpot) {
+        const cascade = [1568.0, 1975.5, 2093.0, 2637.0];
+        for (let i = 0; i < cascade.length; i++) {
+          fmBell(cascade[i], 2.0, 1.05, 0.28, 0.085, 0.11 + i * 0.042, i % 2 === 0 ? -0.24 : 0.24);
+        }
+        vibrate([12, 16, 20]);
+      }
+      return;
+    }
     noise(0.052, 2300, 2.0, "bandpass", 0.10, 0, 3700, { pan: -0.10, attack: 0.002 });
     tone("triangle", 340, 190, 0.032, 0.085, 0.012, "exp", { filterFreq: 1350, pan: -0.08 });
     fmBell(2093.0, 2.0, 1.2, isJackpot ? 0.28 : 0.22, 0.115, 0.048, -0.10);
@@ -1145,6 +1385,10 @@ const SFX = (() => {
   }
 
   function shopBuy() {
+    if (playSample("ui_buy", { vol: 0.76, jitter: 0.03 })) {
+      vibrate(10);
+      return;
+    }
     // Brass cash-register "ka-CHING" drawer slide (noise rattle + dual bell harmonics 2093 + 2637Hz)
     noise(0.062, 2400, 2.0, "bandpass", 0.115, 0, 3900, { pan: -0.10, attack: 0.002 });
     tone("triangle", 320, 175, 0.036, 0.095, 0.014, "exp", { filterFreq: 1400, pan: -0.08 });
@@ -1167,6 +1411,10 @@ const SFX = (() => {
   }
 
   function tapeAttach() {
+    if (playSample("ui_tape_rip", { vol: 0.76, jitter: 0.04 })) {
+      vibrate([10, 12]);
+      return;
+    }
     // Real sticky "ZIIIP-thwap" vinyl duct-tape tear (irregular AM grit) + firm press + confirm ping
     tapeRipNoise(0.058, 1550, 3300, 0.16, 0, { q: 2.1, pan: -0.08, attack: 0.002 });
     tapeRipNoise(0.070, 2800, 5600, 0.18, 0.042, { q: 2.4, pan: 0.08, attack: 0.002 });
@@ -1218,6 +1466,7 @@ const SFX = (() => {
 
   // ---- Target Dummy Destruction & Comedy Sounds ----
   function shatter() {
+    if (playSample("shatter_crash", { vol: 0.82, jitter: 0.03 })) return;
     // Ceramic/metal crash + tragic-funny single bouncing spring coil (220->90Hz damped FM wobble)
     noise(0.15, 4600, 3.0, "highpass", 0.17, 0, 1900);
     noise(0.095, 7000, 3.8, "bandpass", 0.115, 0.028, 3400);
@@ -1347,6 +1596,28 @@ const SFX = (() => {
   }
 
   // ---- All 16 Weapon Effect SFX ----
+  // Direct samples (8): whack, boom, zap, water, slime, freeze, honk, laser
+  // Pitch/filter hybrids (2): sticky -> hit_slime (1.18x), ink -> hit_splash (1.22x)
+  // Expressive bespoke synth (6): poof, twang, slip, glitter, sonic, void
+  const EFFECT_SAMPLE_SPECS = {
+    whack: { id: "hit_whack", vol: 0.78, pitch: 1.0 },
+    boom: { id: "hit_boom", vol: 0.84, pitch: 1.0 },
+    zap: { id: "hit_zap", vol: 0.76, pitch: 1.0 },
+    water: { id: "hit_splash", vol: 0.76, pitch: 1.0 },
+    slime: { id: "hit_slime", vol: 0.76, pitch: 1.0 },
+    freeze: { id: "hit_freeze", vol: 0.76, pitch: 1.0 },
+    honk: { id: "hit_honk", vol: 0.78, pitch: 1.0 },
+    laser: { id: "hit_laser", vol: 0.76, pitch: 1.0 },
+    sticky: { id: "hit_slime", vol: 0.74, pitch: 1.18, lowpassHz: 2800 },
+    ink: { id: "hit_splash", vol: 0.74, pitch: 1.22, lowpassHz: 3200 },
+    poof: null,
+    twang: null,
+    slip: null,
+    glitter: null,
+    sonic: null,
+    void: null
+  };
+
   function effect(kind, opts) {
     const o = opts || {};
     const muffled = !!o.muffled;
@@ -1357,6 +1628,14 @@ const SFX = (() => {
       lowpassHz: o.lowpassHz != null ? o.lowpassHz : (muffled ? 1150 : null)
     };
     withVoiceMod(mod, () => {
+      const normalizedKind = Object.prototype.hasOwnProperty.call(EFFECT_SAMPLE_SPECS, kind) ? kind : "whack";
+      const sampleSpec = EFFECT_SAMPLE_SPECS[normalizedKind];
+      if (sampleSpec) {
+        const effLp = mod.lowpassHz != null ? mod.lowpassHz : (sampleSpec.lowpassHz || null);
+        if (playSample(sampleSpec.id, { vol: sampleSpec.vol, pitch: sampleSpec.pitch, jitter: 0, lowpassHz: effLp })) {
+          return;
+        }
+      }
       switch (kind) {
         case "ink":
           tone("sine", 240, 620, 0.06, 0.12, 0);
@@ -1637,36 +1916,38 @@ const SFX = (() => {
     duckMusic(-7.5, 340, 380, 5);
     noise(0.011, 3200, 2.4, "bandpass", 0.085, 0, 5600, { pan: pan, attack: 0.001 });
 
-    // Sub-bass kick punch + transient crack + airy snap (at +32ms)
-    punch(195, 38, 0.22, 0.275, POCKET, pan);
-    noise(0.11, 2800, 0.9, "bandpass", 0.20, POCKET, 720, { pan: pan });
-    noise(0.05, 5600, 1.2, "highpass", 0.13, POCKET, 2400, { pan: pan });
+    if (!playSample("hit_crit", { vol: 0.84, jitter: 0.03, delay: POCKET, pan: pan })) {
+      // Sub-bass kick punch + transient crack + airy snap (at +32ms)
+      punch(195, 38, 0.22, 0.275, POCKET, pan);
+      noise(0.11, 2800, 0.9, "bandpass", 0.20, POCKET, 720, { pan: pan });
+      noise(0.05, 5600, 1.2, "highpass", 0.13, POCKET, 2400, { pan: pan });
 
-    // Cartoon brass horn sting (punchy detuned brass triad)
-    tone("sawtooth", 261.63, 261.63 * 1.01, 0.18, 0.09, POCKET + 0.008, "exp", {
-      filterFreq: 920,
-      filterEnd: 2600,
-      pan: -0.14,
-      attack: 0.008
-    });
-    tone("sawtooth", 392.0, 392.0 * 1.01, 0.18, 0.08, POCKET + 0.008, "exp", {
-      filterFreq: 1100,
-      filterEnd: 2800,
-      pan: 0.14,
-      attack: 0.008
-    });
-    tone("sawtooth", 523.25, 523.25, 0.16, 0.075, POCKET + 0.014, "exp", {
-      filterFreq: 2600,
-      filterEnd: 1100,
-      pan: pan,
-      attack: 0.006
-    });
+      // Cartoon brass horn sting (punchy detuned brass triad)
+      tone("sawtooth", 261.63, 261.63 * 1.01, 0.18, 0.09, POCKET + 0.008, "exp", {
+        filterFreq: 920,
+        filterEnd: 2600,
+        pan: -0.14,
+        attack: 0.008
+      });
+      tone("sawtooth", 392.0, 392.0 * 1.01, 0.18, 0.08, POCKET + 0.008, "exp", {
+        filterFreq: 1100,
+        filterEnd: 2800,
+        pan: 0.14,
+        attack: 0.008
+      });
+      tone("sawtooth", 523.25, 523.25, 0.16, 0.075, POCKET + 0.014, "exp", {
+        filterFreq: 2600,
+        filterEnd: 1100,
+        pan: pan,
+        attack: 0.006
+      });
 
-    // Wide stereo heroic bell triad + gleaming star-ping sting
-    fmBell(vary(1046.5, 0.015), 2.0, 2.0, 0.26, 0.135, POCKET + 0.012, -0.24);
-    fmBell(vary(1568.0, 0.015), 2.0, 1.6, 0.30, 0.12, POCKET + 0.032, 0.24);
-    fmBell(vary(2093.0, 0.015), 2.0, 1.3, 0.36, 0.105, POCKET + 0.052, 0);
-    fmBell(vary(2637.0, 0.012), 2.0, 0.95, 0.30, 0.085, POCKET + 0.068, 0);
+      // Wide stereo heroic bell triad + gleaming star-ping sting
+      fmBell(vary(1046.5, 0.015), 2.0, 2.0, 0.26, 0.135, POCKET + 0.012, -0.24);
+      fmBell(vary(1568.0, 0.015), 2.0, 1.6, 0.30, 0.12, POCKET + 0.032, 0.24);
+      fmBell(vary(2093.0, 0.015), 2.0, 1.3, 0.36, 0.105, POCKET + 0.052, 0);
+      fmBell(vary(2637.0, 0.012), 2.0, 0.95, 0.30, 0.085, POCKET + 0.068, 0);
+    }
 
     if (o.bouncy) {
       springWobble(480, 340, 24, 60, 0.20, 0.11, POCKET + 0.03, { pan: pan, filterFreq: 2200 });
@@ -1697,6 +1978,10 @@ const SFX = (() => {
     if (kind === "WIN") {
       // Deep bass impact + audience puff + comic boxing-bell DING-DING-DING!
       duckMusic(-7, 500, 450, 10);
+      if (playSample("ko_bell", { vol: 0.84, jitter: 0.02, pan: 0.06 })) {
+        vibrate([35, 20, 45]);
+        return;
+      }
       punch(160, 32, 0.34, 0.32, 0, 0.12);
       noise(0.30, 740, 0.8, "lowpass", 0.22, 0, 140, { pan: 0.12 });
       // Crowd gasp / audience puff swell
@@ -1809,6 +2094,10 @@ const SFX = (() => {
   function parry() {
     // Iconic steel-on-steel SHING-CLANG!
     duckMusic(-5, 240, 280, 10);
+    if (playSample("parry_clang", { vol: 0.82, jitter: 0.03, pan: -0.10 })) {
+      vibrate([20, 14, 18]);
+      return;
+    }
     punch(210, 68, 0.12, 0.22, 0, -0.10);
     fmBell(1568.0, 2.756, 2.4, 0.26, 0.16, 0, -0.20);
     fmBell(2093.0, 2.756, 1.8, 0.22, 0.12, 0.015, 0.20);
@@ -1820,6 +2109,10 @@ const SFX = (() => {
   function deflect() {
     // Lighter glancing metallic clang (PARRY_CLEAN)
     duckMusic(-3.5, 180, 240, 12);
+    if (playSample("parry_clang", { vol: 0.66, pitch: 1.12, jitter: 0.03, pan: -0.12, lowpassHz: 4200 })) {
+      vibrate(14);
+      return;
+    }
     fmBell(1318.5, 2.756, 1.8, 0.18, 0.13, 0, -0.12);
     noise(0.075, 3600, 2.2, "highpass", 0.12, 0, 1400);
     tone("triangle", 880, 659, 0.10, 0.08, 0.02);
@@ -1828,6 +2121,10 @@ const SFX = (() => {
 
   function shieldBlock(redPct) {
     const k = Math.max(0.4, Math.min(1.25, 0.55 + (redPct || 10) / 35));
+    if (playSample("shield_block", { vol: Math.min(0.88, 0.68 * k), jitter: 0.03, pan: -0.14 })) {
+      vibrate(12);
+      return;
+    }
     punch(165, 58, 0.14, 0.24 * k, 0, -0.14);
     noise(0.07, 1400, 1.6, "bandpass", 0.14 * k, 0, 520, { pan: -0.14 });
     tone("triangle", 420, 260, 0.09, 0.09 * k, 0.01, "exp", { pan: -0.14 });
@@ -1836,6 +2133,11 @@ const SFX = (() => {
 
   function ironBrace() {
     duckMusic(-4.5, 240, 300, 10);
+    if (playSample("shield_block", { vol: 0.84, pitch: 0.92, jitter: 0.025, pan: -0.10 })) {
+      chord([523.25, 659.25, 783.99, 1046.5], "triangle", 0.28, 0.085, 0.04);
+      vibrate([22, 14, 24]);
+      return;
+    }
     punch(150, 44, 0.22, 0.28, 0, -0.10);
     fmBell(783.99, 2.756, 2.0, 0.34, 0.14, 0.01, -0.18);
     chord([523.25, 659.25, 783.99, 1046.5], "triangle", 0.28, 0.085, 0.04);
@@ -1979,6 +2281,19 @@ const SFX = (() => {
     getMasterBus,
     getDebugAnalyser,
     unlockAudio,
+    hasSample,
+    playSample,
+    getSampleStats() {
+      return {
+        ext: sfxExt,
+        configuredCount: availSfxSet.size,
+        loadedCount: sampleBuffers.size,
+        ids: Array.from(sampleBuffers.keys())
+      };
+    },
+    _debugRegisterSample(id, audioBuf) {
+      if (id && audioBuf) sampleBuffers.set(id, audioBuf);
+    },
     setVolume(v01) {
       const clamped = Math.max(0, Math.min(1, Number(v01)));
       if (Number.isNaN(clamped)) return volume;

@@ -473,7 +473,14 @@ async function run() {
         assert(st.activeTrackId === bootAudio.activeTrackId, `Tab ${tab} switched track`);
         assert(st.transitionCount === bootAudio.transitionCount, `Tab ${tab} increased transitionCount`);
       }
-      return { bootTrack: bootAudio.activeTrackId, maxRms: +rms.maxRms.toFixed(5), transitionCount: bootAudio.transitionCount };
+      const manifestInfo = await page.evaluate(() => ({
+        ambient: (Music.manifest?.ambient || []).slice(),
+        battle: (Music.manifest?.battle || []).slice(),
+        boss: (Music.manifest?.boss || []).slice(),
+        victory: (Music.manifest?.victory || []).slice(),
+        stingers: Object.assign({}, Music.manifest?.stingers || {})
+      }));
+      return { bootTrack: bootAudio.activeTrackId, maxRms: +rms.maxRms.toFixed(5), transitionCount: bootAudio.transitionCount, manifestInfo };
     });
 
     // 2b. Forge UI, preview, swap, element filter, pacing, trait popover, Option A Mutate
@@ -545,13 +552,13 @@ async function run() {
         const errors = [];
         const assertEq = (cond, msg) => { if (!cond) errors.push(msg); };
 
-        // 1. Trait popover (no infinite recursion + inheritance note)
+        // 1. Trait popover (no infinite recursion + concise trait description)
         const popBtn = document.getElementById('mMutateBtn') || document.body;
         try {
           UIInspect.showTraitPopover(popBtn, 'BOUNCY');
           const pop = document.getElementById('traitPopover');
           assertEq(!!pop && pop.classList.contains('open'), 'traitPopover did not open');
-          assertEq((pop?.innerText || '').includes('Inherited from forged item'), 'traitPopover missing inheritance note: ' + (pop?.innerText || ''));
+          assertEq(/BOUNCY/i.test(pop?.innerText || '') && /bounce/i.test(pop?.innerText || ''), 'traitPopover missing BOUNCY description: ' + (pop?.innerText || ''));
           UIInspect.dismissTraitPopover();
         } catch (err) {
           errors.push('traitPopover threw: ' + (err && err.message ? err.message : String(err)));
@@ -718,7 +725,10 @@ async function run() {
       await page.locator('#closeWeaponInspectBtn').tap();
       await page.waitForTimeout(150);
 
-      return { hygiene: hygiene.smallTargetsCount, fold, normalForgeMs, skipDelayMs, knownPrev, revealInfo, traitOk };
+      const sfxSampleStats = await page.evaluate(() => (typeof SFX !== 'undefined' && SFX.getSampleStats ? SFX.getSampleStats() : null));
+      assert(sfxSampleStats && sfxSampleStats.loadedCount === sfxSampleStats.configuredCount, `Expected all configured SFX samples decoded, got ${JSON.stringify(sfxSampleStats)}`);
+
+      return { hygiene: hygiene.smallTargetsCount, fold, normalForgeMs, skipDelayMs, knownPrev, revealInfo, traitOk, sfxSamplesLoaded: sfxSampleStats.loadedCount };
     });
 
     // 2c. Economy invariants: <=50% salvage cap, booster decrement, tier step-back shop anchor & exhibition guard
@@ -902,7 +912,7 @@ async function run() {
       assert(earlyVic.musicState === 'victory' && /^victory_0[12]$/.test(earlyVic.musicTrack || ''), `Expected victory_01/victory_02 music, got ${JSON.stringify(earlyVic)}`);
       assert(earlyVic.elevated && earlyVic.hudCoinsNow === coinsPreWin, `Expected coin HUD roll-up delayed until arrival: ${JSON.stringify({ coinsPreWin, earlyVic })}`);
 
-      // Verify pure floating 148-188px transparent portrait over sunburst
+      // Verify transparent rival reaction portrait over sunburst (compact rival strip or hero stage)
       const portStats = await page.evaluate(() => {
         const img = document.getElementById('bResultPortrait');
         const sun = document.getElementById('bResSunburst');
@@ -915,7 +925,7 @@ async function run() {
           sunVisible: sun.getBoundingClientRect().width > 0
         };
       });
-      assert(portStats.w >= 148 && portStats.w <= 188 && portStats.border === '0px' && portStats.bg === 'rgba(0, 0, 0, 0)' && portStats.sunVisible, `Victory portrait check failed: ${JSON.stringify(portStats)}`);
+      assert(portStats.w >= 48 && portStats.w <= 188 && portStats.border === '0px' && portStats.bg === 'rgba(0, 0, 0, 0)' && portStats.sunVisible, `Victory portrait check failed: ${JSON.stringify(portStats)}`);
 
       // Wait until 4.05s to verify confetti stays alive at 4s
       const rem = Math.max(0, 4050 - (Date.now() - victoryAt));
@@ -973,24 +983,37 @@ async function run() {
       await page.locator('#closeOppDetailBtn').tap();
       await page.waitForTimeout(120);
 
-      // Shop Wardrobe
+      // Sub-Plan C: Verify all 5 bottom nav HD WebP icons & 23 VFX art map loaded cleanly
+      const navAndVfxCheck = await page.evaluate(() => {
+        const imgs = Array.from(document.querySelectorAll('nav.nav img.nav-icon-img'));
+        const loaded = imgs.filter(im => im.complete && im.naturalWidth > 0).length;
+        const vfxCount = (typeof HD_VFX_ART !== 'undefined' && HD_VFX_ART) ? Object.keys(HD_VFX_ART).length : 0;
+        const hasRaceFrame = !!(typeof SpriteEngine !== 'undefined' && SpriteEngine.hasUIArt && SpriteEngine.hasUIArt('ui_race_track_frame'));
+        return { navCount: imgs.length, navLoaded: loaded, vfxCount, hasRaceFrame };
+      });
+      assert(navAndVfxCheck.navCount === 5 && navAndVfxCheck.navLoaded === 5,
+        `Expected 5 loaded bottom nav HD icons, got ${JSON.stringify(navAndVfxCheck)}`);
+      assert(navAndVfxCheck.vfxCount === 23 && navAndVfxCheck.hasRaceFrame,
+        `Expected 23 HD_VFX_ART entries + ui_race_track_frame, got ${JSON.stringify(navAndVfxCheck)}`);
+
+      // Shop Wardrobe (16 cohesive items: 6 shop skins + 4 shop auras + 6 prestige trophies)
       await page.locator('.nav-btn[data-tab="shop"]').tap();
       await page.waitForSelector('#screen-shop.active', { timeout: 3000 });
       await page.locator('#shopModeTabs [data-shop-tab="wardrobe"]').tap();
       await page.waitForTimeout(250);
       const wardCards = await page.locator('#shopWardrobePanel .wardrobe-card').count();
-      assert(wardCards === 24, `Expected 24 wardrobe cards (18 shop + 6 trophies), got ${wardCards}`);
-      await page.locator('#shopWardrobePanel [data-ward-id="eye_googly"]').tap();
+      assert(wardCards === 16, `Expected 16 wardrobe cards (6 shop skins + 4 shop auras + 6 trophies), got ${wardCards}`);
+      await page.locator('#shopWardrobePanel [data-ward-id="skin_ducttape"]').tap();
       await page.waitForTimeout(200);
-      const boughtGoogly = await page.evaluate(() => state.ownedCosmetics.includes('eye_googly') && state.avatarConfig.eyewear === 'eye_googly');
-      assert(boughtGoogly, 'Buying & equipping Googly Prank Glasses failed');
+      const boughtSkin = await page.evaluate(() => state.ownedCosmetics.includes('skin_ducttape') && state.avatarConfig.skinId === 'skin_ducttape');
+      assert(boughtSkin, 'Buying & equipping Duct-Tape Defender skin failed');
       await snap(page, '10-shop-wardrobe-390');
 
       // Avatar Creator via HUD Avatar button
       await page.locator('#hudAvatarBtn').tap();
       await page.waitForSelector('#avatarModal.open', { timeout: 2500 });
       await page.waitForTimeout(250);
-      await page.locator('#avatarControls .av-swatch[data-av-field="hairColor"]').nth(5).tap();
+      await page.locator('#avatarControls .av-tile[data-av-field="heroId"]').nth(2).tap();
       await page.locator('#avatarMoodBtns [data-av-mood="attack"]').tap();
       await page.waitForTimeout(200);
       await snap(page, '11-avatar-creator-390');
@@ -1013,7 +1036,7 @@ async function run() {
       await page.locator('#infoBackBtn').tap();
       await page.waitForTimeout(150);
 
-      return { oppCards, koStamps, wardCards, boughtGoogly, cutinCycle: [c1, c2, c3, c4] };
+      return { oppCards, koStamps, wardCards, boughtSkin, navAndVfxCheck, cutinCycle: [c1, c2, c3, c4] };
     });
 
     await ctx.close();
@@ -1032,7 +1055,11 @@ async function run() {
         const c = SFX.getContext();
         const analyser = SFX.getDebugAnalyser();
         const buf = new Float32Array(analyser.fftSize);
-        const startTrack = Music.getDebugStats().activeTrackId;
+        const initSt = Music.getDebugStats();
+        const startTrack = initSt.activeTrackId;
+        if (((initSt.nextSwitchCtxTime || 0) - c.currentTime) > 20 && typeof Music.debugSeekNearEnd === 'function') {
+          Music.debugSeekNearEnd(6.5);
+        }
         while (true) {
           const st = Music.getDebugStats();
           if ((st.nextSwitchCtxTime || 0) - c.currentTime <= 6.5) break;
@@ -1067,9 +1094,23 @@ async function run() {
         const dipDb = (refRms > 0 && minOvRms > 0) ? 20 * Math.log10(minOvRms / refRms) : -99;
         return { startTrack, endTrack: Music.getDebugStats().activeTrackId, sawOverlap2, returnedTo1, dipDb: +dipDb.toFixed(2), maxPeak: +Math.max(...samples.map((x) => x.peak)).toFixed(4) };
       });
+      const bossLoop = await xfPage.evaluate(async () => {
+        Music.setState('boss');
+        const t0 = performance.now();
+        while (performance.now() - t0 < 4500) {
+          const st = Music.getDebugStats();
+          if (st.state === 'boss' && /^boss_0\d+$/.test(st.activeTrackId || '') && st.activeTrackLoop === true) {
+            return { ok: true, track: st.activeTrackId, loop: st.activeTrackLoop };
+          }
+          await new Promise((r) => setTimeout(r, 80));
+        }
+        const st = Music.getDebugStats();
+        return { ok: false, state: st.state, track: st.activeTrackId, loop: st.activeTrackLoop };
+      });
       await xfCtx.close();
       assert(xf.sawOverlap2 && xf.returnedTo1 && xf.startTrack !== xf.endTrack && xf.dipDb >= -4.0 && xf.maxPeak <= 0.95, `Crossfade failed: ${JSON.stringify(xf)}`);
-      return xf;
+      assert(bossLoop.ok, `Boss loop verification failed: ${JSON.stringify(bossLoop)}`);
+      return { ...xf, bossLoop };
     });
 
     // 4. VIEWPORT MATRIX: 375x667, 844x390, 1280x720

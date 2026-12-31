@@ -166,18 +166,62 @@ const SaveManager = (() => {
       merged.avatarConfig = AvatarComposer.normalizeConfig(src.avatarConfig || merged.avatarConfig);
     } else if (!merged.avatarConfig || typeof merged.avatarConfig !== "object" || Array.isArray(merged.avatarConfig)) {
       merged.avatarConfig = {
-        skin: "peach",
-        hairStyle: "spiky",
-        hairColor: "espresso",
-        faceStyle: "classic",
-        outfit: "forge_apron",
-        eyewear: null,
-        hat: null,
+        heroId: "hero_01",
+        skinId: null,
         aura: null
       };
     }
     if (!Array.isArray(merged.ownedCosmetics)) {
       merged.ownedCosmetics = [];
+    }
+    // Migrate legacy v6 modular cosmetics -> cohesive skins + one-time full coin refund for retired items
+    const LEGACY_TO_SKIN = (typeof AvatarComposer !== "undefined" && AvatarComposer && AvatarComposer.LEGACY_COSMETIC_TO_SKIN)
+      ? AvatarComposer.LEGACY_COSMETIC_TO_SKIN
+      : {
+          out_duct_jacket: "skin_ducttape",
+          out_pirate_coat: "skin_pirate",
+          hat_tricorne: "skin_pirate",
+          hat_knight_plume: "skin_knight",
+          out_ninja_gi: "skin_ninja",
+          out_hazmat_coat: "skin_hazmat",
+          hat_wizard_star: "skin_wizard",
+          hat_cardboard_crown: "skin_principal",
+          hat_chef_toque: "skin_chef",
+          hat_arcade_phones: "skin_dj",
+          hat_tesla_crown: "skin_tesla",
+          set_golden_monarch: "skin_monarch"
+        };
+    const RETIRED_COSMETIC_REFUNDS = {
+      eye_googly: 120,
+      eye_pixel: 340,
+      eye_pool_goggles: 620,
+      eye_monocle: 1180,
+      eye_cyber_visor: 2150,
+      hat_bucket: 280,
+      out_battle_sweater: 480
+    };
+    if (merged.ownedCosmetics.length > 0) {
+      const nextOwned = [];
+      let refundCoins = 0;
+      for (let ci = 0; ci < merged.ownedCosmetics.length; ci++) {
+        const cid = merged.ownedCosmetics[ci];
+        if (!cid || typeof cid !== "string") continue;
+        if (Object.prototype.hasOwnProperty.call(LEGACY_TO_SKIN, cid)) {
+          const mapped = LEGACY_TO_SKIN[cid];
+          if (nextOwned.indexOf(mapped) === -1) nextOwned.push(mapped);
+        } else if (Object.prototype.hasOwnProperty.call(RETIRED_COSMETIC_REFUNDS, cid)) {
+          if (!merged.legacyCosmeticRefunded) {
+            refundCoins += RETIRED_COSMETIC_REFUNDS[cid];
+          }
+        } else {
+          if (nextOwned.indexOf(cid) === -1) nextOwned.push(cid);
+        }
+      }
+      merged.ownedCosmetics = nextOwned;
+      if (refundCoins > 0 && !merged.legacyCosmeticRefunded) {
+        merged.coins = (typeof merged.coins === "number" ? merged.coins : 0) + refundCoins;
+        merged.legacyCosmeticRefunded = true;
+      }
     }
     if (!merged.upsellCounters || typeof merged.upsellCounters !== "object" || Array.isArray(merged.upsellCounters)) {
       merged.upsellCounters = {};

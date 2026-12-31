@@ -24,8 +24,7 @@ function defaultState() {
     opponentDex: {},
     ownedCosmetics: [],
     avatarConfig: (typeof AvatarComposer !== "undefined" && AvatarComposer.createDefaultConfig) ? AvatarComposer.createDefaultConfig() : {
-      skin: "peach", hairStyle: "spiky", hairColor: "espresso", faceStyle: "classic",
-      outfit: "forge_apron", eyewear: null, hat: null, aura: null
+      heroId: "hero_01", skinId: null, aura: null
     },
     upsellCounters: {},
     rookieFarmStreak: 0,
@@ -309,7 +308,7 @@ function openWeaponInspect(weapon, opts) {
     if (ownedEntry && !actionsList.some(a => a && a.id === "mutate")) {
       actionsList.push({
         id: "mutate",
-        label: "🧪 MUTATE",
+        label: "MUTATE",
         cls: "btn-cyan",
         onClick: () => openWeaponMutationModal(ownedEntry.uid)
       });
@@ -1110,7 +1109,8 @@ function spawnCoinFlight(sourceEl, count, opts) {
     return;
   }
   const layer = document.getElementById("vfxOverlayLayer");
-  const target = document.getElementById("coinPill");
+  const customTarget = (o.targetEl && o.targetEl.getBoundingClientRect && o.targetEl.getBoundingClientRect().width > 0) ? o.targetEl : null;
+  const target = customTarget || document.getElementById("coinPill");
   if (!layer || !target) {
     clearElevate();
     if (typeof o.onFirstArrive === "function") o.onFirstArrive();
@@ -1244,6 +1244,81 @@ function spawnConfetti(containerEl, count) {
       addWave(3, 3.2, 4.4, 0.15);
     }
   }, 550);
+}
+
+let modalCoinDisplayed = 0;
+let modalCoinAnimId = null;
+
+function syncModalCoinPills(delta, opts) {
+  const o = opts || {};
+  const pills = document.querySelectorAll(".modal-coin-pill");
+  if (!pills.length) return;
+  const target = typeof o.valueOverride === "number" ? Math.max(0, Math.round(o.valueOverride)) : Math.max(0, Math.round(state.coins || 0));
+  const diff = typeof delta === "number" ? Math.round(delta) : 0;
+
+  if (o.flashDeny) {
+    pills.forEach(p => {
+      p.classList.remove("deny-flash");
+      void p.offsetWidth;
+      p.classList.add("deny-flash");
+      setTimeout(() => p.classList.remove("deny-flash"), 420);
+    });
+    return;
+  }
+
+  if (modalCoinAnimId) {
+    cancelAnimationFrame(modalCoinAnimId);
+    modalCoinAnimId = null;
+  }
+
+  const shouldAnimate = !o.instant && !isReducedMotionNow() && diff !== 0;
+  const startVal = shouldAnimate ? Math.max(0, target - diff) : target;
+
+  if (diff !== 0) {
+    pills.forEach(pillEl => {
+      if (!pillEl.offsetParent) return;
+      popElement(pillEl, "pop");
+      const oldDelta = pillEl.querySelector(".coin-delta");
+      if (oldDelta) oldDelta.remove();
+      const chip = document.createElement("span");
+      chip.className = "coin-delta " + (diff > 0 ? "pos" : "neg");
+      chip.textContent = (diff > 0 ? "+★" : "-★") + Math.abs(diff);
+      pillEl.appendChild(chip);
+      setTimeout(() => { if (chip.parentNode) chip.remove(); }, 860);
+    });
+  }
+
+  if (!shouldAnimate) {
+    modalCoinDisplayed = target;
+    pills.forEach(p => {
+      const n = p.querySelector(".modal-coin-num");
+      if (n) n.textContent = String(target);
+    });
+    return;
+  }
+
+  const dur = Math.max(220, Math.min(540, 200 + Math.abs(diff) * 2));
+  const t0 = performance.now();
+  function step(now) {
+    const t = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - t, 3);
+    modalCoinDisplayed = Math.round(startVal + (target - startVal) * eased);
+    pills.forEach(p => {
+      const n = p.querySelector(".modal-coin-num");
+      if (n) n.textContent = String(modalCoinDisplayed);
+    });
+    if (t < 1) {
+      modalCoinAnimId = requestAnimationFrame(step);
+    } else {
+      modalCoinDisplayed = target;
+      pills.forEach(p => {
+        const n = p.querySelector(".modal-coin-num");
+        if (n) n.textContent = String(target);
+      });
+      modalCoinAnimId = null;
+    }
+  }
+  modalCoinAnimId = requestAnimationFrame(step);
 }
 
 function animateCoinDisplay(target) {
@@ -1447,6 +1522,36 @@ function syncPlayerAvatarUI() {
   if (wardPrev) wardPrev.src = src;
 }
 
+function playTierUpAudio() {
+  if (typeof Music !== "undefined" && Music.canPlayStinger && Music.canPlayStinger("tierUp")) {
+    Music.playStinger("tierUp", -5).then((ok) => {
+      if (!ok && typeof SFX !== "undefined" && SFX.tierUp) SFX.tierUp();
+    });
+    if (typeof SFX !== "undefined" && SFX.vibrate) SFX.vibrate([22, 18, 34]);
+  } else if (typeof SFX !== "undefined" && SFX.tierUp) {
+    SFX.tierUp();
+  }
+}
+
+function playStarDiscoveryAudio(isEasterEgg) {
+  if (typeof Music !== "undefined" && Music.canPlayStinger && Music.canPlayStinger("starDiscovery")) {
+    Music.playStinger("starDiscovery", -5).then((ok) => {
+      if (!ok && typeof SFX !== "undefined") {
+        if (isEasterEgg && SFX.easterEgg) SFX.easterEgg();
+        else if (SFX.starDiscovery) SFX.starDiscovery();
+        else if (SFX.star) SFX.star();
+      }
+    });
+    if (typeof SFX !== "undefined" && SFX.vibrate) {
+      SFX.vibrate(isEasterEgg ? [14, 16, 28] : [16, 24, 42]);
+    }
+  } else if (typeof SFX !== "undefined") {
+    if (isEasterEgg && SFX.easterEgg) SFX.easterEgg();
+    else if (SFX.starDiscovery) SFX.starDiscovery();
+    else if (SFX.star) SFX.star();
+  }
+}
+
 function renderHUD(opts) {
   if (!(opts && opts.deferCoinRollup)) {
     animateCoinDisplay(state.coins);
@@ -1460,7 +1565,7 @@ function renderHUD(opts) {
   if (rankLabelEl) rankLabelEl.textContent = (rankParts[1] || rankFull).trim();
   if (lastKnownRank !== null && rankNum > lastKnownRank) {
     lastKnownRank = rankNum;
-    if (!(opts && opts.skipRankSfx) && SFX.tierUp) SFX.tierUp();
+    if (!(opts && opts.skipRankSfx)) playTierUpAudio();
     if (!(opts && opts.skipRankToast)) showToast("RANK UP! " + rankFull);
   } else if (lastKnownRank === null || rankNum < lastKnownRank) {
     lastKnownRank = rankNum;
@@ -1801,6 +1906,7 @@ function openFuseModal() {
   if (modal) modal.classList.add("open");
   syncModalBodyClass();
   renderFuseModal();
+  syncModalCoinPills(0, { instant: true });
 }
 
 function closeFuseModal() {
@@ -2029,10 +2135,12 @@ function openWeaponMutationModal(weaponUid) {
     card.addEventListener("click", () => {
       if (state.coins < m.craftCost) {
         if (SFX.denied) SFX.denied();
-        showToast("Need ★" + (m.craftCost - state.coins) + " more");
+        syncModalCoinPills(0, { flashDeny: true });
+        showToast("Not enough coins! Need ★" + (m.craftCost - state.coins) + " more");
         return;
       }
       state.coins -= m.craftCost;
+      syncModalCoinPills(-m.craftCost);
       entry.mutationId = m.id;
       entry.mutationCharges = m.maxCharges;
       entry.mutationMaxCharges = m.maxCharges;
@@ -2097,6 +2205,7 @@ function openWeaponMutationModal(weaponUid) {
 
   document.getElementById("mutModal").classList.add("open");
   syncModalBodyClass();
+  syncModalCoinPills(0, { instant: true });
 }
 
 function openMutationModal() {
@@ -2226,7 +2335,7 @@ function renderShopUpgrades() {
       state.coins -= nextSlotCost;
       state.rackCapacity++;
       saveState();
-      SFX.tierUp();
+      playTierUpAudio();
       showToast("Arsenal expanded to " + state.rackCapacity + " slots");
       renderHUD();
       renderSlots();
@@ -2240,7 +2349,7 @@ function renderShopUpgrades() {
       state.coins -= licCost;
       state.fusionUnlocked = true;
       saveState();
-      SFX.tierUp();
+      playTierUpAudio();
       showToast("Master Fusion License unlocked!");
       renderHUD();
       renderSlots();
@@ -2469,24 +2578,34 @@ function renderSupplyShop() {
     const gateBoss = BattleSystem.TIER_GATE_BOSSES.find(b => b.unlocksTier === tInfo.tier);
     const bossMut = gateBoss && gateBoss.unlocksMutation ? getMutation(gateBoss.unlocksMutation) : null;
     const prevTier = tInfo.tier - 1;
+    const prevStageCount = BattleSystem.getStageCountForTier ? BattleSystem.getStageCountForTier(prevTier) : 3;
+    const reqPreBoss = Math.max(1, prevStageCount - 1);
     const ladderCleared = getTierLadderCleared(prevTier);
-    const meetsLadder = ladderCleared >= 2;
+    const meetsLadder = ladderCleared >= reqPreBoss;
     const tierReady = tInfo.tier === getMaxUnlockedTier() + 1;
     const readyNow = tierReady && meetsLadder;
+    const bossName = gateBoss ? gateBoss.name : ("T" + prevTier + " Boss");
+    const rem = Math.max(0, reqPreBoss - ladderCleared);
     const btnEnabled = tierReady;
     const btnLabel = !tierReady
-      ? ('UNLOCK T' + prevTier)
-      : (!meetsLadder
-        ? ('LADDER ' + ladderCleared + '/2')
-        : ('FIGHT ' + (gateBoss ? gateBoss.name.toUpperCase() : ('T' + tInfo.tier + ' BOSS'))));
+      ? ('UNLOCK TIER ' + prevTier + ' FIRST')
+      : (readyNow
+        ? ('FIGHT ' + bossName.toUpperCase())
+        : ('GO TO TIER ' + prevTier + ' ARENA'));
+    const plainUnlockCopy = !tierReady
+      ? ('Unlock Tier ' + prevTier + ' first to reach this bracket.')
+      : (readyNow
+        ? ('Defeat the Tier ' + prevTier + ' Boss (' + bossName + ') to unlock!')
+        : ('Defeat ' + rem + ' more Tier ' + prevTier + ' rival' + (rem === 1 ? '' : 's') + ', then ' + bossName + ' to unlock!'));
     banner.style.borderColor = "var(--gold)";
     banner.innerHTML =
       '<div class="tier-banner-top">' +
         '<div class="tier-banner-title" style="color:' + tInfo.color + ';">&#128274; T' + tInfo.tier + ' &middot; ' + tInfo.name.toUpperCase() + '</div>' +
       '</div>' +
+      '<div class="tier-banner-desc" style="margin-bottom:6px;">' + plainUnlockCopy + '</div>' +
       '<div class="req-box">' +
-        '<div class="req-row"><span>Boss</span><span class="req-val">' + (gateBoss ? gateBoss.name : ("T" + tInfo.tier + " Boss")) + '</span></div>' +
-        '<div class="req-row"><span>Ladder</span><span class="' + (meetsLadder ? 'req-ok' : 'req-val') + '">' + Math.min(2, ladderCleared) + '/2' + (meetsLadder ? ' &#10003;' : '') + '</span></div>' +
+        '<div class="req-row"><span>Boss</span><span class="req-val">' + bossName + '</span></div>' +
+        '<div class="req-row"><span>Rivals Cleared</span><span class="' + (meetsLadder ? 'req-ok' : 'req-val') + '">' + Math.min(reqPreBoss, ladderCleared) + '/' + reqPreBoss + (meetsLadder ? ' &#10003;' : '') + '</span></div>' +
         '<div class="req-row"><span>Unlocks</span><span style="color:var(--pink);">T' + tInfo.tier + (bossMut ? (' + ' + bossMut.name) : '') + '</span></div>' +
       '</div>' +
       '<button class="btn ' + (readyNow ? 'btn-gold' : (btnEnabled ? 'btn-cyan' : 'btn-ghost')) + ' btn-sm" id="challengeGateBossBtn" ' + (btnEnabled ? '' : 'disabled') + '>' +
@@ -2497,13 +2616,12 @@ function renderSupplyShop() {
       gbBtn.addEventListener("click", () => {
         state.selectedArenaTier = getMaxUnlockedTier();
         activeRivals = ensureTierRivals(state.selectedArenaTier);
-        if (readyNow && typeof UIArena !== "undefined") {
-          UIArena.setFocusedRivalIndex(Math.min(2, activeRivals.length - 1), activeRivals.length);
+        if (typeof UIArena !== "undefined") {
+          const targetIdx = readyNow ? (activeRivals.length - 1) : UIArena.resolveNextFocusIndex(activeRivals, ladderCleared);
+          UIArena.setFocusedRivalIndex(targetIdx, activeRivals.length);
         }
         switchTab("arena");
-        showToast(readyNow
-          ? ("Beat " + (gateBoss ? gateBoss.name : "the Boss") + " for T" + tInfo.tier)
-          : ("Clear T" + prevTier + " ladder (" + ladderCleared + "/2)"));
+        showToast(plainUnlockCopy);
       });
     }
   }
@@ -2790,8 +2908,8 @@ function startWeaponPreviewLoop() {
   const canvas = document.getElementById("mWeaponCanvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const dpr = Math.min(3, Math.max(1, (typeof window !== "undefined" && window.devicePixelRatio) ? window.devicePixelRatio : 1));
-  const logical = 168;
+  const dpr = Math.min(3, Math.max(2, (typeof window !== "undefined" && window.devicePixelRatio) ? window.devicePixelRatio : 2));
+  const logical = 180;
   const bw = Math.round(logical * dpr);
   if (canvas.width !== bw || canvas.height !== bw) {
     canvas.width = bw;
@@ -2811,10 +2929,12 @@ function startWeaponPreviewLoop() {
       previewLastDraw = now;
       previewTick++;
       ctx.clearRect(0, 0, logical, logical);
-      ctx.imageSmoothingEnabled = false;
+      const useSmooth = !!(currentWeapon && typeof FusionRenderer !== "undefined" && ((FusionRenderer.hasHDArt && FusionRenderer.hasHDArt(currentWeapon.key)) || (FusionRenderer.hasHDVisual && FusionRenderer.hasHDVisual(currentWeapon))));
+      ctx.imageSmoothingEnabled = useSmooth;
+      if (useSmooth) ctx.imageSmoothingQuality = "high";
       if (currentWeapon) {
         const bob = Math.sin(previewTick * 0.12) * 3.5;
-        const drawSize = 148;
+        const drawSize = 164;
         const pad = Math.round((logical - drawSize) / 2);
         FusionRenderer.drawAnimatedWeapon(ctx, currentWeapon, pad, pad + Math.round(bob), drawSize, previewTick);
       }
@@ -2955,7 +3075,7 @@ function renderRack() {
           (isEq
             ? '<button type="button" class="btn btn-red btn-sm" data-act="arena">BATTLE</button>'
             : '<button type="button" class="btn btn-gold btn-sm" data-act="equip">EQUIP</button>') +
-          '<button type="button" class="btn btn-cyan btn-sm" data-act="mutate">&#129514; MUTATE</button>' +
+          '<button type="button" class="btn btn-cyan btn-sm" data-act="mutate">MUTATE</button>' +
           ((!fighter.insured && state.shields > 0)
             ? '<button type="button" class="btn btn-green btn-sm" data-act="shield">SHIELD</button>'
             : '<button type="button" class="btn btn-ghost btn-sm" data-act="dummy">DUMMY</button>') +
@@ -3030,7 +3150,7 @@ function renderRack() {
         state.coins -= nextCost;
         state.rackCapacity++;
         saveState();
-        SFX.tierUp();
+        playTierUpAudio();
         showToast("Unlocked Slot #" + state.rackCapacity + "!");
         renderHUD();
         renderSlots();
@@ -3170,6 +3290,7 @@ function openPreBattleModal(rv) {
   const m = document.getElementById("preBattleModal");
   if (m) m.classList.add("open");
   syncModalBodyClass();
+  syncModalCoinPills(0, { instant: true });
 }
 
 function closePreBattleModal(silent) {
@@ -3279,7 +3400,7 @@ function renderPreBattleModal() {
   if (bdgEl) {
     const tags = [];
     if (ws.wagerAmount > 0) {
-      tags.push('<span class="pb-mini-tag mult">' + ws.wagerMult.toFixed(2).replace(/\.00$/, "") + 'x</span>');
+      tags.push('<span class="pb-mini-tag mult">BET BONUS ' + ws.wagerMult.toFixed(2).replace(/\.00$/, "") + 'x</span>');
     }
     if (rv.noShatter) {
       tags.push('<span class="pb-mini-tag safe">&#128737; SAFE</span>');
@@ -3377,6 +3498,7 @@ function renderBattleScreen() {
         renderRack();
       },
       onForgeElement: (elId) => jumpToForgeElement(elId),
+      onMutateFighter: (uid) => openWeaponMutationModal(uid),
       onChallengeRival: (rv) => openPreBattleModal(rv)
     });
   }
@@ -3639,7 +3761,50 @@ function showRewardStep(idx) {
   if (SFX.unlock) SFX.unlock(); else SFX.tap();
 }
 
-function animateResultReward(rewEl, totalReward, payout, wager, discoBonus) {
+function renderResultWeaponClash(result) {
+  const host = document.getElementById("bResWeaponClash");
+  if (!host || !result || !result.playerWeapon || !result.rival || !result.rival.weapon) return;
+  const isWin = result.outcome === "WIN";
+  const victorWpn = isWin ? result.playerWeapon : result.rival.weapon;
+  const loserWpn = isWin ? result.rival.weapon : result.playerWeapon;
+  const victorOwner = isWin ? "YOU" : (result.rival.name || "RIVAL");
+  const loserOwner = isWin ? (result.rival.name || "RIVAL") : "YOU";
+
+  const vUrl = (typeof FusionRenderer !== "undefined" && FusionRenderer.getWeaponSnapshotURL) ? FusionRenderer.getWeaponSnapshotURL(victorWpn) : "";
+  const lUrl = (typeof FusionRenderer !== "undefined" && FusionRenderer.getWeaponSnapshotURL) ? FusionRenderer.getWeaponSnapshotURL(loserWpn) : "";
+  const shatterUrl = (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtURL) ? SpriteEngine.getUIArtURL("weapon_shatter_overlay") : "";
+
+  const isSaved = !isWin && (result.outcome === "SHIELD_SAVE" || result.outcome === "GATE_DEFEAT");
+  const showCrack = !isSaved && !!shatterUrl;
+  const loserBadgeTxt = isWin
+    ? "KO"
+    : (result.outcome === "SHIELD_SAVE"
+      ? "&#128737; SAVED"
+      : (result.outcome === "GATE_DEFEAT" ? "&#128737; SAFE" : "SHATTERED"));
+  const loserBadgeCls = isSaved ? "clash-badge-saved" : "clash-badge-ko";
+
+  host.innerHTML =
+    '<div class="clash-slot victor">' +
+      '<span class="clash-badge clash-badge-victor">&#127942; VICTOR</span>' +
+      '<div class="clash-wpn-frame victor-frame">' +
+        '<img class="clash-wpn-img" src="' + vUrl + '" alt="' + (victorWpn.name || "Victor weapon") + '" />' +
+      '</div>' +
+      '<div class="clash-wpn-name">' + (victorWpn.name || "Weapon") + '</div>' +
+      '<div class="clash-wpn-owner">' + victorOwner + '</div>' +
+    '</div>' +
+    '<div class="clash-vs-sep" aria-hidden="true">' + (isWin ? "&#9876;" : "&#128165;") + '</div>' +
+    '<div class="clash-slot defeated' + (isSaved ? ' is-saved' : '') + '">' +
+      '<span class="clash-badge ' + loserBadgeCls + '">' + loserBadgeTxt + '</span>' +
+      '<div class="clash-wpn-frame defeated-frame">' +
+        '<img class="clash-wpn-img defeated-img" src="' + lUrl + '" alt="' + (loserWpn.name || "Defeated weapon") + '" />' +
+        (showCrack ? '<img class="clash-shatter-overlay" src="' + shatterUrl + '" alt="" aria-hidden="true" />' : '') +
+      '</div>' +
+      '<div class="clash-wpn-name">' + (loserWpn.name || "Weapon") + '</div>' +
+      '<div class="clash-wpn-owner">' + loserOwner + '</div>' +
+    '</div>';
+}
+
+function animateResultReward(rewEl, totalReward, payout, wager, discoBonus, royalBonus, antiFlexBonus) {
   if (!rewEl) return;
   void payout;
   void wager;
@@ -3647,11 +3812,25 @@ function animateResultReward(rewEl, totalReward, payout, wager, discoBonus) {
     cancelAnimationFrame(resultRewardAnimId);
     resultRewardAnimId = null;
   }
-  function formatReward(rewVal) {
-    return "+★" + rewVal + (discoBonus > 0 ? (" · Disco +★" + discoBonus) : "");
-  }
+  const burstUrl = (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtURL) ? SpriteEngine.getUIArtURL("victory_coin_burst") : "";
+  const chips = [];
+  if (discoBonus > 0) chips.push('<span class="b-res-bonus-chip">Disco +&#9733;' + discoBonus + '</span>');
+  if (royalBonus > 0) chips.push('<span class="b-res-bonus-chip">Royal +&#9733;' + royalBonus + '</span>');
+  if (antiFlexBonus > 0) chips.push('<span class="b-res-bonus-chip">Flex +&#9733;' + antiFlexBonus + '</span>');
+  const chipsRow = chips.length ? ('<div class="b-res-bonus-row">' + chips.join("") + '</div>') : "";
+
+  rewEl.classList.add("is-payout-stage");
+  rewEl.innerHTML =
+    '<div class="b-res-payout-hero">' +
+      (burstUrl ? '<img class="b-res-coin-burst-bg" src="' + burstUrl + '" alt="" aria-hidden="true" />' : '') +
+      '<span class="b-res-payout-amt" id="bResPayoutAmt">+&#9733;0</span>' +
+    '</div>' +
+    chipsRow;
+
+  const amtEl = rewEl.querySelector("#bResPayoutAmt");
+  if (!amtEl) return;
   if (isReducedMotionNow() || totalReward <= 1) {
-    rewEl.textContent = formatReward(totalReward);
+    amtEl.innerHTML = "+&#9733;" + totalReward;
     return;
   }
   const dur = 780;
@@ -3660,11 +3839,11 @@ function animateResultReward(rewEl, totalReward, payout, wager, discoBonus) {
     const p = Math.min(1, (now - startT) / dur);
     const e = 1 - Math.pow(1 - p, 3);
     const curRew = Math.round(totalReward * e);
-    rewEl.textContent = formatReward(curRew);
+    amtEl.innerHTML = "+&#9733;" + curRew;
     if (p < 1) {
       resultRewardAnimId = requestAnimationFrame(step);
     } else {
-      rewEl.textContent = formatReward(totalReward);
+      amtEl.innerHTML = "+&#9733;" + totalReward;
       resultRewardAnimId = null;
     }
   }
@@ -3714,10 +3893,29 @@ function onBattleComplete(result) {
   state.pendingBattle = null;
 
   if (result.outcome === "FORFEIT") {
+    state.battlesLost++;
+    let keptShield = false;
+    const wpnName = (result.playerWeapon && result.playerWeapon.name) || "Weapon";
+    if (entry) {
+      if (entry.insured) {
+        state.shields = Math.min(BattleSystem.MAX_SHIELDS, (state.shields || 0) + 1);
+        keptShield = true;
+      }
+      if ((entry.wins || 0) >= 1) {
+        const fallen = hydrateRackWeapon(entry);
+        recordHallOfFame(fallen, "SHATTERED", 0);
+      }
+      removeRackWeapon(entry.uid);
+    } else if (result.playerWeapon && result.playerWeapon.uid) {
+      removeRackWeapon(result.playerWeapon.uid);
+    }
+    if (SFX.shatter) SFX.shatter();
     saveState();
     renderHUD();
     renderRack();
     renderBattleScreen();
+    renderSupplyShop();
+    showToast("Forfeited! " + wpnName + " shattered." + (keptShield ? " Shield kept." : ""));
     return;
   }
 
@@ -3859,7 +4057,7 @@ function onBattleComplete(result) {
         state.defeatedTierBosses.push(nextT);
       }
       playedTierUp = true;
-      if (SFX.tierUp) SFX.tierUp();
+      playTierUpAudio();
       const tInfo = getTierInfo(nextT);
       const sampleItems = ITEMS.filter(it => it.tier === nextT && !it.isWorkshopTool).slice(0, 3);
       const thumbsHtml = sampleItems.map((it, idx) =>
@@ -4018,15 +4216,21 @@ function onBattleComplete(result) {
   }
   if (resBoxEl) {
     resBoxEl.classList.toggle("is-win", result.outcome === "WIN");
+    renderResultWeaponClash(result);
     popElement(resBoxEl, "outcome-enter");
     const confEl = document.getElementById("bResConfetti");
+    const rewElNow = document.getElementById("bResultReward");
+    if (rewElNow) rewElNow.classList.remove("is-payout-stage");
     if (result.outcome === "WIN") {
       spawnConfetti(confEl, result.rival && result.rival.isGateBoss ? 46 : 38);
+      const gainTotal = wagerEscrowed + (result.totalReward || 0);
       if (result.totalReward > 0) {
-        const discoAmt = (result.payout || 0) - (result.wager || 0) - (result.wagerProfit || 0) - (result.royalBonus || 0) - (result.antiFlexBonus || 0);
-        const rewEl = document.getElementById("bResultReward");
-        animateResultReward(rewEl, result.totalReward, result.payout || 0, result.wager || 0, Math.max(0, discoAmt));
+        const discoAmt = result.discoBonus || 0;
+        const royalAmt = result.royalBonus || 0;
+        const flexAmt = result.antiFlexBonus || 0;
+        animateResultReward(rewElNow, result.totalReward, result.payout || 0, result.wager || 0, discoAmt, royalAmt, flexAmt);
         if (!isReducedMotionNow()) {
+          syncModalCoinPills(0, { instant: true, valueOverride: Math.max(0, state.coins - gainTotal) });
           if (coinFlightTimer) clearTimeout(coinFlightTimer);
           if (typeof document !== "undefined" && document.body) {
             document.body.classList.add("coin-flight-elevate");
@@ -4036,13 +4240,24 @@ function onBattleComplete(result) {
             spawnCoinFlight(
               document.getElementById("bResultReward"),
               result.rival && result.rival.isGateBoss ? 9 : 6,
-              { onFirstArrive: () => animateCoinDisplay(state.coins) }
+              {
+                targetEl: document.getElementById("bResWalletPill"),
+                onFirstArrive: () => {
+                  animateCoinDisplay(state.coins);
+                  syncModalCoinPills(gainTotal);
+                }
+              }
             );
           }, 220);
+        } else {
+          syncModalCoinPills(gainTotal, { instant: true });
         }
+      } else {
+        syncModalCoinPills(0, { instant: true });
       }
-    } else if (confEl) {
-      stopConfetti(confEl);
+    } else {
+      syncModalCoinPills(0, { instant: true });
+      if (confEl) stopConfetti(confEl);
     }
   }
 
@@ -4067,12 +4282,22 @@ function renderPostBattleUpsells(result) {
       result: result,
       state: state,
       maxTier: getMaxUnlockedTier(),
-      onBought: () => {
+      onBought: (p) => {
         saveState();
         if (SFX.shopBuy) SFX.shopBuy(); else if (SFX.coin) SFX.coin();
+        if (coinFlightTimer) {
+          clearTimeout(coinFlightTimer);
+          coinFlightTimer = null;
+        }
+        syncModalCoinPills(-(p && p.cost ? p.cost : 0));
         renderHUD({ skipRankSfx: true, skipRankToast: true });
         renderRack();
         renderSupplyShop();
+      },
+      onCantAfford: (p, shortBy) => {
+        if (SFX.denied) SFX.denied();
+        syncModalCoinPills(0, { flashDeny: true });
+        showToast("Not enough coins! Need ★" + shortBy + " more for " + (p ? p.label : "item") + ".", { force: true });
       }
     });
   }
@@ -4129,13 +4354,13 @@ function openWeaponModal(weapon, opts) {
     isNewStar = weapon.isStar && state.discoveredStars.indexOf(weapon.key) === -1;
     if (isNewStar) {
       state.discoveredStars.push(weapon.key);
-      if (SFX.starDiscovery) SFX.starDiscovery(); else SFX.star();
+      playStarDiscoveryAudio(false);
     } else if (weapon.isEasterEgg) {
       if (!Array.isArray(state.discoveredEasterEggs)) state.discoveredEasterEggs = [];
       if (state.discoveredEasterEggs.indexOf(weapon.key) === -1) {
         isNewEgg = true;
         state.discoveredEasterEggs.push(weapon.key);
-        if (SFX.easterEgg) SFX.easterEgg(); else if (SFX.starDiscovery) SFX.starDiscovery(); else SFX.star();
+        playStarDiscoveryAudio(true);
         showToast("SECRET EASTER EGG: " + weapon.name + "!");
       } else if (weapon.isStar) {
         SFX.star();
@@ -4600,6 +4825,7 @@ document.getElementById("confirmFuseBtn").addEventListener("click", () => {
   const fCost = getWeaponFusionCost(wA, wB, null);
   if (state.coins < fCost.total) {
     if (SFX.denied) SFX.denied();
+    syncModalCoinPills(0, { flashDeny: true });
     showToast("Need " + (fCost.total - state.coins) + " more coins to fuse!");
     return;
   }
@@ -4614,6 +4840,7 @@ document.getElementById("confirmFuseBtn").addEventListener("click", () => {
   playForgeAnimation({ isFuse: true, isSpecial: true, leftUrl: leftUrl, rightUrl: rightUrl, resultUrl: resultUrl, accentColor: "#ff79c6" }, () => {
     isForging = false;
     state.coins = Math.max(0, state.coins - fCost.total);
+    syncModalCoinPills(-fCost.total);
     let refunded = 0;
     [wA, wB].forEach(pw => {
       if (pw.insured) { state.shields = Math.min(BattleSystem.MAX_SHIELDS, state.shields + 1); refunded++; }
@@ -4746,10 +4973,16 @@ function playForgeAnimation(opts, onDone) {
 
   const ctx = canvas.getContext("2d");
   const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
-  const LW = 280, LH = 220;
+  const LW = 320, LH = 250;
+  const CX = LW / 2;
+  const ANVIL_Y = 224;
+  const CORE_Y = 138;
+  const REVEAL_Y = 112;
   canvas.width = Math.round(LW * dpr);
   canvas.height = Math.round(LH * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
 
   const leftImg = new Image();
   const rightImg = new Image();
@@ -4876,7 +5109,7 @@ function playForgeAnimation(opts, onDone) {
 
   function drawCartoonAnvil(squashY, hotGlow) {
     ctx.save();
-    ctx.translate(140, 198);
+    ctx.translate(CX, ANVIL_Y);
     // Warm hearth floor shadow & bounce glow grounded cleanly inside canvas
     const fg = ctx.createRadialGradient(0, -4, 8, 0, -2, 92);
     fg.addColorStop(0, "rgba(255, 162, 48, " + (0.30 + hotGlow * 0.44).toFixed(2) + ")");
@@ -4949,8 +5182,8 @@ function playForgeAnimation(opts, onDone) {
       const p = elapsed / totalMs;
       ctx.globalAlpha = Math.min(1, p * 1.45);
       if (resultImg.complete && resultImg.naturalWidth > 0) {
-        const s = 114 + p * 14;
-        ctx.drawImage(resultImg, 140 - s / 2, 108 - s / 2, s, s);
+        const s = 148 + p * 14;
+        ctx.drawImage(resultImg, CX - s / 2, REVEAL_Y - s / 2, s, s);
       }
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(frame);
@@ -4997,7 +5230,7 @@ function playForgeAnimation(opts, onDone) {
       ctx.globalAlpha = 0.88;
       ctx.drawImage(hearthBgImg, -8, -8, LW + 16, LH + 16);
       ctx.globalAlpha = 1;
-      const tint = ctx.createRadialGradient(140, 118, 12, 140, 118, 148);
+      const tint = ctx.createRadialGradient(CX, CORE_Y, 12, CX, CORE_Y, 166);
       tint.addColorStop(0, isFuse ? ("rgba(168, 100, 255, " + (0.14 + hotGlow * 0.28).toFixed(2) + ")") : ("rgba(255, 198, 66, " + (0.12 + hotGlow * 0.26).toFixed(2) + ")"));
       tint.addColorStop(0.6, "rgba(22, 14, 34, 0.28)");
       tint.addColorStop(1, "rgba(12, 9, 20, 0.62)");
@@ -5005,7 +5238,7 @@ function playForgeAnimation(opts, onDone) {
       ctx.fillRect(0, 0, LW, LH);
       ctx.restore();
     } else {
-      const glow = ctx.createRadialGradient(140, 118, 10, 140, 118, 122);
+      const glow = ctx.createRadialGradient(CX, CORE_Y, 10, CX, CORE_Y, 140);
       glow.addColorStop(0, "rgba(255, 198, 66, " + (0.16 + hotGlow * 0.36).toFixed(2) + ")");
       glow.addColorStop(0.55, "rgba(255, 112, 42, " + (0.08 + hotGlow * 0.18).toFixed(2) + ")");
       glow.addColorStop(1, "rgba(24, 16, 26, 0)");
@@ -5019,54 +5252,54 @@ function playForgeAnimation(opts, onDone) {
       // ACT 1: Ingredients soar along parabolic arcs & fuse!
       const k = elapsed / mergeEnd;
       const e = 1 - Math.pow(1 - k, 3);
-      const arcY = -Math.sin(k * Math.PI) * 42;
-      const lx = 44 + e * 92;
-      const rx = 236 - e * 92;
-      const sz = 66 - e * 16;
+      const arcY = -Math.sin(k * Math.PI) * 46;
+      const lx = 50 + e * (CX - 54);
+      const rx = (LW - 50) - e * (CX - 54);
+      const sz = 72 - e * 18;
       if (leftImg.complete && leftImg.naturalWidth > 0) {
-        ctx.save(); ctx.translate(lx, 114 + arcY); ctx.rotate(e * 0.45);
+        ctx.save(); ctx.translate(lx, CORE_Y - 6 + arcY); ctx.rotate(e * 0.45);
         ctx.drawImage(leftImg, -sz / 2, -sz / 2, sz, sz); ctx.restore();
       }
       if (rightImg.complete && rightImg.naturalWidth > 0) {
-        ctx.save(); ctx.translate(rx, 114 + arcY); ctx.rotate(-e * 0.45);
+        ctx.save(); ctx.translate(rx, CORE_Y - 6 + arcY); ctx.rotate(-e * 0.45);
         ctx.drawImage(rightImg, -sz / 2, -sz / 2, sz, sz); ctx.restore();
       }
     } else if (elapsed < revealT) {
       // ACT 2: Molten core on anvil face + Hammer anticipation wind-up, slam & hit-stop freeze!
-      const pulseR = 18 + Math.sin(elapsed * 0.03) * 4 + (isSpecial ? 5 : 0);
-      const coreG = ctx.createRadialGradient(140, 120, 3, 140, 120, pulseR * 1.45);
+      const pulseR = 20 + Math.sin(elapsed * 0.03) * 4 + (isSpecial ? 5 : 0);
+      const coreG = ctx.createRadialGradient(CX, CORE_Y, 3, CX, CORE_Y, pulseR * 1.45);
       coreG.addColorStop(0, "#fffbe0");
       coreG.addColorStop(0.45, accent);
       coreG.addColorStop(1, "rgba(255, 130, 36, 0)");
       ctx.fillStyle = coreG;
-      ctx.beginPath(); ctx.arc(140, 120, pulseR * 1.45, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(CX, CORE_Y, pulseR * 1.45, 0, Math.PI * 2); ctx.fill();
 
       if (isSpecial && elapsed < slam1FreezeEnd) {
         if (elapsed < slam1T) {
           const wk = (elapsed - mergeEnd) / Math.max(1, slam1T - mergeEnd);
-          drawCartoonHammer(186, 128, 0.16 + wk * 0.66, 1 + wk * 0.05, 1 - wk * 0.05, 0);
+          drawCartoonHammer(CX + 46, CORE_Y + 8, 0.16 + wk * 0.66, 1 + wk * 0.05, 1 - wk * 0.05, 0);
         } else {
           if (!slam1Played && elapsed >= slam1ImpactT) {
             triggerForgeSlam(false);
             if (labelEl) labelEl.textContent = "CLANG!!";
           }
           const sk = Math.min(1, (elapsed - slam1T) / Math.max(1, slam1ImpactT - slam1T));
-          drawCartoonHammer(196, 144, 0.82 - sk * 1.94, 1.08, 0.92, sk < 0.85 ? (1 - sk) : 0);
+          drawCartoonHammer(CX + 56, CORE_Y + 24, 0.82 - sk * 1.94, 1.08, 0.92, sk < 0.85 ? (1 - sk) : 0);
           if (elapsed >= slam1ImpactT) {
             const rp = Math.min(1, (elapsed - slam1ImpactT) / Math.max(1, slam1FreezeEnd - slam1ImpactT));
             const bIdx = rp < 0.34 ? 0 : (rp < 0.68 ? 1 : 2);
             const bImg = burstImgs[bIdx];
             if (bImg && bImg.complete && bImg.naturalWidth > 0) {
-              const bs = 112 + rp * 64;
+              const bs = 124 + rp * 70;
               ctx.save();
               ctx.globalAlpha = Math.max(0.15, 1 - rp * 0.55);
-              ctx.drawImage(bImg, 140 - bs / 2, 120 - bs / 2, bs, bs);
+              ctx.drawImage(bImg, CX - bs / 2, CORE_Y - bs / 2, bs, bs);
               ctx.restore();
             } else {
-              const r1 = 16 + rp * 76;
+              const r1 = 16 + rp * 82;
               ctx.strokeStyle = "#fff7b2"; ctx.lineWidth = 4;
               ctx.globalAlpha = Math.max(0, 1 - rp);
-              ctx.beginPath(); ctx.arc(140, 120, r1, 0, Math.PI * 2); ctx.stroke();
+              ctx.beginPath(); ctx.arc(CX, CORE_Y, r1, 0, Math.PI * 2); ctx.stroke();
               ctx.globalAlpha = 1;
             }
           }
@@ -5075,7 +5308,7 @@ function playForgeAnimation(opts, onDone) {
         const wStart = isSpecial ? slam1FreezeEnd : mergeEnd;
         const wk = (elapsed - wStart) / Math.max(1, slamT - wStart);
         if (isSpecial && labelEl) labelEl.textContent = "SUPERCHARGING...";
-        drawCartoonHammer(184, 126, 0.20 + wk * 0.72, 1 + wk * 0.08, 1 - wk * 0.06, 0);
+        drawCartoonHammer(CX + 44, CORE_Y + 6, 0.20 + wk * 0.72, 1 + wk * 0.08, 1 - wk * 0.06, 0);
       } else {
         if (!slam2Played && elapsed >= slamImpactT) {
           triggerForgeSlam(true);
@@ -5083,26 +5316,26 @@ function playForgeAnimation(opts, onDone) {
         }
         // Downswing (slamT..slamImpactT) then true hit-stop freeze on anvil face (slamImpactT..slamFreezeEnd)!
         const sk = Math.min(1, (elapsed - slamT) / Math.max(1, slamImpactT - slamT));
-        drawCartoonHammer(196, 144, 0.92 - sk * 2.06, 1.10, 0.90, sk < 0.85 ? (1 - sk) : 0);
+        drawCartoonHammer(CX + 56, CORE_Y + 24, 0.92 - sk * 2.06, 1.10, 0.90, sk < 0.85 ? (1 - sk) : 0);
         if (elapsed >= slamImpactT) {
           const rp = Math.min(1, (elapsed - slamImpactT) / Math.max(1, revealT - slamImpactT));
           const bIdx = rp < 0.28 ? 0 : (rp < 0.62 ? 1 : 2);
           const bImg = burstImgs[bIdx];
           if (bImg && bImg.complete && bImg.naturalWidth > 0) {
-            const bs = (isSpecial ? 140 : 122) + rp * (isSpecial ? 92 : 74);
+            const bs = (isSpecial ? 154 : 136) + rp * (isSpecial ? 98 : 80);
             ctx.save();
             ctx.globalAlpha = Math.max(0, 1 - rp * 0.72);
-            ctx.drawImage(bImg, 140 - bs / 2, 120 - bs / 2, bs, bs);
+            ctx.drawImage(bImg, CX - bs / 2, CORE_Y - bs / 2, bs, bs);
             ctx.restore();
           }
           ctx.strokeStyle = accent; ctx.lineWidth = 5 * (1 - rp * 0.5);
           ctx.globalAlpha = Math.max(0, 1 - rp);
-          ctx.beginPath(); ctx.arc(140, 120, 16 + rp * 98, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(CX, CORE_Y, 18 + rp * 108, 0, Math.PI * 2); ctx.stroke();
           // Crisp warm impact flash burst during hit-stop & spark burst
           if (elapsed < slamFreezeEnd || rp < 0.45) {
             const flashAlpha = elapsed < slamFreezeEnd ? 0.48 : ((1 - (rp - 0.25) / 0.75) * 0.36);
             ctx.fillStyle = "rgba(255, 250, 210, " + Math.max(0, flashAlpha).toFixed(2) + ")";
-            ctx.beginPath(); ctx.arc(140, 118, 66, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(CX, CORE_Y - 2, 74, 0, Math.PI * 2); ctx.fill();
           }
           ctx.globalAlpha = 1;
         }
@@ -5117,8 +5350,8 @@ function playForgeAnimation(opts, onDone) {
       // Tapered glowing ember streaks with gravity arc
       const dtSpark = Math.max(0, elapsed - slamImpactT) * 0.032;
       sparks.forEach(sp => {
-        const px = 140 + Math.cos(sp.ang) * sp.spd * dtSpark;
-        const py = 122 + Math.sin(sp.ang) * sp.spd * dtSpark + 0.14 * dtSpark * dtSpark;
+        const px = CX + Math.cos(sp.ang) * sp.spd * dtSpark;
+        const py = CORE_Y + Math.sin(sp.ang) * sp.spd * dtSpark + 0.14 * dtSpark * dtSpark;
         ctx.globalAlpha = Math.max(0, 1 - k * 1.15);
         ctx.strokeStyle = sp.col;
         ctx.lineWidth = sp.w;
@@ -5132,30 +5365,30 @@ function playForgeAnimation(opts, onDone) {
 
       // Bespoke HD golden sunburst reveal crest + spinning rays behind forged weapon
       if (revealCrestImg && revealCrestImg.complete && revealCrestImg.naturalWidth > 0) {
-        const crestSize = (isSpecial ? 196 : 168) * Math.min(1.08, 0.55 + k * 0.85);
+        const crestSize = (isSpecial ? 228 : 198) * Math.min(1.08, 0.55 + k * 0.85);
         ctx.save();
-        ctx.translate(140, 98);
+        ctx.translate(CX, REVEAL_Y);
         ctx.rotate(k * (isSpecial ? 1.45 : 0.72));
         ctx.globalAlpha = Math.min(1, k * 2.2) * (isSpecial ? 0.96 : 0.78);
         ctx.drawImage(revealCrestImg, -crestSize / 2, -crestSize / 2, crestSize, crestSize);
         ctx.restore();
       } else {
         ctx.save();
-        ctx.translate(140, 98);
+        ctx.translate(CX, REVEAL_Y);
         ctx.rotate(k * (isSpecial ? 2.2 : 1.1));
         const rayCount = isSpecial ? 14 : 8;
         for (let ri = 0; ri < rayCount; ri++) {
           ctx.rotate((Math.PI * 2) / rayCount);
           ctx.fillStyle = isSpecial ? "rgba(255, 218, 102, 0.30)" : "rgba(255, 218, 102, 0.14)";
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-10, -96); ctx.lineTo(10, -96); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-12, -110); ctx.lineTo(12, -110); ctx.closePath(); ctx.fill();
         }
         ctx.restore();
       }
 
       if (resultImg.complete && resultImg.naturalWidth > 0) {
-        const s = 118 * pop;
-        const rx = 140 - s / 2;
-        const ry = 98 - s / 2;
+        const s = 156 * pop;
+        const rx = CX - s / 2;
+        const ry = REVEAL_Y - s / 2;
         ctx.save();
         ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
         ctx.shadowBlur = 16;
@@ -5266,7 +5499,7 @@ if (noticeBuySlotBtn) {
       state.coins -= costS;
       state.rackCapacity++;
       saveState();
-      SFX.tierUp();
+      playTierUpAudio();
       showToast("Arsenal expanded to " + state.rackCapacity + " slots!");
       renderHUD();
       renderSlots();
@@ -5581,12 +5814,33 @@ document.getElementById("resumeBattleBtn").addEventListener("click", () => {
 document.getElementById("forfeitPendingBattleBtn").addEventListener("click", () => {
   const pb = state.pendingBattle;
   state.pendingBattle = null;
+  let wpnName = "Weapon";
+  let keptShield = false;
+  if (pb && pb.fighterUid) {
+    const entry = getRackEntry(pb.fighterUid);
+    if (entry) {
+      const hydrated = hydrateRackWeapon(entry);
+      if (hydrated && hydrated.name) wpnName = hydrated.name;
+      if (entry.insured) {
+        state.shields = Math.min(BattleSystem.MAX_SHIELDS, (state.shields || 0) + 1);
+        keptShield = true;
+      }
+      if ((entry.wins || 0) >= 1 && hydrated) {
+        recordHallOfFame(hydrated, "SHATTERED", 0);
+      }
+      removeRackWeapon(entry.uid);
+    }
+    state.battlesLost++;
+  }
+  if (SFX.shatter) SFX.shatter();
   saveState();
   document.getElementById("resumeBattleModal").classList.remove("open");
   syncModalBodyClass();
   renderHUD();
+  renderRack();
   renderBattleScreen();
-  showToast(pb && pb.wagerEscrowed > 0 ? ("Forfeited interrupted clash (-★" + pb.wagerEscrowed + ").") : "Interrupted clash cleared. Weapon safe!");
+  renderSupplyShop();
+  showToast("Forfeited! " + wpnName + " shattered." + (keptShield ? " Shield kept." : ""));
 });
 let forfeitConfirmTimer = null;
 document.getElementById("forfeitBattleBtn").addEventListener("click", (e) => {
@@ -5598,13 +5852,13 @@ document.getElementById("forfeitBattleBtn").addEventListener("click", (e) => {
     btn.classList.add("confirming");
     const wagerMatch = (btn.textContent || "").match(/★\d+/);
     btn.dataset.origLabel = btn.textContent;
-    btn.textContent = wagerMatch ? ("SURE? -" + wagerMatch[0]) : "SURE?";
+    btn.textContent = wagerMatch ? ("SHATTER? -" + wagerMatch[0]) : "SHATTER WEAPON?";
     clearTimeout(forfeitConfirmTimer);
     forfeitConfirmTimer = setTimeout(() => {
       if (btn.dataset.confirming === "1") {
         btn.dataset.confirming = "0";
         btn.classList.remove("confirming");
-        btn.textContent = btn.dataset.origLabel || "EXIT";
+        btn.textContent = btn.dataset.origLabel || "FORFEIT";
       }
     }, 3500);
     return;
@@ -5612,14 +5866,10 @@ document.getElementById("forfeitBattleBtn").addEventListener("click", (e) => {
   clearTimeout(forfeitConfirmTimer);
   btn.dataset.confirming = "0";
   btn.classList.remove("confirming");
-  const res = BattleSystem.forfeitBattle();
+  BattleSystem.forfeitBattle();
   document.getElementById("battleModal").classList.remove("open");
   syncAmbientMusicState();
   syncModalBodyClass();
-  if (res) {
-    if (SFX.close) SFX.close(); else SFX.tap();
-    showToast(res.wager > 0 ? ("Forfeited battle (-★" + res.wager + " wager).") : "Exited battle. Weapon safe in Arsenal!");
-  }
   AppUpdater.flushPendingUpdate();
 });
 document.getElementById("bDoneBtn").addEventListener("click", () => {
@@ -5875,7 +6125,7 @@ function syncSettingsUI() {
     const isFile = typeof location !== "undefined" && location.protocol === "file:";
     const musicBlocked = (typeof Music !== "undefined" && !Music.muted && Music.isAutoplayBlocked && Music.isAutoplayBlocked() && !isFile);
     if (musicBlocked) {
-      mmSound.textContent = "♪ TAP FOR MUSIC";
+      mmSound.textContent = "\u266A TAP FOR MUSIC";
       mmSound.classList.add("tap-music-prompt");
     } else {
       mmSound.classList.remove("tap-music-prompt");
@@ -6240,11 +6490,11 @@ function checkWardrobeTrophies(result) {
   const koCount = countDefeatedOpponents();
   const isBeat = (cid) => !!(dex[cid] && ((dex[cid].wins || 0) > 0 || dex[cid].defeated));
   const rules = [
-    { id: "hat_cardboard_crown", ok: isBeat("principal") },
-    { id: "hat_chef_toque", ok: isBeat("chef") },
-    { id: "hat_arcade_phones", ok: isBeat("dj") || koCount >= 10 },
-    { id: "hat_tesla_crown", ok: isBeat("scientist") },
-    { id: "set_golden_monarch", ok: isBeat("butterscotch") || koCount >= 18 },
+    { id: "skin_principal", ok: isBeat("principal") },
+    { id: "skin_chef", ok: isBeat("chef") },
+    { id: "skin_dj", ok: isBeat("dj") || koCount >= 10 },
+    { id: "skin_tesla", ok: isBeat("scientist") },
+    { id: "skin_monarch", ok: isBeat("butterscotch") || koCount >= 18 },
     { id: "aura_supernova_wings", ok: !!(result && result.outcome === "WIN" && result.rival && (result.rival.id === "gate_t20" || result.rival.isFinalBoss)) }
   ];
   rules.forEach(r => {
@@ -6268,15 +6518,8 @@ function equipCosmetic(item) {
   if (!item || typeof AvatarComposer === "undefined") return;
   if (!state.avatarConfig) state.avatarConfig = AvatarComposer.createDefaultConfig();
   const cfg = AvatarComposer.normalizeConfig(state.avatarConfig);
-  if (item.slot === "hat") cfg.hat = (cfg.hat === item.id) ? null : item.id;
-  else if (item.slot === "eyewear") cfg.eyewear = (cfg.eyewear === item.id) ? null : item.id;
-  else if (item.slot === "outfit") cfg.outfit = (cfg.outfit === item.id) ? "forge_apron" : item.id;
+  if (item.slot === "skin") cfg.skinId = (cfg.skinId === item.id) ? null : item.id;
   else if (item.slot === "aura") cfg.aura = (cfg.aura === item.id) ? null : item.id;
-  else if (item.slot === "hat_outfit") {
-    const active = (cfg.hat === item.id && cfg.outfit === item.id);
-    cfg.hat = active ? null : item.id;
-    cfg.outfit = active ? "forge_apron" : item.id;
-  }
   state.avatarConfig = cfg;
   AvatarComposer.clearCache();
   saveState();
@@ -6286,11 +6529,8 @@ function equipCosmetic(item) {
 function isCosmeticEquipped(item) {
   if (!item || !state.avatarConfig) return false;
   const cfg = state.avatarConfig;
-  if (item.slot === "hat") return cfg.hat === item.id;
-  if (item.slot === "eyewear") return cfg.eyewear === item.id;
-  if (item.slot === "outfit") return cfg.outfit === item.id;
+  if (item.slot === "skin") return cfg.skinId === item.id;
   if (item.slot === "aura") return cfg.aura === item.id;
-  if (item.slot === "hat_outfit") return cfg.hat === item.id && cfg.outfit === item.id;
   return false;
 }
 
@@ -6306,9 +6546,7 @@ function renderShopWardrobe() {
   const avSrc = AvatarComposer.getPortraitURL(state.avatarConfig, "idle") || "";
 
   const slotGroups = [
-    { key: "hat", title: "HATS" },
-    { key: "eyewear", title: "EYEWEAR" },
-    { key: "outfit", title: "OUTFITS" },
+    { key: "skin", title: "COSTUME SKINS" },
     { key: "aura", title: "AURAS & CAPES" }
   ];
 
@@ -6559,40 +6797,48 @@ function renderAvatarModal() {
   });
 
   const cat = AvatarComposer.WARDROBE_CATALOG || [];
-  const outfits = AvatarComposer.STARTER_OUTFITS.concat(cat.filter(c => (c.slot === "outfit" || c.slot === "hat_outfit") && owned.indexOf(c.id) !== -1).map(c => ({ id: c.id, label: c.name })));
-  const eyewear = [{ id: "", label: "None" }].concat(AvatarComposer.STARTER_EYEWEAR).concat(cat.filter(c => c.slot === "eyewear" && owned.indexOf(c.id) !== -1).map(c => ({ id: c.id, label: c.name })));
-  const hats = [{ id: "", label: "None" }].concat(cat.filter(c => (c.slot === "hat" || c.slot === "hat_outfit") && owned.indexOf(c.id) !== -1).map(c => ({ id: c.id, label: c.name })));
-  const auras = [{ id: "", label: "None" }].concat(cat.filter(c => c.slot === "aura" && owned.indexOf(c.id) !== -1).map(c => ({ id: c.id, label: c.name })));
+  const heroes = AvatarComposer.HERO_PRESETS || [];
+  const ownedSkins = [{ id: "", label: "None", thumb: "" }].concat(
+    cat.filter(c => c.slot === "skin" && owned.indexOf(c.id) !== -1)
+      .map(c => ({ id: c.id, label: c.name, thumb: AvatarComposer.getLayerPreviewURL(c.id) || "" }))
+  );
+  const ownedAuras = [{ id: "", label: "None", thumb: "" }].concat(
+    cat.filter(c => c.slot === "aura" && owned.indexOf(c.id) !== -1)
+      .map(c => ({ id: c.id, label: c.name, thumb: AvatarComposer.getLayerPreviewURL(c.id) || "" }))
+  );
 
-  const swatchRow = (label, field, list) =>
-    '<div class="av-sec"><div class="av-sec-lbl">' + label + '</div><div class="avatar-swatch-row">' +
-    list.map(x => '<button type="button" class="av-swatch' + (cfg[field] === x.id ? ' active' : '') + '" data-av-field="' + field + '" data-av-val="' + x.id + '" style="background:' + x.hex + ';" aria-label="' + x.label + '" title="' + x.label + '"></button>').join("") +
+  const renderTileSection = (label, field, list, isHeroSec) => {
+    return '<div class="av-sec"><div class="av-sec-lbl">' + label + '</div><div class="avatar-tile-grid">' +
+      list.map(x => {
+        const curVal = cfg[field] || "";
+        const active = isHeroSec ? (!cfg.skinId && cfg.heroId === x.id) : (curVal === x.id);
+        const thumb = isHeroSec ? (AvatarComposer.getLayerPreviewURL(x.id) || "") : x.thumb;
+        const inner = thumb
+          ? '<img class="av-tile-img" src="' + thumb + '" alt="' + x.label + '" />'
+          : '<span class="av-tile-none" aria-hidden="true">&times;</span>';
+        return '<button type="button" class="av-tile' + (active ? ' active' : '') + '" data-av-field="' + field + '" data-av-val="' + x.id + '" title="' + x.label + '">' +
+          inner +
+          '<span class="av-tile-lbl">' + x.label + '</span>' +
+        '</button>';
+      }).join("") +
     '</div></div>';
-
-  const chipRow = (label, field, list) =>
-    '<div class="av-sec"><div class="av-sec-lbl">' + label + '</div><div class="avatar-chip-row">' +
-    list.map(x => {
-      const curVal = cfg[field] || "";
-      const active = curVal === x.id;
-      return '<button type="button" class="btn ' + (active ? 'btn-cyan' : 'btn-ghost') + ' btn-sm av-chip" data-av-field="' + field + '" data-av-val="' + x.id + '">' + x.label + '</button>';
-    }).join("") +
-    '</div></div>';
+  };
 
   wrap.innerHTML =
-    swatchRow("SKIN TONE", "skin", AvatarComposer.SKIN_TONES) +
-    chipRow("HAIR STYLE", "hairStyle", AvatarComposer.HAIR_STYLES) +
-    swatchRow("HAIR COLOR", "hairColor", AvatarComposer.HAIR_COLORS) +
-    chipRow("EXPRESSION", "faceStyle", AvatarComposer.FACE_STYLES) +
-    chipRow("OUTFIT", "outfit", outfits) +
-    chipRow("EYEWEAR", "eyewear", eyewear) +
-    chipRow("HAT / CROWN", "hat", hats) +
-    chipRow("AURA / CAPE", "aura", auras);
+    renderTileSection("STARTER HERO", "heroId", heroes, true) +
+    renderTileSection("COSTUME SKINS", "skinId", ownedSkins, false) +
+    renderTileSection("AURAS & CAPES", "aura", ownedAuras, false);
 
   wrap.querySelectorAll("[data-av-field]").forEach(btn => {
     btn.addEventListener("click", () => {
       const f = btn.getAttribute("data-av-field");
       const v = btn.getAttribute("data-av-val");
-      state.avatarConfig[f] = v === "" ? null : v;
+      if (f === "heroId") {
+        state.avatarConfig.heroId = v || "hero_01";
+        state.avatarConfig.skinId = null;
+      } else {
+        state.avatarConfig[f] = v === "" ? null : v;
+      }
       AvatarComposer.clearCache();
       saveState();
       if (SFX.tap) SFX.tap();
@@ -6649,15 +6895,14 @@ if (_avRandBtn) {
   _avRandBtn.addEventListener("click", () => {
     if (typeof AvatarComposer === "undefined") return;
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const owned = ensureOwnedCosmetics();
+    const cat = AvatarComposer.WARDROBE_CATALOG || [];
+    const skinPool = [null].concat(cat.filter(c => c.slot === "skin" && owned.indexOf(c.id) !== -1).map(c => c.id));
+    const auraPool = [null].concat(cat.filter(c => c.slot === "aura" && owned.indexOf(c.id) !== -1).map(c => c.id));
     state.avatarConfig = AvatarComposer.normalizeConfig({
-      skin: pick(AvatarComposer.SKIN_TONES).id,
-      hairStyle: pick(AvatarComposer.HAIR_STYLES).id,
-      hairColor: pick(AvatarComposer.HAIR_COLORS).id,
-      faceStyle: pick(AvatarComposer.FACE_STYLES).id,
-      outfit: state.avatarConfig ? state.avatarConfig.outfit : "forge_apron",
-      eyewear: state.avatarConfig ? state.avatarConfig.eyewear : null,
-      hat: state.avatarConfig ? state.avatarConfig.hat : null,
-      aura: state.avatarConfig ? state.avatarConfig.aura : null
+      heroId: pick(AvatarComposer.HERO_PRESETS).id,
+      skinId: pick(skinPool),
+      aura: pick(auraPool)
     });
     AvatarComposer.clearCache();
     saveState();
@@ -6669,6 +6914,13 @@ if (_avRandBtn) {
 
 // Boot!
 BackgroundStage.init();
+if (typeof SpriteEngine !== "undefined" && SpriteEngine.getUIArtURL) {
+  document.querySelectorAll("img[data-nav-art]").forEach(img => {
+    const key = img.getAttribute("data-nav-art");
+    const url = SpriteEngine.getUIArtURL(key);
+    if (url) img.src = url;
+  });
+}
 
 // Delegated tactile button rebound + CTA micro-sparkles
 document.addEventListener("pointerup", (e) => {

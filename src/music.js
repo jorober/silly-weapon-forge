@@ -21,9 +21,15 @@ const Music = (() => {
   };
   const OPTIONAL_SLOTS = {
     ambient: ["forge_04", "forge_05", "forge_06", "shop_02"],
-    battle: ["arena_02", "arena_03"],
+    battle: ["arena_02", "arena_03", "arena_04", "arena_05"],
     boss: ["boss_01", "boss_02"],
     victory: ["victory_02"]
+  };
+  const OPTIONAL_STINGERS = {
+    starDiscovery: "stinger_star_discovery",
+    victory: "stinger_victory",
+    defeat: "stinger_defeat",
+    tierUp: "stinger_tier_up"
   };
   MANIFEST.boss = [];
   (function registerAvailableOptionalTracks() {
@@ -39,6 +45,12 @@ const Music = (() => {
         if (avail.has(id) && MANIFEST[stateKey].indexOf(id) === -1) {
           MANIFEST[stateKey].push(id);
         }
+      }
+    });
+    Object.keys(OPTIONAL_STINGERS).forEach((stingerKey) => {
+      const id = OPTIONAL_STINGERS[stingerKey];
+      if (avail.has(id)) {
+        MANIFEST.stingers[stingerKey] = id;
       }
     });
   })();
@@ -116,24 +128,30 @@ const Music = (() => {
   const rawInFlight = new Map();
   const bufferCache = new Map();
   const decodeInFlight = new Map();
-  const ambientTrackSet = new Set(MANIFEST.ambient);
+  const stingerTrackSet = new Set(
+    Object.keys(MANIFEST.stingers).map((k) => MANIFEST.stingers[k]).filter(Boolean)
+  );
+  let lastPrewarmedId = null;
 
-  function pruneAmbientBufferCache(extraKeepId) {
-    // Keep all battle, victory, and stinger buffers permanently for instant transitions.
-    // For longer (~3 min) ambient tracks, keep only currently live/pending/resumable tracks
-    // in decoded PCM RAM so mobile Safari never hits memory pressure.
+  function pruneBufferCache(extraKeepId) {
+    // Keep tiny stinger buffers permanently cached for instant one-shot playback.
+    // Across all full-track/loop pools (ambient, battle, boss, victory), evict
+    // decoded AudioBuffers not currently live, pending, queued, or resumable so
+    // mobile Safari never hits PCM RAM pressure.
     const keep = new Set();
+    stingerTrackSet.forEach((id) => keep.add(id));
     if (extraKeepId) keep.add(extraKeepId);
     if (activeTrack && activeTrack.id) keep.add(activeTrack.id);
     if (activeTrack && activeTrack.nextId) keep.add(activeTrack.nextId);
     if (pendingTrackLoad && pendingTrackLoad.trackId) keep.add(pendingTrackLoad.trackId);
     if (ambientResume && ambientResume.trackId) keep.add(ambientResume.trackId);
     if (bootAmbientTrackId) keep.add(bootAmbientTrackId);
+    if (lastPrewarmedId) keep.add(lastPrewarmedId);
     for (let i = 0; i < liveTracks.length; i++) {
       if (liveTracks[i] && liveTracks[i].id) keep.add(liveTracks[i].id);
     }
     bufferCache.forEach((_, id) => {
-      if (ambientTrackSet.has(id) && !keep.has(id)) {
+      if (!keep.has(id)) {
         bufferCache.delete(id);
       }
     });
@@ -445,8 +463,8 @@ const Music = (() => {
     prefetchedSecondary = true;
     setTimeout(() => {
       if (!unlocked || muted || volume <= 0) return;
-      if (MANIFEST.battle[0]) loadBuffer(MANIFEST.battle[0]);
-      if (MANIFEST.victory[0]) loadBuffer(MANIFEST.victory[0]);
+      if (MANIFEST.battle[0]) prefetchRaw(MANIFEST.battle[0]);
+      if (MANIFEST.victory[0]) prefetchRaw(MANIFEST.victory[0]);
       Object.keys(MANIFEST.stingers).forEach((k) => {
         if (MANIFEST.stingers[k]) loadBuffer(MANIFEST.stingers[k]);
       });
@@ -517,7 +535,7 @@ const Music = (() => {
       const offset = (startOffset && buf.duration > 0)
         ? (Math.max(0, startOffset) % buf.duration)
         : 0;
-      const shouldLoop = targetState === "battle" || targetState === "victory";
+      const shouldLoop = targetState === "battle" || targetState === "boss" || targetState === "victory";
       const now = c.currentTime;
       const startAt = blendStartTime != null
         ? Math.max(now + 0.01, blendStartTime)
@@ -560,12 +578,11 @@ const Music = (() => {
       };
 
       src.onended = () => {
+        if (track.src !== src) return;
         removeLiveTrack(track);
         try { src.disconnect(); } catch (_) {}
         try { gain.disconnect(); } catch (_) {}
-        if (track.state === "ambient") {
-          pruneAmbientBufferCache();
-        }
+        pruneBufferCache();
       };
 
       try {
@@ -602,9 +619,10 @@ const Music = (() => {
         transitionCount++;
       }
 
-      if (targetState === "ambient") {
-        pruneAmbientBufferCache(trackId);
+      if (lastPrewarmedId === trackId) {
+        lastPrewarmedId = null;
       }
+      pruneBufferCache(trackId);
 
       startScheduler();
       prefetchSecondaryAssets();
@@ -665,9 +683,10 @@ const Music = (() => {
     }
   }
 
-  function applyStateTransition(target, prev) {
+  function applyStateTransition(target, prev, opts) {
     if (!unlocked || muted || volume <= 0) return;
     if (pendingTrackLoad && pendingTrackLoad.state === target) return;
+    const o = opts || {};
     if (target === "battle" || target === "boss") {
       if (MANIFEST.stingers.battle) {
         playStinger("battle", -5);
@@ -675,9 +694,9 @@ const Music = (() => {
       const id = drawNextFromBag(target);
       if (id) {
         crossfadeToTrack(id, target, {
-          fadeOutSec: 1.2,
-          fadeInSec: 1.4,
-          staggerSec: 0.45,
+          fadeOutSec: o.fadeOutSec != null ? o.fadeOutSec : 1.2,
+          fadeInSec: o.fadeInSec != null ? o.fadeInSec : 1.4,
+          staggerSec: o.staggerSec != null ? o.staggerSec : 0.45,
           startOffset: 0,
           curveMode: "warm"
         });
@@ -686,9 +705,9 @@ const Music = (() => {
       const id = drawNextFromBag("victory");
       if (id) {
         crossfadeToTrack(id, "victory", {
-          fadeOutSec: 1.1,
-          fadeInSec: 0.85,
-          staggerSec: 0.15,
+          fadeOutSec: o.fadeOutSec != null ? o.fadeOutSec : 1.1,
+          fadeInSec: o.fadeInSec != null ? o.fadeInSec : 0.85,
+          staggerSec: o.staggerSec != null ? o.staggerSec : 0.15,
           startOffset: 0,
           curveMode: "equal"
         });
@@ -772,7 +791,7 @@ const Music = (() => {
     desiredState = target;
 
     if (!unlocked || muted || volume <= 0) return;
-    applyStateTransition(target, prev);
+    applyStateTransition(target, prev, opts);
   }
 
   function prewarmState(stateName) {
@@ -781,7 +800,80 @@ const Music = (() => {
     const pool = MANIFEST[key];
     if (!pool || !pool.length) return Promise.resolve(null);
     const id = key === "ambient" ? (bootAmbientTrackId || pool[0]) : pool[0];
+    lastPrewarmedId = id;
     return loadBuffer(id);
+  }
+
+  function hasStinger(name) {
+    return Boolean(!isFileProtocol() && MANIFEST.stingers && MANIFEST.stingers[name]);
+  }
+
+  function canPlayStinger(name) {
+    return Boolean(!isFileProtocol() && unlocked && !muted && volume > 0 && MANIFEST.stingers && MANIFEST.stingers[name]);
+  }
+
+  function debugSeekNearEnd(secRemaining) {
+    const tr = activeTrack;
+    if (!ctx || ctx.state !== "running" || !tr || tr.stopping || tr.loop || tr.state !== "ambient") {
+      return false;
+    }
+    const buf = bufferCache.get(tr.id);
+    if (!buf || !(buf.duration > 0)) return false;
+    const rem = Math.max(4.2, Number(secRemaining) || 6.5);
+    const now = ctx.currentTime;
+    if ((tr.endCtxTime - now) <= rem + 0.5 || buf.duration <= rem + 0.5) {
+      return false;
+    }
+    const newOffset = Math.max(0, buf.duration - rem);
+    const newSrc = ctx.createBufferSource();
+    newSrc.buffer = buf;
+    newSrc.loop = false;
+    newSrc.connect(tr.gain);
+
+    try {
+      safeCancelAndHold(tr.gain.gain, now);
+      tr.gain.gain.setValueAtTime(1.0, now);
+    } catch (_) {
+      tr.gain.gain.value = 1.0;
+    }
+    if (tr.env) {
+      tr.env.startVal = 1.0;
+      tr.env.endVal = 1.0;
+      tr.env.startTime = now;
+      tr.env.endTime = now;
+    }
+
+    const oldSrc = tr.src;
+    if (oldSrc) {
+      oldSrc.onended = null;
+    }
+    newSrc.onended = () => {
+      if (tr.src !== newSrc) return;
+      removeLiveTrack(tr);
+      try { newSrc.disconnect(); } catch (_) {}
+      try { tr.gain.disconnect(); } catch (_) {}
+      pruneBufferCache();
+    };
+
+    try {
+      newSrc.start(now, newOffset);
+    } catch (_) {
+      try { newSrc.disconnect(); } catch (__) {}
+      return false;
+    }
+    if (oldSrc) {
+      try { oldSrc.stop(now); } catch (_) {}
+      try { oldSrc.disconnect(); } catch (_) {}
+    }
+
+    tr.src = newSrc;
+    tr.startedAt = now;
+    tr.startOffset = newOffset;
+    tr.duration = buf.duration;
+    tr.endCtxTime = now + (buf.duration - newOffset);
+    tr.crossfadeScheduled = false;
+    tickScheduler();
+    return true;
   }
 
   function duck(db, holdMs, releaseMs) {
@@ -993,6 +1085,7 @@ const Music = (() => {
       desiredState: desiredState,
       currentTrack: activeTrack ? activeTrack.id : null,
       activeTrackId: activeTrack ? activeTrack.id : null,
+      activeTrackLoop: activeTrack ? !!activeTrack.loop : false,
       autoplayBlocked: autoplayBlocked,
       muted: muted,
       ctxState: ctx ? ctx.state : "none",
@@ -1101,6 +1194,9 @@ const Music = (() => {
     },
     unlockAndResume,
     prewarmState,
+    hasStinger,
+    canPlayStinger,
+    debugSeekNearEnd,
     getDebugStats,
     init,
     setState,

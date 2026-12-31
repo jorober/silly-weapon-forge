@@ -249,6 +249,7 @@ class MiniBufferSourceNode extends MiniAudioNode {
   constructor(ctx) {
     super(ctx);
     this.buffer = null;
+    this.playbackRate = new MiniAudioParam(1.0);
     this.startTime = 0;
     this.offset = 0;
     this.duration = Infinity;
@@ -262,22 +263,38 @@ class MiniBufferSourceNode extends MiniAudioNode {
   stop(when) {
     this.stopTime = Math.max(0, when);
   }
-  _process(numSamples) {
+  _process(numSamples, cache) {
     const sr = this.ctx.sampleRate;
     const L = new Float32Array(numSamples);
     if (!this.buffer) return [L, new Float32Array(L)];
     const data = this.buffer.getChannelData(0);
+    const R = this.buffer.numberOfChannels > 1 ? new Float32Array(numSamples) : null;
+    const dataR = this.buffer.numberOfChannels > 1 ? this.buffer.getChannelData(1) : data;
     const iStart = Math.max(0, Math.ceil(this.startTime * sr));
     const endSec = Math.min(this.stopTime, this.startTime + this.duration);
     const iStop = Math.min(numSamples, Math.ceil(endSec * sr));
-    const offSamp = Math.floor(this.offset * sr);
+    const rArr = this.playbackRate.renderCurve(numSamples, sr, cache || new Map());
+    let pos = this.offset * sr;
     for (let i = iStart; i < iStop; i++) {
-      const idx = offSamp + (i - iStart);
-      if (idx >= 0 && idx < data.length) {
-        L[i] = data[idx];
+      const rate = Math.max(0.05, rArr[i]);
+      if (Math.abs(rate - 1.0) < 1e-6 && Math.abs(pos - Math.round(pos)) < 1e-6) {
+        const idx = Math.round(pos);
+        if (idx >= 0 && idx < data.length) {
+          L[i] = data[idx];
+          if (R) R[i] = dataR[idx];
+        }
+      } else {
+        const i0 = Math.floor(pos);
+        if (i0 >= 0 && i0 < data.length) {
+          const frac = pos - i0;
+          const i1 = Math.min(data.length - 1, i0 + 1);
+          L[i] = data[i0] * (1 - frac) + data[i1] * frac;
+          if (R) R[i] = dataR[i0] * (1 - frac) + dataR[i1] * frac;
+        }
       }
+      pos += rate;
     }
-    return [L, new Float32Array(L)];
+    return [L, R || new Float32Array(L)];
   }
 }
 
@@ -834,6 +851,54 @@ async function main() {
   assert(utilStats.nanCount === 0, `stopForgeWindup produced ${utilStats.nanCount} NaN samples`);
   if (utilStats.nanCount === 0) {
     pass("ANALYSER & STOP_WINDUP: debugAnalyser isolated from destination, forgeWindup cancels cleanly");
+  }
+
+  // Offline / no-fetch graceful sample fallback + all 16 SFX.effect() kinds + injected sample routing check
+  const sampleFallbackRun = await renderCue(0.45, (s) => {
+    assert(typeof s.hasSample === "function" && typeof s.playSample === "function", "SFX.hasSample / SFX.playSample missing");
+    assert(s.hasSample("ui_tap") === false, "Expected SFX.hasSample('ui_tap') === false when fetch is unavailable");
+    assert(s.hasSample(null) === false, "Expected SFX.hasSample(null) === false");
+    assert(s.playSample("ui_tap") === false, "Expected SFX.playSample('ui_tap') === false when fetch is unavailable");
+    assert(s.playSample("") === false, "Expected SFX.playSample('') === false");
+  });
+  assert(analyzeBuffer(sampleFallbackRun.buffer).nanCount === 0, "Sample fallback check produced NaNs");
+
+  const effectKinds = [
+    "whack", "boom", "zap", "water", "slime", "freeze", "honk", "laser",
+    "sticky", "ink", "poof", "twang", "slip", "glitter", "sonic", "void"
+  ];
+  let effectErrs = 0;
+  for (const ek of effectKinds) {
+    const { buffer } = await renderCue(0.48, (s) => s.effect(ek, { pan: -0.1, muffled: ek === "sticky" }));
+    const est = analyzeBuffer(buffer);
+    if (est.nanCount > 0 || est.peak <= 0.01 || est.peak > 0.89) {
+      effectErrs++;
+      assert(false, `SFX.effect('${ek}') failed DSP bounds: nan=${est.nanCount}, peak=${est.peak.toFixed(4)}`);
+    }
+  }
+
+  // Also test decoded AudioBuffer playback through playSample() + bus compressor/limiter + stopForgeWindup()
+  const injectedSampleRun = await renderCue(0.35, (s, octx) => {
+    const testBuf = octx.createBuffer(1, Math.floor(SR * 0.12), SR);
+    const ch = testBuf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) {
+      const env = Math.exp(-i / (SR * 0.035));
+      ch[i] = Math.sin((2 * Math.PI * 520 * i) / SR) * 0.5 * env;
+    }
+    s._debugRegisterSample("hit_whack", testBuf);
+    s._debugRegisterSample("forge_bellows", testBuf);
+    assert(s.hasSample("hit_whack") === true, "Expected hasSample('hit_whack') === true after buffer decode");
+    const played = s.playSample("hit_whack", { vol: 0.75, pitch: 1.08, pan: 0.15, lowpassHz: 2200 });
+    assert(played === true, "Expected playSample('hit_whack') === true");
+    s.forgeWindup(false, 0.9);
+    octx.currentTime = 0.05;
+    s.stopForgeWindup();
+  });
+  const injStats = analyzeBuffer(injectedSampleRun.buffer);
+  assert(injStats.nanCount === 0 && injStats.peak > 0.05 && injStats.peak <= 0.89,
+    `Injected playSample() DSP routing failed: nan=${injStats.nanCount}, peak=${injStats.peak.toFixed(4)}`);
+  if (effectErrs === 0 && injStats.nanCount === 0 && injStats.peak > 0.05 && injStats.peak <= 0.89) {
+    pass(`SAMPLED FOLEY FALLBACK & ROUTING: hasSample/playSample return false cleanly offline, all 16 effect() cues pass, decoded sample peak=${injStats.peak.toFixed(3)}`);
   }
 
   console.log("");

@@ -1198,9 +1198,12 @@ const AvatarRenderer = (() => {
     // Portrait bitmap (always smooth HD!)
     const src = getPortraitSource(id, mood, o);
     if (src) {
+      ctx.save();
+      if (o.faceLeft) ctx.scale(-1, 1);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(src, -s / 2, -s / 2, s, s);
+      ctx.restore();
     }
 
     // Hit flash overlay
@@ -1209,66 +1212,9 @@ const AvatarRenderer = (() => {
       ctx.fillRect(-s / 2, -s / 2, s, s);
     }
 
-    // Expression Overlays!
+    // Expression Overlays (clean HD portraits; no Band-Aid, sweat, shiner, bump, or sunglasses overlays)
     const px = (nx) => -s / 2 + nx * s;
     const py = (ny) => -s / 2 + ny * s;
-
-    if (mood === "scuffed" || mood === "battered") {
-      // Diagonal Band-Aid on cheek
-      ctx.save();
-      ctx.translate(px(anchor.cheekX), py(anchor.cheekY));
-      ctx.rotate(-0.45);
-      const bw = s * 0.24;
-      const bh = s * 0.10;
-      ctx.fillStyle = INK;
-      ctx.fillRect(-bw / 2 - 1, -bh / 2 - 1, bw + 2, bh + 2);
-      ctx.fillStyle = "#f7d49c";
-      ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(-bh * 0.35, -bh * 0.35, bh * 0.7, bh * 0.7);
-      ctx.restore();
-
-      // Sliding sweat drop
-      const slide = reduced ? 0.5 : ((t * 0.04) % 1);
-      ctx.fillStyle = anchor.sweatColor || "#5ce1e6";
-      ctx.beginPath();
-      const sx = px(o.isRightSide ? 0.22 : 0.78);
-      const sy = py(0.24 + slide * 0.20);
-      const sr = Math.max(2, s * 0.055);
-      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-      ctx.moveTo(sx - sr, sy);
-      ctx.lineTo(sx, sy - sr * 1.9);
-      ctx.lineTo(sx + sr, sy);
-      ctx.fill();
-    }
-
-    if (mood === "battered") {
-      if (anchor.isHelmeted) {
-        // Metallic dent & yellow sparks for Sir Clank!
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = Math.max(1.5, s * 0.035);
-        ctx.beginPath();
-        ctx.moveTo(px(0.32), py(0.28)); ctx.lineTo(px(0.42), py(0.35)); ctx.lineTo(px(0.35), py(0.42));
-        ctx.stroke();
-        ctx.fillStyle = "#ffd447";
-        ctx.fillRect(px(0.40), py(0.26), s * 0.06, s * 0.06);
-      } else {
-        // Purple comic shiner around left eye
-        ctx.strokeStyle = "rgba(130, 50, 175, 0.85)";
-        ctx.lineWidth = Math.max(2, s * 0.06);
-        ctx.beginPath();
-        ctx.arc(px(anchor.eyeLx), py(anchor.eyeY), s * 0.11, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      // Pulsing cartoon forehead bump + steam puff
-      const bumpR = s * (0.08 + (reduced ? 0 : Math.sin(t * 0.22) * 0.015));
-      ctx.fillStyle = INK;
-      ctx.beginPath(); ctx.arc(px(0.55), py(anchor.crownY + 0.06), bumpR + 1.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ff5c6c";
-      ctx.beginPath(); ctx.arc(px(0.55), py(anchor.crownY + 0.06), bumpR, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(px(0.53), py(anchor.crownY + 0.04), bumpR * 0.35, 0, Math.PI * 2); ctx.fill();
-    }
 
     if (mood === "ko_cry") {
       const hasDefeatHd = typeof SpriteEngine !== "undefined" && (
@@ -1303,23 +1249,6 @@ const AvatarRenderer = (() => {
         ctx.fillRect(stx - s * 0.04, sty - 1.5, s * 0.08, 3);
         ctx.fillRect(stx - 1.5, sty - s * 0.04, 3, s * 0.08);
       }
-    }
-
-    if (mood === "win_gloat") {
-      // Crisp pixel "deal-with-it" sunglasses over eyes!
-      const gy = py(anchor.eyeY - 0.06);
-      const gh = Math.max(5, s * 0.14);
-      const gw = s * 0.27;
-      ctx.fillStyle = "#0b0912";
-      // Bridge + temple bars
-      ctx.fillRect(px(0.18), gy, s * 0.64, Math.max(2, gh * 0.32));
-      // Left & right lenses
-      ctx.fillRect(px(anchor.eyeLx) - gw / 2, gy, gw, gh);
-      ctx.fillRect(px(anchor.eyeRx) - gw / 2, gy, gw, gh);
-      // White diagonal shine pixels
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(px(anchor.eyeLx) - gw * 0.32, gy + gh * 0.18, s * 0.06, Math.max(2, gh * 0.25));
-      ctx.fillRect(px(anchor.eyeRx) - gw * 0.32, gy + gh * 0.18, s * 0.06, Math.max(2, gh * 0.25));
     }
 
     if (!transparentBg) {

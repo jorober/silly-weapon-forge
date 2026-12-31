@@ -323,53 +323,32 @@
   <nav class="nav">
     <button class="nav-btn active" data-tab="forge">
       <span class="nav-ico" aria-hidden="true">
-        <svg class="nav-svg" width="22" height="22" viewBox="0 0 28 28" fill="none">
-          <path class="nav-fill-hi" d="M16.5 4.5L23.5 11.5L20 15L13 8L16.5 4.5Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
-          <path d="M15.5 10.5L8 18" stroke="#140e1a" stroke-width="4.4" stroke-linecap="round"/>
-          <path class="nav-accent" d="M15.5 10.5L8 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-          <path class="nav-fill-base" d="M5 19H23L25.5 21.5L20 23.5H19L20.5 26H7.5L9 23.5H8L3 21.5L5 19Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
-        </svg>
+        <img class="nav-icon-img" data-nav-art="nav_forge" width="24" height="24" alt="" />
       </span>
       <span>FORGE</span>
     </button>
     <button class="nav-btn" data-tab="arena">
       <span class="nav-ico" aria-hidden="true">
-        <svg class="nav-svg" width="22" height="22" viewBox="0 0 28 28" fill="none">
-          <path class="nav-fill-hi" d="M5.5 5.5L11.5 7.5L21 17L17.5 20.5L8 11L5.5 5.5Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
-          <path class="nav-fill-base" d="M22.5 5.5L16.5 7.5L7 17L10.5 20.5L20 11L22.5 5.5Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
-          <path class="nav-accent" d="M5 20.5L8.5 24M19.5 24L23 20.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-        </svg>
+        <img class="nav-icon-img" data-nav-art="nav_arena" width="24" height="24" alt="" />
       </span>
       <span>ARENA</span>
     </button>
     <button class="nav-btn" data-tab="arsenal">
       <span class="nav-ico" aria-hidden="true">
-        <svg class="nav-svg" width="22" height="22" viewBox="0 0 28 28" fill="none">
-          <path class="nav-fill-base" d="M14 3L24 7V14C24 20 19.5 24 14 26C8.5 24 4 20 4 14V7L14 3Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
-          <path class="nav-fill-hi" d="M14 6.5L20.5 9.2V13.8C20.5 18 17.5 21 14 22.6V6.5Z" fill="currentColor" opacity="0.45"/>
-          <path class="nav-accent" d="M14 9V19M9.5 13.5H18.5" stroke="#140e1a" stroke-width="2.4" stroke-linecap="round"/>
-        </svg>
+        <img class="nav-icon-img" data-nav-art="nav_arsenal" width="24" height="24" alt="" />
         <span class="nav-badge" id="navRackBadge">0/1</span>
       </span>
       <span>ARSENAL</span>
     </button>
     <button class="nav-btn" data-tab="shop">
       <span class="nav-ico" aria-hidden="true">
-        <svg class="nav-svg" width="22" height="22" viewBox="0 0 28 28" fill="none">
-          <path class="nav-fill-base" d="M5 10.5H23L21.5 24.5H6.5L5 10.5Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
-          <path class="nav-fill-hi" d="M3.5 6.5H24.5L25.5 11.5C24 13 21.5 13 20 11.5C18.5 13 15.5 13 14 11.5C12.5 13 9.5 13 8 11.5C6.5 13 4 13 2.5 11.5L3.5 6.5Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
-          <path class="nav-accent" d="M14 14.2L15.3 16.9L18.2 17.3L16.1 19.3L16.6 22.2L14 20.8L11.4 22.2L11.9 19.3L9.8 17.3L12.7 16.9L14 14.2Z" fill="#140e1a"/>
-        </svg>
+        <img class="nav-icon-img" data-nav-art="nav_shop" width="24" height="24" alt="" />
       </span>
       <span>SHOP</span>
     </button>
     <button class="nav-btn" data-tab="dex">
       <span class="nav-ico" aria-hidden="true">
-        <svg class="nav-svg" width="22" height="22" viewBox="0 0 28 28" fill="none">
-          <path class="nav-fill-base" d="M4.5 6.5C4.5 5.4 5.4 4.5 6.5 4.5H22.5V22.5H6.5C5.4 22.5 4.5 21.6 4.5 20.5V6.5Z" fill="currentColor" stroke="#140e1a" stroke-width="2.2" stroke-linejoin="round"/>
-          <path class="nav-fill-hi" d="M8.5 4.5V22.5" stroke="#140e1a" stroke-width="2.2"/>
-          <path class="nav-accent" d="M15.5 9.2L16.7 11.8L19.5 12.1L17.4 14L17.9 16.8L15.5 15.4L13.1 16.8L13.6 14L11.5 12.1L14.3 11.8L15.5 9.2Z" fill="#140e1a"/>
-        </svg>
+        <img class="nav-icon-img" data-nav-art="nav_dex" width="24" height="24" alt="" />
       </span>
       <span>DEX</span>
     </button>
@@ -388,7 +367,10 @@
   <div class="modal">
     <div class="modal-head-row">
       <span class="badge badge-mut">MUTATIONS</span>
-      <button class="btn btn-ghost btn-sm btn-inline" id="closeMutBtn">CLOSE</button>
+      <div class="modal-head-right">
+        <span class="modal-coin-pill" id="mutModalCoinPill" aria-label="Coin balance">&#9733;<span class="modal-coin-num">0</span></span>
+        <button class="btn btn-ghost btn-sm btn-inline" id="closeMutBtn">CLOSE</button>
+      </div>
     </div>
     <div class="mut-modal-craving" id="mutModalCraving" style="display:none;"></div>
     <div class="mut-list" id="mutList"></div>
@@ -400,7 +382,10 @@
   <div class="modal fuse-modal-box">
     <div class="modal-head-row">
       <span class="prebattle-title">&#9879; WEAPON FUSION LAB</span>
-      <button class="btn btn-ghost btn-sm btn-inline" id="closeFuseModalBtn" type="button">CLOSE</button>
+      <div class="modal-head-right">
+        <span class="modal-coin-pill" id="fuseModalCoinPill" aria-label="Coin balance">&#9733;<span class="modal-coin-num">0</span></span>
+        <button class="btn btn-ghost btn-sm btn-inline" id="closeFuseModalBtn" type="button">CLOSE</button>
+      </div>
     </div>
     <div class="fuse-modal-sub">Combine 2 Gen 0/I Arsenal weapons into a higher-generation hybrid (+18% stats, dual traits).</div>
     <div class="slots-row preview-bench-row fuse-bench-row">
@@ -429,7 +414,10 @@
         <span class="rival-tier-tag" id="pbTierTag">ROOKIE</span>
         <span class="prebattle-title" id="pbRivalName">Bobo the Clown</span>
       </div>
-      <button class="btn btn-ghost btn-sm btn-inline" id="closePreBattleBtn">CLOSE</button>
+      <div class="modal-head-right">
+        <span class="modal-coin-pill" id="pbModalCoinPill" aria-label="Coin balance">&#9733;<span class="modal-coin-num">0</span></span>
+        <button class="btn btn-ghost btn-sm btn-inline" id="closePreBattleBtn">CLOSE</button>
+      </div>
     </div>
 
     <div class="pb-matchup-card">
@@ -513,7 +501,7 @@
             <div class="weapon-preview-wrap" id="weaponPreviewWrap" role="button" tabindex="0" aria-label="View larger weapon art" title="Tap to inspect full artwork">
               <div class="star-sunburst" id="mStarSunburst" aria-hidden="true"></div>
               <div class="star-burst-layer" id="mStarBurstLayer" aria-hidden="true"></div>
-              <canvas id="mWeaponCanvas" width="168" height="168"></canvas>
+              <canvas id="mWeaponCanvas" width="360" height="360"></canvas>
               <span class="inspect-cue" aria-hidden="true">&#128269;</span>
             </div>
             <div class="weapon-hero-meta">
@@ -553,7 +541,7 @@
         <div class="arena-decision-row">
           <button class="btn btn-gold btn-cta-sm" id="goShopBtn">SELL</button>
           <button class="btn btn-red btn-cta-sm" id="goBattleBtn">BATTLE</button>
-          <button class="btn btn-cyan btn-cta-sm" id="mMutateBtn" type="button">&#129514; MUTATE</button>
+          <button class="btn btn-cyan btn-cta-sm" id="mMutateBtn" type="button">MUTATE</button>
           <button class="btn btn-ghost btn-cta-sm" id="keepRackBtn">KEEP</button>
         </div>
       </div>
@@ -622,26 +610,25 @@
       <div class="badge-row battle-top-row">
         <div class="badge-group">
           <span class="badge badge-star" id="bModalTitle">VS RIVAL</span>
-          <span class="badge match-badge-neutral" id="bMatchupBadge">1.0x NEUTRAL</span>
         </div>
-        <button class="btn btn-ghost btn-sm btn-inline b-forfeit-btn" id="forfeitBattleBtn">EXIT</button>
+        <button class="btn btn-ghost btn-sm btn-inline b-forfeit-btn" id="forfeitBattleBtn">FORFEIT</button>
       </div>
 
       <div class="battle-hp-row">
         <div class="b-side b-side-with-avatar">
-          <div class="b-avatar-stack">
-            <button class="b-weapon-icon-btn" id="bPlayerWeaponBtn" type="button" title="Inspect your weapon" aria-label="Inspect your weapon">
-              <img class="b-hud-portrait hd-portrait" id="bPlayerPortrait" alt="You" />
-              <span class="inspect-pip" aria-hidden="true">&#128269;</span>
-            </button>
-            <span class="btype-pill btype-HEAVY b-mini-type" id="bPlayerType">HEAVY</span>
-          </div>
+          <button class="b-weapon-icon-btn" id="bPlayerWeaponBtn" type="button" title="Inspect your weapon" aria-label="Inspect your weapon">
+            <img class="b-hud-portrait hd-portrait" id="bPlayerPortrait" alt="You" />
+            <span class="inspect-pip" aria-hidden="true">&#128269;</span>
+          </button>
           <div class="b-side-bars">
             <div class="b-name-line">
               <span class="b-name" id="bPlayerName">Weapon</span>
             </div>
             <div class="bar-track"><div class="bar-trail" id="bPlayerHpTrail" style="width:100%"></div><div class="bar-fill bar-eff" id="bPlayerHpBar" style="width:100%"></div></div>
-            <div class="b-hp-txt" id="bPlayerHpTxt">100/100</div>
+            <div class="b-hp-meta">
+              <span class="b-hp-txt" id="bPlayerHpTxt">100/100</span>
+              <span class="btype-pill btype-HEAVY b-mini-type" id="bPlayerType">HEAVY</span>
+            </div>
           </div>
         </div>
         <div class="b-side right b-side-with-avatar">
@@ -650,24 +637,24 @@
               <span class="b-name" id="bRivalName">Rival</span>
             </div>
             <div class="bar-track"><div class="bar-trail" id="bRivalHpTrail" style="width:100%"></div><div class="bar-fill bar-rival" id="bRivalHpBar" style="width:100%"></div></div>
-            <div class="b-hp-txt" id="bRivalHpTxt">100/100</div>
+            <div class="b-hp-meta">
+              <span class="btype-pill btype-HEAVY b-mini-type" id="bRivalType">HEAVY</span>
+              <span class="b-hp-txt" id="bRivalHpTxt">100/100</span>
+            </div>
           </div>
-          <div class="b-avatar-stack">
-            <button class="b-weapon-icon-btn" id="bRivalWeaponBtn" type="button" title="Inspect rival weapon" aria-label="Inspect rival weapon">
-              <img class="b-hud-portrait hd-portrait" id="bRivalPortrait" alt="Rival" />
-              <span class="inspect-pip" aria-hidden="true">&#128269;</span>
-            </button>
-            <span class="btype-pill btype-HEAVY b-mini-type" id="bRivalType">HEAVY</span>
-          </div>
+          <button class="b-weapon-icon-btn" id="bRivalWeaponBtn" type="button" title="Inspect rival weapon" aria-label="Inspect rival weapon">
+            <img class="b-hud-portrait hd-portrait" id="bRivalPortrait" alt="Rival" />
+            <span class="inspect-pip" aria-hidden="true">&#128269;</span>
+          </button>
         </div>
       </div>
 
-      <div class="turn-race-wrap" id="turnRaceWrap">
-        <canvas class="turn-race-canvas" id="turnRaceCanvas" width="360" height="32" aria-label="Turn Order Race Track"></canvas>
+      <div class="arena-wrap battle-canvas-wrap">
+        <canvas id="battleCanvas" width="400" height="380"></canvas>
       </div>
 
-      <div class="arena-wrap battle-canvas-wrap">
-        <canvas id="battleCanvas" width="360" height="220"></canvas>
+      <div class="turn-race-wrap" id="turnRaceWrap">
+        <canvas class="turn-race-canvas" id="turnRaceCanvas" width="360" height="36" aria-label="Turn Order Race Track"></canvas>
       </div>
     </div>
 
@@ -708,16 +695,22 @@
     <!-- CLEAN POST-BATTLE OUTCOME CARD (STEP 1 OF REWARD FLOW) -->
     <div class="battle-result-box" id="battleResultBox" style="display:none;">
       <div class="b-res-confetti" id="bResConfetti" aria-hidden="true"></div>
-      <div class="b-res-hero">
+      <div class="b-res-top-bar">
+        <div class="b-res-title-stack">
+          <div class="b-res-title" id="bResultTitle">VICTORY!</div>
+          <div class="b-res-sub" id="bResultSub">Details</div>
+        </div>
+        <span class="modal-coin-pill" id="bResWalletPill" aria-label="Coin balance">&#9733;<span class="modal-coin-num">0</span></span>
+      </div>
+      <div class="b-res-weapon-clash" id="bResWeaponClash"></div>
+      <div class="b-res-reward" id="bResultReward">+&#9733;100</div>
+      <div class="b-res-rival-strip">
         <div class="b-res-portrait-stage">
           <div class="b-res-sunburst" id="bResSunburst" aria-hidden="true"></div>
           <img class="b-res-portrait hd-portrait" id="bResultPortrait" alt="Rival Reaction" />
         </div>
-        <div class="b-res-title" id="bResultTitle">VICTORY!</div>
-        <div class="b-res-sub" id="bResultSub">Details</div>
+        <div class="b-res-quote" id="bResultQuote">"No fair, my duct tape slipped!"</div>
       </div>
-      <div class="b-res-quote" id="bResultQuote">"No fair, my duct tape slipped!"</div>
-      <div class="b-res-reward" id="bResultReward">+&#9733;100</div>
       <div class="b-res-defeat-counter" id="bResDefeatCounter" style="display:none;"></div>
       <div class="b-res-upsells" id="bResUpsellStrip" style="display:none;"></div>
       <div class="b-res-btns" id="bResBtns">
@@ -830,7 +823,7 @@
 <!-- FORGING ANTICIPATION STAGE OVERLAY -->
 <div class="forge-stage-overlay" id="forgeStageOverlay" role="dialog" aria-label="Forging weapon">
   <div class="forge-stage-card">
-    <canvas id="forgeAnvilCanvas" width="280" height="220"></canvas>
+    <canvas id="forgeAnvilCanvas" width="320" height="250"></canvas>
     <div class="forge-stage-label" id="forgeStageLabel">HEATING INGREDIENTS...</div>
     <div class="forge-skip-hint" id="forgeSkipHint">Tap to skip</div>
   </div>
@@ -891,9 +884,9 @@
       <span class="badge badge-star">BATTLE IN PROGRESS</span>
     </div>
     <div class="weapon-title" style="color:var(--gold);">RESUME BATTLE?</div>
-    <div class="weapon-desc" id="resumeBattleDesc">An active clash was interrupted before finishing. Resume where you left off or forfeit.</div>
+    <div class="weapon-desc" id="resumeBattleDesc">An active clash was interrupted before finishing. Resume where you left off, or forfeit (forfeiting shatters your weapon; any Shield is kept).</div>
     <div class="b-res-btns">
-      <button class="btn btn-ghost" id="forfeitPendingBattleBtn">FORFEIT</button>
+      <button class="btn btn-red" id="forfeitPendingBattleBtn">FORFEIT (SHATTERS)</button>
       <button class="btn btn-gold" id="resumeBattleBtn">RESUME</button>
     </div>
   </div>

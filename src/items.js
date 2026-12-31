@@ -4,27 +4,27 @@
    ============================================================================ */
 
 const TIERS = [
-  { tier: 0, name: "Junk Drawer Basics", craftFee: 0, licenseCost: 0, color: "#6ee787", desc: "Free everyday basics covering all 6 elements." },
-  { tier: 1, name: "Classroom & Couch Chaos", craftFee: 5, licenseCost: 0, color: "#5ce1e6", desc: "Hallway pranks and sofa cushion armor." },
-  { tier: 2, name: "Recess & Prank Locker", craftFee: 6, licenseCost: 0, color: "#4dd0e1", desc: "Elastic trick gear straight out of locker 12." },
-  { tier: 3, name: "Garage Band & Gag Bag", craftFee: 8, licenseCost: 0, color: "#64b5f6", desc: "Noisy gag props and rusty starter tools." },
-  { tier: 4, name: "Breakfast Brawl", craftFee: 10, licenseCost: 0, color: "#81c784", desc: "Crispy morning utensils built to bonk." },
-  { tier: 5, name: "Poolside Patio", craftFee: 12, licenseCost: 0, color: "#4fc3f7", desc: "Splashy backyard gear soaked and ready." },
-  { tier: 6, name: "Chef's Panic Kitchen", craftFee: 15, licenseCost: 0, color: "#ffb74d", desc: "Cast-iron cookware and sticky sweet traps." },
-  { tier: 7, name: "Suburban Street Turf", craftFee: 18, licenseCost: 0, color: "#ff8a65", desc: "Heavy cul-de-sac lids, cones, and mops." },
-  { tier: 8, name: "Plumber & DIY Workshop", craftFee: 22, licenseCost: 0, color: "#a1887f", desc: "Torqued tools, plungers, and bouncy rigs." },
-  { tier: 9, name: "Backyard Turbo Shed", craftFee: 28, licenseCost: 0, color: "#ffd54f", desc: "Wind blowers, coils, and magnetic pulls." },
-  { tier: 10, name: "Spicy Block Party", craftFee: 34, licenseCost: 0, color: "#ff7043", desc: "Hot sauce, rockets, and disco fireworks." },
-  { tier: 11, name: "Retro Arcade Alley", craftFee: 42, licenseCost: 0, color: "#f06292", desc: "High-score chrome bumpers and heavy spheres." },
-  { tier: 12, name: "Street Tech & Stealth", craftFee: 54, licenseCost: 0, color: "#7986cb", desc: "Returning blades, beams, and icy bribes." },
-  { tier: 13, name: "Slime & Science Fair", craftFee: 66, licenseCost: 0, color: "#aed581", desc: "Bubbling vats, stink bombs, and freeze rays." },
-  { tier: 14, name: "Voltage & Hover Lab", craftFee: 82, licenseCost: 0, color: "#ba68c8", desc: "Coils, drones, and high-voltage Fusion gear." },
-  { tier: 15, name: "Nitro Overdrive Hangar", craftFee: 100, licenseCost: 0, color: "#ff9f43", desc: "Jet thrusters, robo-arms, and nitro fuel." },
-  { tier: 16, name: "Jurassic & Deep-Freeze", craftFee: 125, licenseCost: 0, color: "#4dd0e1", desc: "Prehistoric fangs and shrink-ray science." },
-  { tier: 17, name: "Abyssal Ocean & Arcane", craftFee: 155, licenseCost: 0, color: "#7e57c2", desc: "Deep-sea tentacles and glowing magic rods." },
-  { tier: 18, name: "Royal & Dragon Treasury", craftFee: 195, licenseCost: 0, color: "#ffca3a", desc: "Gilded bath toys and dragon-hot peppers." },
-  { tier: 19, name: "Storm & Mythic Forge", craftFee: 240, licenseCost: 0, color: "#ce93d8", desc: "Thunder hammers, portals, and warm meteors." },
-  { tier: 20, name: "Omega Chaos Vault", craftFee: 300, licenseCost: 0, color: "#ff79c6", desc: "Galaxy-bending relics that void every warranty." }
+  { tier: 0, name: "Starter Junk", craftFee: 0, licenseCost: 0, color: "#6ee787", desc: "Free everyday basics covering all 6 elements." },
+  { tier: 1, name: "Couch & Desk", craftFee: 5, licenseCost: 0, color: "#5ce1e6", desc: "Hallway pranks and sofa cushion armor." },
+  { tier: 2, name: "Playground", craftFee: 6, licenseCost: 0, color: "#4dd0e1", desc: "Elastic trick gear straight out of locker 12." },
+  { tier: 3, name: "Prank Kit", craftFee: 8, licenseCost: 0, color: "#64b5f6", desc: "Noisy gag props and rusty starter tools." },
+  { tier: 4, name: "Kitchen Basics", craftFee: 10, licenseCost: 0, color: "#81c784", desc: "Crispy morning utensils built to bonk." },
+  { tier: 5, name: "Backyard & Pool", craftFee: 12, licenseCost: 0, color: "#4fc3f7", desc: "Splashy backyard gear soaked and ready." },
+  { tier: 6, name: "Heavy Cookware", craftFee: 15, licenseCost: 0, color: "#ffb74d", desc: "Cast-iron cookware and sticky sweet traps." },
+  { tier: 7, name: "Curbside Scrap", craftFee: 18, licenseCost: 0, color: "#ff8a65", desc: "Heavy cul-de-sac lids, cones, and mops." },
+  { tier: 8, name: "Tool Shed", craftFee: 22, licenseCost: 0, color: "#a1887f", desc: "Torqued tools, plungers, and bouncy rigs." },
+  { tier: 9, name: "Garage Rig", craftFee: 28, licenseCost: 0, color: "#ffd54f", desc: "Wind blowers, coils, and magnetic pulls." },
+  { tier: 10, name: "Block Party", craftFee: 34, licenseCost: 0, color: "#ff7043", desc: "Hot sauce, rockets, and disco fireworks." },
+  { tier: 11, name: "Arcade", craftFee: 42, licenseCost: 0, color: "#f06292", desc: "High-score chrome bumpers and heavy spheres." },
+  { tier: 12, name: "Gadget Lab", craftFee: 54, licenseCost: 0, color: "#7986cb", desc: "Returning blades, beams, and icy bribes." },
+  { tier: 13, name: "Mad Science", craftFee: 66, licenseCost: 0, color: "#aed581", desc: "Bubbling vats, stink bombs, and freeze rays." },
+  { tier: 14, name: "High Voltage", craftFee: 82, licenseCost: 0, color: "#ba68c8", desc: "Coils, drones, and high-voltage Fusion gear." },
+  { tier: 15, name: "Turbo Hangar", craftFee: 100, licenseCost: 0, color: "#ff9f43", desc: "Jet thrusters, robo-arms, and nitro fuel." },
+  { tier: 16, name: "Prehistoric Tech", craftFee: 125, licenseCost: 0, color: "#4dd0e1", desc: "Prehistoric fangs and shrink-ray science." },
+  { tier: 17, name: "Deep Sea & Magic", craftFee: 155, licenseCost: 0, color: "#7e57c2", desc: "Deep-sea tentacles and glowing magic rods." },
+  { tier: 18, name: "Royal Treasury", craftFee: 195, licenseCost: 0, color: "#ffca3a", desc: "Gilded bath toys and dragon-hot peppers." },
+  { tier: 19, name: "Mythic Forge", craftFee: 240, licenseCost: 0, color: "#ce93d8", desc: "Thunder hammers, portals, and warm meteors." },
+  { tier: 20, name: "Cosmic Vault", craftFee: 300, licenseCost: 0, color: "#ff79c6", desc: "Galaxy-bending relics that void every warranty." }
 ];
 
 const ITEMS = [
@@ -48,7 +48,7 @@ const ITEMS = [
     power: 13, defense: 48, silly: 68, adj: "Squishy", noun: "Sponge", effect: "water", motion: "swing",
     tag: "WET", flavor: "Half yellow foam, half mystery dishwater.",
     chassis: "glove", motif: "pillow", palette: ["y","l","O"], texture: "dots",
-    physicsType: "WATER", traits: [], precision: 48, speed: 54
+    physicsType: "WATER", traits: ["SLIPPY"], precision: 48, speed: 54
   },
   {
     id: "torch", name: "Pocket Torch", tier: 0, cost: 0, starter: true,
@@ -62,7 +62,7 @@ const ITEMS = [
     power: 24, defense: 44, silly: 48, adj: "Charged", noun: "Battery", effect: "zap", motion: "shoot",
     tag: "VOLT", flavor: "Do not lick the top terminals during science class.",
     chassis: "bomb", motif: "lightning", palette: ["y","D","o"], texture: "striped",
-    physicsType: "ELECTRIC", traits: [], precision: 58, speed: 64
+    physicsType: "ELECTRIC", traits: ["LOUD"], precision: 58, speed: 64
   },
   {
     id: "pen", name: "Clicky Pen", tier: 0, cost: 0, starter: true,

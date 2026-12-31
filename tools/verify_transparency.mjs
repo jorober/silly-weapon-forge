@@ -33,8 +33,16 @@ const GROUPS = [
   { name: 'customers', dir: path.join(ROOT, 'assets', 'hd_customers_cutout'), ext: '.png', mime: 'image/png' },
   { name: 'ui', dir: path.join(ROOT, 'assets', 'hd_ui_cutout'), ext: '.png', mime: 'image/png' },
   { name: 'cutins', dir: path.join(ROOT, 'assets', 'hd_cutins_cutout'), ext: '.png', mime: 'image/png' },
-  { name: 'avatar', dir: path.join(ROOT, 'assets', 'hd_avatar_cutout'), ext: '.png', mime: 'image/png' }
+  { name: 'avatar', dir: path.join(ROOT, 'assets', 'hd_avatar_cutout'), ext: '.png', mime: 'image/png' },
+  { name: 'vfx', dir: path.join(ROOT, 'assets', 'hd_vfx_cutout'), ext: '.png', mime: 'image/png' }
 ];
+
+const VFX_GLOW_RELAXED = new Set([
+  'vfx_beam_stream.png',
+  'vfx_shield_bubble.png',
+  'vfx_stink_cloud.png',
+  'vfx_ice_block.png'
+]);
 
 const LOGO_PATH = path.join(ROOT, 'assets', 'webp', 'bg', 'logo.webp');
 
@@ -237,9 +245,11 @@ async function auditImages(files) {
       for (const r of results) {
         counts[r.group] = (counts[r.group] || 0) + 1;
         const errs = [];
+        const baseName = path.basename(r.rel);
+        const maxHalo = (r.group === 'vfx' && VFX_GLOW_RELAXED.has(baseName)) ? 25 : 8;
         if (r.maxCornerAlpha > 10) errs.push(`cornerAlpha=${r.maxCornerAlpha} (>10)`);
         if (r.transPct < 10) errs.push(`transArea=${r.transPct}% (<10%)`);
-        if (r.creamHaloPct >= 8) errs.push(`creamHalo=${r.creamHaloPct}% (>=8%)`);
+        if (r.creamHaloPct >= maxHalo) errs.push(`creamHalo=${r.creamHaloPct}% (>=${maxHalo}%)`);
         if (r.maxPocketPx > 20) errs.push(`enclosedCreamPocket=${r.maxPocketPx}px (>20px)`);
         if (r.group === 'customers' && (r.w !== 320 || r.h !== 320)) {
           errs.push(`dim=${r.w}x${r.h} (expected 320x320)`);

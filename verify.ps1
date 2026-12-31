@@ -75,7 +75,7 @@ if ($uniqueIds.Count -eq 111 -and $itemIds.Count -eq 111) { Pass "ITEMS: 111 uni
 if ($t0Count -eq 6 -and $starterCount -eq 6) { Pass "T0 free starters: 6 (cost 0)" } else { Fail "T0 free starters: expected 6 with cost 0, got t0=$t0Count free=$starterCount" }
 if ($toolCount -eq 5 -and $supplyCount -eq 100) { Pass "Catalog split: 100 supplies (20x5) + 5 workshop tools + 6 T0 = 111" } else { Fail "Catalog split mismatch: supplies=$supplyCount tools=$toolCount t0=$t0Count" }
 if ($defCount -eq 111) { Pass "DEFENSE: all 111 items have defense in [10..95]" } else { Fail "DEFENSE: expected 111 items with defense 10..95, got $defCount" }
-if ($itemsText -match 'tier:\s*0,\s*name:\s*"Junk Drawer Basics",\s*craftFee:\s*0') { Pass "Anti-softlock: Tier 0 craftFee is 0" } else { Fail "Tier 0 craftFee is NOT 0 or format unexpected" }
+if ($itemsText -match 'tier:\s*0,\s*name:\s*"[^"]+",\s*craftFee:\s*0') { Pass "Anti-softlock: Tier 0 craftFee is 0" } else { Fail "Tier 0 craftFee is NOT 0 or format unexpected" }
 
 $v1Ids = @("bat","pen","cushion","nunchucks","hairbobble","rocks","ducttape","banana","chicken","toaster","glue","duster","pan","bubblegum","plunger","hotsauce","magnet","leafblower","discoball","firework")
 $missingV1 = $v1Ids | Where-Object { $uniqueIds -notcontains $_ }
@@ -430,17 +430,29 @@ if ((Test-Path -LiteralPath $verJsonPath) -and (Test-Path -LiteralPath $distSwPa
   Fail "Missing dist/version.json, dist/sw.js, or dist/index.html"
 }
 
-# 8b. MUSIC ENGINE & EXTERNAL AUDIO ASSETS CHECK
+# 8b. MUSIC ENGINE, STINGERS & SAMPLED FOLEY SFX ASSETS CHECK
 $musicPath = Join-Path $src "music.js"
+$sfxJsPath = Join-Path $src "sfx.js"
 $buildText = [System.IO.File]::ReadAllText((Join-Path $root "build.ps1"), [System.Text.Encoding]::UTF8)
 if ((Test-Path -LiteralPath $musicPath) -and ($buildText -match '"music\.js"')) {
   $musicText = [System.IO.File]::ReadAllText($musicPath, [System.Text.Encoding]::UTF8)
   $manifestMatch = [regex]::Match($musicText, '(?s)const\s+MANIFEST\s*=\s*\{(.*?)\n\s*\};')
   if ($manifestMatch.Success) {
     $manifestClean = [regex]::Replace($manifestMatch.Groups[1].Value, '//[^\r\n]*', '')
-    $trackIds = [regex]::Matches($manifestClean, '"([a-z0-9_]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+    $manifestIds = @([regex]::Matches($manifestClean, '"([a-z0-9_]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+    $diskAudioIds = @()
+    $audioDirCheck = Join-Path $root "assets\audio"
+    if (Test-Path -LiteralPath $audioDirCheck) {
+      $diskAudioIds = @(
+        Get-ChildItem -Path $audioDirCheck -File |
+          Where-Object { $_.Extension -in @(".webm", ".m4a") } |
+          ForEach-Object { [System.IO.Path]::GetFileNameWithoutExtension($_.Name) } |
+          Sort-Object -Unique
+      )
+    }
+    $allMusicIds = @(($manifestIds + $diskAudioIds) | Sort-Object -Unique)
     $missingAudio = @()
-    foreach ($tid in $trackIds) {
+    foreach ($tid in $allMusicIds) {
       foreach ($ext in @(".webm", ".m4a")) {
         $srcFile = Join-Path $root ("assets\audio\" + $tid + $ext)
         $dstFile = Join-Path $root ("dist\assets\audio\" + $tid + $ext)
@@ -452,16 +464,67 @@ if ((Test-Path -LiteralPath $musicPath) -and ($buildText -match '"music\.js"')) 
         }
       }
     }
-    if ($trackIds.Count -ge 1 -and $missingAudio.Count -eq 0) {
-      Pass "MUSIC: $($trackIds.Count) manifest tracks present (.webm + .m4a) in assets/audio & dist/assets/audio"
+    $hasBossLoopFix = ($musicText -match 'targetState\s*===\s*"boss"')
+    $hasPruneAll = ($musicText -match 'function\s+pruneBufferCache')
+    $hasOptStingers = ($musicText -match 'const\s+OPTIONAL_STINGERS\s*=')
+    $hasSeekHelper = ($musicText -match 'function\s+debugSeekNearEnd')
+    $rawForge01 = @(Get-ChildItem -Path (Join-Path $root "raw_music") -Filter "forge_01.*" -File -ErrorAction SilentlyContinue)
+    $forge01Webm = Join-Path $root "assets\audio\forge_01.webm"
+    $forge01RemasteredOk = $true
+    if ($rawForge01.Count -gt 0 -and (Test-Path -LiteralPath $forge01Webm)) {
+      # Full-length >= 140s 96k Opus .webm is > 1.2 MB (old 41.30s file is ~536 KB)
+      if ((Get-Item -LiteralPath $forge01Webm).Length -lt 1100000) {
+        $forge01RemasteredOk = $false
+      }
+    }
+    if ($allMusicIds.Count -ge 1 -and $missingAudio.Count -eq 0 -and $hasBossLoopFix -and $hasPruneAll -and $hasOptStingers -and $hasSeekHelper -and $forge01RemasteredOk) {
+      Pass "MUSIC: $($allMusicIds.Count) audio tracks/stingers paired (.webm + .m4a) & synced to dist/assets/audio (boss loop + PCM pruning + optional stingers OK)"
     } else {
-      Fail "MUSIC missing/empty audio files: $($missingAudio -join ', ')"
+      Fail "MUSIC issues - missing/unpaired: [$($missingAudio -join ', ')], bossLoop=$hasBossLoopFix, pruneAll=$hasPruneAll, optStingers=$hasOptStingers, seekHelper=$hasSeekHelper, forge01Remastered=$forge01RemasteredOk"
     }
   } else {
     Fail "MUSIC: Could not parse MANIFEST block in src/music.js"
   }
 } else {
   Fail "MUSIC: src/music.js missing or not listed in build.ps1"
+}
+
+# 8b2. SAMPLED FOLEY SFX SYNC & BUILD METADATA CHECK
+$sfxText = if (Test-Path -LiteralPath $sfxJsPath) { [System.IO.File]::ReadAllText($sfxJsPath, [System.Text.Encoding]::UTF8) } else { "" }
+$distHtmlForSfx = if (Test-Path -LiteralPath (Join-Path $root "dist\index.html")) { [System.IO.File]::ReadAllText((Join-Path $root "dist\index.html"), [System.Text.Encoding]::UTF8) } else { "" }
+$sfxDirSrc = Join-Path $root "assets\audio\sfx"
+$sfxDirDst = Join-Path $root "dist\assets\audio\sfx"
+$sfxIssues = @()
+$sfxBaseIds = @()
+if (Test-Path -LiteralPath $sfxDirSrc) {
+  $sfxAllFiles = @(Get-ChildItem -Path $sfxDirSrc -File)
+  foreach ($sf in $sfxAllFiles) {
+    if ($sf.Extension -notin @(".webm", ".m4a")) { continue }
+    $sfxBaseIds += [System.IO.Path]::GetFileNameWithoutExtension($sf.Name)
+  }
+  $sfxBaseIds = @($sfxBaseIds | Sort-Object -Unique)
+  foreach ($sid in $sfxBaseIds) {
+    foreach ($ext in @(".webm", ".m4a")) {
+      $sFile = Join-Path $sfxDirSrc ($sid + $ext)
+      $dFile = Join-Path $sfxDirDst ($sid + $ext)
+      if (-not (Test-Path -LiteralPath $sFile) -or (Get-Item -LiteralPath $sFile).Length -le 0) {
+        $sfxIssues += ("missing/empty assets/audio/sfx/" + $sid + $ext)
+      }
+      if (-not (Test-Path -LiteralPath $dFile) -or (Get-Item -LiteralPath $dFile).Length -le 0) {
+        $sfxIssues += ("missing/empty dist/assets/audio/sfx/" + $sid + $ext)
+      }
+    }
+    if ($distHtmlForSfx -notmatch ('"' + [regex]::Escape($sid) + '"')) {
+      $sfxIssues += ("sfxFiles missing '" + $sid + "' in dist/index.html")
+    }
+  }
+}
+$hasSfxMeta = ($distHtmlForSfx -match 'sfxFiles:\s*\[')
+$hasSfxEngine = ($sfxText -match 'function\s+playSample') -and ($sfxText -match 'function\s+hasSample')
+if ($sfxIssues.Count -eq 0 -and $hasSfxMeta -and $hasSfxEngine) {
+  Pass "SFX FOLEY ENGINE: $($sfxBaseIds.Count) sampled SFX paired (.webm + .m4a) & synced to dist/assets/audio/sfx (sfxFiles metadata + synth fallback ready)"
+} else {
+  Fail "SFX FOLEY issues - [$($sfxIssues -join ', ')], sfxFilesMeta=$hasSfxMeta, playSampleEngine=$hasSfxEngine"
 }
 
 # 8d. ANIMATED SCENE BACKGROUNDS & LOGO CHECK
@@ -489,9 +552,12 @@ if ($missingBg.Count -eq 0 -and ($buildText -match '"hd_bg\.js"')) {
   Fail "ANIMATED BACKGROUNDS issues - missing: $($missingBg -join ', ')"
 }
 
-# 8e. WAVE 4A/4B UI, CUT-INS, AVATAR & 5-TAB NAV CHECKS
+# 8e. WAVE 4A/4B + SUB-PLAN C UI, CUT-INS, COHESIVE AVATARS, VFX & 5-TAB NAV CHECKS
 $reqUiFiles = @(
   "crit_gauge_trim.webp", "dummy_wreckage.webp", "gear_brace.webp",
+  "weapon_shatter_overlay.webp", "victory_coin_burst.webp",
+  "nav_forge.webp", "nav_arena.webp", "nav_arsenal.webp", "nav_shop.webp", "nav_dex.webp",
+  "ui_race_track_frame.webp",
   "dummy_straw_battered.webp", "dummy_tincan_battered.webp", "dummy_splash_battered.webp",
   "dummy_bbq_battered.webp", "dummy_toasterbot_battered.webp", "dummy_goldtrophy_battered.webp"
 )
@@ -506,11 +572,13 @@ $cutinSrcCnt = (Get-ChildItem (Join-Path $root "assets\webp\cutins") -Filter "*.
 $cutinDstCnt = (Get-ChildItem (Join-Path $root "dist\assets\webp\cutins") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
 $avSrcCnt = (Get-ChildItem (Join-Path $root "assets\webp\avatar") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
 $avDstCnt = (Get-ChildItem (Join-Path $root "dist\assets\webp\avatar") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
-$hasBaseMannequin = (Test-Path (Join-Path $root "assets\webp\avatar\base_mannequin.webp")) -and (Test-Path (Join-Path $root "dist\assets\webp\avatar\base_mannequin.webp"))
-if ($missingUi.Count -eq 0 -and $cutinSrcCnt -eq 40 -and $cutinDstCnt -eq 40 -and $avSrcCnt -ge 40 -and $avDstCnt -ge 40 -and $hasBaseMannequin) {
-  Pass "WAVE 4A/4B ASSETS: 9 core UI/battered/wreckage WebPs, 40 cut-ins, $avSrcCnt avatar layers synced"
+$vfxSrcCnt = (Get-ChildItem (Join-Path $root "assets\webp\vfx") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
+$vfxDstCnt = (Get-ChildItem (Join-Path $root "dist\assets\webp\vfx") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
+$hasHero01Idle = (Test-Path (Join-Path $root "assets\webp\avatar\hero_01_idle.webp")) -and (Test-Path (Join-Path $root "dist\assets\webp\avatar\hero_01_idle.webp"))
+if ($missingUi.Count -eq 0 -and $cutinSrcCnt -eq 40 -and $cutinDstCnt -eq 40 -and $avSrcCnt -ge 53 -and $avDstCnt -ge 53 -and $hasHero01Idle -and $vfxSrcCnt -eq 23 -and $vfxDstCnt -eq 23) {
+  Pass "HD ART PACK ASSETS: $($reqUiFiles.Count) UI WebPs (incl. 5 nav + race track), 40 cut-ins, $avSrcCnt cohesive avatars+auras, 23 battle VFX synced"
 } else {
-  Fail "WAVE 4A/4B ASSETS mismatch - missingUi=$($missingUi -join ','), cutins=$cutinSrcCnt/$cutinDstCnt, avatar=$avSrcCnt/$avDstCnt, baseMannequin=$hasBaseMannequin"
+  Fail "HD ART PACK ASSETS mismatch - missingUi=$($missingUi -join ','), cutins=$cutinSrcCnt/$cutinDstCnt, avatar=$avSrcCnt/$avDstCnt, hero01Idle=$hasHero01Idle, vfx=$vfxSrcCnt/$vfxDstCnt"
 }
 
 $navTabs = [regex]::Matches($tplCheck, 'class="nav-btn[^"]*"\s+data-tab="([^"]+)"') | ForEach-Object { $_.Groups[1].Value }

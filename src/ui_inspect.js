@@ -43,6 +43,7 @@ const UIInspect = (() => {
     onTraitTap: null
   };
   let popoverTimer = null;
+  let activeAnchorEl = null;
 
   function init(overrides) {
     if (!overrides || typeof overrides !== "object") return;
@@ -94,12 +95,16 @@ const UIInspect = (() => {
     }
     const pop = document.getElementById("traitPopover");
     if (!pop) return info;
+    if (pop.style.display !== "none" && anchorEl && anchorEl === activeAnchorEl) {
+      dismissTraitPopover();
+      return null;
+    }
+    activeAnchorEl = anchorEl || null;
     const tInfo = (typeof TypeSystem !== "undefined" && TypeSystem.getTraitInfo) ? TypeSystem.getTraitInfo(String(traitId || "").toUpperCase()) : null;
     const label = (tInfo && tInfo.label) || String(traitId || "").toUpperCase();
     pop.innerHTML =
       '<div class="trait-pop-head"><strong>' + label + '</strong></div>' +
-      '<div class="trait-pop-desc">' + info.text + '</div>' +
-      '<div class="trait-pop-note">Inherited from forged item (Slot 1 priority).</div>';
+      '<div class="trait-pop-desc">' + info.text + '</div>';
     if (typeof SFX !== "undefined" && SFX.tap) SFX.tap();
     pop.style.display = "block";
     pop.classList.add("open");
@@ -121,6 +126,7 @@ const UIInspect = (() => {
     }
     clearTimeout(popoverTimer);
     popoverTimer = setTimeout(function () {
+      activeAnchorEl = null;
       pop.style.display = "none";
       pop.classList.remove("open");
     }, 3600);
@@ -129,6 +135,7 @@ const UIInspect = (() => {
 
   function dismissTraitPopover() {
     clearTimeout(popoverTimer);
+    activeAnchorEl = null;
     const pop = document.getElementById("traitPopover");
     if (pop) {
       pop.style.display = "none";

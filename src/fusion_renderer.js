@@ -11,6 +11,7 @@ const SpriteEngine = (function () {
   const itemURLCache = {};
   const hdItemImgCache = {};
   const hdUiImgCache = {};
+  const hdVfxImgCache = {};
   const customerCanvasCache = {};
   const customerURLCache = {};
 
@@ -35,6 +36,33 @@ const SpriteEngine = (function () {
       hdUiImgCache[key] = img;
     }
     return (img && img.complete && img.naturalWidth > 0) ? img : null;
+  }
+
+  function hasVfxArt(key) {
+    return !!(key && typeof HD_VFX_ART !== "undefined" && HD_VFX_ART && HD_VFX_ART[key]);
+  }
+
+  function getVfxArtImage(key) {
+    if (!hasVfxArt(key)) return null;
+    let img = hdVfxImgCache[key];
+    if (!img && typeof Image !== "undefined") {
+      img = new Image();
+      img.src = HD_VFX_ART[key];
+      hdVfxImgCache[key] = img;
+    }
+    return (img && img.complete && img.naturalWidth > 0) ? img : null;
+  }
+
+  function preloadVfxArt() {
+    if (typeof HD_VFX_ART === "undefined" || !HD_VFX_ART || typeof Image === "undefined") return;
+    for (const vKey in HD_VFX_ART) {
+      if (!Object.prototype.hasOwnProperty.call(HD_VFX_ART, vKey)) continue;
+      if (!hdVfxImgCache[vKey]) {
+        const img = new Image();
+        img.src = HD_VFX_ART[vKey];
+        hdVfxImgCache[vKey] = img;
+      }
+    }
   }
 
   if (typeof HD_UI_ART !== "undefined" && HD_UI_ART && typeof Image !== "undefined") {
@@ -198,6 +226,9 @@ const SpriteEngine = (function () {
     hasUIArt: hasUIArt,
     getUIArtURL: getUIArtURL,
     getUIArtImage: getUIArtImage,
+    hasVfxArt: hasVfxArt,
+    getVfxArtImage: getVfxArtImage,
+    preloadVfxArt: preloadVfxArt,
     hasHDItem: hasHDItem,
     hasHDCustomer: hasHDCustomer,
     getHDCustomerURL: getHDCustomerURL,

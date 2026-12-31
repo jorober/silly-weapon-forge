@@ -1,0 +1,595 @@
+{
+  "sheets": [
+    {
+      "id": "avatar_hero_01",
+      "file": "avatar_hero_01.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "hero_01_idle",
+        "hero_01_attack",
+        "hero_01_hit",
+        "skip"
+      ],
+      "sizes": {
+        "hero_01_idle": [
+          320,
+          320
+        ],
+        "hero_01_attack": [
+          320,
+          320
+        ],
+        "hero_01_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_hero_02",
+      "file": "avatar_hero_02.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "hero_02_idle",
+        "hero_02_attack",
+        "hero_02_hit",
+        "skip"
+      ],
+      "sizes": {
+        "hero_02_idle": [
+          320,
+          320
+        ],
+        "hero_02_attack": [
+          320,
+          320
+        ],
+        "hero_02_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_hero_03",
+      "file": "avatar_hero_03.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "hero_03_idle",
+        "hero_03_attack",
+        "hero_03_hit",
+        "skip"
+      ],
+      "sizes": {
+        "hero_03_idle": [
+          320,
+          320
+        ],
+        "hero_03_attack": [
+          320,
+          320
+        ],
+        "hero_03_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_hero_04",
+      "file": "avatar_hero_04.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "hero_04_idle",
+        "hero_04_attack",
+        "hero_04_hit",
+        "skip"
+      ],
+      "sizes": {
+        "hero_04_idle": [
+          320,
+          320
+        ],
+        "hero_04_attack": [
+          320,
+          320
+        ],
+        "hero_04_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_hero_05",
+      "file": "avatar_hero_05.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "hero_05_idle",
+        "hero_05_attack",
+        "hero_05_hit",
+        "skip"
+      ],
+      "sizes": {
+        "hero_05_idle": [
+          320,
+          320
+        ],
+        "hero_05_attack": [
+          320,
+          320
+        ],
+        "hero_05_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_hero_06",
+      "file": "avatar_hero_06.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "hero_06_idle",
+        "hero_06_attack",
+        "hero_06_hit",
+        "skip"
+      ],
+      "sizes": {
+        "hero_06_idle": [
+          320,
+          320
+        ],
+        "hero_06_attack": [
+          320,
+          320
+        ],
+        "hero_06_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_skin_chef",
+      "file": "avatar_skin_chef.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "skin_chef_idle",
+        "skin_chef_attack",
+        "skin_chef_hit",
+        "skip"
+      ],
+      "sizes": {
+        "skin_chef_idle": [
+          320,
+          320
+        ],
+        "skin_chef_attack": [
+          320,
+          320
+        ],
+        "skin_chef_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_skin_dj",
+      "file": "avatar_skin_dj.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "skin_dj_idle",
+        "skin_dj_attack",
+        "skin_dj_hit",
+        "skip"
+      ],
+      "sizes": {
+        "skin_dj_idle": [
+          320,
+          320
+        ],
+        "skin_dj_attack": [
+          320,
+          320
+        ],
+        "skin_dj_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_skin_ducttape",
+      "file": "avatar_skin_ducttape.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "skin_ducttape_idle",
+        "skin_ducttape_attack",
+        "skin_ducttape_hit",
+        "skip"
+      ],
+      "sizes": {
+        "skin_ducttape_idle": [
+          320,
+          320
+        ],
+        "skin_ducttape_attack": [
+          320,
+          320
+        ],
+        "skin_ducttape_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_skin_hazmat",
+      "file": "avatar_skin_hazmat.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "skin_hazmat_idle",
+        "skin_hazmat_attack",
+        "skin_hazmat_hit",
+        "skip"
+      ],
+      "sizes": {
+        "skin_hazmat_idle": [
+          320,
+          320
+        ],
+        "skin_hazmat_attack": [
+          320,
+          320
+        ],
+        "skin_hazmat_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_skin_knight",
+      "file": "avatar_skin_knight.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "skin_knight_idle",
+        "skin_knight_attack",
+        "skin_knight_hit",
+        "skip"
+      ],
+      "sizes": {
+        "skin_knight_idle": [
+          320,
+          320
+        ],
+        "skin_knight_attack": [
+          320,
+          320
+        ],
+        "skin_knight_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_skin_monarch",
+      "file": "avatar_skin_monarch.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "skin_monarch_idle",
+        "skin_monarch_attack",
+        "skin_monarch_hit",
+        "skip"
+      ],
+      "sizes": {
+        "skin_monarch_idle": [
+          320,
+          320
+        ],
+        "skin_monarch_attack": [
+          320,
+          320
+        ],
+        "skin_monarch_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_skin_ninja",
+      "file": "avatar_skin_ninja.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "skin_ninja_idle",
+        "skin_ninja_attack",
+        "skin_ninja_hit",
+        "skip"
+      ],
+      "sizes": {
+        "skin_ninja_idle": [
+          320,
+          320
+        ],
+        "skin_ninja_attack": [
+          320,
+          320
+        ],
+        "skin_ninja_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_skin_pirate",
+      "file": "avatar_skin_pirate.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "skin_pirate_idle",
+        "skin_pirate_attack",
+        "skin_pirate_hit",
+        "skip"
+      ],
+      "sizes": {
+        "skin_pirate_idle": [
+          320,
+          320
+        ],
+        "skin_pirate_attack": [
+          320,
+          320
+        ],
+        "skin_pirate_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_skin_principal",
+      "file": "avatar_skin_principal.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "skin_principal_idle",
+        "skin_principal_attack",
+        "skin_principal_hit",
+        "skip"
+      ],
+      "sizes": {
+        "skin_principal_idle": [
+          320,
+          320
+        ],
+        "skin_principal_attack": [
+          320,
+          320
+        ],
+        "skin_principal_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_skin_tesla",
+      "file": "avatar_skin_tesla.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "skin_tesla_idle",
+        "skin_tesla_attack",
+        "skin_tesla_hit",
+        "skip"
+      ],
+      "sizes": {
+        "skin_tesla_idle": [
+          320,
+          320
+        ],
+        "skin_tesla_attack": [
+          320,
+          320
+        ],
+        "skin_tesla_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "avatar_skin_wizard",
+      "file": "avatar_skin_wizard.jpg",
+      "kind": "avatar",
+      "grid": 2,
+      "keys": [
+        "skin_wizard_idle",
+        "skin_wizard_attack",
+        "skin_wizard_hit",
+        "skip"
+      ],
+      "sizes": {
+        "skin_wizard_idle": [
+          320,
+          320
+        ],
+        "skin_wizard_attack": [
+          320,
+          320
+        ],
+        "skin_wizard_hit": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "vfx_sheet_01",
+      "file": "vfx_sheet_01.jpg",
+      "kind": "vfx",
+      "grid": 3,
+      "keys": [
+        "vfx_slash_arc",
+        "vfx_beam_stream",
+        "vfx_proj_fire",
+        "vfx_proj_water",
+        "vfx_proj_electric",
+        "vfx_proj_metal",
+        "vfx_proj_wood",
+        "vfx_proj_neutral",
+        "vfx_drop_anvil"
+      ],
+      "sizes": {
+        "vfx_slash_arc": [
+          256,
+          256
+        ],
+        "vfx_beam_stream": [
+          320,
+          160
+        ],
+        "vfx_proj_fire": [
+          256,
+          256
+        ],
+        "vfx_proj_water": [
+          256,
+          256
+        ],
+        "vfx_proj_electric": [
+          256,
+          256
+        ],
+        "vfx_proj_metal": [
+          256,
+          256
+        ],
+        "vfx_proj_wood": [
+          256,
+          256
+        ],
+        "vfx_proj_neutral": [
+          256,
+          256
+        ],
+        "vfx_drop_anvil": [
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "vfx_sheet_02",
+      "file": "vfx_sheet_02.jpg",
+      "kind": "vfx",
+      "grid": 3,
+      "keys": [
+        "vfx_hit_star",
+        "vfx_crit_burst",
+        "vfx_mut_fizzy",
+        "vfx_mut_slime",
+        "vfx_mut_frost",
+        "vfx_mut_inferno",
+        "vfx_mut_volt",
+        "vfx_mut_void",
+        "vfx_mut_disco"
+      ],
+      "sizes": {
+        "vfx_hit_star": [
+          256,
+          256
+        ],
+        "vfx_crit_burst": [
+          256,
+          256
+        ],
+        "vfx_mut_fizzy": [
+          256,
+          256
+        ],
+        "vfx_mut_slime": [
+          256,
+          256
+        ],
+        "vfx_mut_frost": [
+          256,
+          256
+        ],
+        "vfx_mut_inferno": [
+          256,
+          256
+        ],
+        "vfx_mut_volt": [
+          256,
+          256
+        ],
+        "vfx_mut_void": [
+          256,
+          256
+        ],
+        "vfx_mut_disco": [
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "vfx_sheet_03",
+      "file": "vfx_sheet_03.jpg",
+      "kind": "vfx",
+      "grid": 3,
+      "keys": [
+        "vfx_mut_cosmic",
+        "vfx_ice_block",
+        "vfx_goo_splat",
+        "vfx_stink_cloud",
+        "vfx_shield_bubble",
+        "skip",
+        "skip",
+        "skip",
+        "skip"
+      ],
+      "sizes": {
+        "vfx_mut_cosmic": [
+          256,
+          256
+        ],
+        "vfx_ice_block": [
+          256,
+          256
+        ],
+        "vfx_goo_splat": [
+          256,
+          256
+        ],
+        "vfx_stink_cloud": [
+          256,
+          256
+        ],
+        "vfx_shield_bubble": [
+          256,
+          256
+        ]
+      }
+    }
+  ]
+}

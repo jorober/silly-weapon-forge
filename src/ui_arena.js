@@ -218,6 +218,11 @@ const UIArena = (() => {
             if (isAct) fgCBtn.id = "arenaForgeCounterBtn";
             else if (fgCBtn.id === "arenaForgeCounterBtn") fgCBtn.removeAttribute("id");
           }
+          const mutCBtn = card.querySelector('[data-act="mutate-fighter"]');
+          if (mutCBtn) {
+            if (isAct) mutCBtn.id = "arenaMutateCounterBtn";
+            else if (mutCBtn.id === "arenaMutateCounterBtn") mutCBtn.removeAttribute("id");
+          }
           const fBtn = card.querySelector('[data-act="fight-rival"]');
           if (fBtn) {
             if (isAct) fBtn.id = "arenaFightCtaBtn";
@@ -275,7 +280,12 @@ const UIArena = (() => {
         const weakEl = weakList.length ? weakList[0] : null;
         let counterActionHtml = "";
         if (!weakEl) {
-          counterActionHtml = '<div class="arena-counter-bar"><span class="arena-weak-lbl">NEUTRAL MATCH</span></div>';
+          let mutBtnHtml = "";
+          if (fighter) {
+            const hasMut = !!(fighter.mutation && (fighter.mutationCharges || 0) > 0);
+            mutBtnHtml = '<button type="button" class="btn btn-cyan btn-sm counter-act-btn' + (hasMut ? ' is-mutated' : '') + '" data-act="mutate-fighter"' + (isAct ? ' id="arenaMutateCounterBtn"' : '') + '>' + (hasMut ? '&#10003; MUTATED' : 'MUTATE') + '</button>';
+          }
+          counterActionHtml = '<div class="arena-counter-bar"><span class="arena-weak-lbl">NEUTRAL MATCH</span>' + mutBtnHtml + '</div>';
         } else {
           const fighterHasCounter = !!(fighter && (fighter.battleType === weakEl || fighter.secondaryType === weakEl));
           const ownedCounter = rackWeapons.find(function (w) { return w && (w.battleType === weakEl || w.secondaryType === weakEl); });
@@ -304,10 +314,12 @@ const UIArena = (() => {
               : '<span class="rival-status-chip cur">NEXT</span>'));
 
         const fightLabel = !fighter
-          ? "FORGE WEAPON FIRST"
+          ? "FORGE A WEAPON FIRST"
           : (!lock.unlocked
             ? (lock.shortBtn || "LOCKED")
             : (wsLow.wagerAmount > 0 ? ('FIGHT! &middot; &#9733;' + wsLow.wagerAmount + '+') : 'FIGHT! &middot; FREE'));
+        const ctaCls = !fighter ? 'btn-gold' : (canEnter ? 'btn-red' : 'btn-ghost');
+        const ctaDisabled = !fighter ? '' : (canEnter ? '' : ' disabled');
 
         return '<div class="px-box arena-hero-poster' + (isAct ? ' is-active-snap' : '') + (rv.isGateBoss ? ' is-boss' : '') + (lock.unlocked ? '' : ' is-locked') + '" data-card-idx="' + i + '"' + (isAct ? ' id="arenaHeroPoster"' : '') + '>' +
           '<div class="hero-poster-top">' +
@@ -334,7 +346,7 @@ const UIArena = (() => {
 
           counterActionHtml +
 
-          '<button type="button" class="btn ' + (canEnter ? 'btn-red' : 'btn-ghost') + ' btn-cta arena-fight-cta" data-act="fight-rival"' + (isAct ? ' id="arenaFightCtaBtn"' : '') + (canEnter ? '' : ' disabled') + '>' + fightLabel + '</button>' +
+          '<button type="button" class="btn ' + ctaCls + ' btn-cta arena-fight-cta" data-act="fight-rival"' + (isAct ? ' id="arenaFightCtaBtn"' : '') + ctaDisabled + '>' + fightLabel + '</button>' +
         '</div>';
       }).join("");
 
@@ -401,14 +413,22 @@ const UIArena = (() => {
             const wEl2 = fgCBtn.getAttribute("data-weak-el");
             fgCBtn.addEventListener("click", function () { ctx.onForgeElement(wEl2); });
           }
+          const mutCBtn = card.querySelector('[data-act="mutate-fighter"]');
+          if (mutCBtn && fighter && ctx.onMutateFighter) {
+            mutCBtn.addEventListener("click", function () { ctx.onMutateFighter(fighter.uid); });
+          }
           const fBtn = card.querySelector('[data-act="fight-rival"]');
-          if (fBtn && cardRv && ctx.onChallengeRival) {
+          if (fBtn && cardRv) {
             fBtn.addEventListener("click", function () {
               if (fBtn.disabled) return;
+              if (!fighter) {
+                if (ctx.onGoForge) ctx.onGoForge();
+                return;
+              }
               if (cIdx !== focusedRivalIndex) {
                 syncActiveCardInPlace(cIdx, { silent: true });
               }
-              ctx.onChallengeRival(cardRv);
+              if (ctx.onChallengeRival) ctx.onChallengeRival(cardRv);
             });
           }
         });

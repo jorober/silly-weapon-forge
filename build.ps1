@@ -84,15 +84,40 @@ try {
 }
 $audioIdsList = @()
 if (Test-Path $audioSrc) {
-  $audioIdsList = @(
+  $audioCandidates = @(
     Get-ChildItem -Path $audioSrc -File |
       Where-Object { $_.Extension -in @(".webm", ".m4a") -and $_.Length -gt 0 } |
       ForEach-Object { [System.IO.Path]::GetFileNameWithoutExtension($_.Name) } |
       Sort-Object -Unique
   )
+  foreach ($aid in $audioCandidates) {
+    $wFile = Join-Path $audioSrc ($aid + ".webm")
+    $mFile = Join-Path $audioSrc ($aid + ".m4a")
+    if ((Test-Path -LiteralPath $wFile) -and (Test-Path -LiteralPath $mFile) -and ((Get-Item -LiteralPath $wFile).Length -gt 0) -and ((Get-Item -LiteralPath $mFile).Length -gt 0)) {
+      $audioIdsList += $aid
+    }
+  }
+}
+$sfxSrc = Join-Path $audioSrc "sfx"
+$sfxIdsList = @()
+if (Test-Path $sfxSrc) {
+  $sfxCandidates = @(
+    Get-ChildItem -Path $sfxSrc -File |
+      Where-Object { $_.Extension -in @(".webm", ".m4a") -and $_.Length -gt 0 } |
+      ForEach-Object { [System.IO.Path]::GetFileNameWithoutExtension($_.Name) } |
+      Sort-Object -Unique
+  )
+  foreach ($sid in $sfxCandidates) {
+    $wFile = Join-Path $sfxSrc ($sid + ".webm")
+    $mFile = Join-Path $sfxSrc ($sid + ".m4a")
+    if ((Test-Path -LiteralPath $wFile) -and (Test-Path -LiteralPath $mFile) -and ((Get-Item -LiteralPath $wFile).Length -gt 0) -and ((Get-Item -LiteralPath $mFile).Length -gt 0)) {
+      $sfxIdsList += $sid
+    }
+  }
 }
 $audioFilesJson = "[" + (($audioIdsList | ForEach-Object { '"' + $_ + '"' }) -join ",") + "]"
-$buildMetaJs = 'window.__SWF_BUILD__ = { version: "' + $buildVersion + '", schemaVersion: ' + $schemaVersion + ', minCompatSchema: ' + $minCompatSchema + ', assetHash: "' + $assetHash + '", audioFiles: ' + $audioFilesJson + ', builtAt: "' + $builtAt + '" };'
+$sfxFilesJson = "[" + (($sfxIdsList | ForEach-Object { '"' + $_ + '"' }) -join ",") + "]"
+$buildMetaJs = 'window.__SWF_BUILD__ = { version: "' + $buildVersion + '", schemaVersion: ' + $schemaVersion + ', minCompatSchema: ' + $minCompatSchema + ', assetHash: "' + $assetHash + '", audioFiles: ' + $audioFilesJson + ', sfxFiles: ' + $sfxFilesJson + ', builtAt: "' + $builtAt + '" };'
 
 $template = [System.IO.File]::ReadAllText((Join-Path $src "template.html"), [System.Text.Encoding]::UTF8)
 $css      = [System.IO.File]::ReadAllText((Join-Path $src "styles.css"), [System.Text.Encoding]::UTF8)
@@ -111,11 +136,13 @@ $webpUiDir = Join-Path $webpSrc "ui"
 $webpBgDir = Join-Path $webpSrc "bg"
 $webpCutinsDir = Join-Path $webpSrc "cutins"
 $webpAvatarDir = Join-Path $webpSrc "avatar"
+$webpVfxDir = Join-Path $webpSrc "vfx"
 $hasWebp = (Test-Path $webpItemsDir) -and (Test-Path $webpWeaponsDir) -and (Test-Path $webpCustDir)
 $hasWebpUi = Test-Path $webpUiDir
 $hasWebpBg = Test-Path $webpBgDir
 $hasWebpCutins = Test-Path $webpCutinsDir
 $hasWebpAvatar = Test-Path $webpAvatarDir
+$hasWebpVfx = Test-Path $webpVfxDir
 
 function New-WebpMapJs([string]$ConstName, [string]$DirPath, [string]$RelPrefix, [string]$VersionTag = "") {
   $wFiles = Get-ChildItem -Path $DirPath -Filter "*.webp" | Sort-Object Name
@@ -213,6 +240,7 @@ if ($embeddedWebpMaps -and $embeddedWebpMaps.ContainsKey("__cutins__")) {
 if ($embeddedWebpMaps -and $embeddedWebpMaps.ContainsKey("__avatar__")) {
   $jsParts.Add("/* ===== hd_avatar.js (embedded WebP diet) ===== */`n" + $embeddedWebpMaps["__avatar__"])
 }
+$jsParts.Add("/* ===== hd_vfx.js (offline fallback empty map - keeps index.html <15MB) ===== */`nconst HD_VFX_ART = {};`n")
 foreach ($file in $jsOrder) {
   if ($embeddedWebpMaps -and $embeddedWebpMaps.ContainsKey($file)) {
     $jsParts.Add("/* ===== $file (embedded WebP diet) ===== */`n" + $embeddedWebpMaps[$file])
@@ -256,6 +284,9 @@ if ($hasWebp) {
   if ($hasWebpAvatar) {
     $webpMaps["__avatar__"] = (New-WebpMapJs "HD_AVATAR_ART" $webpAvatarDir "./assets/webp/avatar/" $assetHash)
   }
+  if ($hasWebpVfx) {
+    $webpMaps["__vfx__"] = (New-WebpMapJs "HD_VFX_ART" $webpVfxDir "./assets/webp/vfx/" $assetHash)
+  }
 
   $distJsParts = New-Object System.Collections.Generic.List[string]
   if ($webpMaps.ContainsKey("__cutins__")) {
@@ -263,6 +294,11 @@ if ($hasWebp) {
   }
   if ($webpMaps.ContainsKey("__avatar__")) {
     $distJsParts.Add("/* ===== hd_avatar.js (external WebP map) ===== */`n" + $webpMaps["__avatar__"])
+  }
+  if ($webpMaps.ContainsKey("__vfx__")) {
+    $distJsParts.Add("/* ===== hd_vfx.js (external WebP map) ===== */`n" + $webpMaps["__vfx__"])
+  } else {
+    $distJsParts.Add("/* ===== hd_vfx.js (empty fallback) ===== */`nconst HD_VFX_ART = {};`n")
   }
   foreach ($file in $jsOrder) {
     if ($webpMaps.ContainsKey($file)) {
@@ -325,9 +361,25 @@ if (Test-Path $audioSrc) {
   $audioDst = Join-Path $distDir "assets\audio"
   if (-not (Test-Path $audioDst)) {
     New-Item -ItemType Directory -Path $audioDst | Out-Null
+  } else {
+    Get-ChildItem -Path $audioDst -File | Where-Object { $_.Extension -in @(".webm", ".m4a") } | Remove-Item -Force
   }
   Get-ChildItem -Path $audioSrc -File | Where-Object { $_.Extension -in @(".webm", ".m4a") } | ForEach-Object {
     Copy-Item -Path $_.FullName -Destination (Join-Path $audioDst $_.Name) -Force
+  }
+  $sfxSrc = Join-Path $audioSrc "sfx"
+  $sfxDst = Join-Path $audioDst "sfx"
+  if (Test-Path $sfxSrc) {
+    if (-not (Test-Path $sfxDst)) {
+      New-Item -ItemType Directory -Path $sfxDst | Out-Null
+    } else {
+      Get-ChildItem -Path $sfxDst -File | Where-Object { $_.Extension -in @(".webm", ".m4a") } | Remove-Item -Force
+    }
+    Get-ChildItem -Path $sfxSrc -File | Where-Object { $_.Extension -in @(".webm", ".m4a") } | ForEach-Object {
+      Copy-Item -Path $_.FullName -Destination (Join-Path $sfxDst $_.Name) -Force
+    }
+  } elseif (Test-Path $sfxDst) {
+    Remove-Item -Path $sfxDst -Recurse -Force
   }
 }
 

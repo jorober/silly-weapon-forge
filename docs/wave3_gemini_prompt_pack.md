@@ -420,7 +420,7 @@ Polished obsidian-and-gold cosmic UFO arena platform, sweeping starry magenta-an
 ### Sonic DNA (Locked From Original Soundtrack Prompts)
 - **Era & Touchstones:** **1998 Japanese PlayStation / Sega Saturn menu & arcade music**, *SimCity 4* & *Gran Turismo* lounge grooves.
 - **Core Palette:** Warm muted/rounded electric bassline (with subtle slap accents), dusty Fender Rhodes electric piano chords, crisp jazzy snare rimshots or soft acoustic brush snare, gentle vibraphone shimmer accents, warm analog vinyl texture, and punchy retro funk brass (for battle/stingers).
-- **Strict Negatives (Always Include):** `purely instrumental, no vocals, no rock guitars, no organ solos, no sax solos` (and for ambient tracks: `seamless steady groove with no big build-ups, no dramatic drops`).
+- **Strict Negatives (Always Include):** `purely instrumental, no vocals, no rock guitars` (plus `no heavy metal drums` on battle/boss, and `seamless steady groove with no dramatic drops` on ambient). *(Updated v6.2: tasteful Rhodes, vibraphone, sax, muted brass, or jazz organ solos are now welcome since full 2.5–3 min tracks play continuously in the background.)*
 
 ### Original Reference Prompts (Saved for Continuity)
 - **`forge_02` (Original — `162.60s` live):**

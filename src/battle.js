@@ -536,7 +536,7 @@ const BattleSystem = (() => {
       band = "longshot"; bandLabel = "LONGSHOT"; prizeScale = 1.65; wagerMult = isAnti ? 1.50 : 2.50; maxWagerMult = 2.20;
     }
 
-    const freeLow = isRookie || isGate;
+    const freeLow = isRookie;
     const rawMin = getMinAboveRookieWager(tierCap);
     let maxWager = Math.max(10, Math.round(wagerAnchorRef * maxWagerMult));
     if (isGate) maxWager = Math.max(maxWager, Math.round(wagerAnchorRef * 1.35));
@@ -894,8 +894,13 @@ const BattleSystem = (() => {
     return pool.slice().sort(() => Math.random() - 0.5);
   }
 
-  function getEntryAllowedElements(loadoutCtx) {
-    if (!loadoutCtx) return TYPE_RING_ORDER.slice();
+  function getAllowedPoolForTier(tierCap) {
+    return tierCap === 1 ? TYPE_RING_ORDER.filter(e => e !== "NEUTRAL") : TYPE_RING_ORDER.slice();
+  }
+
+  function getEntryAllowedElements(loadoutCtx, tierCap) {
+    const baseRing = getAllowedPoolForTier(tierCap);
+    if (!loadoutCtx) return baseRing.slice();
     const rawWeapons = Array.isArray(loadoutCtx)
       ? loadoutCtx
       : (Array.isArray(loadoutCtx.weapons) ? loadoutCtx.weapons.slice() : []);
@@ -918,7 +923,7 @@ const BattleSystem = (() => {
     }
 
     if (playerWeapons.length === 0 && coveredCycleEls.size === 0) {
-      return TYPE_RING_ORDER.slice();
+      return baseRing.slice();
     }
 
     const rackCap = (loadoutCtx && typeof loadoutCtx.rackCapacity === "number")
@@ -930,10 +935,10 @@ const BattleSystem = (() => {
 
     // Exception: if all weapon slots are unlocked and cover every element, allow a normal roll
     if (rackCap >= maxSlots && coveredCycleEls.size >= 5) {
-      return TYPE_RING_ORDER.slice();
+      return baseRing.slice();
     }
 
-    const allowed = TYPE_RING_ORDER.filter(enemyEl => {
+    const allowed = baseRing.filter(enemyEl => {
       for (let i = 0; i < playerWeapons.length; i++) {
         const pw = playerWeapons[i];
         const m = (typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
@@ -949,23 +954,26 @@ const BattleSystem = (() => {
       return true;
     });
 
-    return allowed.length > 0 ? allowed : ["NEUTRAL"];
+    if (allowed.length > 0) return allowed;
+    return tierCap === 1 ? baseRing.slice() : ["NEUTRAL"];
   }
 
-  function shuffleElementsBag() {
-    return TYPE_RING_ORDER.slice().sort(() => Math.random() - 0.5);
+  function shuffleElementsBag(tierCap) {
+    return getAllowedPoolForTier(tierCap).sort(() => Math.random() - 0.5);
   }
 
-  function rollTierStageElements(stageCount, bossElement, loadoutCtx) {
+  function rollTierStageElements(stageCount, bossElement, loadoutCtx, tierCap) {
     const sc = Math.max(3, Math.floor(stageCount || 3));
+    const baseRing = getAllowedPoolForTier(tierCap);
+    const fallbackEl = tierCap === 1 ? baseRing[0] : "NEUTRAL";
     const els = new Array(sc);
-    const bossEl = bossElement || "NEUTRAL";
+    const bossEl = (tierCap === 1 && bossElement === "NEUTRAL") ? fallbackEl : (bossElement || fallbackEl);
     els[sc - 1] = bossEl;
 
-    const entryPool = getEntryAllowedElements(loadoutCtx);
-    els[0] = entryPool[Math.floor(Math.random() * entryPool.length)] || "NEUTRAL";
+    const entryPool = getEntryAllowedElements(loadoutCtx, tierCap);
+    els[0] = entryPool[Math.floor(Math.random() * entryPool.length)] || fallbackEl;
 
-    let bag = shuffleElementsBag();
+    let bag = shuffleElementsBag(tierCap);
     for (let i = 1; i < sc - 1; i++) {
       const prevEl = els[i - 1];
       const prev2El = i >= 2 ? els[i - 2] : null;
@@ -976,12 +984,12 @@ const BattleSystem = (() => {
         idx = bag.findIndex(e => e !== prevEl && e !== mustAvoidBoss);
       }
       if (idx === -1) {
-        bag = shuffleElementsBag();
+        bag = shuffleElementsBag(tierCap);
         idx = bag.findIndex(e => e !== prevEl && e !== mustAvoidBoss && e !== prev2El);
         if (idx === -1) idx = bag.findIndex(e => e !== prevEl && e !== mustAvoidBoss);
       }
-      const picked = idx !== -1 ? bag.splice(idx, 1)[0] : TYPE_RING_ORDER.find(e => e !== prevEl && e !== mustAvoidBoss);
-      els[i] = picked || "NEUTRAL";
+      const picked = idx !== -1 ? bag.splice(idx, 1)[0] : baseRing.find(e => e !== prevEl && e !== mustAvoidBoss);
+      els[i] = picked || fallbackEl;
     }
     return els;
   }
@@ -1008,12 +1016,14 @@ const BattleSystem = (() => {
       ? existingRivals[stage + 1].battleType
       : (stage === sc - 2 ? gateSpec.element : null);
 
-    const basePool = stage === 0 ? getEntryAllowedElements(loadoutCtx) : TYPE_RING_ORDER.slice();
+    const ringPool = getAllowedPoolForTier(tierCap);
+    const basePool = stage === 0 ? getEntryAllowedElements(loadoutCtx, tierCap) : ringPool.slice();
     let validEls = basePool.filter(e => e !== prevEl && e !== nextEl);
     if (validEls.length === 0) {
-      validEls = TYPE_RING_ORDER.filter(e => e !== prevEl && e !== nextEl);
+      validEls = ringPool.filter(e => e !== prevEl && e !== nextEl);
     }
-    const chosenEl = validEls[Math.floor(Math.random() * validEls.length)] || "NEUTRAL";
+    const fallbackEl = tierCap === 1 ? ringPool[0] : "NEUTRAL";
+    const chosenEl = validEls[Math.floor(Math.random() * validEls.length)] || fallbackEl;
 
     const custPool = getPersonaPoolForTier(tierCap, gateSpec.customerId);
     const rt = getStageArchetype(stage, sc);
@@ -1033,7 +1043,7 @@ const BattleSystem = (() => {
     const sc = getStageCountForTier(tierCap);
     const gateSpec = TIER_GATE_BOSSES.find(b => b.tier === tierCap) || TIER_GATE_BOSSES[0];
     const custPool = getPersonaPoolForTier(tierCap, gateSpec.customerId);
-    const stageElements = rollTierStageElements(sc, gateSpec.element, loadoutCtx);
+    const stageElements = rollTierStageElements(sc, gateSpec.element, loadoutCtx, tierCap);
     const usedKeys = {};
     const rivals = [];
     const hasLoadout = !!(loadoutCtx && ((Array.isArray(loadoutCtx) && loadoutCtx.length > 0) || (Array.isArray(loadoutCtx.weapons) && loadoutCtx.weapons.length > 0) || loadoutCtx.equippedWeapon || (Array.isArray(loadoutCtx.elements) && loadoutCtx.elements.length > 0)));
@@ -1057,8 +1067,31 @@ const BattleSystem = (() => {
   /* ==========================================================================
      INTERACTIVE WAIT-ATB CLASH ARENA (QTE Dodge/Parry + Permanent Mut Burn)
      ========================================================================== */
-  const CW = 360;
-  const CH = 220;
+  const CW = 400;
+  let CH = 380;
+  const ARENA_PX = 98;
+  const ARENA_RX = CW - 98;
+  let ARENA_WPN_SZ = 160;
+  let ARENA_WPN_Y = 216;
+  let ARENA_FLOOR_Y = 264;
+  let ARENA_SHADOW_Y = 294;
+  let ARENA_STATUS_Y = 342;
+  let ARENA_PORTRAIT_SZ = 78;
+
+  function syncArenaStageSize(canvas) {
+    if (!canvas || typeof window === "undefined") return;
+    const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+    const rw = rect && rect.width > 40 ? rect.width : CW;
+    const rh = rect && rect.height > 40 ? rect.height : 360;
+    CH = Math.max(185, Math.min(460, Math.round(CW * (rh / rw))));
+    const t = Math.max(0, Math.min(1, (CH - 200) / 190));
+    ARENA_PORTRAIT_SZ = CH < 240 ? 58 : 78;
+    ARENA_WPN_SZ = Math.round(112 + t * 52);
+    ARENA_WPN_Y = Math.round(Math.max(114, CH * 0.56));
+    ARENA_FLOOR_Y = Math.round(ARENA_WPN_Y + ARENA_WPN_SZ * 0.30);
+    ARENA_SHADOW_Y = Math.min(CH - 18, Math.round(ARENA_WPN_Y + ARENA_WPN_SZ * 0.46));
+    ARENA_STATUS_Y = Math.min(CH - 10, ARENA_SHADOW_Y + 26);
+  }
   const PARRY_W = 220;
   const PARRY_H = 220;
   const COUNTER_W = 260;
@@ -1071,7 +1104,7 @@ const BattleSystem = (() => {
   const BRACE_SPEEDS = [3.05, 3.45, 3.90, 4.35, 4.85];
   const COUNTER_FREQS = [330, 392, 440, 523.25, 587.33, 659.25];
   const RACE_W = 360;
-  const RACE_H = 32;
+  const RACE_H = 36;
   let active = false;
   let paused = false;
   let rafId = null;
@@ -1697,6 +1730,25 @@ const BattleSystem = (() => {
     });
   }
 
+  function spawnVfxAnim(key, x, y, opts) {
+    if (!session || !key) return;
+    if (!Array.isArray(session.vfxAnims)) session.vfxAnims = [];
+    const o = opts || {};
+    session.vfxAnims.push({
+      key: key,
+      x: x,
+      y: y,
+      scale: o.scale != null ? o.scale : 1,
+      dur: Math.max(0.12, o.dur || 0.40),
+      t: 0,
+      rot: o.rot || 0,
+      spin: o.spin || 0,
+      flipX: !!o.flipX,
+      alpha: o.alpha != null ? o.alpha : 1
+    });
+    if (session.vfxAnims.length > 16) session.vfxAnims.shift();
+  }
+
   function addPopup(x, y, text, color, scale) {
     if (!session) return;
     session.popups.push({
@@ -1724,7 +1776,8 @@ const BattleSystem = (() => {
     strike: "crit_gauge_trim",
     brace: "ui_brace_frame",
     parry: "ui_parry_frame",
-    counter: "ui_counter_frame"
+    counter: "ui_counter_frame",
+    raceFrame: "ui_race_track_frame"
   };
 
   function preloadCombatUIArt() {
@@ -1817,6 +1870,7 @@ const BattleSystem = (() => {
     if (mode === "off") return;
     _activeCutin = {
       side: opts.side || "left",
+      mood: opts.mood || "attack",
       key: opts.key || "",
       fallbackId: opts.fallbackId || "",
       usePlayerAvatar: !!opts.usePlayerAvatar,
@@ -1839,19 +1893,22 @@ const BattleSystem = (() => {
     if (c.t >= c.dur) { _activeCutin = null; return; }
     const isCompact = reduced || c.mode === "compact";
     const p = c.t / c.dur;
-    const enterP = isCompact ? 1 : Math.min(1, p / 0.14);
+    const enterP = isCompact ? 1 : Math.min(1, p / 0.16);
     const exitP = p > 0.84 ? (p - 0.84) / 0.16 : 0;
     const ease = 1 - Math.pow(1 - enterP, 3);
     const alpha = Math.max(0, Math.min(1, ease * (1 - exitP)));
     const isRight = c.side === "right";
     const slideDir = isRight ? 1 : -1;
-    const slideX = isCompact ? 0 : (slideDir * (1 - ease) * CW * 0.45 - slideDir * exitP * CW * 0.25);
+    const bandShiftX = isCompact ? 0 : (isRight ? ((1 - ease) * CW + exitP * CW * 0.4) : (-(1 - ease) * CW - exitP * CW * 0.4));
 
     ctx.save();
-    ctx.globalAlpha = alpha * (isCompact ? 0.90 : 0.94);
-    const bandY = isCompact ? 56 : 44;
-    const bandH = isCompact ? 66 : 104;
-    ctx.fillStyle = "rgba(18, 13, 29, 0.86)";
+    ctx.globalAlpha = alpha * (isCompact ? 0.90 : 0.95);
+    const bandY = isCompact ? Math.round(CH * 0.30) : Math.round(CH * 0.28);
+    const bandH = isCompact ? 76 : 114;
+
+    ctx.save();
+    ctx.translate(bandShiftX, 0);
+    ctx.fillStyle = "rgba(18, 13, 29, 0.88)";
     ctx.beginPath();
     ctx.moveTo(0, bandY + (isCompact ? 6 : 12));
     ctx.lineTo(CW, bandY - (isCompact ? 4 : 8));
@@ -1871,7 +1928,7 @@ const BattleSystem = (() => {
       ctx.strokeStyle = c.accent;
       ctx.globalAlpha = alpha * 0.35;
       ctx.lineWidth = 2;
-      for (let li = 0; li < 8; li++) {
+      for (let li = 0; li < 9; li++) {
         const ly = bandY + 6 + li * 13;
         const lx = ((c.t * 520 * -slideDir) + li * 73) % (CW + 120) - 60;
         ctx.beginPath();
@@ -1881,18 +1938,25 @@ const BattleSystem = (() => {
       }
       ctx.restore();
     }
+    ctx.restore();
 
-    // Transparent cut-in sprite (custom player avatar for player mutations)
-    const sw = isCompact ? 76 : 128;
-    const sh = isCompact ? 64 : 102;
-    const dx = (isRight ? (CW - sw - 26) : 26) + slideX;
+    // Directional Sprite Slide: Left enters from -sw-20 -> 18; Right enters from CW+20 -> CW-sw-18
+    const sw = isCompact ? 82 : 134;
+    const sh = isCompact ? 70 : 108;
+    const targetX = isRight ? (CW - sw - 18) : 18;
+    const startX = isRight ? (CW + 20) : (-sw - 20);
+    const exitOffset = isCompact ? 0 : (slideDir * exitP * (sw + 36));
+    const dx = (isCompact ? targetX : (startX + (targetX - startX) * ease)) + exitOffset;
     const dy = bandY + (bandH - sh) / 2 - 2;
     if (c.usePlayerAvatar && typeof AvatarComposer !== "undefined" && AvatarComposer.getComposedCanvas && session) {
-      const pCanvas = AvatarComposer.getComposedCanvas(session.playerAvatarConfig, "attack");
+      const pCanvas = AvatarComposer.getComposedCanvas(session.playerAvatarConfig, c.mood || "attack");
       if (pCanvas) {
         ctx.drawImage(pCanvas, dx + (sw - sh) / 2, dy, sh, sh);
       } else if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.drawBattleAvatar) {
-        AvatarRenderer.drawBattleAvatar(ctx, "player", dx + (sw - sh) / 2, dy, sh, { outcome: null, reducedMotion: true });
+        AvatarRenderer.drawBattleAvatar(ctx, "player", dx + (sw - sh) / 2, dy, sh, {
+          outcome: c.mood === "hit" ? "ko_cry" : null,
+          reducedMotion: true
+        });
       }
     } else {
       const img = getCutinImg(c.key);
@@ -1902,10 +1966,11 @@ const BattleSystem = (() => {
     }
 
     if (c.label) {
-      ctx.font = (isCompact ? "900 15px" : "900 18px") + " 'SwfDisplay', 'Trebuchet MS', sans-serif";
+      ctx.font = (isCompact ? "900 16px" : "900 20px") + " 'SwfDisplay', 'Trebuchet MS', sans-serif";
       ctx.textAlign = isRight ? "left" : "right";
       ctx.textBaseline = "middle";
-      const tx = (isRight ? 28 : (CW - 28)) + slideX * 0.4;
+      const txBase = isRight ? 22 : (CW - 22);
+      const tx = txBase + (isCompact ? 0 : (bandShiftX * 0.35));
       const ty = bandY + bandH / 2;
       ctx.lineWidth = isCompact ? 4 : 5;
       ctx.strokeStyle = "#120d1d";
@@ -1989,82 +2054,94 @@ const BattleSystem = (() => {
     syncHiDPICanvas(canvas, ctx, RACE_W, RACE_H);
     ctx.clearRect(0, 0, RACE_W, RACE_H);
 
-    const padL = 16;
-    const padR = 26;
+    const raceFrameImg = getCombatUIArtImage("raceFrame");
+    // Measured transparent central track window of 720x72 ui_race_track_frame.webp -> at 360x36: x:[31.0..328.5], y:[9.5..26.0]
+    const winX0 = raceFrameImg ? 31.0 : 2;
+    const winX1 = raceFrameImg ? 328.5 : (RACE_W - 2);
+    const winY0 = raceFrameImg ? 9.5 : 2;
+    const winY1 = raceFrameImg ? 26.0 : (RACE_H - 2);
+    const winW = winX1 - winX0;
+    const winH = winY1 - winY0;
+    const midY = (winY0 + winY1) * 0.5;
+
+    const padL = raceFrameImg ? 37 : 16;
+    const padR = raceFrameImg ? 37 : 26;
     const trackW = RACE_W - padL - padR;
 
-    // Recessed slate track body
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, RACE_H);
+    // Recessed slate track body (scoped inside bezel window when HD frame is active)
+    const bgGrad = ctx.createLinearGradient(0, winY0, 0, winY1);
     bgGrad.addColorStop(0, "#14182b");
     bgGrad.addColorStop(1, "#0d0f1d");
     ctx.fillStyle = bgGrad;
     ctx.beginPath();
-    ctx.roundRect(1, 1, RACE_W - 2, RACE_H - 2, 8);
-    ctx.fill();
-    ctx.strokeStyle = "#2d3557";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    if (raceFrameImg) {
+      ctx.roundRect(winX0 - 2, winY0 - 2, winW + 4, winH + 4, 4);
+      ctx.fill();
+    } else {
+      ctx.roundRect(1, 1, RACE_W - 2, RACE_H - 2, 8);
+      ctx.fill();
+      ctx.strokeStyle = "#2d3557";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    const pNorm = Math.max(0, Math.min(1, (session.playerGauge || 0) / 100));
+    const rNorm = Math.max(0, Math.min(1, (session.rivalGauge || 0) / 100));
+    const px = padL + pNorm * trackW;
+    const rx = padL + rNorm * trackW;
+    const pY = raceFrameImg ? (winY0 + winH * 0.28) : 9;
+    const rY = raceFrameImg ? (winY0 + winH * 0.72) : (RACE_H - 9);
+    const fx = padL + trackW;
+
+    const pBand = getSpeedBand(session.playerWeapon && session.playerWeapon.speed);
+    const rBand = getSpeedBand(session.rival && session.rival.weapon && session.rival.weapon.speed);
+
+    // Clip lane divider, ticks, goo strips, skid trails & fill bars cleanly inside the track window
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(winX0, winY0, winW, winH);
+    ctx.clip();
 
     // Subtle lane divider & quarter ticks
-    ctx.strokeStyle = "rgba(188, 195, 219, 0.14)";
+    ctx.strokeStyle = "rgba(188, 195, 219, 0.16)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(padL, RACE_H / 2);
-    ctx.lineTo(padL + trackW, RACE_H / 2);
+    ctx.moveTo(padL, midY);
+    ctx.lineTo(fx, midY);
     for (let t = 1; t < 4; t++) {
       const tx = padL + (trackW * t) / 4;
-      ctx.moveTo(tx, 5);
-      ctx.lineTo(tx, RACE_H - 5);
+      ctx.moveTo(tx, winY0 + 1);
+      ctx.lineTo(tx, winY1 - 1);
     }
     ctx.stroke();
 
     // STICKY dripping pink goo lane overlay on slowed racer's lane
     if (session.rivalGooStacks > 0) {
       ctx.save();
-      ctx.fillStyle = "rgba(255, 110, 180, 0.30)";
-      ctx.fillRect(padL, RACE_H / 2 + 1, trackW, RACE_H / 2 - 4);
+      ctx.fillStyle = "rgba(255, 110, 180, 0.34)";
+      ctx.fillRect(padL, midY + 0.5, trackW, winY1 - midY);
       ctx.fillStyle = "#ff6eb4";
       for (let gi = 0; gi < Math.min(8, 3 + session.rivalGooStacks * 2); gi++) {
         const gx = padL + 18 + gi * 36;
         ctx.beginPath();
-        ctx.ellipse(gx, RACE_H - 4, 8, 2.5 + (gi % 2) * 1.4, 0, 0, Math.PI * 2);
+        ctx.ellipse(gx, winY1 - 1.5, 8, 2.0 + (gi % 2) * 1.1, 0, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
     }
     if (session.playerGooStacks > 0) {
       ctx.save();
-      ctx.fillStyle = "rgba(255, 110, 180, 0.25)";
-      ctx.fillRect(padL, 3, trackW, RACE_H / 2 - 4);
+      ctx.fillStyle = "rgba(255, 110, 180, 0.28)";
+      ctx.fillRect(padL, winY0, trackW, midY - winY0);
       ctx.fillStyle = "#ff6eb4";
       for (let gi = 0; gi < Math.min(7, 2 + session.playerGooStacks * 2); gi++) {
         const gx = padL + 22 + gi * 40;
         ctx.beginPath();
-        ctx.ellipse(gx, 5, 7, 2.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(gx, winY0 + 1.5, 7, 1.8, 0, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
     }
-
-    // Finish line at 100% with ⚔ marker
-    const fx = padL + trackW;
-    ctx.fillStyle = "rgba(255, 212, 71, 0.85)";
-    ctx.fillRect(fx, 4, 2.5, RACE_H - 8);
-    ctx.fillStyle = "#ffd447";
-    ctx.font = "900 12px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("⚔", fx + 13, RACE_H / 2 + 0.5);
-
-    const pNorm = Math.max(0, Math.min(1, (session.playerGauge || 0) / 100));
-    const rNorm = Math.max(0, Math.min(1, (session.rivalGauge || 0) / 100));
-    const px = padL + pNorm * trackW;
-    const rx = padL + rNorm * trackW;
-    const pY = 9;
-    const rY = RACE_H - 9;
-
-    const pBand = getSpeedBand(session.playerWeapon && session.playerWeapon.speed);
-    const rBand = getSpeedBand(session.rival && session.rival.weapon && session.rival.weapon.speed);
 
     // LOUD yellow soundwave flash behind boosted racer
     if (session.loudFlash > 0.02) {
@@ -2074,7 +2151,7 @@ const BattleSystem = (() => {
       ctx.lineWidth = 2;
       for (let wi = 0; wi < 3; wi++) {
         ctx.beginPath();
-        ctx.arc(px - 4 - wi * 5, pY, 5 + wi * 2, -0.9, 0.9);
+        ctx.arc(px - 4 - wi * 5, pY, 4 + wi * 1.8, -0.9, 0.9);
         ctx.stroke();
       }
       ctx.restore();
@@ -2084,29 +2161,47 @@ const BattleSystem = (() => {
     if (session.rRaceSkid > 0.02) {
       ctx.save();
       ctx.globalAlpha = Math.min(0.85, session.rRaceSkid);
-      ctx.fillStyle = "rgba(255, 159, 67, 0.55)";
-      ctx.fillRect(Math.min(fx, rx), rY - 3, 28, 6);
+      ctx.fillStyle = "rgba(255, 159, 67, 0.58)";
+      ctx.fillRect(Math.min(fx, rx), rY - 2.5, 28, 5);
       ctx.restore();
     }
 
     // Player lane fill + FAST chevrons
-    ctx.fillStyle = "rgba(79, 209, 232, 0.42)";
+    ctx.fillStyle = "rgba(79, 209, 232, 0.48)";
     ctx.fillRect(padL, pY - 2, Math.max(2, px - padL), 4);
     if (pBand.id === "FAST") {
-      ctx.fillStyle = "rgba(110, 231, 135, 0.65)";
+      ctx.fillStyle = "rgba(110, 231, 135, 0.72)";
       ctx.font = "900 9px sans-serif";
       ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
       ctx.fillText("»", px - 9, pY + 0.5);
     }
 
     // Rival lane fill + FAST chevrons
-    ctx.fillStyle = "rgba(255, 92, 108, 0.42)";
+    ctx.fillStyle = "rgba(255, 92, 108, 0.48)";
     ctx.fillRect(padL, rY - 2, Math.max(2, rx - padL), 4);
     if (rBand.id === "FAST") {
-      ctx.fillStyle = "rgba(255, 159, 67, 0.72)";
+      ctx.fillStyle = "rgba(255, 159, 67, 0.78)";
       ctx.font = "900 9px sans-serif";
       ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
       ctx.fillText("»", rx - 9, rY + 0.5);
+    }
+
+    // Finish line marker inside window
+    ctx.fillStyle = "rgba(255, 212, 71, 0.85)";
+    ctx.fillRect(fx, winY0, 2, winH);
+    ctx.restore();
+
+    if (raceFrameImg) {
+      // Draw riveted metallic/oak workshop race frame over the recessed window
+      ctx.drawImage(raceFrameImg, 0, 0, RACE_W, RACE_H);
+    } else {
+      ctx.fillStyle = "#ffd447";
+      ctx.font = "900 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("⚔", fx + 13, RACE_H / 2 + 0.5);
     }
 
     // Player racer mini icon (cyan ring + weapon thumbnail fallback to P)
@@ -2226,7 +2321,7 @@ const BattleSystem = (() => {
     const mgDeck = document.getElementById("minigameDeck");
     const resBox = document.getElementById("battleResultBox");
     const unlockBox = document.getElementById("unlockStepBox");
-    if (liveChrome) liveChrome.style.display = mode === "result" ? "none" : "block";
+    if (liveChrome) liveChrome.style.display = mode === "result" ? "none" : "flex";
     if (critSec) critSec.style.display = mode === "crit" ? "flex" : "none";
     if (qteDeck) qteDeck.style.display = mode === "qte" ? "flex" : "none";
     if (mgDeck) mgDeck.style.display = mode === "minigame" ? "flex" : "none";
@@ -3270,12 +3365,32 @@ const BattleSystem = (() => {
     const supplyDrop = !!(outcome === "WIN" && session.rival.isGateBoss);
     const isExhibition = !!(ws && ws.isExhibition);
 
-    if (outcome === "WIN") {
-      if (typeof SFX !== "undefined") {
-        if (SFX.victoryFanfare) SFX.victoryFanfare(m.isUnderdog);
-        else if (SFX.star) SFX.star();
+    const playDefeatAudio = () => {
+      if (typeof Music !== "undefined" && Music.canPlayStinger && Music.canPlayStinger("defeat")) {
+        Music.playStinger("defeat", -6).then((ok) => {
+          if (!ok && typeof SFX !== "undefined" && SFX.defeat) SFX.defeat();
+        });
+        if (typeof SFX !== "undefined" && SFX.vibrate) SFX.vibrate([35, 30, 45]);
+      } else if (typeof SFX !== "undefined" && SFX.defeat) {
+        SFX.defeat();
       }
-      if (typeof Music !== "undefined" && Music.setState) Music.setState("victory");
+    };
+
+    if (outcome === "WIN") {
+      const useVictoryStinger = typeof Music !== "undefined" && Music.canPlayStinger && Music.canPlayStinger("victory");
+      if (useVictoryStinger) {
+        Music.playStinger("victory", -5).then((ok) => {
+          if (!ok && typeof SFX !== "undefined" && SFX.victoryFanfare) SFX.victoryFanfare(m.isUnderdog);
+        });
+        if (typeof SFX !== "undefined" && SFX.vibrate) SFX.vibrate([18, 16, 26, 16, 36]);
+        if (Music.setState) Music.setState("victory", { staggerSec: 1.2 });
+      } else {
+        if (typeof SFX !== "undefined") {
+          if (SFX.victoryFanfare) SFX.victoryFanfare(m.isUnderdog);
+          else if (SFX.star) SFX.star();
+        }
+        if (typeof Music !== "undefined" && Music.setState) Music.setState("victory");
+      }
       if (titleEl) {
         titleEl.textContent = isExhibition ? "EXHIBITION WIN!" : (m.isUnderdog ? "UNDERDOG VICTORY!" : "VICTORY!");
         titleEl.style.color = "var(--gold)";
@@ -3298,7 +3413,7 @@ const BattleSystem = (() => {
         sellBtn.style.display = (session.playerWeapon && session.playerWeapon.isSellable === false) ? "none" : "inline-flex";
       }
     } else if (outcome === "GATE_DEFEAT") {
-      if (typeof SFX !== "undefined" && SFX.defeat) SFX.defeat();
+      playDefeatAudio();
       if (titleEl) {
         titleEl.textContent = "DEFEAT";
         titleEl.style.color = "var(--orange)";
@@ -3332,7 +3447,7 @@ const BattleSystem = (() => {
       }
       if (sellBtn) sellBtn.style.display = "none";
     } else {
-      if (typeof SFX !== "undefined" && SFX.defeat) SFX.defeat();
+      playDefeatAudio();
       if (titleEl) { titleEl.textContent = "SHATTERED"; titleEl.style.color = "var(--red)"; }
       if (subEl) subEl.textContent = session.playerWeapon.name;
       if (rewEl) {
@@ -3361,6 +3476,8 @@ const BattleSystem = (() => {
         wagerProfit: wagerProfit,
         payout: payout,
         totalReward: totalReward,
+        baseReward: baseReward,
+        discoBonus: discoBonus,
         royalBonus: royalBonus,
         antiFlexBonus: antiFlexBonus,
         isExhibition: isExhibition,
@@ -3455,6 +3572,7 @@ const BattleSystem = (() => {
     setBattleLog(mut.abilityName + "!! Burning 1 permanent charge!");
     triggerCutin({
       side: "left",
+      mood: "attack",
       key: (session.playerAvatarId || "player") + "_atk",
       fallbackId: session.playerAvatarId || "player",
       usePlayerAvatar: true,
@@ -3639,16 +3757,41 @@ const BattleSystem = (() => {
     session.phase = "RIVAL_ANIM";
     session.phaseTime = 0;
     session.rivalHitApplied = false;
-    session.pendingRivalCrit = !isBossEncounter() && (oc === "HIT" || oc === "GUARD_BREAK" || oc === "COUNTER_WHIFF") && Math.random() < 0.22;
-    if (session.rival && (session.pendingBossMut || (!isBossEncounter() && session.pendingRivalCrit))) {
+    const isPlayerFail = oc === "GUARD_BREAK" || oc === "COUNTER_WHIFF";
+    session.pendingRivalCrit = !isBossEncounter() && !isPlayerFail && oc === "HIT" && Math.random() < 0.22;
+    if (session.rival && session.pendingBossMut) {
       const rId = session.rival.customerId || "knight";
       triggerCutin({
         side: "right",
+        mood: "attack",
         key: rId + "_atk",
         fallbackId: rId,
-        accent: session.pendingBossMut ? "#ff5964" : "#ff9f43",
-        label: session.pendingBossMut ? "BOSS SPECIAL!" : "CRITICAL!",
-        dur: session.pendingBossMut ? 1.05 : 0.95
+        accent: "#ff5964",
+        label: "BOSS SPECIAL!",
+        dur: 1.05
+      });
+      session.pendingRivalCrit = false;
+    } else if (isPlayerFail) {
+      triggerCutin({
+        side: "left",
+        mood: "hit",
+        key: (session.playerAvatarId || "player") + "_hit",
+        fallbackId: session.playerAvatarId || "player",
+        usePlayerAvatar: true,
+        accent: "#ff5c6c",
+        label: oc === "GUARD_BREAK" ? "GUARD BREAK!" : "WHIFFED!",
+        dur: 0.95
+      });
+    } else if (session.rival && !isBossEncounter() && session.pendingRivalCrit) {
+      const rId = session.rival.customerId || "knight";
+      triggerCutin({
+        side: "right",
+        mood: "attack",
+        key: rId + "_atk",
+        fallbackId: rId,
+        accent: "#ff9f43",
+        label: "CRITICAL!",
+        dur: 0.95
       });
       session.pendingRivalCrit = false;
     }
@@ -3668,6 +3811,7 @@ const BattleSystem = (() => {
       if (outcome === "WIN") {
         triggerCutin({
           side: "right",
+          mood: "hit",
           key: rId + "_hit",
           fallbackId: rId,
           accent: "#ffd447",
@@ -3675,12 +3819,15 @@ const BattleSystem = (() => {
           dur: 1.15
         });
       } else {
+        const failLabel = outcome === "SHATTERED" ? "SHATTERED!" : (outcome === "SHIELD_SAVE" ? "SHIELD SAVED!" : "DEFEATED!");
         triggerCutin({
-          side: "right",
-          key: rId + "_atk",
-          fallbackId: rId,
-          accent: "#ff5c6c",
-          label: "DEFEATED!",
+          side: "left",
+          mood: "hit",
+          key: (session.playerAvatarId || "player") + "_hit",
+          fallbackId: session.playerAvatarId || "player",
+          usePlayerAvatar: true,
+          accent: outcome === "SHIELD_SAVE" ? "#5ce1e6" : "#ff5c6c",
+          label: failLabel,
           dur: 1.15
         });
       }
@@ -3717,6 +3864,7 @@ const BattleSystem = (() => {
   function drawArenaFrame() {
     const canvas = document.getElementById("battleCanvas");
     if (!canvas || !session) return;
+    syncArenaStageSize(canvas);
     const ctx = canvas.getContext("2d");
     syncHiDPICanvas(canvas, ctx, CW, CH);
 
@@ -3828,13 +3976,15 @@ const BattleSystem = (() => {
       }
     }
 
-    // Contact Ground Shadows
+    // Contact Ground Shadows (scaled with hero weapon size)
+    const shRx = Math.round(ARENA_WPN_SZ * 0.46);
+    const shRy = Math.round(Math.max(11, ARENA_WPN_SZ * 0.095));
     ctx.fillStyle = "rgba(12, 8, 18, 0.48)";
-    ctx.beginPath(); ctx.ellipse(88, 178, 54, 11, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(272, 178, 54, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(ARENA_PX, ARENA_SHADOW_Y, shRx, shRy, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(ARENA_RX, ARENA_SHADOW_Y, shRx, shRy, 0, 0, Math.PI * 2); ctx.fill();
 
-    let px = 88, py = 120 + Math.sin(session.tick * 0.09) * 3.0, pRot = -0.05, pAlpha = 1;
-    let rx = 272, ry = 120 + Math.sin(session.tick * 0.09 + 1.8) * 3.0, rRot = 0.05, rAlpha = 1;
+    let px = ARENA_PX, py = ARENA_WPN_Y + Math.sin(session.tick * 0.09) * 3.0, pRot = -0.05, pAlpha = 1;
+    let rx = ARENA_RX, ry = ARENA_WPN_Y + Math.sin(session.tick * 0.09 + 1.8) * 3.0, rRot = 0.05, rAlpha = 1;
     let pSx = 1 + (session.pSquash || 0), pSy = 1 - (session.pSquash || 0) * 0.7;
     let rSx = 1 + (session.rSquash || 0), rSy = 1 - (session.rSquash || 0) * 0.7;
     let activeMotionBeam = null;
@@ -3849,43 +3999,43 @@ const BattleSystem = (() => {
       const p = Math.min(1, session.phaseTime / dur);
       const motion = (session.playerWeapon && session.playerWeapon.motion) || "swing";
       if (motion === "beam" && session.phase === "PLAYER_ANIM") {
-        px = 80 + (reduced ? 0 : Math.sin(session.tick * 1.6) * 2.5);
-        if (p >= 0.16 && p <= 0.80) activeMotionBeam = { x0: px + 36, x1: 256, y: py - 4, color: getTypeInfo(session.matchup.pType).color };
-        if (p >= 0.42 && p < 0.72) { rx = 272 + Math.sin(p * 30) * 8; rRot = 0.22; }
+        px = ARENA_PX - 8 + (reduced ? 0 : Math.sin(session.tick * 1.6) * 2.5);
+        if (p >= 0.16 && p <= 0.80) activeMotionBeam = { x0: px + 38, x1: ARENA_RX - 16, y: py - 4, color: getTypeInfo(session.matchup.pType).color, element: session.matchup.pType, dir: 1 };
+        if (p >= 0.42 && p < 0.72) { rx = ARENA_RX + Math.sin(p * 30) * 8; rRot = 0.22; }
       } else if (motion === "shoot" && session.phase === "PLAYER_ANIM") {
-        px = p < 0.45 ? (88 - Math.sin((p / 0.45) * Math.PI) * 18) : 88;
+        px = p < 0.45 ? (ARENA_PX - Math.sin((p / 0.45) * Math.PI) * 18) : ARENA_PX;
         if (p < 0.45) { pSx = 0.90; pSy = 1.12; }
-        if (p >= 0.15 && p <= 0.58) activeProj = { x: 112 + ((p - 0.15) / 0.43) * 150, y: 114, color: getTypeInfo(session.matchup.pType).color };
-        if (p >= 0.45 && p < 0.75) { rx = 272 + Math.sin(p * 28) * 8; rRot = 0.22; }
+        if (p >= 0.15 && p <= 0.58) activeProj = { x: (ARENA_PX + 24) + ((p - 0.15) / 0.43) * (ARENA_RX - ARENA_PX - 34), y: ARENA_WPN_Y - 6, color: getTypeInfo(session.matchup.pType).color, element: session.matchup.pType, dir: 1 };
+        if (p >= 0.45 && p < 0.75) { rx = ARENA_RX + Math.sin(p * 28) * 8; rRot = 0.22; }
       } else if (motion === "drop" && session.phase === "PLAYER_ANIM") {
-        px = 88; pRot = -0.35 * Math.sin(p * Math.PI);
-        if (p >= 0.18 && p <= 0.62) activeDrop = { x: 272, y: -16 + ((p - 0.18) / 0.44) * 130, color: getTypeInfo(session.matchup.pType).color };
-        if (p >= 0.46 && p < 0.78) { rx = 272; ry = 130; rSx = 1.24; rSy = 0.78; rRot = 0.28; }
+        px = ARENA_PX; pRot = -0.35 * Math.sin(p * Math.PI);
+        if (p >= 0.18 && p <= 0.62) activeDrop = { x: ARENA_RX, y: -16 + ((p - 0.18) / 0.44) * (ARENA_WPN_Y + 10), color: getTypeInfo(session.matchup.pType).color, element: session.matchup.pType, dir: 1 };
+        if (p >= 0.46 && p < 0.78) { rx = ARENA_RX; ry = ARENA_WPN_Y + 10; rSx = 1.24; rSy = 0.78; rRot = 0.28; }
       } else if (p < 0.214) {
         // Anticipation pull-back wind-up (180ms on 840ms strike / 280ms on 1120ms mut)!
         const wk = p / 0.214;
-        px = 88 - wk * 16;
+        px = ARENA_PX - wk * 16;
         pRot = -0.05 - wk * 0.26;
         pSx = 1 - wk * 0.12; pSy = 1 + wk * 0.12;
       } else if (p < 0.452) {
         // Explosive eased lunge peaking at impact (380ms on 840ms / 500ms on 1120ms)!
         const k = (p - 0.214) / 0.238;
         const e = 1 - Math.pow(1 - k, 3);
-        px = 72 + e * 164;
-        py = 120 - Math.sin(k * Math.PI) * (session.phase === "PLAYER_MUT_ANIM" ? 38 : 30);
+        px = (ARENA_PX - 16) + e * (ARENA_RX - ARENA_PX - 16);
+        py = ARENA_WPN_Y - Math.sin(k * Math.PI) * (session.phase === "PLAYER_MUT_ANIM" ? 40 : 32);
         pRot = (motion === "spin") ? k * Math.PI * 5 : (-0.31 + e * 0.85);
         pSx = 1.18; pSy = 0.86;
         if (motion === "swing" && k > 0.35) activeSwingArc = { x: px + 10, y: py, dir: 1, color: "#ffd447" };
       } else {
         const k = (p - 0.452) / 0.548;
         const e = 1 - Math.pow(1 - k, 2);
-        px = 236 - e * 148;
-        py = 120 - Math.sin(k * Math.PI) * 12;
+        px = (ARENA_RX - 32) - e * (ARENA_RX - ARENA_PX - 32);
+        py = ARENA_WPN_Y - Math.sin(k * Math.PI) * 12;
         pRot = (motion === "spin") ? (1 - k) * Math.PI * 3 : (1 - e) * 0.54;
-        if (k < 0.55) { rx = 272 + (1 - k / 0.55) * 18 + Math.sin(k * 28) * 7; rRot = 0.26; }
+        if (k < 0.55) { rx = ARENA_RX + (1 - k / 0.55) * 18 + Math.sin(k * 28) * 7; rRot = 0.26; }
       }
     } else if (session.phase === "RIVAL_TELEGRAPH" || session.phase === "RIVAL_QTE") {
-      rx = 288 + (reduced ? 0 : Math.sin(session.tick * 0.5) * 2.5);
+      rx = ARENA_RX + 16 + (reduced ? 0 : Math.sin(session.tick * 0.5) * 2.5);
       rRot = 0.26;
       rSx = 0.92; rSy = 1.08;
     } else if (session.phase === "RIVAL_ANIM") {
@@ -3900,25 +4050,25 @@ const BattleSystem = (() => {
           const bp = p / 0.50;
           if (bp < 0.24) {
             const wk = bp / 0.24;
-            px = 88 - wk * 14;
+            px = ARENA_PX - wk * 14;
             pRot = -0.05 - wk * 0.28;
             pSx = 1 - wk * 0.10; pSy = 1 + wk * 0.10;
           } else if (bp < 0.68) {
             const k = (bp - 0.24) / 0.44;
             const e = 1 - Math.pow(1 - k, 3);
-            px = 74 + e * 158;
-            py = 120 - Math.sin(k * Math.PI) * 28;
+            px = (ARENA_PX - 14) + e * (ARENA_RX - ARENA_PX - 22);
+            py = ARENA_WPN_Y - Math.sin(k * Math.PI) * 28;
             pRot = -0.33 + e * 0.92;
             pSx = 1.20; pSy = 0.84;
             if (k > 0.28) activeSwingArc = { x: px + 12, y: py, dir: 1, color: oc === "COUNTER_GODLIKE" ? "#ffd447" : "#6ee787" };
-            if (k > 0.6) { rx = 272 + 16; rRot = 0.26; }
+            if (k > 0.6) { rx = ARENA_RX + 16; rRot = 0.26; }
           } else {
             const k = (bp - 0.68) / 0.32;
             const e = 1 - Math.pow(1 - k, 2);
-            px = 232 - e * 144;
-            py = 120 - Math.sin(k * Math.PI) * 10;
+            px = (ARENA_RX - 36) - e * (ARENA_RX - ARENA_PX - 36);
+            py = ARENA_WPN_Y - Math.sin(k * Math.PI) * 10;
             pRot = (1 - e) * 0.59;
-            rx = 272 + (1 - e) * 16;
+            rx = ARENA_RX + (1 - e) * 16;
             rRot = (1 - e) * 0.26;
           }
         } else if (session.rivalHp > 0) {
@@ -3926,50 +4076,53 @@ const BattleSystem = (() => {
           if (bp < 0.52) {
             const k = bp / 0.52;
             const e = 1 - Math.pow(1 - k, 2);
-            rx = 272 - e * 116;
-            ry = 120 - Math.sin(k * Math.PI) * 18;
+            rx = ARENA_RX - e * 126;
+            ry = ARENA_WPN_Y - Math.sin(k * Math.PI) * 18;
             rRot = 0.12 - e * 0.42;
           } else {
             const k = (bp - 0.52) / 0.48;
             const e = 1 - Math.pow(1 - k, 2);
-            rx = 156 + e * 116;
-            ry = 120 - Math.sin(k * Math.PI) * 8;
+            rx = (ARENA_RX - 126) + e * 126;
+            ry = ARENA_WPN_Y - Math.sin(k * Math.PI) * 8;
             rRot = -(1 - e) * 0.30;
-            if (k < 0.5) { px = 88 - (1 - k * 2) * 10; pRot = -0.14; }
+            if (k < 0.5) { px = ARENA_PX - (1 - k * 2) * 10; pRot = -0.14; }
           }
         }
       } else if (rMotion === "beam") {
-        rx = 278 + (reduced ? 0 : Math.sin(session.tick * 1.6) * 2.5);
-        if (p >= 0.16 && p <= 0.80) activeMotionBeam = { x0: 104, x1: rx - 36, y: ry - 4, color: getTypeInfo(session.matchup.rType).color };
+        rx = ARENA_RX + 6 + (reduced ? 0 : Math.sin(session.tick * 1.6) * 2.5);
+        if (p >= 0.16 && p <= 0.80) activeMotionBeam = { x0: ARENA_PX + 16, x1: rx - 38, y: ry - 4, color: getTypeInfo(session.matchup.rType).color, element: session.matchup.rType, dir: -1 };
       } else if (rMotion === "shoot") {
-        rx = p < 0.45 ? (272 + Math.sin((p / 0.45) * Math.PI) * 18) : 272;
-        if (p >= 0.15 && p <= 0.58) activeProj = { x: 248 - ((p - 0.15) / 0.43) * 150, y: 114, color: getTypeInfo(session.matchup.rType).color };
+        rx = p < 0.45 ? (ARENA_RX + Math.sin((p / 0.45) * Math.PI) * 18) : ARENA_RX;
+        if (p >= 0.15 && p <= 0.58) activeProj = { x: (ARENA_RX - 24) - ((p - 0.15) / 0.43) * (ARENA_RX - ARENA_PX - 34), y: ARENA_WPN_Y - 6, color: getTypeInfo(session.matchup.rType).color, element: session.matchup.rType, dir: -1 };
+      } else if (rMotion === "drop") {
+        rx = ARENA_RX; rRot = 0.35 * Math.sin(p * Math.PI);
+        if (p >= 0.18 && p <= 0.62) activeDrop = { x: ARENA_PX, y: -16 + ((p - 0.18) / 0.44) * (ARENA_WPN_Y + 10), color: getTypeInfo(session.matchup.rType).color, element: session.matchup.rType, dir: -1 };
       } else if (p < 0.18) {
         const wk = p / 0.18;
-        rx = 272 + wk * 14;
+        rx = ARENA_RX + wk * 14;
         rRot = 0.05 + wk * 0.24;
         rSx = 1 - wk * 0.1; rSy = 1 + wk * 0.1;
       } else if (p < 0.46) {
         const k = (p - 0.18) / 0.28;
         const e = 1 - Math.pow(1 - k, 3);
-        rx = 286 - e * 160;
-        ry = 120 - Math.sin(k * Math.PI) * 30;
+        rx = (ARENA_RX + 14) - e * (ARENA_RX - ARENA_PX - 20);
+        ry = ARENA_WPN_Y - Math.sin(k * Math.PI) * 32;
         rRot = (rMotion === "spin") ? -k * Math.PI * 5 : (0.29 - e * 0.78);
         rSx = 1.18; rSy = 0.86;
         if (rMotion === "swing" && k > 0.35) activeSwingArc = { x: rx - 10, y: ry, dir: -1, color: "#ff79c6" };
       } else {
         const k = (p - 0.46) / 0.54;
         const e = 1 - Math.pow(1 - k, 2);
-        rx = 126 + e * 146;
-        ry = 120 - Math.sin(k * Math.PI) * 12;
+        rx = (ARENA_PX + 34) + e * (ARENA_RX - ARENA_PX - 34);
+        ry = ARENA_WPN_Y - Math.sin(k * Math.PI) * 12;
         rRot = (rMotion === "spin") ? -(1 - k) * Math.PI * 3 : -(1 - e) * 0.48;
         if (k < 0.55 && oc !== "PARRY_PERFECT" && oc !== "PARRY") {
-          px = 88 - (1 - k / 0.55) * 16 - Math.sin(k * 28) * 7;
+          px = ARENA_PX - (1 - k / 0.55) * 16 - Math.sin(k * 28) * 7;
           pRot = -0.26;
         }
       }
       if (!isCounter2Beat && (oc === "PARRY_PERFECT" || oc === "PARRY")) {
-        px = 70;
+        px = ARENA_PX - 18;
         pAlpha = 0.94;
       }
     } else if (session.phase === "KO_BEAT") {
@@ -3978,63 +4131,103 @@ const BattleSystem = (() => {
       const tumbleP = reduced ? Math.min(1, tKo / kDur) : Math.max(0, Math.min(1, (tKo - 0.15) / 0.70));
       const e = 1 - Math.pow(1 - tumbleP, 2);
       if (session.pendingOutcome === "WIN") {
-        rx = 272 + (reduced ? 12 : e * 68);
-        ry = 120 + e * 32 - (reduced ? 0 : Math.sin(tumbleP * Math.PI) * 26);
+        rx = ARENA_RX + (reduced ? 12 : e * 68);
+        ry = ARENA_WPN_Y + e * 36 - (reduced ? 0 : Math.sin(tumbleP * Math.PI) * 28);
         rRot = 0.05 + e * (reduced ? 0.95 : 2.35);
         rAlpha = 1 - e * 0.72;
       } else if (session.pendingOutcome === "SHATTERED") {
-        px = 88 - (reduced ? 10 : e * 56);
-        py = 120 + e * 34 - (reduced ? 0 : Math.sin(tumbleP * Math.PI) * 22);
+        px = ARENA_PX - (reduced ? 10 : e * 56);
+        py = ARENA_WPN_Y + e * 36 - (reduced ? 0 : Math.sin(tumbleP * Math.PI) * 24);
         pRot = -0.05 - e * (reduced ? 0.95 : 2.25);
         pAlpha = 1 - e * 0.78;
       }
     } else if (session.phase === "DONE") {
-      if (session.outcome === "WIN") { rAlpha = 0.25; rRot = 1.2; ry = 152; }
-      else if (session.outcome === "SHATTERED") { pAlpha = 0.15; pRot = -1.2; py = 154; }
+      if (session.outcome === "WIN") { rAlpha = 0.25; rRot = 1.2; ry = ARENA_WPN_Y + 36; }
+      else if (session.outcome === "SHATTERED") { pAlpha = 0.15; pRot = -1.2; py = ARENA_WPN_Y + 38; }
     }
 
-    // Status tints & Physical Trait VFX auras
+    // Status tints & Physical Trait VFX auras (HD VFX sprites with Canvas 2D offline fallback)
+    const getVfxImg = (k) => (typeof SpriteEngine !== "undefined" && SpriteEngine.getVfxArtImage) ? SpriteEngine.getVfxArtImage(k) : null;
+    const iceBlockImg = session.rivalFreezeTimer > 0 ? getVfxImg("vfx_ice_block") : null;
+    const gooSplatImg = (session.rivalGooStacks > 0 || session.playerGooStacks > 0) ? getVfxImg("vfx_goo_splat") : null;
+    const stinkCloudImg = (session.rivalStinkStacks > 0 || session.playerStinkStacks > 0) ? getVfxImg("vfx_stink_cloud") : null;
+    const shieldBubbleImg = (session.playerShieldHp > 0 || session.rivalShieldHp > 0 || session.voidAutoParry || session.playerWeapon.insured || session.shieldFlash > 0) ? getVfxImg("vfx_shield_bubble") : null;
+
     if (session.rivalFreezeTimer > 0) {
       ctx.fillStyle = "rgba(168, 249, 255, 0.22)";
-      ctx.beginPath(); ctx.arc(272, 118, 60, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ARENA_RX, ARENA_WPN_Y, 64, 0, Math.PI * 2); ctx.fill();
     } else if (session.rivalSlowTimer > 0) {
       ctx.fillStyle = "rgba(180, 255, 107, 0.18)";
-      ctx.beginPath(); ctx.arc(272, 118, 60, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ARENA_RX, ARENA_WPN_Y, 64, 0, Math.PI * 2); ctx.fill();
     }
     if (session.rivalGooStacks > 0) {
-      ctx.fillStyle = "rgba(255, 110, 180, 0.28)";
-      ctx.beginPath(); ctx.ellipse(272, 150, 32 + session.rivalGooStacks * 6, 10, 0, 0, Math.PI * 2); ctx.fill();
-      if (!reduced) {
-        for (let gi = 0; gi < session.rivalGooStacks; gi++) {
-          const dripY = 128 + ((session.tick * 1.4 + gi * 17) % 34);
-          ctx.fillStyle = "#ff6eb4";
-          ctx.beginPath(); ctx.arc(254 + gi * 18, dripY, 4, 0, Math.PI * 2); ctx.fill();
+      if (gooSplatImg) {
+        const gs = 68 + session.rivalGooStacks * 12;
+        ctx.save();
+        ctx.globalAlpha = 0.88;
+        ctx.drawImage(gooSplatImg, ARENA_RX - gs * 0.5, ARENA_WPN_Y + 28 - gs * 0.42, gs, gs * 0.72);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "rgba(255, 110, 180, 0.28)";
+        ctx.beginPath(); ctx.ellipse(ARENA_RX, ARENA_WPN_Y + 34, 34 + session.rivalGooStacks * 6, 10, 0, 0, Math.PI * 2); ctx.fill();
+        if (!reduced) {
+          for (let gi = 0; gi < session.rivalGooStacks; gi++) {
+            const dripY = ARENA_WPN_Y + 12 + ((session.tick * 1.4 + gi * 17) % 34);
+            ctx.fillStyle = "#ff6eb4";
+            ctx.beginPath(); ctx.arc(ARENA_RX - 18 + gi * 18, dripY, 4, 0, Math.PI * 2); ctx.fill();
+          }
         }
       }
     }
     if (session.playerGooStacks > 0) {
-      ctx.fillStyle = "rgba(255, 110, 180, 0.22)";
-      ctx.beginPath(); ctx.ellipse(88, 150, 28 + session.playerGooStacks * 5, 9, 0, 0, Math.PI * 2); ctx.fill();
-    }
-    if (session.rivalStinkStacks > 0 && !reduced) {
-      for (let si = 0; si < session.rivalStinkStacks * 2; si++) {
-        const sy = 118 - ((session.tick * 0.9 + si * 23) % 52);
-        const sx = 248 + (si * 17) % 52 + Math.sin(session.tick * 0.08 + si) * 6;
-        ctx.fillStyle = "rgba(155, 255, 74, 0.42)";
-        ctx.beginPath(); ctx.arc(sx, sy, 5 + (si % 3) * 2, 0, Math.PI * 2); ctx.fill();
+      if (gooSplatImg) {
+        const gs = 62 + session.playerGooStacks * 10;
+        ctx.save();
+        ctx.globalAlpha = 0.84;
+        ctx.drawImage(gooSplatImg, ARENA_PX - gs * 0.5, ARENA_WPN_Y + 28 - gs * 0.42, gs, gs * 0.72);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "rgba(255, 110, 180, 0.22)";
+        ctx.beginPath(); ctx.ellipse(ARENA_PX, ARENA_WPN_Y + 34, 30 + session.playerGooStacks * 5, 9, 0, 0, Math.PI * 2); ctx.fill();
       }
     }
-    if (session.playerStinkStacks > 0 && !reduced) {
-      for (let si = 0; si < session.playerStinkStacks * 2; si++) {
-        const sy = 118 - ((session.tick * 0.9 + si * 21) % 52);
-        const sx = 64 + (si * 16) % 48 + Math.sin(session.tick * 0.08 + si) * 6;
-        ctx.fillStyle = "rgba(155, 255, 74, 0.36)";
-        ctx.beginPath(); ctx.arc(sx, sy, 5 + (si % 2) * 2, 0, Math.PI * 2); ctx.fill();
+    if (session.rivalStinkStacks > 0) {
+      if (stinkCloudImg) {
+        const sz = 66 + session.rivalStinkStacks * 12;
+        const bob = reduced ? 0 : Math.sin(session.tick * 0.08) * 5;
+        ctx.save();
+        ctx.globalAlpha = 0.78;
+        ctx.drawImage(stinkCloudImg, ARENA_RX - sz * 0.5, ARENA_WPN_Y - 38 - sz * 0.5 + bob, sz, sz);
+        ctx.restore();
+      } else if (!reduced) {
+        for (let si = 0; si < session.rivalStinkStacks * 2; si++) {
+          const sy = ARENA_WPN_Y - ((session.tick * 0.9 + si * 23) % 52);
+          const sx = ARENA_RX - 24 + (si * 17) % 52 + Math.sin(session.tick * 0.08 + si) * 6;
+          ctx.fillStyle = "rgba(155, 255, 74, 0.42)";
+          ctx.beginPath(); ctx.arc(sx, sy, 5 + (si % 3) * 2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+    if (session.playerStinkStacks > 0) {
+      if (stinkCloudImg) {
+        const sz = 62 + session.playerStinkStacks * 10;
+        const bob = reduced ? 0 : Math.sin(session.tick * 0.08 + 1.4) * 5;
+        ctx.save();
+        ctx.globalAlpha = 0.74;
+        ctx.drawImage(stinkCloudImg, ARENA_PX - sz * 0.5, ARENA_WPN_Y - 38 - sz * 0.5 + bob, sz, sz);
+        ctx.restore();
+      } else if (!reduced) {
+        for (let si = 0; si < session.playerStinkStacks * 2; si++) {
+          const sy = ARENA_WPN_Y - ((session.tick * 0.9 + si * 21) % 52);
+          const sx = ARENA_PX - 24 + (si * 16) % 48 + Math.sin(session.tick * 0.08 + si) * 6;
+          ctx.fillStyle = "rgba(155, 255, 74, 0.36)";
+          ctx.beginPath(); ctx.arc(sx, sy, 5 + (si % 2) * 2, 0, Math.PI * 2); ctx.fill();
+        }
       }
     }
     if (session.slippyPeelTimer > 0) {
       ctx.save();
-      ctx.translate(262, 166);
+      ctx.translate(ARENA_RX - 10, ARENA_SHADOW_Y - 12);
       ctx.fillStyle = "#ffd447";
       ctx.strokeStyle = "#120d1d";
       ctx.lineWidth = 2;
@@ -4050,7 +4243,7 @@ const BattleSystem = (() => {
       ctx.lineWidth = 4;
       for (let wi = 0; wi < 3; wi++) {
         ctx.beginPath();
-        ctx.arc(110 + p * 85, 112, 22 + wi * 16 + p * 28, -0.75, 0.75);
+        ctx.arc(ARENA_PX + 22 + p * 95, ARENA_WPN_Y - 6, 22 + wi * 16 + p * 28, -0.75, 0.75);
         ctx.stroke();
       }
       ctx.restore();
@@ -4062,8 +4255,8 @@ const BattleSystem = (() => {
       ctx.globalAlpha = Math.min(1, session.bouncyCoilTimer * 3);
       ctx.beginPath();
       for (let ci = 0; ci < 4; ci++) {
-        const cy0 = 154 - ci * 7;
-        ctx.ellipse(272, cy0, 18, 4, 0, 0, Math.PI * 2);
+        const cy0 = ARENA_WPN_Y + 38 - ci * 7;
+        ctx.ellipse(ARENA_RX, cy0, 18, 4, 0, 0, Math.PI * 2);
       }
       ctx.stroke();
       ctx.restore();
@@ -4074,44 +4267,70 @@ const BattleSystem = (() => {
       ctx.globalAlpha = Math.max(0, 1 - p);
       ctx.strokeStyle = "#c77dff";
       ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.ellipse(268, 114, 24 + p * 44, 14 + p * 24, -0.35, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(ARENA_RX - 4, ARENA_WPN_Y - 4, 24 + p * 44, 14 + p * 24, -0.35, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
     if (session.playerShieldHp > 0) {
       ctx.save();
-      ctx.strokeStyle = "#ffd447";
-      ctx.lineWidth = 2.5;
-      ctx.fillStyle = "rgba(255, 212, 71, 0.14)";
-      ctx.beginPath(); ctx.arc(88, 120, 62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (shieldBubbleImg) {
+        ctx.globalAlpha = 0.62;
+        ctx.drawImage(shieldBubbleImg, ARENA_PX - 70, ARENA_WPN_Y - 70, 140, 140);
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.strokeStyle = "#ffd447";
+        ctx.lineWidth = 2.5;
+        ctx.fillStyle = "rgba(255, 212, 71, 0.14)";
+        ctx.beginPath(); ctx.arc(ARENA_PX, ARENA_WPN_Y, 64, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
       ctx.font = "900 14px sans-serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffd447";
-      ctx.fillText("👑", 88, 56);
+      ctx.fillText("👑", ARENA_PX, ARENA_WPN_Y - 64);
       ctx.restore();
     }
     if (session.rivalShieldHp > 0) {
       ctx.save();
-      ctx.strokeStyle = "#ffd447";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(272, 120, 62, 0, Math.PI * 2); ctx.stroke();
+      if (shieldBubbleImg) {
+        ctx.globalAlpha = 0.56;
+        ctx.drawImage(shieldBubbleImg, ARENA_RX - 70, ARENA_WPN_Y - 70, 140, 140);
+      } else {
+        ctx.strokeStyle = "#ffd447";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(ARENA_RX, ARENA_WPN_Y, 64, 0, Math.PI * 2); ctx.stroke();
+      }
       ctx.restore();
     }
 
     // Draw hero-sized player weapon with squash/stretch & silhouette hit-flash!
+    const shBubbleDim = Math.round(ARENA_WPN_SZ * 1.12);
     ctx.save();
     ctx.globalAlpha = pAlpha;
     ctx.translate(Math.round(px), Math.round(py));
     ctx.rotate(pRot);
     ctx.scale(pSx, pSy);
-    drawWeaponWithSilhouetteFlash(ctx, session.playerWeapon, 118, session.tick, session.playerFlash, reduced);
+    drawWeaponWithSilhouetteFlash(ctx, session.playerWeapon, ARENA_WPN_SZ, session.tick, session.playerFlash, reduced);
     if (session.voidAutoParry) {
-      ctx.strokeStyle = "#9b5de5";
-      ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.stroke();
+      if (shieldBubbleImg) {
+        ctx.save();
+        ctx.globalAlpha = 0.66;
+        ctx.drawImage(shieldBubbleImg, -shBubbleDim * 0.5, -shBubbleDim * 0.5, shBubbleDim, shBubbleDim);
+        ctx.restore();
+      } else {
+        ctx.strokeStyle = "#9b5de5";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(0, 0, ARENA_WPN_SZ * 0.52, 0, Math.PI * 2); ctx.stroke();
+      }
     } else if (session.playerWeapon.insured && session.outcome !== "SHATTERED") {
-      ctx.strokeStyle = "#5ce1e6";
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI * 2); ctx.stroke();
+      if (shieldBubbleImg) {
+        ctx.save();
+        ctx.globalAlpha = 0.52;
+        ctx.drawImage(shieldBubbleImg, -shBubbleDim * 0.48, -shBubbleDim * 0.48, shBubbleDim * 0.96, shBubbleDim * 0.96);
+        ctx.restore();
+      } else {
+        ctx.strokeStyle = "#5ce1e6";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, ARENA_WPN_SZ * 0.50, 0, Math.PI * 2); ctx.stroke();
+      }
     }
     ctx.restore();
 
@@ -4121,51 +4340,117 @@ const BattleSystem = (() => {
     ctx.translate(Math.round(rx), Math.round(ry));
     ctx.rotate(rRot);
     ctx.scale(-rSx, rSy);
-    drawWeaponWithSilhouetteFlash(ctx, session.rival.weapon, 118, session.tick + 17, session.rivalFlash, reduced);
+    drawWeaponWithSilhouetteFlash(ctx, session.rival.weapon, ARENA_WPN_SZ, session.tick + 17, session.rivalFlash, reduced);
     ctx.restore();
 
-    // Active motion FX
-    if (activeSwingArc) {
+    // Frozen ice-cube overlay encasing rival weapon
+    if (session.rivalFreezeTimer > 0 && iceBlockImg) {
+      const iceDim = Math.round(ARENA_WPN_SZ * 1.06);
       ctx.save();
-      ctx.strokeStyle = activeSwingArc.color;
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      if (activeSwingArc.dir > 0) ctx.arc(activeSwingArc.x - 18, activeSwingArc.y + 8, 44, -1.1, 0.4);
-      else ctx.arc(activeSwingArc.x + 18, activeSwingArc.y + 8, 44, Math.PI - 0.4, Math.PI + 1.1);
-      ctx.stroke();
+      ctx.globalAlpha = 0.62;
+      ctx.drawImage(iceBlockImg, Math.round(rx) - iceDim * 0.5, Math.round(ry) - iceDim * 0.5, iceDim, iceDim);
+      ctx.restore();
+    }
+
+    // Active motion FX (HD VFX sprites with automatic Canvas 2D fallback)
+    if (activeSwingArc) {
+      const slashImg = getVfxImg("vfx_slash_arc");
+      ctx.save();
+      if (slashImg) {
+        ctx.translate(activeSwingArc.x, activeSwingArc.y);
+        if (activeSwingArc.dir < 0) ctx.scale(-1, 1);
+        ctx.drawImage(slashImg, -56, -56, 112, 112);
+      } else {
+        ctx.strokeStyle = activeSwingArc.color;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        if (activeSwingArc.dir > 0) ctx.arc(activeSwingArc.x - 18, activeSwingArc.y + 8, 44, -1.1, 0.4);
+        else ctx.arc(activeSwingArc.x + 18, activeSwingArc.y + 8, 44, Math.PI - 0.4, Math.PI + 1.1);
+        ctx.stroke();
+      }
       ctx.restore();
     }
     if (activeMotionBeam) {
       const bw = Math.max(8, activeMotionBeam.x1 - activeMotionBeam.x0);
-      ctx.fillStyle = activeMotionBeam.color;
-      ctx.fillRect(activeMotionBeam.x0, activeMotionBeam.y - 10, bw, 20);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(activeMotionBeam.x0, activeMotionBeam.y - 3, bw, 6);
+      const beamImg = getVfxImg("vfx_beam_stream");
+      if (beamImg) {
+        ctx.save();
+        const midX = (activeMotionBeam.x0 + activeMotionBeam.x1) * 0.5;
+        ctx.translate(midX, activeMotionBeam.y);
+        if (activeMotionBeam.dir < 0) ctx.scale(-1, 1);
+        const bh = reduced ? 48 : (48 + Math.sin(session.tick * 0.8) * 4);
+        ctx.drawImage(beamImg, -bw * 0.5, -bh * 0.5, bw, bh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = activeMotionBeam.color;
+        ctx.fillRect(activeMotionBeam.x0, activeMotionBeam.y - 10, bw, 20);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(activeMotionBeam.x0, activeMotionBeam.y - 3, bw, 6);
+      }
     }
     if (activeProj) {
-      ctx.fillStyle = "#120d1d";
-      ctx.beginPath(); ctx.arc(activeProj.x, activeProj.y, 11, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = activeProj.color;
-      ctx.beginPath(); ctx.arc(activeProj.x, activeProj.y, 8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(activeProj.x - 2.5, activeProj.y - 2.5, 3, 0, Math.PI * 2); ctx.fill();
+      const elKey = "vfx_proj_" + String(activeProj.element || "neutral").toLowerCase();
+      const projImg = getVfxImg(elKey) || getVfxImg("vfx_proj_neutral");
+      if (projImg) {
+        ctx.save();
+        ctx.translate(activeProj.x, activeProj.y);
+        if (activeProj.dir < 0) ctx.scale(-1, 1);
+        const ps = reduced ? 60 : (60 + Math.sin(session.tick * 0.9) * 4);
+        ctx.drawImage(projImg, -ps * 0.5, -ps * 0.5, ps, ps);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#120d1d";
+        ctx.beginPath(); ctx.arc(activeProj.x, activeProj.y, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = activeProj.color;
+        ctx.beginPath(); ctx.arc(activeProj.x, activeProj.y, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(activeProj.x - 2.5, activeProj.y - 2.5, 3, 0, Math.PI * 2); ctx.fill();
+      }
     }
     if (activeDrop) {
-      ctx.fillStyle = "#120d1d";
-      ctx.fillRect(activeDrop.x - 18, activeDrop.y - 14, 36, 28);
-      ctx.fillStyle = activeDrop.color;
-      ctx.fillRect(activeDrop.x - 15, activeDrop.y - 11, 30, 22);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(activeDrop.x - 12, activeDrop.y - 8, 9, 6);
+      const dropImg = getVfxImg("vfx_drop_anvil");
+      if (dropImg) {
+        ctx.save();
+        ctx.drawImage(dropImg, activeDrop.x - 42, activeDrop.y - 42, 84, 84);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#120d1d";
+        ctx.fillRect(activeDrop.x - 18, activeDrop.y - 14, 36, 28);
+        ctx.fillStyle = activeDrop.color;
+        ctx.fillRect(activeDrop.x - 15, activeDrop.y - 11, 30, 22);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(activeDrop.x - 12, activeDrop.y - 8, 9, 6);
+      }
     }
 
-    // Embedded Live HD Avatars!
+    // Transient HD VFX sprite animations (impacts, crits, and all 8 mutation blasts)
+    if (session.vfxAnims && session.vfxAnims.length) {
+      for (let vi = 0; vi < session.vfxAnims.length; vi++) {
+        const va = session.vfxAnims[vi];
+        const vImg = getVfxImg(va.key);
+        if (!vImg) continue;
+        const p = Math.max(0, Math.min(1, va.t / va.dur));
+        const popScale = reduced ? 1 : (0.58 + 0.48 * Math.min(1, p * 3.4) + p * 0.16);
+        const fade = p > 0.62 ? Math.max(0, (1 - p) / 0.38) : 1;
+        const sz = 116 * va.scale * popScale;
+        ctx.save();
+        ctx.globalAlpha = va.alpha * fade;
+        ctx.translate(va.x, va.y);
+        if (!reduced && (va.rot || va.spin)) ctx.rotate(va.rot + va.spin * va.t);
+        else if (va.rot) ctx.rotate(va.rot);
+        if (va.flipX) ctx.scale(-1, 1);
+        ctx.drawImage(vImg, -sz * 0.5, -sz * 0.5, sz, sz);
+        ctx.restore();
+      }
+    }
+
+    // Embedded Live HD Avatars (78x78 portraits in top corners)
     if (typeof AvatarComposer !== "undefined" && AvatarComposer.drawPlayerAvatar) {
       const pOutcome = session.phase === "DONE" ? (session.outcome === "WIN" ? "win_gloat" : "ko_cry") : null;
       const pMood = (session.playerFlash > 0 || pOutcome === "ko_cry") ? "hit" : ((session.phase === "PLAYER_ANIM" || session.phase === "PLAYER_MUT_ANIM") ? "attack" : "idle");
       ctx.save();
       if (session.playerFlash > 0 && Math.floor(session.playerFlash) % 2 === 0) ctx.globalAlpha = 0.65;
-      AvatarComposer.drawPlayerAvatar(ctx, 8, 8, 48, {
+      AvatarComposer.drawPlayerAvatar(ctx, 8, 8, ARENA_PORTRAIT_SZ, {
         config: session.playerAvatarConfig,
         mood: pMood,
         hpPct: session.playerHp / Math.max(1, session.playerMaxHp),
@@ -4178,7 +4463,7 @@ const BattleSystem = (() => {
       ctx.restore();
     } else if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.drawBattleAvatar) {
       const pOutcome = session.phase === "DONE" ? (session.outcome === "WIN" ? "win_gloat" : "ko_cry") : null;
-      AvatarRenderer.drawBattleAvatar(ctx, session.playerAvatarId || "player", 8, 8, 48, {
+      AvatarRenderer.drawBattleAvatar(ctx, session.playerAvatarId || "player", 8, 8, ARENA_PORTRAIT_SZ, {
         hpPct: session.playerHp / Math.max(1, session.playerMaxHp),
         outcome: pOutcome,
         hitFlash: session.playerFlash,
@@ -4189,22 +4474,23 @@ const BattleSystem = (() => {
     }
     if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.drawBattleAvatar) {
       const rOutcome = session.phase === "DONE" ? (session.outcome === "WIN" ? "ko_cry" : "win_gloat") : null;
-      AvatarRenderer.drawBattleAvatar(ctx, session.rival.customerId || "knight", CW - 56, 8, 48, {
+      AvatarRenderer.drawBattleAvatar(ctx, session.rival.customerId || "knight", CW - ARENA_PORTRAIT_SZ - 8, 8, ARENA_PORTRAIT_SZ, {
         hpPct: session.rivalHp / Math.max(1, session.rivalMaxHp),
         outcome: rOutcome,
         hitFlash: session.rivalFlash,
         tick: session.tick,
         isRightSide: true,
+        faceLeft: true,
         reducedMotion: reduced
       });
     }
 
-    // Compact comic Rival Speech Bubble (clean multi-line wrap, zero mid-word clipping)
+    // Compact comic Rival Speech Bubble (cleanly centered between 78x78 portraits)
     if (session.bubble && session.bubble.text) {
       ctx.save();
-      const bx = 60;
-      const by = 8;
-      const bw = CW - 120;
+      const bx = ARENA_PORTRAIT_SZ + 14;
+      const by = 10;
+      const bw = CW - (ARENA_PORTRAIT_SZ + 14) * 2;
       ctx.font = "700 10.5px 'Trebuchet MS', 'Segoe UI', sans-serif";
       const maxLineW = bw - 16;
       const words = session.bubble.text.split(" ");
@@ -4257,7 +4543,7 @@ const BattleSystem = (() => {
       const fade = p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1;
       ctx.save();
       ctx.globalAlpha = fade;
-      ctx.translate(CW / 2, 66);
+      ctx.translate(CW / 2, 102);
       if (!reduced) ctx.rotate(-0.04);
       ctx.scale(pop, pop);
       ctx.fillStyle = "#120d1d";
@@ -4285,37 +4571,42 @@ const BattleSystem = (() => {
 
     if (session.phase === "RIVAL_TELEGRAPH") {
       ctx.fillStyle = "#ffca3a";
-      ctx.font = "900 32px sans-serif";
+      ctx.font = "900 34px sans-serif";
       ctx.textAlign = "center";
       ctx.lineWidth = 5;
       ctx.strokeStyle = "#120d1d";
-      ctx.strokeText("!", 272, 68);
-      ctx.fillText("!", 272, 68);
+      const bangY = Math.max(76, ARENA_WPN_Y - Math.round(ARENA_WPN_SZ * 0.56));
+      ctx.strokeText("!", ARENA_RX, bangY);
+      ctx.fillText("!", ARENA_RX, bangY);
     } else if ((session.phase === "RIVAL_QTE" || session.phase === "BRACE_DIAL" || session.phase === "PARRY_WATCH" || session.phase === "PARRY_SWIPE" || session.phase === "COUNTER_WATCH" || session.phase === "COUNTER_TAP") && !reduced) {
       const pulse = 0.5 + 0.5 * Math.sin(session.tick * 0.22);
       ctx.strokeStyle = (session.phase === "COUNTER_WATCH" || session.phase === "COUNTER_TAP") ? "rgba(110, 231, 135, 0.6)" : "rgba(255, 202, 58, 0.55)";
       ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(CW / 2, 114, 24 + pulse * 10, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(CW / 2, ARENA_WPN_Y, 26 + pulse * 10, 0, Math.PI * 2); ctx.stroke();
     }
 
     if (session.phase === "COMBAT_CHARGE") {
-      ctx.fillStyle = "rgba(255, 212, 71, 0.48)";
+      ctx.fillStyle = "rgba(255, 212, 71, 0.52)";
       ctx.font = "700 12px 'Trebuchet MS', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("CHARGING...", CW / 2, 204);
+      ctx.fillText("CHARGING...", CW / 2, ARENA_STATUS_Y);
     } else if (session.phase === "READY_STRIKE") {
-      ctx.fillStyle = "rgba(255, 212, 71, 0.65)";
+      ctx.fillStyle = "rgba(255, 212, 71, 0.72)";
       ctx.font = "800 14px 'Trebuchet MS', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("STRIKE!", CW / 2, 204);
+      ctx.fillText("STRIKE!", CW / 2, ARENA_STATUS_Y);
     }
 
     if (session.shieldFlash > 0) {
       ctx.save();
       ctx.globalAlpha = session.shieldFlash;
-      ctx.fillStyle = "rgba(92, 225, 230, 0.35)";
-      ctx.beginPath(); ctx.arc(88, 120, 66, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#5ce1e6"; ctx.lineWidth = 4; ctx.stroke();
+      if (shieldBubbleImg) {
+        ctx.drawImage(shieldBubbleImg, ARENA_PX - 76, ARENA_WPN_Y - 76, 152, 152);
+      } else {
+        ctx.fillStyle = "rgba(92, 225, 230, 0.35)";
+        ctx.beginPath(); ctx.arc(ARENA_PX, ARENA_WPN_Y, 70, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#5ce1e6"; ctx.lineWidth = 4; ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -4425,9 +4716,14 @@ const BattleSystem = (() => {
     session.zoomPunch = 0.075;
     session.speedLines = 1.0;
     session.rSquash = 0.28;
-    spawnImpactRing(262, 114, col, 74, 5);
-    spawnParticles(252, 108, col, 28, 4.6);
-    addPopup(226, 44, mut.abilityName + "! -" + dmg, col, 1.2);
+    spawnImpactRing(ARENA_RX - 8, ARENA_WPN_Y, col, 74, 5);
+    spawnVfxAnim("vfx_mut_" + mut.id, ARENA_RX - 6, ARENA_WPN_Y - 4, {
+      scale: 1.38,
+      dur: 0.56,
+      spin: (typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion()) ? 0 : 1.0
+    });
+    spawnParticles(ARENA_RX - 12, ARENA_WPN_Y - 6, col, 28, 4.6);
+    addPopup(ARENA_RX - 42, Math.max(92, ARENA_WPN_Y - 72), mut.abilityName + "! -" + dmg, col, 1.2);
     triggerBanner(mut.abilityName.toUpperCase() + "!", "MUTATION BLAST", col, "#23123d", 1.35);
     checkRivalHurtBanter();
 
@@ -4435,39 +4731,39 @@ const BattleSystem = (() => {
       case "atb_boost":
         session.playerGauge = Math.min(95, session.playerGauge + 45);
         if (typeof SFX !== "undefined" && SFX.statusBuff) SFX.statusBuff("buff");
-        addPopup(78, 44, "+45% ATB!", "#5ce1e6", 0.9);
+        addPopup(ARENA_PX, Math.max(78, ARENA_WPN_Y - 68), "+45% ATB!", "#5ce1e6", 0.9);
         break;
       case "slow":
         session.rivalSlowTimer = 8.0;
-        addPopup(240, 24, "SLOWED!", "#b4ff6b", 0.9);
+        addPopup(ARENA_RX - 24, Math.max(66, ARENA_WPN_Y - 82), "SLOWED!", "#b4ff6b", 0.9);
         break;
       case "freeze":
         session.rivalFreezeTimer = 4.5;
-        addPopup(240, 24, "FROZEN 4.5s!", "#a8f9ff", 1.0);
+        addPopup(ARENA_RX - 24, Math.max(66, ARENA_WPN_Y - 82), "FROZEN 4.5s!", "#a8f9ff", 1.0);
         break;
       case "burn":
         session.rivalBurnTicks = 4;
-        addPopup(240, 24, "INFERNO x4!", "#ff5c6c", 0.95);
+        addPopup(ARENA_RX - 24, Math.max(66, ARENA_WPN_Y - 82), "INFERNO x4!", "#ff5c6c", 0.95);
         break;
       case "shock_crit":
         session.rivalGauge = Math.max(0, session.rivalGauge - 45);
         session.nextGoldBoostCharges = 2;
         if (typeof SFX !== "undefined" && SFX.statusBuff) SFX.statusBuff("buff");
-        addPopup(78, 44, "CRIT UP ×2!", "#ffd447", 0.9);
+        addPopup(ARENA_PX, Math.max(78, ARENA_WPN_Y - 68), "CRIT UP ×2!", "#ffd447", 0.9);
         break;
       case "auto_parry_heal": {
         const heal = Math.round(session.playerMaxHp * 0.25);
         session.playerHp = Math.min(session.playerMaxHp, session.playerHp + heal);
         session.voidAutoParry = true;
         if (typeof SFX !== "undefined" && SFX.statusBuff) SFX.statusBuff("heal");
-        addPopup(78, 44, "+" + heal + " HP + SHIELD", "#9b5de5", 0.9);
+        addPopup(ARENA_PX, Math.max(78, ARENA_WPN_Y - 68), "+" + heal + " HP + SHIELD", "#9b5de5", 0.9);
         break;
       }
       case "stun_coins":
         session.rivalGauge = 0;
         session.discoBonusActive = true;
         if (typeof SFX !== "undefined" && SFX.statusBuff) SFX.statusBuff("stun");
-        addPopup(240, 24, "BOOGIE STUN!", "#ff79c6", 0.95);
+        addPopup(ARENA_RX - 24, Math.max(66, ARENA_WPN_Y - 82), "BOOGIE STUN!", "#ff79c6", 0.95);
         break;
       default:
         break;
@@ -4482,7 +4778,7 @@ const BattleSystem = (() => {
       const dot = Math.max(4, Math.round(session.rivalMaxHp * 0.05));
       applyDmgToRival(dot);
       if (typeof SFX !== "undefined" && SFX.burnTick) SFX.burnTick();
-      addPopup(236, 62, "BURN -" + dot, "#ff6b4a", 0.85);
+      addPopup(ARENA_RX - 28, Math.max(82, ARENA_WPN_Y - 56), "BURN -" + dot, "#ff6b4a", 0.85);
       updateHpUI();
     }
   }
@@ -4574,6 +4870,14 @@ const BattleSystem = (() => {
     if (_activeCutin) {
       _activeCutin.t += dt;
       if (_activeCutin.t >= _activeCutin.dur) _activeCutin = null;
+    }
+    if (session.vfxAnims && session.vfxAnims.length) {
+      for (let vi = session.vfxAnims.length - 1; vi >= 0; vi--) {
+        session.vfxAnims[vi].t += dt;
+        if (session.vfxAnims[vi].t >= session.vfxAnims[vi].dur) {
+          session.vfxAnims.splice(vi, 1);
+        }
+      }
     }
     stepArenaParticles(fScale);
 
@@ -4732,21 +5036,34 @@ const BattleSystem = (() => {
           session.zoomPunch = 0.068;
           session.speedLines = 0.90;
           session.rSquash = 0.28;
-          spawnImpactRing(262, 116, "#ffd447", 68, 5);
-          spawnParticles(256, 110, "#ffd447", 24, 4.5);
-          spawnParticles(256, 110, pCol, 14, 3.6);
-          addPopup(226, 46, "CRIT! -" + session.pendingPlayerDmg, "#ffd447", 1.25);
+          spawnImpactRing(ARENA_RX - 8, ARENA_WPN_Y, "#ffd447", 72, 5);
+          spawnVfxAnim("vfx_crit_burst", ARENA_RX - 8, ARENA_WPN_Y - 4, { scale: 1.28, dur: 0.44 });
+          spawnParticles(ARENA_RX - 14, ARENA_WPN_Y - 6, "#ffd447", 24, 4.5);
+          spawnParticles(ARENA_RX - 14, ARENA_WPN_Y - 6, pCol, 14, 3.6);
+          addPopup(ARENA_RX - 36, Math.max(92, ARENA_WPN_Y - 58), "CRIT! -" + session.pendingPlayerDmg, "#ffd447", 1.25);
           triggerBanner("CRITICAL ATTACK!", "-" + session.pendingPlayerDmg + " DMG", "#ffd447", "#7a1426", 1.35);
+          if (session.rivalHp > 0) {
+            triggerCutin({
+              side: "left",
+              mood: "attack",
+              key: (session.playerAvatarId || "player") + "_atk",
+              fallbackId: session.playerAvatarId || "player",
+              usePlayerAvatar: true,
+              accent: "#ffd447",
+              label: "CRITICAL!",
+              dur: 0.95
+            });
+          }
           if (hasRoyal && (session.royalCoinBonusPct || 0) < 40) {
             session.royalCoinBonusPct = Math.min(40, (session.royalCoinBonusPct || 0) + 8);
-            spawnParticles(252, 92, "#ffd447", 14, 3.9);
-            addPopup(246, 18, "+8% GOLD!", "#ffd447", 0.9);
+            spawnParticles(ARENA_RX - 14, ARENA_WPN_Y - 12, "#ffd447", 14, 3.9);
+            addPopup(ARENA_RX - 24, Math.max(66, ARENA_WPN_Y - 82), "+8% GOLD!", "#ffd447", 0.9);
           }
           if (isHeavyStagger) {
             session.rivalGauge = Math.max(0, session.rivalGauge - 24);
             session.rRaceSkid = 0.90;
-            spawnImpactRing(262, 116, "#ff9f43", 60, 4);
-            addPopup(236, 20, "STAGGER -24%!", "#ff9f43", 0.95);
+            spawnImpactRing(ARENA_RX - 8, ARENA_WPN_Y, "#ff9f43", 60, 4);
+            addPopup(ARENA_RX - 32, Math.max(68, ARENA_WPN_Y - 80), "STAGGER -24%!", "#ff9f43", 0.95);
           }
         } else if (st.grade === "MISS") {
           if (typeof SFX !== "undefined") {
@@ -4755,8 +5072,8 @@ const BattleSystem = (() => {
           }
           session.trauma = Math.min(1, session.trauma + 0.18);
           session.rivalFlash = 2;
-          spawnParticles(226, 78, pCol, 14, 3.0);
-          addPopup(226, 48, "-" + session.pendingPlayerDmg, st.color, 1.0);
+          spawnParticles(ARENA_RX - 16, ARENA_WPN_Y - 8, pCol, 14, 3.0);
+          addPopup(ARENA_RX - 42, Math.max(92, ARENA_WPN_Y - 58), "-" + session.pendingPlayerDmg, st.color, 1.0);
           if (session.matchup.pMatch.cls === "super") {
             triggerBanner(session.matchup.pMatch.tag || "SUPER EFFECTIVE!", "", "#6ee787", "#0f3d2e", 1.35);
           }
@@ -4771,14 +5088,15 @@ const BattleSystem = (() => {
           session.hitStopSec = 0.055;
           session.rivalFlash = 3;
           session.rSquash = 0.18;
-          spawnImpactRing(262, 116, pCol, 48, 3.5);
-          spawnParticles(254, 112, pCol, 14, 3.2);
-          addPopup(226, 48, "-" + session.pendingPlayerDmg, st.color, 1.0);
+          spawnImpactRing(ARENA_RX - 8, ARENA_WPN_Y, pCol, 48, 3.5);
+          spawnVfxAnim("vfx_hit_star", ARENA_RX - 8, ARENA_WPN_Y - 4, { scale: 0.96, dur: 0.32 });
+          spawnParticles(ARENA_RX - 12, ARENA_WPN_Y - 4, pCol, 14, 3.2);
+          addPopup(ARENA_RX - 42, Math.max(92, ARENA_WPN_Y - 58), "-" + session.pendingPlayerDmg, st.color, 1.0);
           if (isHeavyStagger) {
             session.rivalGauge = Math.max(0, session.rivalGauge - 12);
             session.rRaceSkid = 0.65;
-            spawnImpactRing(262, 116, "#ff9f43", 52, 3.5);
-            addPopup(236, 20, "STAGGER -12%!", "#ff9f43", 0.85);
+            spawnImpactRing(ARENA_RX - 8, ARENA_WPN_Y, "#ff9f43", 52, 3.5);
+            addPopup(ARENA_RX - 32, Math.max(68, ARENA_WPN_Y - 80), "STAGGER -12%!", "#ff9f43", 0.85);
           }
           if (session.matchup.pMatch.cls === "super") {
             triggerBanner(session.matchup.pMatch.tag || "SUPER EFFECTIVE!", "", "#6ee787", "#0f3d2e", 1.35);
@@ -4793,21 +5111,21 @@ const BattleSystem = (() => {
         if (hasSticky) {
           session.rivalGooStacks = Math.min(3, (session.rivalGooStacks || 0) + 1);
           session.rivalGooTimer = 6.0;
-          spawnParticles(256, 128, "#ff6eb4", 10, 2.6);
-          addPopup(262, 82, "GOO ×" + session.rivalGooStacks, "#ff6eb4", 0.8);
+          spawnParticles(ARENA_RX - 10, ARENA_WPN_Y + 6, "#ff6eb4", 10, 2.6);
+          addPopup(ARENA_RX - 12, Math.max(98, ARENA_WPN_Y - 38), "GOO ×" + session.rivalGooStacks, "#ff6eb4", 0.8);
         }
         if (hasStinky) {
           session.rivalStinkStacks = Math.min(2, (session.rivalStinkStacks || 0) + 1);
           session.rivalStinkTimer = 9.0;
-          addPopup(262, 98, "STINK ×" + session.rivalStinkStacks, "#9bff4a", 0.8);
+          addPopup(ARENA_RX - 12, Math.max(114, ARENA_WPN_Y - 22), "STINK ×" + session.rivalStinkStacks, "#9bff4a", 0.8);
         }
         if (hasCosmic && session.matchup.pMatch && session.matchup.pMatch.cosmicPierced) {
           session.cosmicWarpTimer = 0.55;
-          addPopup(226, 22, "WARP!", "#c77dff", 0.95);
+          addPopup(ARENA_RX - 36, Math.max(70, ARENA_WPN_Y - 82), "WARP!", "#c77dff", 0.95);
         }
 
-        if (session.matchup.pMatch.cls === "super") addPopup(226, 26, session.matchup.pMatch.tag || "SUPER EFFECTIVE!", "#6ee787", 0.85);
-        else if (session.matchup.pMatch.cls === "weak") addPopup(226, 26, "NOT EFFECTIVE", "#ff9f43", 0.80);
+        if (session.matchup.pMatch.cls === "super") addPopup(ARENA_RX - 36, Math.max(74, ARENA_WPN_Y - 78), session.matchup.pMatch.tag || "SUPER EFFECTIVE!", "#6ee787", 0.85);
+        else if (session.matchup.pMatch.cls === "weak") addPopup(ARENA_RX - 36, Math.max(74, ARENA_WPN_Y - 78), "NOT EFFECTIVE", "#ff9f43", 0.80);
         checkRivalHurtBanter();
         tickBurnDot();
       }
@@ -4820,8 +5138,8 @@ const BattleSystem = (() => {
           session.bouncyCoilTimer = 0.45;
           session.rivalFlash = 3;
           session.rSquash = 0.22;
-          spawnParticles(260, 118, "#4fd1e8", 12, 3.4);
-          addPopup(246, 36, "BOING! -" + bDmg, "#4fd1e8", 1.0);
+          spawnParticles(ARENA_RX - 8, ARENA_WPN_Y, "#4fd1e8", 12, 3.4);
+          addPopup(ARENA_RX - 24, Math.max(82, ARENA_WPN_Y - 64), "BOING! -" + bDmg, "#4fd1e8", 1.0);
           updateHpUI();
         }
       }
@@ -4829,9 +5147,10 @@ const BattleSystem = (() => {
         if (session.rivalHp <= 0) {
           session.trauma = 0.95; session.hitStopSec = 0.150; session.rivalFlash = 6;
           session.zoomPunch = 0.095; session.speedLines = 1.0; session.rSquash = 0.34;
-          spawnImpactRing(262, 116, "#ffd447", 88, 6);
-          spawnParticles(256, 108, "#ffd447", 36, 5.0);
-          addPopup(220, 62, "KO!", "#ffd447", 1.6);
+          spawnImpactRing(ARENA_RX - 6, ARENA_WPN_Y, "#ffd447", 88, 6);
+          spawnVfxAnim("vfx_crit_burst", ARENA_RX - 6, ARENA_WPN_Y - 4, { scale: 1.48, dur: 0.52 });
+          spawnParticles(ARENA_RX - 10, ARENA_WPN_Y - 4, "#ffd447", 36, 5.0);
+          addPopup(ARENA_RX - 42, Math.max(86, ARENA_WPN_Y - 56), "KO!", "#ffd447", 1.6);
           setBattleLog("KO! " + session.rival.name + "'s weapon goes flying");
           enterKoBeat("WIN");
         } else {
@@ -4852,8 +5171,8 @@ const BattleSystem = (() => {
       if (session.phaseTime >= totalDur) {
         if (session.rivalHp <= 0) {
           session.trauma = 0.95; session.hitStopSec = 0.150;
-          spawnParticles(240, 82, "#ffd447", 36, 4.8);
-          addPopup(220, 62, "KO!", "#ffd447", 1.6);
+          spawnParticles(ARENA_RX - 14, ARENA_WPN_Y - 6, "#ffd447", 36, 4.8);
+          addPopup(ARENA_RX - 42, Math.max(86, ARENA_WPN_Y - 56), "KO!", "#ffd447", 1.6);
           enterKoBeat("WIN");
         } else {
           session.playerGauge = Math.min(95, session.pendingMut.abilityKind === "atb_boost" ? 45 : 0);
@@ -5010,14 +5329,15 @@ const BattleSystem = (() => {
           session.bossMutationWitnessed = rMut.id;
           session.pendingBossMut = false;
           if (typeof SFX !== "undefined" && SFX.mutation) SFX.mutation(rMut.id, { pan: -0.14 });
-          spawnParticles(180, 74, rMut.color, 26, 4.0);
-          addPopup(160, 26, "BOSS: " + rMut.name.toUpperCase() + "!", rMut.color, 1.0);
+          spawnVfxAnim("vfx_mut_" + rMut.id, ARENA_PX + 6, ARENA_WPN_Y - 4, { scale: 1.28, dur: 0.52 });
+          spawnParticles(ARENA_PX + 12, ARENA_WPN_Y - 8, rMut.color, 26, 4.0);
+          addPopup(CW / 2, Math.max(70, ARENA_WPN_Y - 80), "BOSS: " + rMut.name.toUpperCase() + "!", rMut.color, 1.0);
         }
 
         const rCol = getTypeInfo(session.matchup.rType).color;
         if (session.pendingSlippyTrip) {
           session.slippyPeelTimer = 0.85;
-          addPopup(236, 98, "WHOOPS!", "#ffd447", 1.0);
+          addPopup(ARENA_RX - 24, Math.max(96, ARENA_WPN_Y - 28), "WHOOPS!", "#ffd447", 1.0);
         }
         if (oc === "PARRY_PERFECT" || oc === "PARRY") {
           if (typeof SFX !== "undefined" && SFX.parry) SFX.parry();
@@ -5027,10 +5347,10 @@ const BattleSystem = (() => {
           session.hitStopSec = 0.115;
           session.zoomPunch = 0.058;
           session.speedLines = 0.80;
-          spawnImpactRing(136, 116, "#ffd447", 64, 5);
-          spawnParticles(160, 106, "#ffd447", 24, 4.2);
-          addPopup(110, 42, "PERFECT! 0 DMG", "#ffd447", 1.2);
-          addPopup(110, 62, "+20 ATB", "#5ce1e6", 0.9);
+          spawnImpactRing(ARENA_PX + 28, ARENA_WPN_Y, "#ffd447", 64, 5);
+          spawnParticles(ARENA_PX + 42, ARENA_WPN_Y - 8, "#ffd447", 24, 4.2);
+          addPopup(ARENA_PX + 12, Math.max(82, ARENA_WPN_Y - 64), "PERFECT! 0 DMG", "#ffd447", 1.2);
+          addPopup(ARENA_PX + 12, Math.max(102, ARENA_WPN_Y - 44), "+20 ATB", "#5ce1e6", 0.9);
           triggerBanner("PERFECT PARRY", "0 DAMAGE · +20 ATB", "#ffd447", "#0d3a4d", 1.35);
           setBattleLog("Perfect Parry — 0 damage taken");
         } else if (oc === "PARRY_CLEAN") {
@@ -5041,8 +5361,8 @@ const BattleSystem = (() => {
           applyDmgToPlayer(session.pendingRivalDmg);
           session.trauma = Math.min(1, session.trauma + 0.28);
           session.hitStopSec = 0.055;
-          spawnParticles(150, 80, "#4fd1e8", 16, 3.2);
-          addPopup(100, 46, "DEFLECT -" + session.pendingRivalDmg, "#4fd1e8", 1.05);
+          spawnParticles(ARENA_PX + 36, ARENA_WPN_Y - 6, "#4fd1e8", 16, 3.2);
+          addPopup(ARENA_PX + 6, Math.max(84, ARENA_WPN_Y - 60), "DEFLECT -" + session.pendingRivalDmg, "#4fd1e8", 1.05);
           triggerBanner("CLEAN DEFLECT", "REDUCED DAMAGE", "#4fd1e8", "#10283d", 1.35);
           setBattleLog("Clean Deflect — took only " + session.pendingRivalDmg);
         } else if (oc === "PARRY_PARTIAL") {
@@ -5053,8 +5373,8 @@ const BattleSystem = (() => {
           applyDmgToPlayer(session.pendingRivalDmg);
           session.playerFlash = 2;
           session.hitStopSec = 0.055;
-          spawnParticles(120, 80, "#4fd1e8", 12, 2.8);
-          addPopup(96, 48, "PARTIAL -" + session.pendingRivalDmg, "#8ae8ff", 1.0);
+          spawnParticles(ARENA_PX + 18, ARENA_WPN_Y - 6, "#4fd1e8", 12, 2.8);
+          addPopup(ARENA_PX + 4, Math.max(86, ARENA_WPN_Y - 58), "PARTIAL -" + session.pendingRivalDmg, "#8ae8ff", 1.0);
           triggerBanner("PARTIAL PARRY", "CHIPPED -" + session.pendingRivalDmg, "#8ae8ff", "#162638", 1.35);
           setBattleLog("Partial Parry — mitigated part of the hit");
         } else if (oc === "COUNTER_GODLIKE") {
@@ -5071,9 +5391,10 @@ const BattleSystem = (() => {
           session.zoomPunch = 0.072;
           session.speedLines = 0.92;
           session.rSquash = 0.28;
-          spawnImpactRing(260, 114, "#ffd447", 72, 5);
-          spawnParticles(250, 106, "#ffd447", 28, 4.6);
-          addPopup(226, 46, "GODLIKE -" + session.pendingCounterDmg, "#ffd447", 1.25);
+          spawnImpactRing(ARENA_RX - 8, ARENA_WPN_Y, "#ffd447", 72, 5);
+          spawnVfxAnim("vfx_crit_burst", ARENA_RX - 8, ARENA_WPN_Y - 4, { scale: 1.26, dur: 0.44 });
+          spawnParticles(ARENA_RX - 14, ARENA_WPN_Y - 6, "#ffd447", 28, 4.6);
+          addPopup(ARENA_RX - 36, Math.max(84, ARENA_WPN_Y - 60), "GODLIKE -" + session.pendingCounterDmg, "#ffd447", 1.25);
           triggerBanner("GODLIKE COUNTER", "HIT -" + session.pendingCounterDmg + " · +20 ATB", "#ffd447", "#143d2b", 1.35);
           setBattleLog("Godlike Counter — struck first for " + session.pendingCounterDmg);
         } else if (oc === "COUNTER_SHARP") {
@@ -5086,9 +5407,10 @@ const BattleSystem = (() => {
           session.trauma = Math.min(1, session.trauma + 0.48);
           session.hitStopSec = 0.115;
           session.rSquash = 0.22;
-          spawnImpactRing(256, 114, "#6ee787", 58, 4);
-          spawnParticles(226, 78, "#6ee787", 20, 3.8);
-          addPopup(226, 48, "COUNTER -" + session.pendingCounterDmg, "#6ee787", 1.15);
+          spawnImpactRing(ARENA_RX - 8, ARENA_WPN_Y, "#6ee787", 58, 4);
+          spawnVfxAnim("vfx_hit_star", ARENA_RX - 8, ARENA_WPN_Y - 4, { scale: 1.04, dur: 0.34 });
+          spawnParticles(ARENA_RX - 14, ARENA_WPN_Y - 6, "#6ee787", 20, 3.8);
+          addPopup(ARENA_RX - 36, Math.max(86, ARENA_WPN_Y - 58), "COUNTER -" + session.pendingCounterDmg, "#6ee787", 1.15);
           triggerBanner("SHARP COUNTER", "STRUCK FIRST -" + session.pendingCounterDmg, "#6ee787", "#0f3d2e", 1.35);
           setBattleLog("Sharp Counter — struck first for " + session.pendingCounterDmg);
         } else if (oc === "COUNTER_CLASH") {
@@ -5099,12 +5421,12 @@ const BattleSystem = (() => {
           applyDmgToPlayer(session.pendingRivalDmg);
           if (session.playerHp > 0 && session.pendingCounterDmg > 0) {
             applyDmgToRival(session.pendingCounterDmg);
-            addPopup(226, 52, "CHIP -" + session.pendingCounterDmg, "#6ee787", 0.95);
+            addPopup(ARENA_RX - 36, Math.max(88, ARENA_WPN_Y - 54), "CHIP -" + session.pendingCounterDmg, "#6ee787", 0.95);
           }
           session.playerFlash = 3;
           session.hitStopSec = 0.055;
           session.trauma = Math.min(1, session.trauma + 0.36);
-          addPopup(92, 48, "-" + session.pendingRivalDmg, "#ff9f43", 1.05);
+          addPopup(ARENA_PX + 2, Math.max(86, ARENA_WPN_Y - 58), "-" + session.pendingRivalDmg, "#ff9f43", 1.05);
           triggerBanner("COUNTER CLASH", "TRADED BLOWS", "#ff9f43", "#3d220d", 1.35);
           setBattleLog("Counter Clash — traded blows");
         } else if (oc === "COUNTER_WHIFF" || oc === "GUARD_BREAK") {
@@ -5113,9 +5435,10 @@ const BattleSystem = (() => {
           session.playerFlash = 4;
           session.hitStopSec = 0.055;
           session.trauma = Math.min(1, session.trauma + 0.56);
-          spawnParticles(92, 78, rCol, 20, 3.6);
-          addPopup(92, 30, oc === "COUNTER_WHIFF" ? "WHIFFED" : "GUARD BREAK", "#ff5c6c", 1.0);
-          addPopup(92, 48, "-" + session.pendingRivalDmg, "#ff5c6c", 1.12);
+          spawnVfxAnim("vfx_hit_star", ARENA_PX + 8, ARENA_WPN_Y - 4, { scale: 1.05, dur: 0.34, flipX: true });
+          spawnParticles(ARENA_PX + 6, ARENA_WPN_Y - 6, rCol, 20, 3.6);
+          addPopup(ARENA_PX + 4, Math.max(68, ARENA_WPN_Y - 78), oc === "COUNTER_WHIFF" ? "WHIFFED" : "GUARD BREAK", "#ff5c6c", 1.0);
+          addPopup(ARENA_PX + 4, Math.max(86, ARENA_WPN_Y - 58), "-" + session.pendingRivalDmg, "#ff5c6c", 1.12);
           triggerBanner(oc === "COUNTER_WHIFF" ? "COUNTER WHIFF" : "GUARD BROKEN", oc === "COUNTER_WHIFF" ? "115% PUNISH" : "120% DAMAGE", "#ff5c6c", "#420d16", 1.35);
           setBattleLog("Defense broken — took " + session.pendingRivalDmg);
         } else if (oc === "BRACE") {
@@ -5131,9 +5454,9 @@ const BattleSystem = (() => {
             session.rivalFlash = 2;
             session.trauma = Math.min(1, session.trauma + 0.30);
             session.hitStopSec = 0.115;
-            spawnParticles(120, 80, "#ff79c6", 22, 3.8);
-            addPopup(96, 46, "IRON BRACE -" + session.pendingRivalDmg, "#ff79c6", 1.15);
-            addPopup(96, 66, "+10% ATB", "#5ce1e6", 0.9);
+            spawnParticles(ARENA_PX + 18, ARENA_WPN_Y - 6, "#ff79c6", 22, 3.8);
+            addPopup(ARENA_PX + 6, Math.max(84, ARENA_WPN_Y - 60), "IRON BRACE -" + session.pendingRivalDmg, "#ff79c6", 1.15);
+            addPopup(ARENA_PX + 6, Math.max(104, ARENA_WPN_Y - 40), "+10% ATB", "#5ce1e6", 0.9);
             triggerBanner("IRON BRACE", "MAX -" + redPct + "% · +10% ATB", "#ff79c6", "#2c113d", 1.35);
             setBattleLog("Iron Brace (5/5, -" + redPct + "%) — took " + session.pendingRivalDmg);
           } else if (redPct > 0) {
@@ -5145,16 +5468,16 @@ const BattleSystem = (() => {
             session.playerFlash = 2;
             session.hitStopSec = 0.055;
             session.trauma = Math.min(1, session.trauma + 0.30);
-            spawnParticles(92, 78, "#4fd1e8", 14, 3.0);
-            addPopup(92, 48, "BRACE -" + redPct + "% (-" + session.pendingRivalDmg + ")", "#4fd1e8", 1.02);
+            spawnParticles(ARENA_PX + 6, ARENA_WPN_Y - 6, "#4fd1e8", 14, 3.0);
+            addPopup(ARENA_PX + 4, Math.max(86, ARENA_WPN_Y - 58), "BRACE -" + redPct + "% (-" + session.pendingRivalDmg + ")", "#4fd1e8", 1.02);
             setBattleLog("Braced (" + br.hits + "/" + BRACE_MAX_HITS + ", -" + redPct + "%) — took " + session.pendingRivalDmg);
           } else {
             if (typeof SFX !== "undefined" && SFX.effect) SFX.effect(session.rival.weapon.effect, { pan: -0.15 });
             session.playerFlash = 3;
             session.hitStopSec = 0.055;
             session.trauma = Math.min(1, session.trauma + 0.40);
-            spawnParticles(92, 78, rCol, 16, 3.2);
-            addPopup(92, 48, "WHIFF -" + session.pendingRivalDmg, "#ff9f43", 1.06);
+            spawnParticles(ARENA_PX + 6, ARENA_WPN_Y - 6, rCol, 16, 3.2);
+            addPopup(ARENA_PX + 4, Math.max(86, ARENA_WPN_Y - 58), "WHIFF -" + session.pendingRivalDmg, "#ff9f43", 1.06);
             setBattleLog("Brace missed — took full " + session.pendingRivalDmg);
           }
         } else {
@@ -5163,8 +5486,9 @@ const BattleSystem = (() => {
           session.trauma = Math.min(1, session.trauma + (isBossEncounter() ? 0.58 : 0.42));
           session.hitStopSec = 0.055;
           session.playerFlash = 3;
-          spawnParticles(92, 78, rCol, 16, 3.2);
-          addPopup(92, 48, "-" + session.pendingRivalDmg, "#ff5c6c", 1.08);
+          spawnVfxAnim("vfx_hit_star", ARENA_PX + 8, ARENA_WPN_Y - 4, { scale: 0.94, dur: 0.32, flipX: true });
+          spawnParticles(ARENA_PX + 6, ARENA_WPN_Y - 6, rCol, 16, 3.2);
+          addPopup(ARENA_PX + 4, Math.max(86, ARENA_WPN_Y - 58), "-" + session.pendingRivalDmg, "#ff5c6c", 1.08);
           setBattleLog("Direct hit — took " + session.pendingRivalDmg);
         }
 
@@ -5193,7 +5517,7 @@ const BattleSystem = (() => {
         if (session.playerHp > 0 && session.pendingRivalDmg > 0) {
           const rbDmg = Math.max(3, Math.round(session.pendingRivalDmg * 0.175));
           applyDmgToPlayer(rbDmg);
-          addPopup(96, 34, "BOING! -" + rbDmg, "#4fd1e8", 0.9);
+          addPopup(ARENA_PX + 6, Math.max(76, ARENA_WPN_Y - 68), "BOING! -" + rbDmg, "#4fd1e8", 0.9);
           updateHpUI();
         }
       }
@@ -5204,43 +5528,43 @@ const BattleSystem = (() => {
           session.playerFlash = 2;
           session.pSquash = 0.14;
           if (typeof SFX !== "undefined" && SFX.shieldBlock) SFX.shieldBlock(40);
-          addPopup(96, 48, "-" + session.pendingRivalDmg, oc === "COUNTER_GODLIKE" ? "#6ee787" : "#ff9f43", 0.95);
+          addPopup(ARENA_PX + 6, Math.max(86, ARENA_WPN_Y - 58), "-" + session.pendingRivalDmg, oc === "COUNTER_GODLIKE" ? "#6ee787" : "#ff9f43", 0.95);
           updateHpUI();
         }
       }
       if (session.phaseTime >= totalDur) {
         if (session.playerHp <= 0 && !session.counterPlayerFirst) {
           if (session.rival.noShatter) {
-            addPopup(96, 62, "KNOCKED BACK", "#ff9f43", 1.2);
+            addPopup(ARENA_PX + 6, Math.max(86, ARENA_WPN_Y - 54), "KNOCKED BACK", "#ff9f43", 1.2);
             enterKoBeat("GATE_DEFEAT");
           } else if (session.playerWeapon.insured) {
             session.shieldFlash = 1.0; session.trauma = 0.72; session.hitStopSec = 0.150;
-            spawnParticles(76, 82, "#5ce1e6", 30, 4.2);
-            addPopup(100, 56, "SAVED BY TAPE", "#5ce1e6", 1.15);
+            spawnParticles(ARENA_PX, ARENA_WPN_Y - 6, "#5ce1e6", 30, 4.2);
+            addPopup(ARENA_PX + 8, Math.max(84, ARENA_WPN_Y - 58), "SAVED BY TAPE", "#5ce1e6", 1.15);
             enterKoBeat("SHIELD_SAVE");
           } else {
             session.trauma = 0.92; session.hitStopSec = 0.150; session.playerFlash = 5;
-            spawnParticles(76, 82, "#ff5c6c", 34, 4.8);
-            addPopup(96, 62, "SHATTERED", "#ff5c6c", 1.35);
+            spawnParticles(ARENA_PX, ARENA_WPN_Y - 6, "#ff5c6c", 34, 4.8);
+            addPopup(ARENA_PX + 6, Math.max(86, ARENA_WPN_Y - 54), "SHATTERED", "#ff5c6c", 1.35);
             enterKoBeat("SHATTERED");
           }
         } else if (session.rivalHp <= 0) {
           session.trauma = 0.95; session.hitStopSec = 0.150; session.rivalFlash = 6;
-          addPopup(220, 62, "KO!", "#ffd447", 1.4);
+          addPopup(ARENA_RX - 42, Math.max(86, ARENA_WPN_Y - 56), "KO!", "#ffd447", 1.4);
           enterKoBeat("WIN");
         } else if (session.playerHp <= 0) {
           if (session.rival.noShatter) {
-            addPopup(96, 62, "KNOCKED BACK", "#ff9f43", 1.2);
+            addPopup(ARENA_PX + 6, Math.max(86, ARENA_WPN_Y - 54), "KNOCKED BACK", "#ff9f43", 1.2);
             enterKoBeat("GATE_DEFEAT");
           } else if (session.playerWeapon.insured) {
             session.shieldFlash = 1.0; session.trauma = 0.72; session.hitStopSec = 0.150;
-            spawnParticles(76, 82, "#5ce1e6", 30, 4.2);
-            addPopup(100, 56, "SAVED BY TAPE", "#5ce1e6", 1.15);
+            spawnParticles(ARENA_PX, ARENA_WPN_Y - 6, "#5ce1e6", 30, 4.2);
+            addPopup(ARENA_PX + 8, Math.max(84, ARENA_WPN_Y - 58), "SAVED BY TAPE", "#5ce1e6", 1.15);
             enterKoBeat("SHIELD_SAVE");
           } else {
             session.trauma = 0.92; session.hitStopSec = 0.150; session.playerFlash = 5;
-            spawnParticles(76, 82, "#ff5c6c", 34, 4.8);
-            addPopup(96, 62, "SHATTERED", "#ff5c6c", 1.35);
+            spawnParticles(ARENA_PX, ARENA_WPN_Y - 6, "#ff5c6c", 34, 4.8);
+            addPopup(ARENA_PX + 6, Math.max(86, ARENA_WPN_Y - 54), "SHATTERED", "#ff5c6c", 1.35);
             enterKoBeat("SHATTERED");
           }
         } else {
@@ -5274,6 +5598,9 @@ const BattleSystem = (() => {
     if (typeof FusionRenderer !== "undefined" && FusionRenderer.preloadWeapon) {
       FusionRenderer.preloadWeapon(playerWeapon);
       FusionRenderer.preloadWeapon(rival.weapon);
+    }
+    if (typeof SpriteEngine !== "undefined" && SpriteEngine.preloadVfxArt) {
+      SpriteEngine.preloadVfxArt();
     }
     const matchup = estimateMatchup(playerWeapon, rival);
     const pMaxHp = getWeaponMaxHp(playerWeapon);
@@ -5414,20 +5741,13 @@ const BattleSystem = (() => {
       startedAt: rs ? (rs.startedAt || Date.now()) : Date.now(),
       particles: [],
       rings: [],
+      vfxAnims: [],
       popups: []
     };
     active = true;
 
     const titleEl = document.getElementById("bModalTitle");
     if (titleEl) titleEl.textContent = "VS " + rival.name.toUpperCase() + " (" + rival.tierLabel + ")";
-    const mbEl = document.getElementById("bMatchupBadge");
-    if (mbEl) {
-      const multTxt = matchup.pMatch.mult.toFixed(2).replace(/\.00$/, ".0").replace(/(\.\d)0$/, "$1") + "x ";
-      mbEl.textContent = matchup.pMatch.cls === "super"
-        ? (multTxt + (matchup.pMatch.tag || "SUPER EFFECTIVE!"))
-        : (matchup.pMatch.cls === "weak" ? "0.75x NOT EFFECTIVE" : "1.0x NEUTRAL");
-      mbEl.className = "badge match-badge-" + matchup.pMatch.cls;
-    }
     observeMatchup(matchup.pMatch.usedType || matchup.pType, matchup.rType, matchup.pMatch);
     observeMatchup(matchup.rType, matchup.pType, matchup.rMatch);
 
@@ -5470,7 +5790,7 @@ const BattleSystem = (() => {
       forfeitBtn.disabled = false;
       forfeitBtn.classList.remove("confirming");
       forfeitBtn.dataset.confirming = "0";
-      forfeitBtn.textContent = wager > 0 ? ("EXIT -★" + wager) : "EXIT";
+      forfeitBtn.textContent = wager > 0 ? ("FORFEIT -★" + wager) : "FORFEIT";
     }
 
     updateHpUI();
