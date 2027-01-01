@@ -1,10 +1,10 @@
-const SHELL_CACHE = "swf-shell-v6.20261231233700-bfaca1b";
+const SHELL_CACHE = "swf-shell-v6.20270101001343-79eb9bf";
 const ASSET_CACHE = "swf-assets-85fd89b56703";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
-  "./styles.css?v=v6.20261231233700-bfaca1b",
-  "./app.js?v=v6.20261231233700-bfaca1b",
+  "./styles.css?v=v6.20270101001343-79eb9bf",
+  "./app.js?v=v6.20270101001343-79eb9bf",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -56,7 +56,7 @@ self.addEventListener("fetch", (event) => {
   // Version-stamped shell JS/CSS bundles: cache-first in SHELL_CACHE to unlock V8/SW bytecode caching
   if (
     (reqUrl.pathname.endsWith("/app.js") || reqUrl.pathname.endsWith("/styles.css")) &&
-    reqUrl.search.indexOf("v=v6.20261231233700-bfaca1b") !== -1
+    reqUrl.search.indexOf("v=v6.20270101001343-79eb9bf") !== -1
   ) {
     event.respondWith(
       caches.open(SHELL_CACHE).then((cache) =>

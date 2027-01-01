@@ -1272,10 +1272,16 @@ const BattleSystem = (() => {
       }
       if (ok) pads.push({ id: pads.length, x: Math.round(x), y: Math.round(y), freq: COUNTER_FREQS[pads.length % COUNTER_FREQS.length] });
     }
-    // Deterministic fallback grid inside ui_counter_frame inner safe window
+    // Fallback 3x2 grid inside ui_counter_frame inner safe window, shuffled with Fisher-Yates
     if (pads.length < targetLen) {
       pads.length = 0;
       const fallbackPts = [[80, 102], [160, 102], [240, 102], [80, 174], [160, 174], [240, 174]];
+      for (let i = fallbackPts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = fallbackPts[i];
+        fallbackPts[i] = fallbackPts[j];
+        fallbackPts[j] = tmp;
+      }
       for (let i = 0; i < targetLen; i++) {
         pads.push({ id: i, x: fallbackPts[i][0], y: fallbackPts[i][1], freq: COUNTER_FREQS[i % COUNTER_FREQS.length] });
       }

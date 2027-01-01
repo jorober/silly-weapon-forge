@@ -1,4 +1,4 @@
-window.__SWF_BUILD__ = { version: "v6.20261231233700-bfaca1b", schemaVersion: 6, minCompatSchema: 1, assetHash: "85fd89b56703", audioFiles: ["arena_01","arena_02","arena_03","arena_04","arena_05","boss_01","boss_02","forge_01","forge_02","forge_03","forge_04","forge_05","shop_01","stinger_battle","stinger_defeat","stinger_fusion","stinger_shop","stinger_star_discovery","stinger_tier_up","stinger_victory","victory_01","victory_02"], sfxFiles: ["forge_impact","forge_reveal","forge_windup","hit_boom","hit_crit","hit_freeze","hit_honk","hit_laser","hit_slime","hit_splash","hit_whack","hit_zap","ko_bell","parry_clang","shatter_crash","shield_block","ui_buy","ui_coin","ui_denied","ui_nav","ui_slot","ui_tap","ui_tape_rip"], bgVideos: [{"scene":"landing","mp4":"./assets/video/bg/landing.mp4?v=85fd89b56703","webm":""},{"scene":"forge","mp4":"./assets/video/bg/forge.mp4?v=85fd89b56703","webm":""},{"scene":"battle","mp4":"./assets/video/bg/battle.mp4?v=85fd89b56703","webm":""},{"scene":"shop","mp4":"./assets/video/bg/shop.mp4?v=85fd89b56703","webm":""},{"scene":"dex","mp4":"./assets/video/bg/dex.mp4?v=85fd89b56703","webm":""}], builtAt: "2026-12-31T23:37:00Z" };
+window.__SWF_BUILD__ = { version: "v6.20270101001343-79eb9bf", schemaVersion: 6, minCompatSchema: 1, assetHash: "85fd89b56703", audioFiles: ["arena_01","arena_02","arena_03","arena_04","arena_05","boss_01","boss_02","forge_01","forge_02","forge_03","forge_04","forge_05","shop_01","stinger_battle","stinger_defeat","stinger_fusion","stinger_shop","stinger_star_discovery","stinger_tier_up","stinger_victory","victory_01","victory_02"], sfxFiles: ["forge_impact","forge_reveal","forge_windup","hit_boom","hit_crit","hit_freeze","hit_honk","hit_laser","hit_slime","hit_splash","hit_whack","hit_zap","ko_bell","parry_clang","shatter_crash","shield_block","ui_buy","ui_coin","ui_denied","ui_nav","ui_slot","ui_tap","ui_tape_rip"], bgVideos: [{"scene":"landing","mp4":"./assets/video/bg/landing.mp4?v=85fd89b56703","webm":""},{"scene":"forge","mp4":"./assets/video/bg/forge.mp4?v=85fd89b56703","webm":""},{"scene":"battle","mp4":"./assets/video/bg/battle.mp4?v=85fd89b56703","webm":""},{"scene":"shop","mp4":"./assets/video/bg/shop.mp4?v=85fd89b56703","webm":""},{"scene":"dex","mp4":"./assets/video/bg/dex.mp4?v=85fd89b56703","webm":""}], builtAt: "2027-01-01T00:13:43Z" };
 
 /* ===== hd_cutins.js (external WebP map) ===== */
 const HD_CUTIN_ART = {
@@ -27522,10 +27522,16 @@ const BattleSystem = (() => {
       }
       if (ok) pads.push({ id: pads.length, x: Math.round(x), y: Math.round(y), freq: COUNTER_FREQS[pads.length % COUNTER_FREQS.length] });
     }
-    // Deterministic fallback grid inside ui_counter_frame inner safe window
+    // Fallback 3x2 grid inside ui_counter_frame inner safe window, shuffled with Fisher-Yates
     if (pads.length < targetLen) {
       pads.length = 0;
       const fallbackPts = [[80, 102], [160, 102], [240, 102], [80, 174], [160, 174], [240, 174]];
+      for (let i = fallbackPts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = fallbackPts[i];
+        fallbackPts[i] = fallbackPts[j];
+        fallbackPts[j] = tmp;
+      }
       for (let i = 0; i < targetLen; i++) {
         pads.push({ id: i, x: fallbackPts[i][0], y: fallbackPts[i][1], freq: COUNTER_FREQS[i % COUNTER_FREQS.length] });
       }
