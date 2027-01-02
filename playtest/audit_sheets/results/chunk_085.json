@@ -1,0 +1,462 @@
+{
+  "chunk_id": "chunk_085",
+  "count": 57,
+  "items": [
+    {
+      "f": "",
+      "h": 4,
+      "k": "bubblegum+hotsauce",
+      "r": "Flaming hot-sauce bottle blowing a giant glossy pink bubblegum bubble out of its fiery open neck.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Sculpt the rocket fuselage itself from screaming yellow rubber-chicken vinyl with a striped cone beak and lit tail fuse.",
+      "h": 3,
+      "k": "chicken+firework",
+      "r": "Unmodified rubber chicken strapped onto a bottle rocket with brown leather belts.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Reshape the bottle rocket warhead into a faceted mirror-ball cone blasting rainbow laser sparks from its exhaust.",
+      "h": 3,
+      "k": "discoball+firework",
+      "r": "Silver disco ball surrounded by small bottle rockets strapped on with metal bands.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a spinning mirrored disco sphere into the blower's turbine housing to blast swirling prismatic laser cyclones.",
+      "h": 4,
+      "k": "discoball+leafblower",
+      "r": "Orange leaf blower with a disco ball fitted into its nozzle shooting rainbow sparkles.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Tilt a simmering spaghetti-pot mortar cannon forward to fire a sauce-splattered disco ball trailing whipping noodle tendrils.",
+      "h": 2,
+      "k": "discoball+spaghettipot",
+      "r": "Mirror-tiled pot filled passively with spaghetti and meatballs; reads as food rather than a weapon.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Forge a cast-iron skillet blunderbuss with a hollow handle barrel firing sizzling bottle rockets from its pan breech.",
+      "h": 3,
+      "k": "firework+pan",
+      "r": "Stock frying pan propped on wooden blocks with a bottle rocket launching off its surface.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Chamber twin oversized bottle-rocket warheads styled like frosted pastries vertically inside the glowing red-hot toaster bread slots.",
+      "h": 3,
+      "k": "firework+toaster",
+      "r": "Stock toaster popping pastries while two bottle rockets are strapped to its sides with gray bands.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Mold the leaf blower body itself as a giant glass hot-sauce bottle feeding a motorized chili-flame nozzle.",
+      "h": 4,
+      "k": "hotsauce+leafblower",
+      "r": "Inverted hot-sauce bottle plumbed into a leaf blower top like a fuel tank blasting fire.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "hotsauce+nunchucks",
+      "r": "Twin flaming hot-sauce bottles linked neck-to-neck by a steel chain as fiery nunchucks.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "hotsauce+pen",
+      "r": "Clicky pen built around a clear hot-sauce barrel squirting fiery red chili ink from its nib.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Convert a handheld shop-vac cannon to spin a wild soggy mop-head rotor flinging soapy mud-vortex blasts.",
+      "h": 3,
+      "k": "mop+vacuum",
+      "r": "Upright vacuum cleaner with mop strands emerging under its base beside a dust tornado.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Cast the stadium airhorn bell as an oversized brass kazoo turret rattling violently with wax-paper shockwaves.",
+      "h": 3,
+      "k": "airhorn+kazoo",
+      "r": "Red airhorn canister topped with a triple brass-kazoo horn cluster emitting sharp sound lines.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Split the bowling ball around a glowing arcade bumper core that slams outward with flashing score multipliers.",
+      "h": 3,
+      "k": "bowlingball+pinballbumper",
+      "r": "Black bowling ball encircled by an illuminated neon pinball bumper ring on tiny spring feet.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Carve heavy three-hole bowling ball halves into spring-loaded pogo piston jaws slamming seismic craters on impact.",
+      "h": 3,
+      "k": "bowlingball+pogostick",
+      "r": "Pogo stick shaft plugged straight into the top of a blue bowling ball.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "boxingglove+springcoil",
+      "r": "Wooden pistol grip launching a punching red boxing glove on an extending steel garage spring.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Stretch ribbed pink whoopee-cushion rubber across the wide megaphone bell as a pressurized bladder blasting soundwaves.",
+      "h": 3,
+      "k": "megaphone+whoopee",
+      "r": "Stock pink whoopee cushion slapped passively over the rear mouthpiece of a megaphone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend a chunky squeaky rubber dog bone into a sleek V-boomerang chasing its own slobbery flight trail.",
+      "h": 3,
+      "k": "boomerang+dogbone",
+      "r": "Curved boomerang shaped with white cartoon bone tips and a dangling red collar tag.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Squeeze a giant pressurized super-glue tube whose curved nozzle extrudes a hardened sticky boomerang blade mid-flight.",
+      "h": 3,
+      "k": "boomerang+glue",
+      "r": "Wooden boomerang coated in white glue drips with a crushed glue tube stuck onto it.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the arcade claw's cable fingertips with three articulated mini-plungers snapping shut with fierce vacuum suction.",
+      "h": 2,
+      "k": "clawgrabber+plunger",
+      "r": "Three metal arcade claws awkwardly hugging the back of an unmodified wooden plunger cup.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Socket a spinning mirrored disco sphere into a heavy laser rifle muzzle refracting dozens of red cat-dots.",
+      "h": 2,
+      "k": "discoball+laserpointer",
+      "r": "Handheld laser pointer floating separately from a small hovering disco ball and firing one beam.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Blow the bottom of a graduated glass lab flask into a stretched sloshing water-balloon belly straining to burst.",
+      "h": 2,
+      "k": "acidflask+waterballoon",
+      "r": "Green translucent water balloon bubbling internally, missing any recognizable glass lab flask structure.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Peel a giant ripe banana backward into four slippery yellow boot-tread petals launching off a heel spring.",
+      "h": 3,
+      "k": "banana+springboot",
+      "r": "Yellow boot on a heel spring with a peeled stock banana stuffed into its collar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "freezegun+slushie",
+      "r": "Cryo raygun integrating a domed slushie cup and straw tank firing icy blue berry slush blasts.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Replace the paint roller cylinder with a perforated rotating hazard-vat drum oozing neon slime through its handle pipe.",
+      "h": 2,
+      "k": "paintroller+slimevat",
+      "r": "Slime-dipped paint roller floating completely disconnected beside a separate purple hazard barrel.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build an inflatable pink whoopee-cushion bellows onto a party cannon breech so squeezing it blasts rainbow confetti.",
+      "h": 2,
+      "k": "confetticannon+whoopee",
+      "r": "Striped confetti cannon resting passively on top of a stock pink whoopee cushion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Form the quad-drone fuselage out of a bubbling glass stink-flask whose rotors whip toxic green fumes downward.",
+      "h": 3,
+      "k": "drone+stinkbomb",
+      "r": "Black quad-drone carrying a glowing green glass stink-bomb flask in its underside claws.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Sculpt the hoverboard deck around a central leaf-blower turbine intake venting twin hurricane exhaust pipes astern.",
+      "h": 3,
+      "k": "hoverboard+leafblower",
+      "r": "Stock orange leaf blower tucked awkwardly underneath the nose of a pink-and-teal hoverboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "nunchucks+teslacoil",
+      "r": "Twin copper Tesla-coil towers chained together as crackling high-voltage electric nunchucks.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Embed glowing green X-ray lens rings inside a chunky pen barrel projecting neon skeleton doodles from its nib.",
+      "h": 2,
+      "k": "pen+xraygoggles",
+      "r": "Stock X-ray goggles strapped passively around the upper barrel of a giant clicky pen.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "poolnoodle+teslacoil",
+      "r": "Copper Tesla-coil hilt emitting a wobbly blue foam pool-noodle blade crackling with purple lightning.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Split the crimson leather boxing knuckles to reveal glowing hydraulic piston hammers cocked along a robotic forearm.",
+      "h": 3,
+      "k": "boxingglove+robotarm",
+      "r": "Articulated steel robotic forearm terminating cleanly in a giant red leather boxing glove.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "chicken+cloningjar",
+      "r": "Glowing green cloning jar bursting open as one rubber chicken duplicates into screaming flying clones.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Invert a glowing purple anti-gravity boot sole onto the bottom impact piston of a heavy pogo jackhammer.",
+      "h": 3,
+      "k": "gravityboots+pogostick",
+      "r": "Pogo stick with two purple sci-fi gravity boots sitting on its footpegs.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Split a twin-thruster jetpack shell into a winged skateboard deck roaring with rear supersonic rocket cones.",
+      "h": 3,
+      "k": "jetpack+skateboard",
+      "r": "Skateboard seen from below with twin red rocket thrusters bolted between the wheel trucks.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Hollow the checkered skateboard deck into a pressurized nitro cylinder feeding four blue-flame rear exhaust pipes.",
+      "h": 3,
+      "k": "nitrocan+skateboard",
+      "r": "Blue nitro canister strapped directly onto the top foot-surface of a checkered skateboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Chamber a giant bowling ball inside the shrink ray's glass funnel breech compressing it into dense marble shots.",
+      "h": 3,
+      "k": "bowlingball+shrinkray",
+      "r": "Handheld raygun firing a beam at a separate floating blue bowling ball midair.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge the rim of a battered galvanized trash lid into a glowing red-and-silver electromagnet yanking flying cutlery inward.",
+      "h": 3,
+      "k": "giantmagnet+trashlid",
+      "r": "Galvanized trash can lid slapped flat over a protruding red horseshoe magnet attracting silverware.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "hairbobble+yetisnowball",
+      "r": "Icy Y-frame slingshot stretching a fuzzy hair bobble to launch a horned Yeti snowball boulder.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "nunchucks+trextooth",
+      "r": "Twin curved fossil T-Rex fangs capped in bronze ferrules and chained together as prehistoric nunchucks.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Curve two elongated arms of an angry headband-wearing ninja starfish into a swept-wing boomerang blade.",
+      "h": 3,
+      "k": "boomerang+ninjastarfish",
+      "r": "Angry pink ninja starfish slapped passively onto the middle of a wooden boomerang.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "hotsauce+lavalamp",
+      "r": "Retro rocket-finned lava lamp rebuilt with a hot-sauce shaker nozzle spewing glowing chili magma blobs.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Replace the wooden plunger stick with a muscular writhing Kraken tentacle flaring into a suction-cup bell.",
+      "h": 2,
+      "k": "krakententacle+plunger",
+      "r": "Purple octopus tentacle loosely curled around the wooden shaft of an unmodified rubber plunger.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "plasmaglobe+wizardstaff",
+      "r": "Gnarled wooden wizard staff cradling an arcing purple glass plasma globe in its twisted branches.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Facet a jagged prism mace head out of rainbow mirror-ball tiles refracting blinding laser beams on swing.",
+      "h": 2,
+      "k": "discoball+rainbowcrystal",
+      "r": "Rainbow crystal cluster sprouting statically out of a silver disco ball with no weapon silhouette.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fan radiant phoenix tail-feathers into a scorching household duster sneezing miniature fireballs and startled flaming dust-bunnies.",
+      "h": 3,
+      "k": "duster+phoenixfeather",
+      "r": "Carved wooden duster handle tipped with glowing orange-and-gold fiery phoenix plumage.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Fan a royal circlet of gleaming soup spoons around an oak scepter-spoon bowl dripping spicy chili.",
+      "h": 2,
+      "k": "spooncrown+woodenspoon",
+      "r": "Plain wooden spoon wearing a tiny standard jeweled crown perched on its tip, missing spoon-crown motif.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the heavy hitting barrel of a splintered wooden bat directly into a molten cratered meteorite.",
+      "h": 3,
+      "k": "bat+meteorchunk",
+      "r": "Wooden baseball bat with a glowing cracked meteor rock strapped onto its barrel by metal bands.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Flare the headstock of a spectral electric guitar into a giant brass megaphone horn blasting ghost notes.",
+      "h": 3,
+      "k": "hauntedguitar+megaphone",
+      "r": "Green electric guitar with a stock megaphone taped onto its fretboard using red tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 5,
+      "k": "lightninghammer+pan",
+      "r": "Cast-iron skillet forged onto a lightning-crackling Mjolnir handle while actively frying bacon and a sunny-side egg.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Rim the rubber plunger cup itself with a swirling wormhole ring sucking lost socks out the handle.",
+      "h": 3,
+      "k": "plunger+portalring",
+      "r": "Unmodified plunger poked halfway through a floating orange portal ring beside a drifting white sock.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Twist grooved rainbow pool-noodle foam into a spiraled unicorn jousting lance with a cushioned foam handguard.",
+      "h": 2,
+      "k": "poolnoodle+unicornhorn",
+      "r": "Pink foam pool noodle wrapped loosely around a stock golden unicorn horn.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "airhorn+kazoozilla",
+      "r": "Ornate multi-bell golden Kazoozilla brass blaster integrated with twin pressurized red airhorn canisters blasting soundwaves.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "alienraygun+slimevat",
+      "r": "Retro finned alien raygun built around a bubbling green glass slime-vat chamber firing radioactive goo splatters.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Uncork a cosmic mason jar swirling a dark event-horizon vortex around a golden duck pulling in bath toys.",
+      "h": 3,
+      "k": "blackholejar+goldenduck",
+      "r": "Crowned golden rubber duck sitting calmly inside a closed purple starry glass jar.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "kazoozilla+wizardstaff",
+      "r": "Twisted wooden wizard staff crowned with an ornate horned golden Kazoozilla trumpet bell blasting magic sparks.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Forge a stepped 8-bit broadsword out of snapping yellow slap-rulers curling mid-swing with pixelated inch markings.",
+      "h": 3,
+      "k": "pixelsword+ruler",
+      "r": "Cyan 8-bit pixel sword inlaid with a yellow inch-ruler measuring strip along one blade edge.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Replace the brass pocket-watch dial with an inflated pink whoopee-cushion bladder winding up time-freezing toot waves.",
+      "h": 2,
+      "k": "timestopwatch+whoopee",
+      "r": "Open brass pocket stopwatch with a pink whoopee cushion hovering beside its face and loose gears.",
+      "t": 2,
+      "u": true
+    }
+  ]
+}

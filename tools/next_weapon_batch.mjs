@@ -20,7 +20,8 @@ export const SHEETS_DIR = path.join(ROOT, 'assets', 'hd_weapons_sheets');
 export const MANIFEST_PATH = path.join(SHEETS_DIR, 'sheets_manifest.json');
 export const STYLE_ANCHOR_PATH = path.join(
   SHEETS_DIR,
-  'blackholejar+goldenduck__boomerang+ninjastarfish__discoball+rainbowcrystal__dragonchili+spaghettipot.jpg'
+  '.batch_jobs',
+  'style_anchor_clean_v1.jpg'
 );
 
 export function canonKey(a, b) {
@@ -53,14 +54,16 @@ export function buildStyleHeader(grid, useAnchorRef = true) {
       : 'a clean 4x4 grid (R1C1 through R4C4, left-to-right, top-to-bottom)';
 
   const anchorClause = useAnchorRef
-    ? ' matching the exact ink weight, cel-shading, color saturation, and comedy craft of the attached reference style sheet'
+    ? ' matching the exact fine material-tinted line weight, clean cel-shading, color harmony, and comedy craft of the attached 4-item reference style sheet'
     : '';
 
   return [
     `Generate ONE single 1:1 square 2048x2048 image containing EXACTLY ${count} completely separate floating weapon sprites arranged cleanly in ${layoutDesc}.`,
     ``,
-    `ART STYLE — Saturday-Morning HD Cartoon (Bold Ink & Cel-Shaded):`,
-    `High-craft modern 2D animated-comedy game item sprites${anchorClause} (Cuphead / Brawl Stars 2D icon art / modern Cartoon Network energy — crisp smooth high-definition cartoon illustration, NOT pixel art!). Bold, confident dark plum-black (#120D1D) outer ink outlines with dynamic tapered line weight and slightly thinner interior lines, vibrant saturated colors, crisp two-tone cel-shading, glossy white comic specular highlights, lively exaggerated cartoon proportions, and unmistakable slapstick sight-gag humor. Strictly NO pixel grid, NO pixelation, NO dithering, NO muddy painterly blur.`,
+    `ART STYLE — Clean Refined HD Cartoon Illustration (Fine Material-Tinted Linework & Crisp Cel-Shading):`,
+    `High-craft modern 2D animated-comedy game item sprites${anchorClause} — crisp, clean, smooth high-definition cartoon illustration (NOT pixel art, and NOT thick black sticker outlines!).`,
+    `- LINEWORK (CRITICAL): Use refined, clean, medium-thin tapered outlines COLOR-TINTED to each local material just like the attached reference sheet (warm golden-umber ink on sponge/wood/banana, cool icy slate-blue ink on translucent plastic/glass/water/bubbles, deep rose/crimson ink on pink gum/red rubber, crisp dark gunmetal on steel — STRICTLY NO thick heavy black marker borders, and NO black outlines around flames, lasers, or glowing effects!).`,
+    `- SHADING & SURFACE: Vibrant harmonious colors, clean two-tone cel-shading with subtle material texture (sponge pores, wood grain, glossy bubbles), crisp white specular highlights, and delicate thin exterior motion ticks or tiny sparkle accents. Strictly NO pixel grid, NO pixelation, NO dithering, NO muddy blur.`,
     ``,
     `COMEDY & FUSION RULES:`,
     `- INVENTIVE SILHOUETTE FUSION (CRITICAL): Morph, weld, stuff, dip, carve, embed, or mechanically integrate BOTH items into one clever, unified cartoon weapon — vary the fusion technique across cells (e.g., item A shooting/spewing item B, item A made out of item B's material, item B built into item A's body, absurd mechanical/magical hybrid).`,
@@ -72,6 +75,7 @@ export function buildStyleHeader(grid, useAnchorRef = true) {
     `LAYOUT & TECHNICAL SPEC (STRICT):`,
     `- Aspect ratio: 1:1 square, clean ${gridWord} layout with EXACTLY ${count} standalone weapons, each strictly centered inside its own cell.`,
     `- Generous wide empty #F6F3EC outer margin AND wide empty #F6F3EC gutters separating every row and column so NO parts, sparks, beams, feathers, drips, or tips touch or cross into another cell!`,
+    `- Keep all light beams, splashes, sparks, and motion ticks compact and fading out well inside each cell — NEVER let flashlight/laser beams extend to the outer canvas border!`,
     `- Backdrop: 100% uniform, flat, solid warm off-white (#F6F3EC) background across the entire canvas.`,
     `- STRICTLY FORBIDDEN: NO grid lines, NO dividing lines, NO crosshairs, NO boxes, NO borders, NO frames, NO ground/cast/oval shadows underneath any weapon, NO scenery, NO hands/characters holding weapons, NO readable text, NO comic sound-effect words ("pop", "zap", "bang"), NO labels, NO numbers, NO letters, NO watermarks.`,
   ].join('\n');

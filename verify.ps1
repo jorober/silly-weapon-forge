@@ -327,10 +327,10 @@ if ($mutCosts.Count -eq 8 -and $ascending -and $mutCharges -eq 8 -and $mutAbilit
 $typesPath = Join-Path $src "types.js"
 if (Test-Path -LiteralPath $typesPath) {
   $typesText = [System.IO.File]::ReadAllText($typesPath, [System.Text.Encoding]::UTF8)
-  $reqTypes = @("WATER", "FIRE", "ELECTRIC", "METAL", "WOOD", "NEUTRAL")
+  $reqTypes = @("WATER", "FIRE", "ELECTRIC", "METAL", "WOOD", "NEUTRAL", "ASTRAL", "CHAOS")
   $missingTypes = $reqTypes | Where-Object { $typesText -notmatch ('\b' + $_ + ':\s*\{') }
   if ($missingTypes.Count -eq 0) {
-    Pass "TYPES: all 6 real-world physics types present in src/types.js"
+    Pass "TYPES: all 8 physics + apex types present in src/types.js"
   } else {
     Fail "TYPES missing in src/types.js: $($missingTypes -join ',')"
   }
@@ -338,7 +338,7 @@ if (Test-Path -LiteralPath $typesPath) {
   Fail "src/types.js does not exist!"
 }
 
-$physMetaCount = [regex]::Matches($itemsText, 'physicsType:\s*"(WATER|FIRE|ELECTRIC|METAL|WOOD|NEUTRAL)"[^\r\n]*precision:\s*(\d+)[^\r\n]*speed:\s*(\d+)').Count
+$physMetaCount = [regex]::Matches($itemsText, 'physicsType:\s*"(WATER|FIRE|ELECTRIC|METAL|WOOD|NEUTRAL|ASTRAL|CHAOS)"[^\r\n]*precision:\s*(\d+)[^\r\n]*speed:\s*(\d+)').Count
 if ($physMetaCount -eq $uniqueIds.Count) {
   Pass "ITEMS metadata: all $($uniqueIds.Count) items have physicsType, precision & speed"
 } else {
@@ -491,7 +491,7 @@ if ((Test-Path -LiteralPath $musicPath) -and ($buildText -match '"music\.js"')) 
 
 # 8b2. SAMPLED FOLEY SFX SYNC & BUILD METADATA CHECK
 $sfxText = if (Test-Path -LiteralPath $sfxJsPath) { [System.IO.File]::ReadAllText($sfxJsPath, [System.Text.Encoding]::UTF8) } else { "" }
-$distHtmlForSfx = if (Test-Path -LiteralPath (Join-Path $root "dist\index.html")) { [System.IO.File]::ReadAllText((Join-Path $root "dist\index.html"), [System.Text.Encoding]::UTF8) } else { "" }
+$distHtmlForSfx = if (Test-Path -LiteralPath (Join-Path $root "dist\app.js")) { [System.IO.File]::ReadAllText((Join-Path $root "dist\app.js"), [System.Text.Encoding]::UTF8) } elseif (Test-Path -LiteralPath (Join-Path $root "dist\index.html")) { [System.IO.File]::ReadAllText((Join-Path $root "dist\index.html"), [System.Text.Encoding]::UTF8) } else { "" }
 $sfxDirSrc = Join-Path $root "assets\audio\sfx"
 $sfxDirDst = Join-Path $root "dist\assets\audio\sfx"
 $sfxIssues = @()
@@ -585,8 +585,8 @@ $vfxSrcCnt = (Get-ChildItem (Join-Path $root "assets\webp\vfx") -Filter "*.webp"
 $vfxDstCnt = (Get-ChildItem (Join-Path $root "dist\assets\webp\vfx") -Filter "*.webp" -ErrorAction SilentlyContinue).Count
 $hasHero01Idle = (Test-Path (Join-Path $root "assets\webp\avatar\hero_01_idle.webp")) -and (Test-Path (Join-Path $root "dist\assets\webp\avatar\hero_01_idle.webp"))
 $hasHeroTrophy = (Test-Path (Join-Path $root "assets\webp\avatar\hero_06_monarch_winning.webp")) -and (Test-Path (Join-Path $root "dist\assets\webp\avatar\hero_06_monarch_winning.webp"))
-if ($missingUi.Count -eq 0 -and $cutinSrcCnt -eq 40 -and $cutinDstCnt -eq 40 -and $custSrcCnt -eq 80 -and $custDstCnt -eq 80 -and $avSrcCnt -ge 230 -and $avDstCnt -ge 230 -and $hasHero01Idle -and $hasHeroTrophy -and $vfxSrcCnt -eq 32 -and $vfxDstCnt -eq 32) {
-  Pass "HD ART PACK ASSETS: $($reqUiFiles.Count) UI WebPs (incl. 5-stage dummies), 40 cut-ins, $custSrcCnt rival portraits (incl. duress/winning), $avSrcCnt avatars+trophies+auras, 32 VFX synced"
+if ($missingUi.Count -eq 0 -and $cutinSrcCnt -eq 40 -and $cutinDstCnt -eq 40 -and $custSrcCnt -eq 80 -and $custDstCnt -eq 80 -and $avSrcCnt -ge 230 -and $avDstCnt -ge 230 -and $hasHero01Idle -and $hasHeroTrophy -and $vfxSrcCnt -ge 32 -and $vfxDstCnt -ge 32 -and $vfxSrcCnt -eq $vfxDstCnt) {
+  Pass "HD ART PACK ASSETS: $($reqUiFiles.Count) UI WebPs (incl. 5-stage dummies), 40 cut-ins, $custSrcCnt rival portraits (incl. duress/winning), $avSrcCnt avatars+trophies+auras, $vfxSrcCnt VFX synced"
 } else {
   Fail "HD ART PACK ASSETS mismatch - missingUi=$($missingUi -join ','), cutins=$cutinSrcCnt/$cutinDstCnt, customers=$custSrcCnt/$custDstCnt, avatar=$avSrcCnt/$avDstCnt, hero01Idle=$hasHero01Idle, heroTrophy=$hasHeroTrophy, vfx=$vfxSrcCnt/$vfxDstCnt"
 }

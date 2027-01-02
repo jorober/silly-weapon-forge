@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_044",
+  "count": 72,
+  "items": [
+    {
+      "f": "Forge coiled steel springs into expandable accordion X-ray binocular barrels shooting green scan beams that reveal snapping bone fractures.",
+      "h": 2,
+      "k": "springcoil+xraygoggles",
+      "r": "Stock X-ray goggles sit passively on top of an upright garage spring with a HUD frame behind.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a spinning mirror-tiled pickle jar turret that splits one laser beam into dozens of flying glowing clone pickles.",
+      "h": 3,
+      "k": "cloningjar+discoball",
+      "r": "A glass pickle jar faceted with mirror disco tiles holds a single glowing pickle inside.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Hollow heavy iron gravity boot heels into multi-tube firework mortar cannons firing whistling rockets while staying bolted down.",
+      "h": 2,
+      "k": "firework+gravityboots",
+      "r": "Three stock bottle rockets are strapped to the back of stock gravity boots with a grey band.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Reshape the orange traffic cone into a supersonic jet thruster bell blasting roaring exhaust flames from its wide base.",
+      "h": 3,
+      "k": "jetpack+trafficcone",
+      "r": "Two jetpack thrusters are clamped onto the sides of an upright stock traffic cone with a black band.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the hydraulic robot forearm claws with a high-speed spinning centrifugal mop head flinging soapy water blades.",
+      "h": 2,
+      "k": "mop+robotarm",
+      "r": "A stock hydraulic robot arm simply grips an unmodified wet floor mop scrubbing a puddle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the waffle iron into a hinged clam-shell launcher fed by an internal nitro breech firing flaming waffle frisbees.",
+      "h": 3,
+      "k": "nitrocan+waffleiron",
+      "r": "An open stock waffle iron floats above a horizontal nitro can connected by a thin red hose.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Convert the stainless spaghetti pot into a pressurized nitro-valve boiler cannon firing tangled pasta nets and meatball shells.",
+      "h": 3,
+      "k": "nitrokit+spaghettipot",
+      "r": "A stock nitrous bottle stands beside a boiling spaghetti pot linked only by two thin hoses.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Add a frantically spinning glass impeller inside the bubbling flask chamber spitting melting green leaf-shaped acid shrapnel.",
+      "h": 3,
+      "k": "acidflask+leafblower",
+      "r": "A bubbling glass acid flask seamlessly tapers into a striped leaf-blower barrel spraying green droplets.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Sculpt the turbocharger turbine shell out of solid glacier ice spinning visible frost tornadoes through a shivering cryo barrel.",
+      "h": 3,
+      "k": "carturbo+freezegun",
+      "r": "A car turbocharger housing is built cleanly into the receiver of an ice-crusted cryo blaster.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Replace the boot sole with a spring-loaded piston axle spinning a paint-soaked roller wheel that flings wet splatter arcs.",
+      "h": 3,
+      "k": "paintroller+springboot",
+      "r": "A stock paint roller is awkwardly clipped beside the toe of a bouncing spring boot.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold the plunger cup out of glowing glass filled with swirling purple stink gas that bursts on suction impact.",
+      "h": 2,
+      "k": "plunger+stinkbomb",
+      "r": "A stock rubber plunger sits disconnected next to an unbroken purple stink-bomb flask.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build a pressurized clear slime-vat cylinder as the pogo shaft piston that squirts sticky green puddles on every compression.",
+      "h": 2,
+      "k": "pogostick+slimevat",
+      "r": "A stock pogo stick is merely coated in dripping green slime with the vat completely missing.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Coil a giant compressed garage spring as the open skeletal barrel cocking back a giant cork and confetti payload.",
+      "h": 3,
+      "k": "confetticannon+springcoil",
+      "r": "A handheld confetti cannon incorporates an exposed steel spring as its middle barrel section firing confetti.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Carve the hoverboard deck into a giant rubber squeaky dog bone with glowing repulsor pads inside both bone knobs.",
+      "h": 2,
+      "k": "dogbone+hoverboard",
+      "r": "A stock dog bone is strapped onto the top of a stock skateboard deck with two black bands.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Hinge the quad-drone chassis like snapping waffle-iron jaws that chomp mid-air and drop smoking grid-marked waffles downward.",
+      "h": 3,
+      "k": "drone+waffleiron",
+      "r": "A round open waffle iron serves as the central hub for four quad-drone rotor arms.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Embed glowing green X-ray lens barrels through the steel hammer head projecting skeletal pipe outlines onto whatever it strikes.",
+      "h": 2,
+      "k": "hammer+xraygoggles",
+      "r": "A stock claw hammer floats disconnected behind a pair of stock green X-ray goggles.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Turn the panicked hedgehog's metal spines into miniature copper tesla rods arcing wild blue lightning bolts outward.",
+      "h": 3,
+      "k": "hedgehog+teslacoil",
+      "r": "A stock plush hedgehog sits passively on top of a sparking stock tesla coil.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Shape the glass cloning jar into a rocket nosecone packed with multiplying lit firecrackers popping out of boiling brine.",
+      "h": 2,
+      "k": "cloningjar+firework",
+      "r": "A stock pickle jar is strapped onto a red stick rocket with a brown band.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Tile the bulbous magnetic gravity boots entirely in spinning disco mirrors shooting dazzling laser reflections with every heavy stomp.",
+      "h": 2,
+      "k": "discoball+gravityboots",
+      "r": "A stock disco ball sits balanced on top of the cuffs of a pair of stock gravity boots.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build the volcano hot-sauce glass chamber directly into the robot arm's hydraulic cylinder powering a wrist-mounted fire-sauce cannon.",
+      "h": 3,
+      "k": "hotsauce+robotarm",
+      "r": "A stock hydraulic robot arm squeezes an unmodified bottle of volcano hot sauce until it splashes.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hammer a dented galvanized trash lid into a flying saucer wing with twin jetpack exhaust nozzles roaring out its rim.",
+      "h": 3,
+      "k": "jetpack+trashlid",
+      "r": "A stock round trash can lid rests directly against the front of twin jetpack thrusters.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge the twin blue nitro cylinders themselves into a bent U-shaped electromagnet blasting supersonic magnetized steel darts between its poles.",
+      "h": 2,
+      "k": "magnet+nitrokit",
+      "r": "A stock NOS bottle is strapped to one arm of a stock horseshoe magnet with black bands.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Rebuild the shop-vac drum as an oversized chrome nitro canister with exhaust headers roaring behind a tornado-sucking nozzle.",
+      "h": 3,
+      "k": "nitrocan+vacuum",
+      "r": "A red NOS tank is wedged lazily into the top lid of a stock grey shop vacuum.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Blow the glass acid flask itself into a glowing spiral coil tube sloshing pressurized acid toward a shattering nozzle.",
+      "h": 2,
+      "k": "acidflask+springcoil",
+      "r": "A metal garage spring is loosely wrapped around the outside of a stock green acid flask.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Integrate the turbocharger snail shell as the boot's coiled heel chamber venting exhaust flames to supercharge the ankle spring.",
+      "h": 3,
+      "k": "carturbo+springboot",
+      "r": "A stock car turbocharger is perched onto the back heel of a bouncing spring boot.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt the suction plunger bell out of translucent blue glacier ice blasting freezing cryo-beams through a hollow frost-pipe handle.",
+      "h": 3,
+      "k": "freezegun+plunger",
+      "r": "A cryo freeze gun has an ice-covered red rubber plunger cup fitted over its muzzle.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Mount a churning industrial slime-vat drum as the blower's impeller housing firing rapid-fire sticky slime bubbles out the chute.",
+      "h": 3,
+      "k": "leafblower+slimevat",
+      "r": "A glass round-bottom flask of green slime merges into a striped blower barrel spitting goo.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Replace the paint roller cylinder with a perforated glass stink-bomb tube sloshing toxic green liquid and billowing foul clouds.",
+      "h": 2,
+      "k": "paintroller+stinkbomb",
+      "r": "A stock green stink-bomb flask sits disconnected beside a slime-dripping paint roller.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Bend a giant red-and-blue horseshoe magnet into twin cannon barrels firing swirling streams of magnetized metallic razor-confetti.",
+      "h": 2,
+      "k": "confetticannon+magnet",
+      "r": "A stock confetti cannon floats disconnected inside the gap of a stock horseshoe magnet.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Invert a flying shop-vac canister suspended under four strained quad-drone rotors sucking panicked furniture off the floor below.",
+      "h": 3,
+      "k": "drone+vacuum",
+      "r": "A stock quad-drone hovers separately above a stock red shop vacuum sucking air upward.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Shape a sleek hovering mag-board into a giant rocket-propelled steel claw-hammer head gliding forward to smash targets mid-flight.",
+      "h": 2,
+      "k": "hammer+hoverboard",
+      "r": "A stock claw hammer floats completely disconnected above a stock blue hoverboard.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace the pogo spring chamber with stacked glowing X-ray lens rings firing downward green skeleton-revealing shockwaves on every bounce.",
+      "h": 2,
+      "k": "pogostick+xraygoggles",
+      "r": "Stock X-ray goggles are lazily perched on the handlebars of a stock pogo stick.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Wire the waffle iron's square grid plates into high-voltage copper tesla electrodes arcing lightning across a glowing electro-waffle.",
+      "h": 2,
+      "k": "teslacoil+waffleiron",
+      "r": "A small stock tesla coil sticks upright out of the top lid of an open stock waffle iron.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Channel the jetpack's twin exhaust nozzles straight through a curved steel cheese-grater shroud slicing rocket fire into flaming ribbons.",
+      "h": 2,
+      "k": "cheesegrater+jetpack",
+      "r": "Two rocket pods are stuck onto the sides of an upright stock box cheese grater.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Flatten the glass cloning pickle jar into a glowing translucent skateboard deck duplicating miniature spinning pickle-wheels mid-kickflip.",
+      "h": 2,
+      "k": "cloningjar+skateboard",
+      "r": "A stock glass pickle jar sits upright on top of a stock green skateboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold a pressurized blue metallic nitro cylinder into a bulging dog-bone shape screaming supersonic flames out of its squeaker valve.",
+      "h": 3,
+      "k": "dogbone+nitrokit",
+      "r": "Two blue nitro tanks are clamped onto a grimacing dog bone with black straps and a gauge.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build glass hot-sauce bottle reservoirs into the heavy iron boot heels squirting flaming lava jets out of toe nozzles.",
+      "h": 2,
+      "k": "gravityboots+hotsauce",
+      "r": "Stock gravity boots are simply filled with and standing in pooled red hot sauce and peppers.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Inflate a round terrified hedgehog like a pressurized blue nitro canister blasting supersonic quill-sparks out of an exhaust tailpipe.",
+      "h": 2,
+      "k": "hedgehog+nitrocan",
+      "r": "A small blue nitro spray can sticks awkwardly out of the back of a stock plush hedgehog.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hinge two dented trash can lids onto a hydraulic robot wrist as clashing cymbal-jaws snapping shut with deafening shockwaves.",
+      "h": 3,
+      "k": "robotarm+trashlid",
+      "r": "A stock hydraulic robot arm holds up a dented metal trash can lid like a shield.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Cast the waffle iron grid plates with glass acid channels injecting sizzling green venom into launched melting acid-waffles.",
+      "h": 2,
+      "k": "acidflask+waffleiron",
+      "r": "An open stock waffle iron closes down onto an unbroken stock green acid flask.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Spin a glass stink-bomb turbine inside a transparent turbocharger snail housing blasting pressurized skull-shaped toxic clouds out the horn.",
+      "h": 3,
+      "k": "carturbo+stinkbomb",
+      "r": "A car turbocharger is plumbed between a green stink-bomb flask and a brass horn venting fumes.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Form the cryo gun's glowing ice-core coil directly into frosted red-and-blue magnet prongs yanking frozen steel targets inward.",
+      "h": 3,
+      "k": "freezegun+magnet",
+      "r": "A cryo blaster barrel terminates in an ice-encrusted horseshoe magnet emitter arcing cold energy.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Reshape the spring-boot upper into a roaring red impeller housing venting downward hurricane blasts through hollow coil-spring nozzles.",
+      "h": 3,
+      "k": "leafblower+springboot",
+      "r": "A red leaf blower body replaces the upper ankle of a spring-soled boot pointing downward.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Turn the slime vat into a spring-loaded catapult mortar whose coiled steel barrel flings bouncing green slime boulders.",
+      "h": 2,
+      "k": "slimevat+springcoil",
+      "r": "A cylindrical glass slime tank is wrapped passively inside an upright metal garage spring.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Perforate a spinning paint-roller drum into a rotary Gatling confetti barrel flinging wet paint-soaked party streamers in every direction.",
+      "h": 3,
+      "k": "confetticannon+paintroller",
+      "r": "A paint roller handle holds a striped confetti-cannon cylinder firing confetti out one open end.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Replace two equator facets of the spinning disco ball with glowing X-ray lenses sweeping green skeleton-revealing beams around the room.",
+      "h": 2,
+      "k": "discoball+xraygoggles",
+      "r": "Stock purple X-ray goggles are lazily perched onto the front of a stock mirror disco ball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge the drone's central body as a heavy steel hammer head driven downward by four inverted rocket-fast spinning rotors.",
+      "h": 2,
+      "k": "drone+hammer",
+      "r": "A stock claw hammer dangles by a short cord beneath a stock grey quad-drone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Crown a conical bottle rocket with copper tesla-coil windings and a sparking toroid nosecone arcing lightning in flight.",
+      "h": 2,
+      "k": "firework+teslacoil",
+      "r": "A stock bottle rocket floats disconnected beside a sparking stock miniature tesla coil.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build a glowing mag-hover ring around the bottom piston of a pogo stick firing repulsive shockwaves on every mid-air bounce.",
+      "h": 2,
+      "k": "hoverboard+pogostick",
+      "r": "A stock pogo stick stands planted vertically on top of a stock glowing hoverboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the shop-vac canister with a giant glowing glass cloning-jar drum spitting out twin identical dust-monsters and pickles.",
+      "h": 3,
+      "k": "cloningjar+vacuum",
+      "r": "A stock shop vacuum stands beside a stock pickle jar with its hose plugged into the lid.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow a giant squeaky dog bone into a twin-nozzle nitro thruster rocket whistling shrill chew-toy blasts as it streaks forward.",
+      "h": 2,
+      "k": "dogbone+nitrocan",
+      "r": "A stock white dog bone floats disconnected above a flaming blue-and-orange nitro can.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Sculpt heavy metallic gravity boots into bristling spiky hedgehog snouts that shoot pressurized metal quills outward on every stomp.",
+      "h": 3,
+      "k": "gravityboots+hedgehog",
+      "r": "A pair of stock gravity boots stomps down onto the back of a squished plush hedgehog.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Invert a stainless spaghetti pot into a bell-nozzle rocket engine blasting flaming marinara jets and meatball clusters downward.",
+      "h": 3,
+      "k": "jetpack+spaghettipot",
+      "r": "Twin jetpack thrusters are mounted onto the sides of a boiling pot of spaghetti and meatballs.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the wooden plunger shaft with a high-pressure blue nitro cylinder firing explosive suction-wave blasts through the rubber bell.",
+      "h": 3,
+      "k": "nitrokit+plunger",
+      "r": "A blue nitro bottle is strapped with black bands onto the wooden shaft of a stock plunger.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace the skateboard trucks with articulated hydraulic robot hands that slap the pavement to vault the deck like a catapult.",
+      "h": 2,
+      "k": "robotarm+skateboard",
+      "r": "A stock hydraulic robot arm is bolted upright onto the center of a stock skateboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Facet a round glass acid flask into spinning mirror disco tiles flinging sizzling laser-bright acid droplets in 360 degrees.",
+      "h": 2,
+      "k": "acidflask+discoball",
+      "r": "A slime-dripping stock disco ball floats disconnected next to a tilted stock acid flask.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build an open frost-coil waffle iron onto a cryo-blaster muzzle launching razor-sharp frozen ice-waffle shurikens in billowing mist.",
+      "h": 2,
+      "k": "freezegun+waffleiron",
+      "r": "A stock cryo freeze gun floats separately beside an open frost-covered stock waffle iron.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Shape the blower's impeller drum as a cracking glass skull-flask churning foul purple-green stink tornadoes out a flared trumpet chute.",
+      "h": 3,
+      "k": "leafblower+stinkbomb",
+      "r": "A handheld leaf blower integrates a round green stink-bomb chamber blowing a toxic green cloud.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Turn the slime vat into a magnetic rail-bucket whose rim forms glowing red horseshoe poles slinging slime-coated scrap metal.",
+      "h": 3,
+      "k": "magnet+slimevat",
+      "r": "A stock horseshoe magnet is dipped halfway into a bucket of green slime attracting loose bolts.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Weave nested concentric garage springs into an articulated full-leg bionic coil boot cocked down to launch like a ballista.",
+      "h": 2,
+      "k": "springboot+springcoil",
+      "r": "A stock boot simply sits atop a single tall coiled metal garage spring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Add a glowing red-hot spinning turbine wheel visible inside the snail shell shredding rainbow paper rolls into supersonic confetti blasts.",
+      "h": 3,
+      "k": "carturbo+confetticannon",
+      "r": "A car turbocharger housing feeds directly into a striped confetti-cannon muzzle firing colorful confetti.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Build four quad-drone rotor arms directly out of a giant red bottle-rocket fuselage spinning wildly as the fuse ignites.",
+      "h": 3,
+      "k": "drone+firework",
+      "r": "A stock quad-drone is clamped onto the top of a large red rocket with grey brackets.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the steel hammer head entirely with a heavy copper tesla-coil transformer ring discharging blinding lightning arcs on impact.",
+      "h": 3,
+      "k": "hammer+teslacoil",
+      "r": "A claw hammer has copper wire wrapped around its handle and small tesla terminals near the head.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Invert a giant rubber plunger cup into a hovering mag-disc platform firing vacuum-suction shockwaves from its glowing rim.",
+      "h": 2,
+      "k": "hoverboard+plunger",
+      "r": "A stock rubber plunger sits suctioned upright onto the top deck of a stock hoverboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold the paint roller frame around a glowing tubular X-ray lamp roller that paints neon-green skeleton silhouettes onto walls.",
+      "h": 2,
+      "k": "paintroller+xraygoggles",
+      "r": "Stock X-ray goggles float disconnected right in front of a stock paint roller head.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Transform the cloning jar into a glowing glass pinball bumper dome ejecting multiplying steel pinballs and pickles in every direction.",
+      "h": 2,
+      "k": "cloningjar+pinballbumper",
+      "r": "A glowing pinball bumper cap simply replaces the screw lid on a stock pickle jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold the thick soles of heavy iron gravity boots into bulging rubber squeaky dog-bone cushions venting sonic bark rings.",
+      "h": 2,
+      "k": "dogbone+gravityboots",
+      "r": "A pair of stock gravity boots stands passively on top of two yellow dog bones.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild a curled plush hedgehog into a furry round rocket pod blasting twin afterburner flames out of hollow brass spine-nozzles.",
+      "h": 3,
+      "k": "hedgehog+jetpack",
+      "r": "A stock plush hedgehog wears a stock grey jetpack fastened with grey shoulder straps.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Shape a twin-chambered glass chili-pepper tank with nitro injector valves firing pressurized blue-and-orange magma streams through a nozzle.",
+      "h": 3,
+      "k": "hotsauce+nitrokit",
+      "r": "A volcano hot-sauce bottle is plumbed with braided hoses and gauges between two red nitro tanks.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build a blue nitro thruster tank as the pogo stick's lower piston blasting downward rocket fire on every ground strike.",
+      "h": 2,
+      "k": "nitrocan+pogostick",
+      "r": "A flaming nitro can is strapped onto a stock pogo stick shaft with two black bands.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Mount the wheeled red shop-vac canister as the robot arm's shoulder bicep feeding a snapping mechanical claw-nozzle vortex.",
+      "h": 3,
+      "k": "robotarm+vacuum",
+      "r": "A hydraulic robot arm ends in a wide flared metal funnel sucking up a small dust tornado.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Blow the skateboard deck itself out of thick laboratory glass sloshing pressurized green acid out of rear spray-nozzle trucks.",
+      "h": 2,
+      "k": "acidflask+skateboard",
+      "r": "A stock green acid flask floats above a melting skateboard deck dripping green acid onto wheels.",
+      "t": 2,
+      "u": true
+    }
+  ]
+}

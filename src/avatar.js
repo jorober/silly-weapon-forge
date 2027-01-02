@@ -193,19 +193,32 @@ const AvatarComposer = (() => {
     ];
     if (cfg.aura && AURA_KEY_MAP[cfg.aura]) keys.push(AURA_KEY_MAP[cfg.aura]);
     let pending = 0;
+    let remaining = 0;
+    const onAssetSettled = () => {
+      remaining--;
+      clearCache();
+      if (remaining <= 0 && typeof onReady === "function") {
+        try { onReady(); } catch (_) {}
+      }
+      notifyAvatarReady();
+    };
     for (let i = 0; i < keys.length; i++) {
       const k = keys[i];
       if (!HD_AVATAR_ART[k]) continue;
-      if (!_avatarImgCache[k]) {
+      const existing = _avatarImgCache[k];
+      if (!existing) {
         const img = new Image();
         pending++;
-        img.onload = () => {
-          clearCache();
-          if (typeof onReady === "function") { try { onReady(); } catch (_) {} }
-          notifyAvatarReady();
-        };
+        remaining++;
+        img.onload = onAssetSettled;
+        img.onerror = onAssetSettled;
         img.src = HD_AVATAR_ART[k];
         _avatarImgCache[k] = img;
+      } else if (!existing.complete) {
+        pending++;
+        remaining++;
+        existing.addEventListener("load", onAssetSettled, { once: true });
+        existing.addEventListener("error", onAssetSettled, { once: true });
       }
     }
     if (pending === 0 && typeof onReady === "function") {
@@ -403,6 +416,7 @@ const AvatarComposer = (() => {
       const transparentBg = !!o.transparentBg;
       const t = o.tick || 0;
       const reduced = !!o.reducedMotion;
+      const critStreak = typeof o.critStreak === "number" ? o.critStreak : 0;
       let cardMood = "smug";
       if (o.outcome === "win_gloat") cardMood = "win_gloat";
       else if (o.outcome === "ko_cry") cardMood = "ko_cry";
@@ -452,6 +466,62 @@ const AvatarComposer = (() => {
         }
       }
 
+      if (critStreak >= 1 && !reduced && cardMood !== "ko_cry") {
+        // Super Saiyan On-Fire Aura behind avatar (works both inside cards AND frameless on the 9:16 battle stage!)
+        ctx.save();
+        const pulse = 0.88 + Math.sin(t * 0.24) * 0.12;
+        const auraR = (critStreak >= 3 ? s * 0.66 : (critStreak === 2 ? s * 0.56 : s * 0.48)) * pulse;
+        const rg = ctx.createRadialGradient(0, s * 0.05, s * 0.06, 0, 0, auraR);
+        if (critStreak >= 3) {
+          rg.addColorStop(0, "rgba(255, 250, 175, 0.92)");
+          rg.addColorStop(0.5, "rgba(255, 202, 58, 0.62)");
+          rg.addColorStop(1, "rgba(255, 130, 0, 0)");
+        } else if (critStreak === 2) {
+          rg.addColorStop(0, "rgba(255, 210, 90, 0.72)");
+          rg.addColorStop(0.58, "rgba(255, 145, 32, 0.34)");
+          rg.addColorStop(1, "rgba(255, 120, 0, 0)");
+        } else {
+          rg.addColorStop(0, "rgba(255, 224, 110, 0.42)");
+          rg.addColorStop(0.65, "rgba(255, 180, 40, 0.16)");
+          rg.addColorStop(1, "rgba(255, 140, 0, 0)");
+        }
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(0, 0, auraR, 0, Math.PI * 2);
+        ctx.fill();
+        if (critStreak >= 3) {
+          const saiyanImg = getAvatarLayerImg("aura_saiyan");
+          if (saiyanImg) {
+            ctx.drawImage(saiyanImg, -s * 0.58, -s * 0.58, s * 1.16, s * 1.16);
+          } else {
+            ctx.fillStyle = "rgba(255, 224, 92, 0.72)";
+            ctx.beginPath();
+            const spikes = 10;
+            for (let si = 0; si < spikes * 2; si++) {
+              const ang = (si / (spikes * 2)) * Math.PI * 2 + Math.sin(t * 0.18 + si) * 0.06;
+              const rad = (si % 2 === 0 ? s * 0.52 : s * 0.32) * pulse;
+              const sx = Math.cos(ang) * rad;
+              const sy = Math.sin(ang) * rad - s * 0.02;
+              if (si === 0) ctx.moveTo(sx, sy);
+              else ctx.lineTo(sx, sy);
+            }
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        if (critStreak >= 2) {
+          ctx.fillStyle = critStreak >= 3 ? "#fff8b8" : "#ffca3a";
+          for (let mi = 0; mi < (critStreak >= 3 ? 6 : 4); mi++) {
+            const my = ((s * 0.46) - ((t * 1.6 + mi * 19) % (s * 0.92)));
+            const mx = Math.sin(mi * 2.4 + t * 0.12) * (s * 0.38);
+            ctx.beginPath();
+            ctx.arc(mx, my, critStreak >= 3 ? 2.2 : 1.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
       const shouldFlip = (o.faceLeft === true) || (o.faceRight === false);
@@ -476,10 +546,15 @@ const AvatarComposer = (() => {
 
       if (!transparentBg) {
         ctx.restore(); // end clip
-        ctx.strokeStyle = cardMood === "battered" && !reduced && (Math.floor(t / 8) % 2 === 0)
-          ? "#ff5c6c"
-          : (cardMood === "win_gloat" ? "#ffd447" : (cardMood === "ko_cry" ? "#5ce1e6" : "#120d1d"));
-        ctx.lineWidth = Math.max(2, s * 0.065);
+        let borderCol = "#120d1d";
+        if (cardMood === "battered" && !reduced && (Math.floor(t / 8) % 2 === 0)) borderCol = "#ff5c6c";
+        else if (critStreak >= 3) borderCol = (!reduced && (Math.floor(t / 6) % 2 === 0)) ? "#fff8b8" : "#ffca3a";
+        else if (critStreak === 2) borderCol = "#ff9f43";
+        else if (critStreak === 1) borderCol = "rgba(255, 212, 71, 0.85)";
+        else if (cardMood === "win_gloat") borderCol = "#ffd447";
+        else if (cardMood === "ko_cry") borderCol = "#5ce1e6";
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = Math.max(2, s * (critStreak >= 2 ? 0.08 : 0.065));
         ctx.beginPath();
         ctx.roundRect(-s / 2, -s / 2, s, s, r);
         ctx.stroke();

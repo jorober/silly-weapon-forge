@@ -121,6 +121,15 @@ const UIDexShop = (() => {
     const st = ctx.state;
     const maxT = ctx.maxTier || 1;
     const boughtCounts = {};
+    const activeEntry = (result.outcome !== "SHATTERED" && result.playerWeapon && result.playerWeapon.uid && !result.playerWeapon.isSecretOneShot && Array.isArray(st.rack))
+      ? st.rack.find(function (e) { return e && e.uid === result.playerWeapon.uid; })
+      : null;
+    if (activeEntry && (!activeEntry.kits || typeof activeEntry.kits !== "object")) {
+      activeEntry.kits = { brace: 0, parry: 0, counter: 0 };
+    }
+    const wpnTier = (result.playerWeapon && typeof result.playerWeapon.maxTier === "number")
+      ? Math.max(1, result.playerWeapon.maxTier)
+      : maxT;
 
     function getOfferList() {
       const picks = [];
@@ -129,27 +138,29 @@ const UIDexShop = (() => {
           picks.push({ id: "shield", icon: "&#128737;", label: "Shield", cost: BattleSystem.getShieldCost(maxT), cls: "upsell-cyan", max: BattleSystem.MAX_SHIELDS, getStock: function () { return st.shields || 0; } });
         }
       }
-      if ((result.braceSpent || 0) > 0 && (st.braceCharges || 0) < BattleSystem.MAX_BRACE_STOCK) {
-        picks.push({ id: "brace", icon: "&#128737;", label: "Brace", cost: BattleSystem.getBraceCost(maxT), cls: "upsell-green", max: BattleSystem.MAX_BRACE_STOCK, getStock: function () { return st.braceCharges || 0; } });
-      }
-      if ((result.parrySpent || 0) > 0 && (st.parryCharges || 0) < BattleSystem.MAX_PARRY_STOCK) {
-        picks.push({ id: "parry", icon: "&#10022;", label: "Parry", cost: BattleSystem.getParryCost(maxT), cls: "upsell-purple", max: BattleSystem.MAX_PARRY_STOCK, getStock: function () { return st.parryCharges || 0; } });
-      }
-      if ((result.counterSpent || 0) > 0 && (st.counterCharges || 0) < BattleSystem.MAX_COUNTER_STOCK) {
-        picks.push({ id: "counter", icon: "&#9889;", label: "Counter", cost: BattleSystem.getCounterCost(maxT), cls: "upsell-gold", max: BattleSystem.MAX_COUNTER_STOCK, getStock: function () { return st.counterCharges || 0; } });
+      if (activeEntry) {
+        if ((result.braceSpent || 0) > 0 && (activeEntry.kits.brace || 0) < BattleSystem.MAX_BRACE_STOCK) {
+          picks.push({ id: "brace", icon: "&#128737;", label: "Brace", cost: BattleSystem.getBraceCost(wpnTier), cls: "upsell-green", max: BattleSystem.MAX_BRACE_STOCK, getStock: function () { return activeEntry.kits.brace || 0; } });
+        }
+        if ((result.parrySpent || 0) > 0 && (activeEntry.kits.parry || 0) < BattleSystem.MAX_PARRY_STOCK) {
+          picks.push({ id: "parry", icon: "&#10022;", label: "Parry", cost: BattleSystem.getParryCost(wpnTier), cls: "upsell-purple", max: BattleSystem.MAX_PARRY_STOCK, getStock: function () { return activeEntry.kits.parry || 0; } });
+        }
+        if ((result.counterSpent || 0) > 0 && (activeEntry.kits.counter || 0) < BattleSystem.MAX_COUNTER_STOCK) {
+          picks.push({ id: "counter", icon: "&#9889;", label: "Counter", cost: BattleSystem.getCounterCost(wpnTier), cls: "upsell-gold", max: BattleSystem.MAX_COUNTER_STOCK, getStock: function () { return activeEntry.kits.counter || 0; } });
+        }
       }
       if (picks.length < 2 && st.rack.length >= st.rackCapacity && st.rackCapacity < BattleSystem.MAX_RACK_SLOTS) {
         const slotCost = BattleSystem.RACK_SLOT_COSTS[st.rackCapacity - BattleSystem.BASE_RACK_SLOTS];
         picks.push({ id: "slot", icon: "+", label: "Slot", cost: slotCost, cls: "upsell-gold", max: BattleSystem.MAX_RACK_SLOTS, getStock: function () { return st.rackCapacity; } });
       }
-      if (picks.length < 2 && (st.braceCharges || 0) <= 2 && (st.braceCharges || 0) < BattleSystem.MAX_BRACE_STOCK) {
+      if (activeEntry && picks.length < 2 && (activeEntry.kits.brace || 0) <= 1 && (activeEntry.kits.brace || 0) < BattleSystem.MAX_BRACE_STOCK) {
         if (!picks.some(function (x) { return x.id === "brace"; })) {
-          picks.push({ id: "brace", icon: "&#128737;", label: "Brace", cost: BattleSystem.getBraceCost(maxT), cls: "upsell-green", max: BattleSystem.MAX_BRACE_STOCK, getStock: function () { return st.braceCharges || 0; } });
+          picks.push({ id: "brace", icon: "&#128737;", label: "Brace", cost: BattleSystem.getBraceCost(wpnTier), cls: "upsell-green", max: BattleSystem.MAX_BRACE_STOCK, getStock: function () { return activeEntry.kits.brace || 0; } });
         }
       }
-      if (picks.length < 2 && (st.parryCharges || 0) <= 1 && (st.parryCharges || 0) < BattleSystem.MAX_PARRY_STOCK) {
+      if (activeEntry && picks.length < 2 && (activeEntry.kits.parry || 0) === 0 && (activeEntry.kits.parry || 0) < BattleSystem.MAX_PARRY_STOCK) {
         if (!picks.some(function (x) { return x.id === "parry"; })) {
-          picks.push({ id: "parry", icon: "&#10022;", label: "Parry", cost: BattleSystem.getParryCost(maxT), cls: "upsell-purple", max: BattleSystem.MAX_PARRY_STOCK, getStock: function () { return st.parryCharges || 0; } });
+          picks.push({ id: "parry", icon: "&#10022;", label: "Parry", cost: BattleSystem.getParryCost(wpnTier), cls: "upsell-purple", max: BattleSystem.MAX_PARRY_STOCK, getStock: function () { return activeEntry.kits.parry || 0; } });
         }
       }
       return picks.slice(0, 2);
@@ -213,9 +224,9 @@ const UIDexShop = (() => {
           if (typeof ctx.onCantAfford === "function") ctx.onCantAfford(p, shortBy);
           return;
         }
-        if (p.id === "brace" && (st.braceCharges || 0) < BattleSystem.MAX_BRACE_STOCK) st.braceCharges = (st.braceCharges || 0) + 1;
-        else if (p.id === "parry" && (st.parryCharges || 0) < BattleSystem.MAX_PARRY_STOCK) st.parryCharges = (st.parryCharges || 0) + 1;
-        else if (p.id === "counter" && (st.counterCharges || 0) < BattleSystem.MAX_COUNTER_STOCK) st.counterCharges = (st.counterCharges || 0) + 1;
+        if (p.id === "brace" && activeEntry && (activeEntry.kits.brace || 0) < BattleSystem.MAX_BRACE_STOCK) activeEntry.kits.brace = (activeEntry.kits.brace || 0) + 1;
+        else if (p.id === "parry" && activeEntry && (activeEntry.kits.parry || 0) < BattleSystem.MAX_PARRY_STOCK) activeEntry.kits.parry = (activeEntry.kits.parry || 0) + 1;
+        else if (p.id === "counter" && activeEntry && (activeEntry.kits.counter || 0) < BattleSystem.MAX_COUNTER_STOCK) activeEntry.kits.counter = (activeEntry.kits.counter || 0) + 1;
         else if (p.id === "shield" && (st.shields || 0) < BattleSystem.MAX_SHIELDS) st.shields = (st.shields || 0) + 1;
         else if (p.id === "slot" && st.rackCapacity < BattleSystem.MAX_RACK_SLOTS) st.rackCapacity++;
         else return;
@@ -240,10 +251,11 @@ const UIDexShop = (() => {
     return false;
   }
 
-  function renderGuidePanel(containerId) {
+  function renderGuidePanel(containerId, opts) {
     if (typeof document === "undefined") return false;
     const host = document.getElementById(containerId || "dexGuidePanel");
     if (!host) return false;
+    const maxTier = (opts && typeof opts.maxTier === "number") ? opts.maxTier : 0;
 
     // Build data-driven 5-element cycle strictly from TypeSystem
     const ringOrder = [];
@@ -325,6 +337,26 @@ const UIDexShop = (() => {
 
     const t1Stages = (typeof BattleSystem !== "undefined" && BattleSystem.getStageCountForTier) ? BattleSystem.getStageCountForTier(1) : 3;
     const t20Stages = (typeof BattleSystem !== "undefined" && BattleSystem.getStageCountForTier) ? BattleSystem.getStageCountForTier(20) : 12;
+    let apexNoteHtml = "";
+    if (maxTier >= 15) {
+      apexNoteHtml =
+        '<div class="guide-apex-note">' +
+          '<div class="guide-edge-pair">' +
+            ((typeof TypeSystem !== "undefined" && TypeSystem.renderElementPill) ? TypeSystem.renderElementPill("ASTRAL", false) : "ASTRAL") +
+            '<span class="guide-edge-arrow" aria-hidden="true">&harr;</span>' +
+            ((typeof TypeSystem !== "undefined" && TypeSystem.renderElementPill) ? TypeSystem.renderElementPill("CHAOS", false) : "CHAOS") +
+          '</div>' +
+          '<span>Astral and Chaos deal extra damage (1.5x) to each other, and normal damage to everything else. Tip: Fuse two 10-win Veterans to soften their big hits!</span>' +
+        '</div>';
+    } else if (maxTier >= 10) {
+      apexNoteHtml =
+        '<div class="guide-apex-note">' +
+          '<div class="guide-edge-pair">' +
+            ((typeof TypeSystem !== "undefined" && TypeSystem.renderElementPill) ? TypeSystem.renderElementPill("ASTRAL", false) : "ASTRAL") +
+          '</div>' +
+          '<span>Unlocked at Tier 10! Astral deals and takes normal damage against the 5 basic elements. Watch for its rival at Tier 15!</span>' +
+        '</div>';
+    }
 
     host.innerHTML =
       '<div class="guide-stack">' +
@@ -351,8 +383,9 @@ const UIDexShop = (() => {
             ((typeof TypeSystem !== "undefined" && TypeSystem.renderElementPill) ? TypeSystem.renderElementPill("NEUTRAL", false) : "NEUTRAL") +
             '<span>' + (neutralInfo.desc || "No elemental weakness or bonus.") + ' Deals 1.0x vs all types.</span>' +
           '</div>' +
+          apexNoteHtml +
           '<div class="guide-callout">' +
-            '<strong>Cross-Tier Cap:</strong> Same-tier Super Effective deals <strong>' + sameTierMult + 'x</strong> damage. Against higher-tier enemies, elemental bonus caps at <strong>' + crossTierCap + 'x</strong> &mdash; forge current-tier supplies to overpower tougher tiers.' +
+            '<strong>Cross-Tier Cap:</strong> Same-tier Super Effective deals <strong>' + sameTierMult + 'x</strong> damage. Against higher-tier enemies, elemental bonus caps at <strong>' + crossTierCap + 'x</strong>. Forge current-tier supplies to overpower tougher tiers.' +
           '</div>' +
         '</section>' +
 
@@ -362,10 +395,10 @@ const UIDexShop = (() => {
             '<span class="guide-card-tag">FORGE &amp; GEAR</span>' +
           '</div>' +
           '<div class="guide-grid">' +
-            '<div class="guide-tile"><strong>PWR</strong><span>Core hit damage. Scales sharply with weapon Tier, Star/Secret recipes, Fusion, and Veteran Rank.</span></div>' +
+            '<div class="guide-tile"><strong>PWR</strong><span>Core hit damage. Scales sharply with weapon Tier, Iconic recipes, and Fusion.</span></div>' +
             '<div class="guide-tile"><strong>DEF</strong><span>Raises Max HP in battle and boosts incoming damage reduction when you Brace.</span></div>' +
             '<div class="guide-tile"><strong>SPD</strong><span>Sets turn cooldown (FAST / MED / HEAVY) and adjusts per-hit weight.</span></div>' +
-            '<div class="guide-tile"><strong>PREC</strong><span>Widens the Gold Crit and Green Hit timing windows on the Strike bar.</span></div>' +
+            '<div class="guide-tile"><strong>CRIT</strong><span>Widens the Gold Crit and Green Hit timing windows on the Strike bar.</span></div>' +
           '</div>' +
           '<div class="guide-sub-note"><strong>Traits &amp; Mutations:</strong> Slot 1 controls element &amp; trait priority. Mutations add finite charges of bonus HP, power, and elemental specials.</div>' +
         '</section>' +
@@ -375,19 +408,19 @@ const UIDexShop = (() => {
             '<span class="guide-card-title">TIER PROGRESSION</span>' +
             '<span class="guide-card-tag">T1 &ndash; T20</span>' +
           '</div>' +
-          '<p class="guide-copy">Each Arena Tier climbs from Rookie challengers to the Tier Gate Boss (' + t1Stages + ' stages in T1, expanding up to ' + t20Stages + ' stages in T9&ndash;T20). Defeating a Gate Boss unlocks the next Tier of Shop supplies. Power and HP grow exponentially per tier, so crafting with newly unlocked supplies is the key to breaking into the next bracket.</p>' +
+          '<p class="guide-copy">Beat each tier\'s Gate Boss (' + t1Stages + '&ndash;' + t20Stages + ' stages) to unlock higher-tier Shop supplies. Higher-tier items deal and soak way more damage.</p>' +
         '</section>' +
 
         '<section class="px-box guide-card">' +
           '<div class="guide-card-head">' +
             '<span class="guide-card-title">COMBAT ACTIONS</span>' +
-            '<span class="guide-card-tag">ACTIVE ATB</span>' +
+            '<span class="guide-card-tag">TURN BAR</span>' +
           '</div>' +
           '<div class="guide-action-list">' +
             '<div class="guide-action-row"><span class="guide-act-pill act-strike">STRIKE</span><span>Tap the moving bar: <strong>Gold Crit</strong> deals peak damage, <strong>Green</strong> lands solid hits, outer zones <strong>Glance</strong>.</span></div>' +
-            '<div class="guide-action-row"><span class="guide-act-pill act-brace">BRACE</span><span>Hit the 5-tap rotating arc to soak heavy enemy blows and gain bonus ATB charge.</span></div>' +
-            '<div class="guide-action-row"><span class="guide-act-pill act-parry">PARRY</span><span>Precision timing block that negates the incoming hit and surges your ATB counter-momentum.</span></div>' +
-            '<div class="guide-action-row"><span class="guide-act-pill act-counter">COUNTER</span><span>High-risk clash reversal that turns a rival strike straight back for heavy counter damage.</span></div>' +
+            '<div class="guide-action-row"><span class="guide-act-pill act-brace">BRACE</span><span>Hit the 5-tap rotating arc to soak heavy enemy blows and fill your Turn Bar faster.</span></div>' +
+            '<div class="guide-action-row"><span class="guide-act-pill act-parry">PARRY</span><span>Trace the 3&times;3 glowing pattern to block 100% damage and gain +20% Turn Bar.</span></div>' +
+            '<div class="guide-action-row"><span class="guide-act-pill act-counter">COUNTER</span><span>Tap the flashing pads in rhythm order to strike first for heavy bonus damage.</span></div>' +
           '</div>' +
         '</section>' +
       '</div>';

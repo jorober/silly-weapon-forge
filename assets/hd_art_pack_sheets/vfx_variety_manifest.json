@@ -1,0 +1,116 @@
+{
+  "generatedBy": "tools/gen_vfx_variety_api.mjs",
+  "sheets": [
+    {
+      "id": "vfx_sheet_05",
+      "file": "vfx_sheet_05.jpg",
+      "kind": "vfx",
+      "grid": 3,
+      "keys": [
+        "vfx_hit_fire_burst",
+        "vfx_hit_fire_flare",
+        "vfx_hit_fire_ring",
+        "vfx_hit_water_splash",
+        "vfx_hit_water_wave",
+        "vfx_hit_water_bubbles",
+        "vfx_hit_electric_zap",
+        "vfx_hit_electric_arc",
+        "vfx_hit_metal_clang"
+      ]
+    },
+    {
+      "id": "vfx_sheet_06",
+      "file": "vfx_sheet_06.jpg",
+      "kind": "vfx",
+      "grid": 3,
+      "keys": [
+        "vfx_hit_metal_shrapnel",
+        "vfx_hit_metal_cross",
+        "vfx_hit_metal_shock",
+        "vfx_hit_wood_bonk",
+        "vfx_hit_wood_gust",
+        "vfx_hit_wood_splinter",
+        "vfx_hit_wood_thwack",
+        "vfx_hit_neutral_pow",
+        "vfx_hit_neutral_stars"
+      ]
+    },
+    {
+      "id": "vfx_sheet_07",
+      "file": "vfx_sheet_07.jpg",
+      "kind": "vfx",
+      "grid": 3,
+      "keys": [
+        "vfx_hit_neutral_wham",
+        "vfx_hit_astral_nova",
+        "vfx_hit_astral_crescent",
+        "vfx_hit_astral_prism",
+        "vfx_hit_astral_comet",
+        "vfx_hit_chaos_splat",
+        "vfx_hit_chaos_rift",
+        "vfx_hit_chaos_swirl",
+        "vfx_hit_chaos_zigzag"
+      ]
+    },
+    {
+      "id": "vfx_sheet_08",
+      "file": "vfx_sheet_08.jpg",
+      "kind": "vfx",
+      "grid": 3,
+      "keys": [
+        "vfx_proj_astral",
+        "vfx_proj_chaos",
+        "vfx_slash_fire",
+        "vfx_slash_water",
+        "vfx_slash_electric",
+        "vfx_slash_astral",
+        "vfx_slash_chaos",
+        "vfx_spin_whirl",
+        "vfx_parry_clang"
+      ]
+    },
+    {
+      "id": "vfx_sheet_09",
+      "file": "vfx_sheet_09.jpg",
+      "kind": "vfx",
+      "grid": 3,
+      "keys": [
+        "vfx_beam_fire",
+        "vfx_beam_astral",
+        "vfx_beam_chaos",
+        "vfx_drop_meteor",
+        "vfx_drop_rubberduck",
+        "vfx_drop_piano",
+        "vfx_crit_astral",
+        "vfx_crit_chaos",
+        "vfx_counter_flash"
+      ],
+      "sizes": {
+        "vfx_beam_fire": [
+          320,
+          160
+        ],
+        "vfx_beam_astral": [
+          320,
+          160
+        ],
+        "vfx_beam_chaos": [
+          320,
+          160
+        ]
+      }
+    },
+    {
+      "id": "vfx_sheet_10",
+      "file": "vfx_sheet_10.jpg",
+      "kind": "vfx",
+      "grid": 2,
+      "keys": [
+        "vfx_hit_fire_cross",
+        "vfx_hit_water_geyser",
+        "vfx_hit_neutral_wham",
+        "skip"
+      ]
+    }
+  ]
+}

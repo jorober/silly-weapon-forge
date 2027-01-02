@@ -92,7 +92,7 @@
   },
   "weapons": {
     "label": "weapons",
-    "total": 6105,
+    "total": 6106,
     "directEdge": [],
     "guillotine": [
       {
@@ -135,27 +135,6 @@
           0,
           9,
           23
-        ]
-      },
-      {
-        "name": "acidflask+springboot.webp",
-        "bbox": [
-          16,
-          13,
-          239,
-          242
-        ],
-        "chop": [
-          4,
-          3,
-          4,
-          47
-        ],
-        "open": [
-          0,
-          0,
-          4,
-          24
         ]
       },
       {
@@ -224,64 +203,22 @@
       {
         "name": "airhorn+pinballbumper.webp",
         "bbox": [
-          26,
-          13,
-          229,
-          243
-        ],
-        "chop": [
-          14,
-          2,
-          1,
-          33
-        ],
-        "open": [
-          0,
-          2,
-          1,
-          33
-        ]
-      },
-      {
-        "name": "airhorn+poolnoodle.webp",
-        "bbox": [
-          13,
-          14,
-          242,
+          12,
+          15,
+          243,
           240
         ],
         "chop": [
-          15,
-          29,
-          0,
-          13
+          1,
+          2,
+          5,
+          30
         ],
         "open": [
-          0,
-          29,
-          0,
-          0
-        ]
-      },
-      {
-        "name": "airhorn+portalring.webp",
-        "bbox": [
-          12,
-          34,
-          242,
-          221
-        ],
-        "chop": [
-          15,
-          28,
-          6,
-          11
-        ],
-        "open": [
-          15,
-          28,
-          6,
-          0
+          1,
+          2,
+          5,
+          30
         ]
       },
       {
@@ -432,48 +369,6 @@
         ]
       },
       {
-        "name": "bat+drone.webp",
-        "bbox": [
-          14,
-          13,
-          240,
-          243
-        ],
-        "chop": [
-          4,
-          1,
-          30,
-          5
-        ],
-        "open": [
-          2,
-          0,
-          25,
-          0
-        ]
-      },
-      {
-        "name": "bat+torch.webp",
-        "bbox": [
-          12,
-          31,
-          243,
-          224
-        ],
-        "chop": [
-          5,
-          2,
-          39,
-          5
-        ],
-        "open": [
-          0,
-          2,
-          39,
-          0
-        ]
-      },
-      {
         "name": "bikehorn+skateboard.webp",
         "bbox": [
           13,
@@ -537,27 +432,6 @@
         ]
       },
       {
-        "name": "blackholejar+discoball.webp",
-        "bbox": [
-          20,
-          13,
-          235,
-          243
-        ],
-        "chop": [
-          33,
-          25,
-          1,
-          10
-        ],
-        "open": [
-          22,
-          20,
-          1,
-          0
-        ]
-      },
-      {
         "name": "blackholejar+megaphone.webp",
         "bbox": [
           12,
@@ -579,24 +453,24 @@
         ]
       },
       {
-        "name": "blackholejar+trafficcone.webp",
+        "name": "blackholejar+springboot.webp",
         "bbox": [
-          21,
-          13,
-          234,
+          16,
+          12,
+          238,
           242
         ],
         "chop": [
-          11,
-          14,
-          12,
-          49
+          3,
+          3,
+          7,
+          33
         ],
         "open": [
-          1,
-          1,
+          3,
+          3,
           0,
-          49
+          26
         ]
       },
       {
@@ -618,6 +492,27 @@
           0,
           13,
           0
+        ]
+      },
+      {
+        "name": "boomerang+meteorchunk.webp",
+        "bbox": [
+          13,
+          13,
+          242,
+          242
+        ],
+        "chop": [
+          34,
+          4,
+          12,
+          16
+        ],
+        "open": [
+          34,
+          2,
+          10,
+          16
         ]
       },
       {
@@ -747,6 +642,27 @@
         ]
       },
       {
+        "name": "boxingglove+rainbowcrystal.webp",
+        "bbox": [
+          22,
+          13,
+          233,
+          242
+        ],
+        "chop": [
+          3,
+          31,
+          27,
+          3
+        ],
+        "open": [
+          0,
+          31,
+          27,
+          0
+        ]
+      },
+      {
         "name": "boxingglove+xraygoggles.webp",
         "bbox": [
           27,
@@ -765,27 +681,6 @@
           35,
           0,
           0
-        ]
-      },
-      {
-        "name": "bubblegum+freezegun.webp",
-        "bbox": [
-          16,
-          13,
-          239,
-          242
-        ],
-        "chop": [
-          12,
-          2,
-          2,
-          28
-        ],
-        "open": [
-          0,
-          2,
-          2,
-          28
         ]
       },
       {
@@ -957,6 +852,27 @@
         ]
       },
       {
+        "name": "chicken+trafficlight.webp",
+        "bbox": [
+          17,
+          12,
+          238,
+          242
+        ],
+        "chop": [
+          5,
+          90,
+          5,
+          5
+        ],
+        "open": [
+          0,
+          90,
+          0,
+          5
+        ]
+      },
+      {
         "name": "clawgrabber+slimevat.webp",
         "bbox": [
           17,
@@ -1038,6 +954,27 @@
           0,
           0,
           30
+        ]
+      },
+      {
+        "name": "cloningjar+slushie.webp",
+        "bbox": [
+          32,
+          13,
+          223,
+          242
+        ],
+        "chop": [
+          2,
+          11,
+          33,
+          64
+        ],
+        "open": [
+          2,
+          4,
+          0,
+          64
         ]
       },
       {
@@ -1482,24 +1419,24 @@
         ]
       },
       {
-        "name": "frisbee+springboot.webp",
+        "name": "frisbee+lightninghammer.webp",
         "bbox": [
-          21,
-          13,
-          234,
-          242
+          12,
+          27,
+          243,
+          228
         ],
         "chop": [
-          11,
-          2,
-          9,
-          83
+          16,
+          17,
+          29,
+          24
         ],
         "open": [
-          0,
-          2,
-          0,
-          83
+          16,
+          17,
+          29,
+          14
         ]
       },
       {
@@ -1562,27 +1499,6 @@
           0,
           27,
           8,
-          0
-        ]
-      },
-      {
-        "name": "gardenhose+plasticfork.webp",
-        "bbox": [
-          25,
-          13,
-          230,
-          243
-        ],
-        "chop": [
-          14,
-          42,
-          5,
-          16
-        ],
-        "open": [
-          0,
-          18,
-          4,
           0
         ]
       },
@@ -1652,22 +1568,22 @@
       {
         "name": "gardenhose+springboot.webp",
         "bbox": [
-          21,
           12,
-          234,
-          243
+          29,
+          242,
+          225
         ],
         "chop": [
-          25,
-          40,
-          3,
-          15
+          4,
+          1,
+          15,
+          36
         ],
         "open": [
+          0,
           1,
-          40,
-          3,
-          0
+          0,
+          34
         ]
       },
       {
@@ -1776,45 +1692,45 @@
         ]
       },
       {
-        "name": "goldenduck+xraygoggles.webp",
+        "name": "goldenduck+yoyo.webp",
         "bbox": [
           12,
-          12,
+          17,
           243,
-          242
-        ],
-        "chop": [
-          20,
-          6,
-          10,
-          44
-        ],
-        "open": [
-          0,
-          6,
-          0,
-          44
-        ]
-      },
-      {
-        "name": "gravityboots+kazoozilla.webp",
-        "bbox": [
-          13,
-          18,
-          242,
           237
         ],
         "chop": [
-          3,
-          4,
+          7,
+          0,
           22,
-          37
+          36
         ],
         "open": [
           3,
-          4,
           0,
-          23
+          10,
+          15
+        ]
+      },
+      {
+        "name": "gravityboots+stinkbomb.webp",
+        "bbox": [
+          17,
+          12,
+          239,
+          242
+        ],
+        "chop": [
+          14,
+          5,
+          3,
+          28
+        ],
+        "open": [
+          0,
+          1,
+          3,
+          28
         ]
       },
       {
@@ -1881,27 +1797,6 @@
         ]
       },
       {
-        "name": "hammer+torch.webp",
-        "bbox": [
-          13,
-          25,
-          243,
-          231
-        ],
-        "chop": [
-          9,
-          51,
-          2,
-          7
-        ],
-        "open": [
-          0,
-          51,
-          2,
-          0
-        ]
-      },
-      {
         "name": "hammock+stinkbomb.webp",
         "bbox": [
           13,
@@ -1941,6 +1836,27 @@
           1,
           0,
           58
+        ]
+      },
+      {
+        "name": "hauntedguitar+meteorchunk.webp",
+        "bbox": [
+          12,
+          17,
+          243,
+          237
+        ],
+        "chop": [
+          9,
+          6,
+          5,
+          30
+        ],
+        "open": [
+          9,
+          0,
+          0,
+          30
         ]
       },
       {
@@ -1986,27 +1902,6 @@
         ]
       },
       {
-        "name": "hedgehog+krakententacle.webp",
-        "bbox": [
-          13,
-          15,
-          242,
-          240
-        ],
-        "chop": [
-          5,
-          4,
-          13,
-          28
-        ],
-        "open": [
-          0,
-          0,
-          0,
-          28
-        ]
-      },
-      {
         "name": "hedgehog+slushie.webp",
         "bbox": [
           23,
@@ -2025,6 +1920,27 @@
           11,
           0,
           42
+        ]
+      },
+      {
+        "name": "hotsauce+rainbowcrystal.webp",
+        "bbox": [
+          17,
+          12,
+          238,
+          243
+        ],
+        "chop": [
+          8,
+          71,
+          77,
+          5
+        ],
+        "open": [
+          0,
+          45,
+          61,
+          0
         ]
       },
       {
@@ -2070,27 +1986,6 @@
         ]
       },
       {
-        "name": "hoverboard+skateboard.webp",
-        "bbox": [
-          13,
-          28,
-          242,
-          227
-        ],
-        "chop": [
-          4,
-          14,
-          19,
-          45
-        ],
-        "open": [
-          0,
-          0,
-          0,
-          41
-        ]
-      },
-      {
         "name": "jetpack+stinkysock.webp",
         "bbox": [
           13,
@@ -2133,27 +2028,6 @@
         ]
       },
       {
-        "name": "kazoo+timestopwatch.webp",
-        "bbox": [
-          13,
-          13,
-          241,
-          242
-        ],
-        "chop": [
-          13,
-          11,
-          10,
-          29
-        ],
-        "open": [
-          13,
-          11,
-          10,
-          29
-        ]
-      },
-      {
         "name": "kazoo+yetisnowball.webp",
         "bbox": [
           13,
@@ -2172,27 +2046,6 @@
           2,
           4,
           58
-        ]
-      },
-      {
-        "name": "kazoozilla+torch.webp",
-        "bbox": [
-          12,
-          26,
-          243,
-          229
-        ],
-        "chop": [
-          12,
-          96,
-          3,
-          5
-        ],
-        "open": [
-          0,
-          93,
-          0,
-          0
         ]
       },
       {
@@ -2511,27 +2364,6 @@
         ]
       },
       {
-        "name": "marbles+timestopwatch.webp",
-        "bbox": [
-          13,
-          15,
-          242,
-          240
-        ],
-        "chop": [
-          6,
-          7,
-          9,
-          31
-        ],
-        "open": [
-          6,
-          7,
-          9,
-          31
-        ]
-      },
-      {
         "name": "megaphone+rainbowcrystal.webp",
         "bbox": [
           13,
@@ -2595,27 +2427,6 @@
         ]
       },
       {
-        "name": "meteorchunk+teslacoil.webp",
-        "bbox": [
-          12,
-          16,
-          243,
-          238
-        ],
-        "chop": [
-          2,
-          3,
-          1,
-          40
-        ],
-        "open": [
-          2,
-          3,
-          1,
-          40
-        ]
-      },
-      {
         "name": "meteorchunk+trextooth.webp",
         "bbox": [
           16,
@@ -2655,27 +2466,6 @@
           12,
           15,
           7
-        ]
-      },
-      {
-        "name": "ninjastarfish+trextooth.webp",
-        "bbox": [
-          17,
-          13,
-          238,
-          243
-        ],
-        "chop": [
-          7,
-          8,
-          8,
-          48
-        ],
-        "open": [
-          0,
-          0,
-          0,
-          48
         ]
       },
       {
@@ -2849,43 +2639,43 @@
       {
         "name": "paperplane+torch.webp",
         "bbox": [
+          19,
           12,
-          25,
-          243,
-          229
-        ],
-        "chop": [
-          9,
-          45,
-          13,
-          2
-        ],
-        "open": [
-          0,
-          45,
-          10,
-          2
-        ]
-      },
-      {
-        "name": "pen+springboot.webp",
-        "bbox": [
-          15,
-          13,
-          239,
+          235,
           242
         ],
         "chop": [
-          2,
-          8,
-          18,
-          47
+          86,
+          5,
+          3,
+          1
         ],
         "open": [
-          2,
+          86,
           0,
           0,
-          47
+          1
+        ]
+      },
+      {
+        "name": "phoenixfeather+plasmaglobe.webp",
+        "bbox": [
+          26,
+          13,
+          229,
+          243
+        ],
+        "chop": [
+          12,
+          23,
+          28,
+          8
+        ],
+        "open": [
+          0,
+          17,
+          22,
+          0
         ]
       },
       {
@@ -2931,27 +2721,6 @@
         ]
       },
       {
-        "name": "pixelsword+torch.webp",
-        "bbox": [
-          13,
-          22,
-          243,
-          233
-        ],
-        "chop": [
-          31,
-          121,
-          11,
-          7
-        ],
-        "open": [
-          0,
-          121,
-          0,
-          0
-        ]
-      },
-      {
         "name": "plasmaglobe+portalring.webp",
         "bbox": [
           12,
@@ -2973,6 +2742,27 @@
         ]
       },
       {
+        "name": "plasticfork+torch.webp",
+        "bbox": [
+          33,
+          13,
+          222,
+          242
+        ],
+        "chop": [
+          11,
+          53,
+          1,
+          12
+        ],
+        "open": [
+          0,
+          53,
+          1,
+          0
+        ]
+      },
+      {
         "name": "pogostick+springboot.webp",
         "bbox": [
           21,
@@ -2991,6 +2781,27 @@
           0,
           0,
           27
+        ]
+      },
+      {
+        "name": "pogostick+torch.webp",
+        "bbox": [
+          21,
+          12,
+          234,
+          242
+        ],
+        "chop": [
+          2,
+          2,
+          1,
+          31
+        ],
+        "open": [
+          2,
+          2,
+          1,
+          31
         ]
       },
       {
@@ -3094,6 +2905,27 @@
         "open": [
           0,
           44,
+          1,
+          0
+        ]
+      },
+      {
+        "name": "rainbowcrystal+unicornhorn.webp",
+        "bbox": [
+          18,
+          13,
+          237,
+          243
+        ],
+        "chop": [
+          4,
+          50,
+          1,
+          3
+        ],
+        "open": [
+          0,
+          50,
           1,
           0
         ]
@@ -3246,27 +3078,6 @@
         ]
       },
       {
-        "name": "rollingpin+torch.webp",
-        "bbox": [
-          13,
-          12,
-          242,
-          243
-        ],
-        "chop": [
-          6,
-          93,
-          1,
-          6
-        ],
-        "open": [
-          0,
-          93,
-          1,
-          0
-        ]
-      },
-      {
         "name": "sabretooth+springboot.webp",
         "bbox": [
           26,
@@ -3285,27 +3096,6 @@
           4,
           0,
           41
-        ]
-      },
-      {
-        "name": "shrinkray+springboot.webp",
-        "bbox": [
-          13,
-          16,
-          242,
-          239
-        ],
-        "chop": [
-          1,
-          3,
-          5,
-          34
-        ],
-        "open": [
-          0,
-          1,
-          0,
-          34
         ]
       },
       {
@@ -3330,27 +3120,6 @@
         ]
       },
       {
-        "name": "skateboard+torch.webp",
-        "bbox": [
-          13,
-          13,
-          242,
-          241
-        ],
-        "chop": [
-          4,
-          2,
-          7,
-          36
-        ],
-        "open": [
-          0,
-          2,
-          0,
-          36
-        ]
-      },
-      {
         "name": "skateboard+trashlid.webp",
         "bbox": [
           12,
@@ -3369,27 +3138,6 @@
           0,
           1,
           40
-        ]
-      },
-      {
-        "name": "skateboard+wizardstaff.webp",
-        "bbox": [
-          19,
-          13,
-          236,
-          242
-        ],
-        "chop": [
-          2,
-          1,
-          1,
-          85
-        ],
-        "open": [
-          2,
-          1,
-          1,
-          85
         ]
       },
       {
@@ -3435,69 +3183,6 @@
         ]
       },
       {
-        "name": "sponge+torch.webp",
-        "bbox": [
-          14,
-          12,
-          241,
-          243
-        ],
-        "chop": [
-          39,
-          26,
-          7,
-          2
-        ],
-        "open": [
-          39,
-          0,
-          0,
-          2
-        ]
-      },
-      {
-        "name": "springboot+trafficcone.webp",
-        "bbox": [
-          27,
-          13,
-          227,
-          242
-        ],
-        "chop": [
-          13,
-          2,
-          2,
-          68
-        ],
-        "open": [
-          0,
-          0,
-          2,
-          68
-        ]
-      },
-      {
-        "name": "springboot+vacuum.webp",
-        "bbox": [
-          13,
-          16,
-          243,
-          239
-        ],
-        "chop": [
-          2,
-          3,
-          25,
-          39
-        ],
-        "open": [
-          0,
-          0,
-          0,
-          39
-        ]
-      },
-      {
         "name": "springboot+whisk.webp",
         "bbox": [
           24,
@@ -3540,6 +3225,27 @@
         ]
       },
       {
+        "name": "springcoil+trextooth.webp",
+        "bbox": [
+          24,
+          13,
+          231,
+          242
+        ],
+        "chop": [
+          6,
+          2,
+          8,
+          53
+        ],
+        "open": [
+          0,
+          2,
+          0,
+          22
+        ]
+      },
+      {
         "name": "springcoil+xraygoggles.webp",
         "bbox": [
           20,
@@ -3557,6 +3263,27 @@
           36,
           16,
           0,
+          0
+        ]
+      },
+      {
+        "name": "stinkbomb+trafficlight.webp",
+        "bbox": [
+          12,
+          13,
+          243,
+          242
+        ],
+        "chop": [
+          11,
+          8,
+          36,
+          2
+        ],
+        "open": [
+          0,
+          8,
+          25,
           0
         ]
       },
@@ -3662,27 +3389,6 @@
           0,
           162,
           2,
-          0
-        ]
-      },
-      {
-        "name": "torch+wizardstaff.webp",
-        "bbox": [
-          18,
-          12,
-          236,
-          243
-        ],
-        "chop": [
-          13,
-          76,
-          16,
-          6
-        ],
-        "open": [
-          0,
-          76,
-          16,
           0
         ]
       },

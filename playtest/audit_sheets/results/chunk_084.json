@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_084",
+  "count": 72,
+  "items": [
+    {
+      "f": "",
+      "h": 4,
+      "k": "cushion+ruler",
+      "r": "Puffy red plaid cushion broadsword blade with a wooden ruler hilt, crossguard, and stitched inch ticks.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Fold cracked granite slabs into a stone dart firing jagged gravel shrapnel from spring-loaded paper wing flaps.",
+      "h": 3,
+      "k": "paperplane+rocks",
+      "r": "Crisp origami paper airplane folded directly out of solid chiseled gray rock slabs.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Build a click-action trident pen whose thumb plunger fires three ink-squirting plastic fork tines forward under spring pressure.",
+      "h": 3,
+      "k": "pen+plasticfork",
+      "r": "Blue clicky-pen barrel extending a white plastic fork head splattering dark ink drops.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "bat+bubblewrap",
+      "r": "Oak-handled slugger bat whose barrel is molded from pressurized translucent bubble-wrap domes popping on impact.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "battery+whoopee",
+      "r": "Pink whoopee cushion with twin brass 9V terminals blasting static lightning bolts out of its flapping nozzle.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Stretch the striped gym sock like a catapult sling along a bent ruler bow launching condensed stink clouds.",
+      "h": 4,
+      "k": "ruler+stinkysock",
+      "r": "Wooden ruler wearing an angry-faced striped gym sock over its striking end, oozing green stink fumes.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Sculpt the upper bat barrel as a seamless 9V copper cell whose twin terminal prongs arc stun-lightning.",
+      "h": 3,
+      "k": "bat+battery",
+      "r": "Wooden bat handle clamped with metal straps onto a 9V battery barrel arcing sparks at the tip.",
+      "t": 3,
+      "u": true
+    },
+    {
+      "f": "Recess a glowing spotlight ring around a giant fountain-pen nib that projects blinding ink-shadow crosshairs onto targets.",
+      "h": 3,
+      "k": "pen+torch",
+      "r": "Blue-and-chrome flashlight projecting a golden light beam around a fountain-pen nib emerging from the lens.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Hollow a jagged boulder into a hinged stone lantern jaw that snaps open to blast blinding crystal beams.",
+      "h": 3,
+      "k": "rocks+torch",
+      "r": "Craggy boulder hollowed around a glowing prismatic crystal flashlight lens beaming golden light.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "battery+ruler",
+      "r": "9V battery hilt powering a circuit-etched blue ruler blade with electric sparks arcing along the inch ticks.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "cushion+paperplane",
+      "r": "Origami glider folded cleanly from tufted red plaid sofa-cushion fabric complete with golden corner tassels.",
+      "t": 5,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "paperplane+sponge",
+      "r": "Origami paper airplane folded out of porous yellow kitchen sponge trailing water droplets and suds.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Carve a monolithic caveman fork from rough granite whose impact-cracked tines sling gravel chips when swung.",
+      "h": 3,
+      "k": "plasticfork+rocks",
+      "r": "Fork with three chiseled gray stone tines transitioning into a cracked white plastic handle.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Mold pressurized bubble-wrap domes directly into a sock-shaped flail that pops poisonous green stink blisters on impact.",
+      "h": 3,
+      "k": "bubblewrap+stinkysock",
+      "r": "Striped stinky sock sealed flat inside a rectangular translucent bubble-wrap pouch oozing green odor clouds.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "torch+whoopee",
+      "r": "Glowing pink lantern whoopee cushion beaming a bright golden spotlight out of its brass-rimmed nozzle.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Chisel an entire 9V battery casing from cracked granite slabs arcing lightning between two quartz-crystal terminals.",
+      "h": 3,
+      "k": "battery+rocks",
+      "r": "Copper-topped 9V battery emerging out of a cluster of jagged gray boulders while arcing electric sparks.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "banana+rocks",
+      "r": "Half-peeled yellow banana revealing solid chiseled gray granite boulder chunks inside instead of fruit.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Split an oak baseball bat barrel organically into three flexing white plastic fork prongs flinging fastballs like a jai-alai scoop.",
+      "h": 3,
+      "k": "bat+plasticfork",
+      "r": "Rough wooden bat shaft wrapped into three oversized white plastic fork tines at the top.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Extend the 9V battery's brass terminals into three electrified plastic fork prongs that zap targets like a cafeteria taser.",
+      "h": 3,
+      "k": "battery+plasticfork",
+      "r": "Stock 9V battery with a white plastic fork head stuck on top arcing static sparks.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Turn a plush plaid cushion into a squeezable bellows spotlight that blasts blinding beams whenever hugged or slammed.",
+      "h": 3,
+      "k": "cushion+torch",
+      "r": "Tufted red plaid cushion with a glowing brass flashlight bezel set into its center.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "paperplane+torch",
+      "r": "Folded white paper jet wrapped around a chrome flashlight fuselage blasting a golden beam like an afterburner.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Perforate a flexible wooden ruler into a porous yellow sponge blade that slings stinging soap-suds waves when snapped.",
+      "h": 3,
+      "k": "ruler+sponge",
+      "r": "Wooden ruler morphing halfway up its shaft into a dripping sudsy yellow sponge block.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Mold an inflatable clear bubble-wrap yardstick that violently pops sequential air chambers down the inch scale when slapped.",
+      "h": 3,
+      "k": "bubblewrap+ruler",
+      "r": "Translucent ruler molded from two rows of pressurized bubble-wrap domes printed with black inch ticks.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "paperplane+whoopee",
+      "r": "White paper airplane propelled forward by a pink whoopee-cushion booster sac puffing out the tail.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "bat+sponge",
+      "r": "Oak bat grip topped by a thick porous yellow sponge barrel splashing water and soap bubbles.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "battery+paperplane",
+      "r": "9V battery fuselage fitted with folded white paper wings and nose terminals crackling with lightning.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Carve a long wooden yardstick polearm whose tip splits seamlessly into three flexing plastic fork spear tines.",
+      "h": 3,
+      "k": "plasticfork+ruler",
+      "r": "Wooden inch-marked ruler handle transitioning directly into a white plastic fork head.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "ruler+torch",
+      "r": "Chrome flashlight hilt projecting a glowing neon-yellow energy ruler blade complete with illuminated inch markings.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Twist a pressurized bubble-wrap morningstar flail where each individual air blister traps a sharp granite pebble ready to burst.",
+      "h": 3,
+      "k": "bubblewrap+rocks",
+      "r": "Knotted clear bubble-wrap bag bulging with jagged gray rocks and small popping sparks.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Replace the flashlight reflector with a pressurized bubble-wrap lens dome that focuses dozens of mini laser beams before popping.",
+      "h": 3,
+      "k": "bubblewrap+torch",
+      "r": "Chrome flashlight crowned with a glowing spherical bulb of illuminated bubble-wrap domes.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build a zippered plaid sofa-cushion mortar that squeezes its plush sides to launch fuming gym-sock grenades.",
+      "h": 3,
+      "k": "cushion+stinkysock",
+      "r": "Torn plaid sofa cushion spilling white stuffing with a fuming striped gym sock sticking out.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Coil sticky silver duct-tape ribbons into a hand-cranked roller press that squeezes a trapped whoopee cushion into sonic blasts.",
+      "h": 3,
+      "k": "ducttape+whoopee",
+      "r": "Pink whoopee cushion wedged inside the cardboard core of a giant silver duct-tape roll.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "paperplane+stinkysock",
+      "r": "Origami glider folded entirely from grimy striped gym-sock fabric trailing wavy green stink clouds and flies.",
+      "t": 5,
+      "u": false
+    },
+    {
+      "f": "Hollow the oak bat barrel into a high-beam searchlight cannon whose lens flashes blinding beams on every swing.",
+      "h": 3,
+      "k": "bat+torch",
+      "r": "Wooden baseball bat with a glowing flashlight bezel recessed into the barrel tip and a wrist cord.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "pen+rocks",
+      "r": "Prehistoric clicky pen chiseled from solid gray rock with a vine wrap and ink-dripping stone fountain nib.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Carve sleek origami delta wings directly out of splintered bat hardwood to form a boomerang glider club.",
+      "h": 2,
+      "k": "bat+paperplane",
+      "r": "Stock wooden baseball bat tied onto the back of a folded paper airplane with twine.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "cushion+sponge",
+      "r": "Tufted square sofa pillow sculpted from porous yellow dish sponge oozing soap suds from every dimple.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "plasticfork+torch",
+      "r": "Chrome pocket-torch hilt projecting a glowing three-pronged golden light-fork energy trident.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Chisel a heavy caveman stone yardstick whose notched inch teeth snap shut like an alligator jaw.",
+      "h": 3,
+      "k": "rocks+ruler",
+      "r": "Jagged gray granite slab carved into a caveman ruler with etched inch ticks and vine binding.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Mold a 9V battery shell out of clear bubble-wrap blisters that each store miniature lightning bolts ready to pop.",
+      "h": 3,
+      "k": "battery+bubblewrap",
+      "r": "Chunky 9V battery sealed inside a glowing spark-filled translucent bubble-wrap sleeve.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Knot two weighted, green-fuming striped gym socks around a steel swivel chain as floppy toxic flail chucks.",
+      "h": 3,
+      "k": "nunchucks+stinkysock",
+      "r": "Chain-linked wooden nunchucks with striped fuming gym socks pulled partway over both handles.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "sponge+whoopee",
+      "r": "Porous yellow sponge whoopee cushion wheezing a cloud of iridescent soap bubbles from its pink rubber nozzle.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Stitch tufted plaid cushions with woven duct-tape armor plates into a wearable bouncy chestplate with shoulder pauldrons.",
+      "h": 2,
+      "k": "cushion+ducttape",
+      "r": "Red plaid cushion crisscrossed with silver duct-tape strips and an unexplained pretzel sitting on front.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Unzip a fluffy cloud-print pillowcase flail swung by its tasseled corner as angular granite boulders bulge through taut fabric.",
+      "h": 4,
+      "k": "cushion+rocks",
+      "r": "Blue cloud-print pillow torn open along the bottom seam spilling heavy gray boulders.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Spool sticky silver duct tape directly into a rigid handle swelling into a jagged meteor head studded with rocks.",
+      "h": 3,
+      "k": "ducttape+rocks",
+      "r": "Cluster of pebbles wrapped onto the end of a wooden stick with strips of silver duct tape.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "paperplane+pen",
+      "r": "Folded white paper jet built around a blue clicky-pen fuselage trailing a wet ink contrail.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "banana+nunchucks",
+      "r": "Pair of half-peeled yellow bananas linked by a steel nunchuck chain spinning at high speed.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "bubblewrap+sponge",
+      "r": "Sudsy yellow sponge boxing gauntlet armored across the knuckles and wrist with popping clear bubble-wrap domes.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "cushion+nunchucks",
+      "r": "Two miniature tufted red plaid sofa cushions linked together by a heavy iron nunchuck chain.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "kazoo+whoopee",
+      "r": "Inflated pink whoopee cushion plumbed straight into a brass kazoo horn blasting visible musical notes.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Hollow the spinning yo-yo halves into a clear roulette chamber flinging glass marbles radially through perimeter launch ports.",
+      "h": 3,
+      "k": "marbles+yoyo",
+      "r": "Stock red yo-yo on a white string surrounded by disconnected glass marbles floating in orbit rings.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 5,
+      "k": "plasticfork+rubberband",
+      "r": "Bent plastic fork crossbow tensioned by a stretched rubber band firing a fork bolt tipped with a tater tot.",
+      "t": 5,
+      "u": false
+    },
+    {
+      "f": "Carve an oak bat grip morphing smoothly into a hollow screaming rubber-chicken barrel that honks loudly on impact.",
+      "h": 2,
+      "k": "bat+chicken",
+      "r": "Screaming rubber chicken strapped onto a wooden baseball bat using a strip of silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Notch the hollowed pen barrel into a crossbow track using a stretched pink hair bobble to sling ink-nib darts.",
+      "h": 3,
+      "k": "hairbobble+pen",
+      "r": "Blue clicky pen wearing a pink scrunchie around the middle while firing a detached nib tip.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Stretch a fuzzy pink hair bobble between two stacked boulder prongs as a self-contained stone-and-scrunchie pocket catapult.",
+      "h": 3,
+      "k": "hairbobble+rocks",
+      "r": "Wooden Y-frame slingshot wrapped in silver tape at the base firing a pebble with a pink scrunchie.",
+      "t": 3,
+      "u": true
+    },
+    {
+      "f": "Build a caulk-gun glue tube squeezing pressurized super-glue out of a peeled banana nozzle onto slippery peel projectiles.",
+      "h": 2,
+      "k": "banana+glue",
+      "r": "Metal super-glue tube strapped onto a peeled yellow banana with silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "duster+nunchucks",
+      "r": "Twin pink feather dusters joined at their handles by a steel nunchuck chain shedding ticklish plumes.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Stretch thick pink bubblegum cords between two anchor stones into a sticky bola that snaps shut into chewing-gum cages.",
+      "h": 3,
+      "k": "bubblegum+rocks",
+      "r": "Jagged gray boulder coated in melted pink bubblegum blowing a large glossy bubble on one side.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stamp perforated steel cheese-grater teeth directly around the spinning rim and dome of an aerodynamic metal frisbee disc.",
+      "h": 2,
+      "k": "cheesegrater+frisbee",
+      "r": "Stock box cheese grater sitting upright on top of a blue frisbee scattered with shredded cheese.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "gardenhose+trafficcone",
+      "r": "Coiled green garden hose feeding into the rear of an orange traffic cone blasting a pressurized tidal wave.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Mount a dented trash-can lid as a circular handguard directly onto a sharpened wooden rolling-pin jousting lance.",
+      "h": 2,
+      "k": "rollingpin+trashlid",
+      "r": "Disconnected metal trash-can lid floating beside a wooden rolling pin wrapped in silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Stretch boiled pasta dough like a drumhead across a bubbling spaghetti pot beaten by dual meatball-tipped wooden spoon mallets.",
+      "h": 2,
+      "k": "spaghettipot+woodenspoon",
+      "r": "Ordinary stainless pot of spaghetti and meatballs being stirred by a plain wooden spoon.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Turn a single lathe-carved oak bat handle seamlessly into a flared red rubber suction-cup bell at the striking barrel.",
+      "h": 2,
+      "k": "bat+plunger",
+      "r": "Red rubber plunger head spliced onto a baseball bat barrel with a wrap of silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace the plunger handle with a pressurized metal super-glue tube that injects instant adhesive out through the suction cup.",
+      "h": 2,
+      "k": "glue+plunger",
+      "r": "Plunger stick and a black top hat wrapped together in silver duct tape dripping white glue.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Loop a stretched purple hair bobble over a notched plunger cup to launch the wooden plunger shaft like a harpoon.",
+      "h": 1,
+      "k": "hairbobble+plunger",
+      "r": "Disconnected purple scrunchie floating beside a wooden Y-stick with a plunger resting loosely across it.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "banana+leafblower",
+      "r": "Orange gas leaf blower blasting a swirling cyclone of slippery yellow banana peels out of a flared horn.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "bubblegum+leafblower",
+      "r": "Orange leaf blower inflating a giant glossy pink bubblegum bubble right off the tip of its nozzle.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 5,
+      "k": "chicken+leafblower",
+      "r": "Screaming rubber chicken sleeved over a leaf-blower barrel blasting sonic poultry wails out of its wide-open beak.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "leafblower+stinkysock",
+      "r": "Striped gym sock stretched taut over a leaf-blower muzzle projecting pressurized green stink clouds forward.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Forge the skillet bowl itself into a glowing red-and-silver horseshoe magnet pan that yanks flying cutlery into its basin.",
+      "h": 3,
+      "k": "magnet+pan",
+      "r": "Horseshoe magnet taped flat inside a cast-iron skillet with silver duct tape, pulling metal forks inward.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "magnet+rocks",
+      "r": "Copper-coiled red horseshoe magnet railgun accelerating glowing electrified pebbles out between its poles.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "toaster+waffleiron",
+      "r": "Chrome pop-up toaster topped with a hinged waffle-iron grid press ejecting crispy syrup-dripping waffles from its slots.",
+      "t": 4,
+      "u": false
+    }
+  ]
+}

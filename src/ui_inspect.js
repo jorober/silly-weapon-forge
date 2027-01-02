@@ -8,7 +8,7 @@ const UIInspect = (() => {
   const TRAIT_TOOLTIPS = {
     BOUNCY: {
       chip: "BOUNCE HIT",
-      text: "Every 3rd hit — and every Gold Crit — bounces for big bonus damage."
+      text: "Every 3rd hit (and every Gold Crit) bounces for big bonus damage."
     },
     STICKY: {
       chip: "STICKY GOO",
@@ -16,7 +16,7 @@ const UIInspect = (() => {
     },
     SLIPPY: {
       chip: "SLIPPERY",
-      text: "Every 2nd enemy attack slips — deals less damage and delays their next turn."
+      text: "Every 2nd enemy attack slips, dealing less damage and delaying their next turn."
     },
     LOUD: {
       chip: "LOUD START",
@@ -61,13 +61,15 @@ const UIInspect = (() => {
 
   function renderTraitsHtml(traits) {
     if (!Array.isArray(traits) || !traits.length || typeof TypeSystem === "undefined") return "";
-    return traits.slice(0, 1).map(function (tid) {
+    const list = traits.slice(0, 4);
+    const compact = list.length >= 2;
+    return list.map(function (tid) {
       const info = TypeSystem.getTraitInfo(tid);
       if (!info) return "";
       const tip = getTraitTooltip(info.id);
       const chipTxt = (tip && tip.chip) || info.chip || info.label;
-      return '<button type="button" class="trait-chip trait-chip-btn" data-trait-id="' + info.id + '" style="color:' + info.color + ';border-color:' + info.color + '88;">' +
-        '<span class="trait-pfx">TRAIT:</span> ' +
+      return '<button type="button" class="trait-chip trait-chip-btn' + (compact ? ' is-compact' : '') + '" data-trait-id="' + info.id + '" style="color:' + info.color + ';border-color:' + info.color + '88;">' +
+        (compact ? '' : '<span class="trait-pfx">TRAIT:</span> ') +
         (info.icon ? ('<span>' + info.icon + '</span> ') : '') +
         '<span>' + chipTxt + '</span>' +
         '<span class="trait-info-mark" aria-hidden="true">&#9432;</span>' +

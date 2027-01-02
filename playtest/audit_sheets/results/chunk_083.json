@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_083",
+  "count": 72,
+  "items": [
+    {
+      "f": "Build a hand-cranked glass black-hole lantern whose faceted rainbow-crystal lens refracts outgoing gravity into bending prism laser beams.",
+      "h": 2,
+      "k": "blackholejar+rainbowcrystal",
+      "r": "A stock rainbow crystal passively protrudes from an open black hole jar without forming a weapon.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Convert the shrink ray into a vacuum-jar blaster using the swirling black-hole jar as its rear compression tank.",
+      "h": 1,
+      "k": "blackholejar+shrinkray",
+      "r": "Missing the shrink ray completely; a wooden barrel is jammed into the black hole jar instead.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Reshape the jar into a pressurized cryo-cannon firing hyper-dense angry mini-blizzard cubes out of a brass nozzle.",
+      "h": 3,
+      "k": "blackholejar+yetisnowball",
+      "r": "An angry yeti snowball sits sealed inside a stock corked black hole jar as a static prop.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Morph the dragon chili into a curved red-hot brass kazoo flamethrower belching roaring fireballs through a vibrating reed turret.",
+      "h": 3,
+      "k": "dragonchili+kazoozilla",
+      "r": "An angry chili pepper sits perched atop a brass kazoo horn shooting flames from the bell.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge a horseshoe-magnet hilt whose energized poles project and glitch-stretch a floating pixelated plasma blade between them.",
+      "h": 3,
+      "k": "giantmagnet+pixelsword",
+      "r": "A stock horseshoe magnet clamps awkwardly across the middle of a pixel blade.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt an 8-bit voxelized golden duck sword hilt that squeaks out bouncing pixel-spark projectiles down a blocky gold blade.",
+      "h": 2,
+      "k": "goldenduck+pixelsword",
+      "r": "A stock golden rubber duck is passively impaled on the tip of an unmodified pixel blade.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a dinosaur-jawed brass kazoo bazooka rapid-firing spinning ninja starfishes out of its vibrating sonic bell.",
+      "h": 3,
+      "k": "kazoozilla+ninjastarfish",
+      "r": "A sweaty ninja starfish is passively wedged inside the bell of a plain brass kazoo horn.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Ring the flared brass kazoo bell with chomping prehistoric T-Rex fangs that snap shut on every sonic blast.",
+      "h": 2,
+      "k": "kazoozilla+trextooth",
+      "r": "A single oversized tooth sits stuffed inside the open bell of a plain brass kazoo.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Curve a pixelated 8-bit kraken tentacle into a living whip-sword lined with glowing cyan voxel suckers.",
+      "h": 2,
+      "k": "krakententacle+pixelsword",
+      "r": "A slimy purple tentacle simply wraps around an unmodified pixel sword.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a brass stopwatch grenade whose glass lava-lamp core freezes molten wax globs mid-explosion around ticking clock hands.",
+      "h": 2,
+      "k": "lavalamp+timestopwatch",
+      "r": "A stock stopwatch is clamped onto the base of a tilted lava lamp with a silver band.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge a golden stopwatch chakram edged with blazing phoenix-feather blades that slice through frozen embers as the dial ticks.",
+      "h": 2,
+      "k": "phoenixfeather+timestopwatch",
+      "r": "A stock stopwatch rests passively on the quill tip of an unmodified flaming phoenix feather.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Shatter the pixel blade into hovering electrified 8-bit shards tethered by purple lightning arcs to a cracked plasma-globe hilt.",
+      "h": 3,
+      "k": "pixelsword+plasmaglobe",
+      "r": "A plasma globe forms the sword core above the hilt, arcing purple electricity along a pixel blade.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Reforge the spoons into a spinning clockwork buzzsaw crown launcher that flings time-freezing silver tablespoons off ticking gear teeth.",
+      "h": 2,
+      "k": "spooncrown+timestopwatch",
+      "r": "A stock crown of spoons has a small stopwatch dial stuck on its front band.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Morph the raygun barrel into a writhing sucker-lined kraken tentacle nozzle spitting pressurized alien bio-laser ink.",
+      "h": 2,
+      "k": "alienraygun+krakententacle",
+      "r": "Purple kraken tentacles merely coil around the grip and barrel of a stock alien raygun.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the alien raygun into a sleek rotary disc-launcher firing glowing laser-edged ninja starfishes from a slotted saucer muzzle.",
+      "h": 2,
+      "k": "alienraygun+ninjastarfish",
+      "r": "A stock ninja starfish sits passively perched on top of an unmodified alien raygun.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt a golden phoenix-winged raygun whose glowing feather-crest barrel fires screeching solar firebirds on every trigger pull.",
+      "h": 2,
+      "k": "alienraygun+phoenixfeather",
+      "r": "Flaming phoenix feathers are passively stuck onto the top and bottom of a stock alien raygun.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the haunted guitar body out of the corked glass black-hole jar so strumming sucks screaming ghosts down the strings.",
+      "h": 3,
+      "k": "blackholejar+hauntedguitar",
+      "r": "A purple guitar displays a vortex soundhole pulling in a ghost, but omits the glass jar completely.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Fuse the corked black-hole jar and lava-lamp cone into an hourglass gravity cannon firing stretched molten-void blobs.",
+      "h": 2,
+      "k": "blackholejar+lavalamp",
+      "r": "Only a tilted space-colored lava lamp is drawn, missing the black hole jar entirely.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Turn the open black-hole jar into a handheld gravity slingshot orbiting and hurling white-hot meteor chunks from its vortex rim.",
+      "h": 2,
+      "k": "blackholejar+meteorchunk",
+      "r": "A meteor chunk floats passively inside a sealed stock black hole jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Enclose a swirling black-hole core inside a glass plasma-globe mace head cracking outward with inward-pulling purple lightning whips.",
+      "h": 2,
+      "k": "blackholejar+plasmaglobe",
+      "r": "A stock plasma globe sits balanced directly on top of an open black hole jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow a giant dragon chili into a ticking brass time-bomb pepper whose spinning clockwork stem freezes mid-eruption fireballs.",
+      "h": 2,
+      "k": "dragonchili+timestopwatch",
+      "r": "An angry flaming chili pepper and a separate stopwatch float side-by-side without touching.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Mold a gleaming golden duck-billed brass monster kazoo cannon that blasts deafening solid-gold sonic quack rings.",
+      "h": 2,
+      "k": "goldenduck+kazoozilla",
+      "r": "A plain green dinosaur holds a stock golden rubber duck in its mouth with no kazoo visible.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Craft a jagged rainbow-crystal monster-kazoo horn that shatters incoming soundwaves into a storm of razor prism shards.",
+      "h": 2,
+      "k": "kazoozilla+rainbowcrystal",
+      "r": "Rainbow crystals sprout from a plain green dinosaur's back with zero kazoo elements or weapon form.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Line a roaring brass monster-kazoo bell with clattering royal silver spoons that vibrate loose as shrapnel on high notes.",
+      "h": 2,
+      "k": "kazoozilla+spooncrown",
+      "r": "A stock spoon crown sits perched on a cute green dinosaur's head with no kazoo present.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge the hammer head as a giant brass stopwatch dial whose striking face discharges frozen zigzag lightning bolts on impact.",
+      "h": 2,
+      "k": "lightninghammer+timestopwatch",
+      "r": "A stock stopwatch is strapped onto the side of a lightning hammer with brown leather bands.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Integrate a brass stopwatch dial as the central hub of a five-pointed ninja-starfish shuriken trailing frozen clock-gear sparks.",
+      "h": 2,
+      "k": "ninjastarfish+timestopwatch",
+      "r": "A stock ninja starfish stands directly beside an unattached golden stopwatch.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Split the pixel sword across two linked mini-portals so the hilt swings here while the pixelated tip slashes out midair ahead.",
+      "h": 2,
+      "k": "pixelsword+portalring",
+      "r": "An unmodified pixel blade floats flatly across a stock swirling portal ring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Make the spiral 8-bit unicorn-horn sword erupt with pixelated rainbow-sparkle shockwaves and prancing arcade star particles from its crossguard.",
+      "h": 3,
+      "k": "pixelsword+unicornhorn",
+      "r": "A pixel sword hilt morphs cleanly into a pixelated spiral rainbow unicorn-horn blade, though static.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Carve a twisted wooden wizard staff whose glowing crystal cage projects an oversized crackling 8-bit pixel broadsword beam.",
+      "h": 2,
+      "k": "pixelsword+wizardstaff",
+      "r": "A stock pixel sword blade sits mounted atop a wooden wizard staff shaft like a plain spear.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Curve a wrinkled red dragon-chili body into a biological Martian raygun blasting blazing pepper-seed laser beams from its stem trigger.",
+      "h": 3,
+      "k": "alienraygun+dragonchili",
+      "r": "An angry red chili pepper sits passively on top of an unmodified grey alien raygun.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the raygun receiver with a pressurized glass plasma-globe chamber funneling erratic purple arcs out a ringed Martian barrel.",
+      "h": 2,
+      "k": "alienraygun+plasmaglobe",
+      "r": "A stock plasma globe is passively mounted atop an unmodified alien raygun.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt the raygun barrel from a translucent faceted rainbow crystal that splits one Martian trigger shot into five disco beams.",
+      "h": 3,
+      "k": "alienraygun+rainbowcrystal",
+      "r": "A rainbow crystal plugged into an alien raygun muzzle splits the blast into a rainbow cone.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Uncork both ends of the glass black-hole hammer head so swinging inhales flying debris backward and fires lightning out front.",
+      "h": 3,
+      "k": "blackholejar+lightninghammer",
+      "r": "A metal-capped glass black-hole jar forms the head of a crackling lightning hammer.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Bend the silver spoon crown into a spiked gravity-flail cage swirling an open black-hole jar that yanks cutlery inward.",
+      "h": 3,
+      "k": "blackholejar+spooncrown",
+      "r": "A stock crown of spoons rests atop an open black hole jar pulling loose spoons inward.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Twist gnarled wizard-staff roots around an uncorked black-hole lantern head actively slurping a panicked wizard's hat into its vortex.",
+      "h": 3,
+      "k": "blackholejar+wizardstaff",
+      "r": "A wooden wizard staff cradles a corked black hole jar with a tiny hat floating nearby.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Sculpt a jagged 8-bit sword out of glowing voxel chili peppers dripping pixelated magma droplets from a curled green-stem hilt.",
+      "h": 2,
+      "k": "dragonchili+pixelsword",
+      "r": "A stock pixel blade is merely coated in orange-red chili sauce drips with floating tiny peppers.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Morph the purple haunted guitar neck into a glowing cyan 8-bit pixel broadsword with screaming pixel-ghosts surfing chiptune soundwaves.",
+      "h": 3,
+      "k": "hauntedguitar+pixelsword",
+      "r": "An acoustic guitar neck ends in a grey pixel axe blade with a small floating ghost.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Pump up the gag with bubbling lava-wax musical notes splattering out the roaring dinosaur-kazoo horn while its belly lamp overheats.",
+      "h": 3,
+      "k": "kazoozilla+lavalamp",
+      "r": "A scaly dinosaur-legged brass kazoo horn integrates a glowing lava-lamp belly chamber firing tiny sparkles.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Widen the scaly dinosaur-kazoo bell into a volcanic crater jaw spitting rattling white-hot meteor boulders on brass sonic shockwaves.",
+      "h": 3,
+      "k": "kazoozilla+meteorchunk",
+      "r": "A scaly textured brass kazoo horn fires a flaming meteor chunk out of its bell.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build a roaring brass dinosaur-kazoo cannon whose flared horn nests inside an entry portal while an exit ring blasts double honks.",
+      "h": 2,
+      "k": "kazoozilla+portalring",
+      "r": "A plain T-Rex pokes through a stock portal ring roaring music notes without any kazoo visible.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Coil muscular kraken tentacles into a living spring-driven bola slinging a ticking brass stopwatch flail head that freezes splash ripples.",
+      "h": 2,
+      "k": "krakententacle+timestopwatch",
+      "r": "A purple kraken tentacle passively coils around a stock golden stopwatch.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Curve the pixel-plume blade into a sweeping fiery wing-scimitar shedding panicked 8-bit arcade sparks on an active slash arc.",
+      "h": 3,
+      "k": "phoenixfeather+pixelsword",
+      "r": "A sword blade blends pixelated fire blocks with sweeping phoenix plumage in a static pose.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Forge a pixelated 8-bit broadsword whose bent silver-spoon crossguard catapults voxel cereal-bowl projectiles off the pommelcrown.",
+      "h": 2,
+      "k": "pixelsword+spooncrown",
+      "r": "A stock pixel blade simply lies behind an unattached crown of spoons and two loose spoons.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Carve a faceted rainbow-crystal pocket-watch grenade whose ticking brass hands refract blinding frozen-time prism beams in every direction.",
+      "h": 2,
+      "k": "rainbowcrystal+timestopwatch",
+      "r": "A stock stopwatch dial is slapped onto the front of a cluster of rainbow crystals.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a brass clockwork rapier using the spiral unicorn horn as a time-piercing blade driven by spinning stopwatch gears at the guard.",
+      "h": 2,
+      "k": "timestopwatch+unicornhorn",
+      "r": "A stock stopwatch hangs passively by its leather strap from the base of a unicorn horn.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Reshape the hammer head into a chunky Martian raygun thruster block that fires recoil-powered green laser blasts to accelerate each swing.",
+      "h": 2,
+      "k": "alienraygun+lightninghammer",
+      "r": "An unmodified alien raygun is clumsily intersecting the side of a stock lightning hammer head.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow a glowing cracked meteor chunk into a rugged Martian raygun receiver firing molten space-gravel lasers through cooling fins.",
+      "h": 3,
+      "k": "alienraygun+meteorchunk",
+      "r": "An unmodified stock alien raygun fires a separate flaming meteor rock without any structural fusion.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Ring the alien raygun muzzle with an integrated mini-portal collar while a second linked ring aims the laser backward from behind.",
+      "h": 2,
+      "k": "alienraygun+portalring",
+      "r": "A stock alien raygun fires a red line into a separate floating portal ring beside it.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace the raygun drum with a ticking brass stopwatch dial that fires stuttered zig-zag green laser beams paused mid-bolt.",
+      "h": 2,
+      "k": "alienraygun+timestopwatch",
+      "r": "A stock stopwatch is strapped onto the side of an alien raygun with brown leather bands.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Turn the uncorked black-hole jar into a vacuum flamethrower struggling to suck back an immortal phoenix-plume fireball bursting from its mouth.",
+      "h": 2,
+      "k": "blackholejar+phoenixfeather",
+      "r": "A stock flaming phoenix feather passively sticks out of an open black hole jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Clamp a glowing portal ring as the open mouth of a tipped black-hole jar cannon Vacuuming flying pantry cans right through space.",
+      "h": 3,
+      "k": "blackholejar+portalring",
+      "r": "A corked black hole jar containing tiny cans is encircled by swirling cosmic rings.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Mount the spiral unicorn horn as a drill-bit nozzle capping a pressurized black-hole jar blaster firing dark-matter glitter beams.",
+      "h": 2,
+      "k": "blackholejar+unicornhorn",
+      "r": "A stock unicorn horn protrudes passively from the open mouth of a black hole jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a spooky purple electric guitar whose headstock flares into a roaring brass monster-kazoo horn belching ghostly sonic skulls.",
+      "h": 1,
+      "k": "hauntedguitar+kazoozilla",
+      "r": "Only a stock purple haunted guitar with ghosts is drawn; Kazoozilla is completely missing.",
+      "t": 1,
+      "u": false
+    },
+    {
+      "f": "Replace the haunted guitar body with a giant ticking brass stopwatch face whose clock-hand whammy bar freezes ghostly power-chord shockwaves.",
+      "h": 2,
+      "k": "hauntedguitar+timestopwatch",
+      "r": "A stock purple haunted guitar and a separate stopwatch float side-by-side without touching.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Forge a brass monster-kazoo warhammer whose wide roaring horn bell blasts thunderclap shockwaves and jagged lightning on impact.",
+      "h": 2,
+      "k": "kazoozilla+lightninghammer",
+      "r": "A dinosaur head is awkwardly perched atop a stock lightning hammer with no kazoo visible.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build an 8-bit voxelized brass dinosaur-kazoo rifle firing jagged cyan pixel-sword bayonets and chiptune shockwaves from its roaring horn.",
+      "h": 2,
+      "k": "kazoozilla+pixelsword",
+      "r": "A plain cartoon dinosaur holds a stock pixel sword with zero kazoo features anywhere.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold a glittering brass dinosaur-kazoo horn whose spiral unicorn-horn snout fires rainbow sonic cones bursting with confetti stars.",
+      "h": 3,
+      "k": "kazoozilla+unicornhorn",
+      "r": "A unicorn horn is stuck onto a cartoon dinosaur's forehead breathing music notes without a kazoo.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Extend a sharp 8-bit cyan pixel broadsword blade straight out of an electrified voxel warhammer head for slash-and-smash thunder combos.",
+      "h": 3,
+      "k": "lightninghammer+pixelsword",
+      "r": "The lightning hammer is cleanly redrawn in blocky cyan 8-bit pixels, though the sword silhouette disappears.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Chisel a glowing molten meteor boulder into a jagged half-pixelated broadsword shedding burning 8-bit magma cubes down its edge.",
+      "h": 2,
+      "k": "meteorchunk+pixelsword",
+      "r": "A stock pixel blade is merely stabbed halfway into an unmodified flaming meteor chunk.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Embed ticking brass clockwork gears and a stopwatch plunger into a cracked meteor flail frozen mid-explosion with hovering fire shards.",
+      "h": 2,
+      "k": "meteorchunk+timestopwatch",
+      "r": "A stock stopwatch is pasted onto a flaming meteor chunk beside floating UI pause icons.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rim a swirling portal ring inside a giant brass pocket-watch bezel whose sweeping hands slice targets across warped spacetime.",
+      "h": 2,
+      "k": "portalring+timestopwatch",
+      "r": "A stock golden stopwatch simply floats inside an unmodified orange-and-blue portal ring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plumb a corked glass black-hole jar upside-down as the gravity-ammo hopper of an alien raygun firing miniature collapsing vortexes.",
+      "h": 2,
+      "k": "alienraygun+blackholejar",
+      "r": "A plain swirl floats above a stock alien raygun like a scope, omitting the glass jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "alienraygun+kazoozilla",
+      "r": "A green dinosaur-shaped Martian raygun roars sonic laser rings from a glowing barrel inside its jaws.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "have the Martian raygun emitter actively project an unstable flickering 8-bit pixel laser-blade arcing retro arcade sparks.",
+      "h": 3,
+      "k": "alienraygun+pixelsword",
+      "r": "An alien raygun chassis integrates a cyan pixel blade extending cleanly from its upper barrel.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "blackholejar+kazoozilla",
+      "r": "A cosmic monster-kazoo blaster houses a swirling void belly and roars a black-hole vortex out its horn.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Shatter the pixel sword blade into swirling 8-bit cubes actively spiraling out of a tipped glass black-hole jar hilt.",
+      "h": 3,
+      "k": "blackholejar+pixelsword",
+      "r": "A stock pixel blade sits dipped halfway inside an open black hole jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Cap the glass black-hole jar with a giant ticking brass stopwatch lid whose click-button freezes outgoing gravity waves mid-pull.",
+      "h": 2,
+      "k": "blackholejar+timestopwatch",
+      "r": "A stock stopwatch is strapped onto the front of a corked black hole jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a roaring brass dinosaur-kazoo blunderbuss with a giant stopwatch valve freezing deafening visible soundwaves mid-blast.",
+      "h": 2,
+      "k": "kazoozilla+timestopwatch",
+      "r": "A stock stopwatch is pasted onto the neck of a roaring monster lacking any kazoo parts.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Show the pixel blade mid-slash leaving ghostly frozen-time afterimage frames as the clockwork stopwatch hilt clicks pause.",
+      "h": 3,
+      "k": "pixelsword+timestopwatch",
+      "r": "A pixel blade features an ornate clockwork stopwatch crossguard and gears in a static pose.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Squeeze the sponge-bodied 9V battery inside a handheld clamp blaster shooting electrified bouncing soap-bubble lightning orbs from its copper terminals.",
+      "h": 3,
+      "k": "battery+sponge",
+      "r": "A yellow sponge block embeds a 9V battery terminal cap fizzing with suds and tiny sparks.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Make blinding golden beams burst wildly out of every bubbly side pore of the dripping sponge flashlight alongside flying glowing suds.",
+      "h": 3,
+      "k": "sponge+torch",
+      "r": "A cylindrical flashlight sculpted from porous dripping yellow sponge shines light out its front chrome lens.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "banana+torch",
+      "r": "A peeled yellow banana forms a click-switch pocket flashlight beaming bright light from its fruit tip.",
+      "t": 4,
+      "u": false
+    }
+  ]
+}

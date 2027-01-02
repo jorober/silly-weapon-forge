@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_001",
+  "count": 72,
+  "items": [
+    {
+      "f": "",
+      "h": 4,
+      "k": "freezegun+spaghettipot",
+      "r": "Cryo blaster with a boiling spaghetti pot plumbed in as an ammo hopper firing frozen meatballs.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Build a tentacle-handled cast-iron clapper whose hinged waffle jaws snap shut to launch crispy grid-stamped suction discs.",
+      "h": 4,
+      "k": "krakententacle+waffleiron",
+      "r": "Stock waffle iron clamping a giant purple kraken tentacle with sizzling waffle-grid sear marks.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "alienraygun+goldenduck",
+      "r": "Sci-fi raygun housing a glowing golden rubber duck inside its glass plasma dome firing duck beams.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "blackholejar+vacuum",
+      "r": "Glass galaxy-filled black hole jar plumbed into a ribbed vacuum hose sucking in flying debris.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Sculpt a massive sticky-roll club around a wooden bat handle that flings adhesive web lassos on every swing.",
+      "h": 3,
+      "k": "bat+ducttape",
+      "r": "Wooden baseball bat mummified in thick layers of silver duct tape with snapping loose tails.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Link two oversized brass kazoos with a vibrating reed-chain so swinging them blasts visible sonic buzz-waves from both bells.",
+      "h": 3,
+      "k": "kazoo+nunchucks",
+      "r": "Brass kazoos chained like nunchucks with an awkward extra brass cross-tube tangled behind them.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Reshape the chrome toaster into a curved yellow peel-cannon whose glowing coils fire flaming caramelized banana torpedoes.",
+      "h": 3,
+      "k": "banana+toaster",
+      "r": "Two charred bananas popping passively out of the slots of a stock chrome toaster.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge the frying pan's flat skillet face out of pressurized blister-bubbles that detonate with deafening shockwaves on impact.",
+      "h": 3,
+      "k": "bubblewrap+pan",
+      "r": "Stock cast-iron frying pan with a circular sheet of popping bubble wrap resting inside it.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch the screaming rubber chicken's body into an orange reflective megaphone cone whose wide mouth blasts sonic honks.",
+      "h": 3,
+      "k": "chicken+trafficcone",
+      "r": "Stock traffic cone with one rubber chicken poking out top and a second chicken head in the side.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "bowlingball+toaster",
+      "r": "Black three-hole bowling ball transformed into a round toaster popping out two slices of toast.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "bat+pen",
+      "r": "Wooden baseball bat morphed into a giant ink pen complete with pocket clip, clicker, and nib.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "banana+bat",
+      "r": "Peeled yellow banana skin opening up to reveal a solid wooden baseball bat barrel core.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "bat+cushion",
+      "r": "Baseball bat grip emerging from a plush tufted pillow barrel shedding floating white feathers.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "bat+whoopee",
+      "r": "Wooden bat handle seamlessly morphing into a ribbed red rubber whoopee-cushion club puffing air.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Rig a bloated bubble-wrap pillow mine with a hair-trigger valve that blasts a volley of popping plastic shrapnel.",
+      "h": 3,
+      "k": "bubblewrap+cushion",
+      "r": "Square tufted couch pillow crafted entirely from clear popping bubble-wrap pockets, reading as passive prop.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Carve the bat barrel into a slotted rail that slings spinning sharpened frisbee discs off its tip mid-swing.",
+      "h": 2,
+      "k": "bat+frisbee",
+      "r": "Wooden baseball bat skewered straight through the center of a blue frisbee with zero mechanism.",
+      "t": 3,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "bat+spaghettipot",
+      "r": "Wooden bat shaft topped with a perforated metal pasta-pot mace flinging spaghetti and marinara.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "cheesegrater+rollingpin",
+      "r": "Wooden-handled rolling pin morphed into a perforated steel cheese-grater barrel shedding shredded cheese curls.",
+      "t": 5,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "cheesegrater+spaghettipot",
+      "r": "Stainless spaghetti pot built with perforated cheese-grater walls shredding cheese while holding boiling pasta.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "cushion+whoopee",
+      "r": "Plush red couch pillow seamlessly sprouting a rubbery whoopee-cushion fart nozzle from one corner.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "chicken+cushion",
+      "r": "Plaid couch cushion morphed into a squawking rubber chicken body with head, wings, and legs.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "chicken+kazoo",
+      "r": "Brass kazoo body seamlessly morphing into a screaming rubber chicken neck and head blasting notes.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Build a chrome two-slot poultry launcher shaped like a crouching hen that ejects flaming rubber chickens via tail lever.",
+      "h": 3,
+      "k": "chicken+toaster",
+      "r": "Stock chrome toaster with muddled rubber chicken heads poking out the top slot and solid metal side.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 5,
+      "k": "chicken+whoopee",
+      "r": "Bloated red whoopee-cushion-bodied rubber chicken squawking wildly while blasting a fart cloud from its tail nozzle.",
+      "t": 5,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "chicken+poolnoodle",
+      "r": "Hollow blue foam pool noodle curving seamlessly into a screaming blue rubber chicken head.",
+      "t": 5,
+      "u": false
+    },
+    {
+      "f": "Flatten the screaming rubber chicken itself into an aerodynamic spinning yellow saucer with wing-rim blades and a honking beak.",
+      "h": 4,
+      "k": "chicken+frisbee",
+      "r": "Screaming rubber chicken torso and wings emerging from the dome of a spinning blue frisbee.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "chicken+pan",
+      "r": "Cast-iron frying pan with a screaming rubber chicken relief-molded directly out of the black iron skillet bed.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Forge a quilted cast-iron pillow-club on a skillet handle with spring-loaded upholstery buttons that punch outward on impact.",
+      "h": 3,
+      "k": "cushion+pan",
+      "r": "Cast-iron frying pan holding a puffy tufted blue cushion stuffed passively inside its bowl.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "banana+cushion",
+      "r": "Plush tufted white pillow shaped into a peeling curved banana shedding soft feathers.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Peel back a ripe banana barrel to reveal a spring-clicker plunger firing pressurized splatters of slick yellow banana-ink.",
+      "h": 3,
+      "k": "banana+pen",
+      "r": "Sleek yellow banana-shaped fountain pen with pocket clip and inky nib, reading slightly passive.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "banana+chicken",
+      "r": "Screaming yellow rubber chicken emerging straight out of a peeled banana-skin lower body.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Build a pump-action brass hose-rifle tipped with a spinning feather-duster turbine that flings cyclonic soapy tickle-jets.",
+      "h": 3,
+      "k": "duster+gardenhose",
+      "r": "Coiled green garden hose on the floor with a rainbow feather duster stuffed into its spraying nozzle.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 5,
+      "k": "banana+bubblegum",
+      "r": "Zippered yellow banana peel bursting open to spill oozing pink bubblegum and round gumballs.",
+      "t": 5,
+      "u": false
+    },
+    {
+      "f": "Mold a curved yellow boomerang-frisbee with peeled-back banana-skin fins that shed slick fruit hazards mid-flight.",
+      "h": 2,
+      "k": "banana+frisbee",
+      "r": "Three stock yellow bananas passively resting on top of a spinning blue frisbee.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Curve a cast-iron skillet into a slick banana-boat catapult whose peeling iron rim flings molten banana-pudding globs.",
+      "h": 3,
+      "k": "banana+pan",
+      "r": "Cast-iron skillet draped with drooping banana peels and filled with bubbling mashed yellow banana.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "duster+frisbee",
+      "r": "Spinning blue frisbee ringed around its entire perimeter with colorful whirling feather-duster plumes.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Craft a double-ended janitor bo-staff whipping colorful sneezing-feather clouds from one end and heavy mud-mop ropes from the other.",
+      "h": 3,
+      "k": "duster+mop",
+      "r": "Wooden handle topped with rainbow duster feathers transitioning down into dripping wet mop strings.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "frisbee+gardenhose",
+      "r": "Blue frisbee wrapped in a pressurized green hose rim spraying radial water jets like a flying sprinkler.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Build a spinning squeeze-bottle saucer whose radial glue-nozzle rim sprays a sticky adhesive web ring as it boomerangs.",
+      "h": 3,
+      "k": "frisbee+glue",
+      "r": "Stock blue frisbee merely coated in yellow glue drips with tiny leaves and twigs stuck around it.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Pierce a brass-rimmed saucer with radial kazoo-membrane vents that scream a deafening chord the faster it spins.",
+      "h": 2,
+      "k": "frisbee+kazoo",
+      "r": "Stock brass kazoo passively sitting atop a stock blue frisbee with floating music notes.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a quick-release skillet handle firing a glowing neon-blue cast-iron frisbee disc that ricochets with a loud gong.",
+      "h": 2,
+      "k": "frisbee+pan",
+      "r": "Plain black cast-iron skillet with faint concentric rim lines where the frisbee identity is nearly invisible.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Fold a flexible neon-plastic frisbee disc into a sharp delta-wing glider housing a spinning saucer rotor in its nose.",
+      "h": 3,
+      "k": "frisbee+paperplane",
+      "r": "Folded white paper airplane slotted over segmented blue frisbee wing-rims.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Embed spring-loaded ballpoint nibs around a frisbee's rim with a central clicker dome that sprays centrifugal ink arcs.",
+      "h": 4,
+      "k": "frisbee+pen",
+      "r": "Blue clicky pen skewered vertically through a spinning blue frisbee like a top drawing an ink spiral.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Bend a hollow neon pool noodle into a ring-wing boomerang with a taut frisbee trampoline core bouncing back projectiles.",
+      "h": 3,
+      "k": "frisbee+poolnoodle",
+      "r": "Blue frisbee ringed with four cut segments of blue hollow foam pool noodle.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build a gyroscopic saucer-scrubber whose whirling mop-tentacle skirt whips pressurized soapy water blades outward in flight.",
+      "h": 3,
+      "k": "frisbee+mop",
+      "r": "Blue frisbee resting like a cap over a swirling wet string-mop head.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Lock a neon-blue pro frisbee lid onto a boiling pasta pot with a rip-cord launcher slinging marinara-soaked saucers.",
+      "h": 1,
+      "k": "frisbee+spaghettipot",
+      "r": "Metal colander spilling pasta under a standard metal pot lid with the frisbee completely missing.",
+      "t": 1,
+      "u": false
+    },
+    {
+      "f": "Coil a pressurized garden hose into a squeeze-bottle cannon firing rapid-hardening super-glue streams through a crusted brass nozzle.",
+      "h": 3,
+      "k": "gardenhose+glue",
+      "r": "Coiled green garden hose fitted with a plastic glue-bottle tip squirting white glue.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "gardenhose+kazoo",
+      "r": "Green garden hose coupled seamlessly into a flared brass kazoo horn spraying water and music notes.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "gardenhose+poolnoodle",
+      "r": "Foam pool-noodle water cannon fitted with brass hose couplings and nozzle blasting a pressurized jet.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Swell a porous yellow sponge into a pressurized water-cannon barrel fed by a coiled hose stock blasting soapy hydro-bursts.",
+      "h": 3,
+      "k": "gardenhose+sponge",
+      "r": "Coiled green garden hose skewered straight through a yellow kitchen sponge spraying foam.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a revolver-style hose launcher spinning six stretched swelling water-balloon chambers ahead of a high-pressure brass trigger valve.",
+      "h": 4,
+      "k": "gardenhose+waterballoon",
+      "r": "Coiled green garden hose inflating a bulging translucent blue water balloon over its brass nozzle.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Stretch a giant elastic hair-bobble slingshot between twin leaking glue-bottle forks to fling sticky adhesive glob-bombs.",
+      "h": 2,
+      "k": "glue+hairbobble",
+      "r": "Stock glue bottle with a pink hair scrunchie passively slipped around its squirting nozzle neck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fuse a squeeze-bottle glue chamber into a brass kazoo barrel so humming blasts vibrating sticky glue-bubbles.",
+      "h": 3,
+      "k": "glue+kazoo",
+      "r": "Brass kazoo dripping and spraying white glue from its bell alongside floating musical notes.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Plumb a high-pressure garden hose through a hollow skillet handle so water ricochets off the angled iron pan face.",
+      "h": 3,
+      "k": "gardenhose+pan",
+      "r": "Short severed green hose stub hovering over a cast-iron skillet and spraying water into it.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "gardenhose+mop",
+      "r": "Coiled green garden hose sprouting a wild thrashing wet mop-head nozzle flinging water sprays.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "kazoo+marbles",
+      "r": "Brass kazoo rebuilt with a clear glass belly packed full of rattling colorful marbles.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Build a brass kazoo blowgun with a spring-clicker plunger and fountain-nib tip that blasts sonic-hummed ink splatters.",
+      "h": 3,
+      "k": "kazoo+pen",
+      "r": "Blue clicky pen barrel terminating in a flared brass kazoo horn with no writing nib visible.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "glue+pen",
+      "r": "Hybrid fountain pen with a clear squeeze-bottle super-glue barrel feeding thick white glue through the nib.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Build a cast-iron skillet press with a squeeze-bottle glue handle that stamps foes flat under sizzling adhesive puddles.",
+      "h": 3,
+      "k": "glue+pan",
+      "r": "Cast-iron skillet filled with bubbling white glue and an odd glue nozzle protruding from its front rim.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Replace the mop shaft with an inverted super-glue squeeze tube pumping thick adhesive strands through thrashing mop tentacles.",
+      "h": 2,
+      "k": "glue+mop",
+      "r": "Standard string mop merely dipped in glossy white glue puddles with no contraption fusion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge a giant brass kazoo horn whose flared bell spews thrashing soapy mop tentacles that honk with every swing.",
+      "h": 3,
+      "k": "kazoo+mop",
+      "r": "Wooden mop shaft sleeved into a brass kazoo body sprouting wet soapy mop strands.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Rivet a ring of dripping mop-rope flails around a spinning cast-iron skillet head on a long janitor pole.",
+      "h": 3,
+      "k": "mop+pan",
+      "r": "Cast-iron frying pan sprouting a dripping wet mop head backwards out of the tip of its handle.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Thread pressurized mop-rope tentacles out of radial portholes along a flexible foam pool-noodle whip slinging soapy water arcs.",
+      "h": 3,
+      "k": "mop+poolnoodle",
+      "r": "Bent blue foam pool noodle with a dripping string-mop head stuffed into one open end.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build a mop-staff plunger with an inflated whoopee-cushion bellows collar blasting rude sonic fart-bubbles through wet mop strings.",
+      "h": 3,
+      "k": "mop+whoopee",
+      "r": "Handleless coiled rope-mop bundle topped with a red whoopee cushion puffing a cloud.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Crease and fold dark cast-iron skillet metal into a heavy razor-edged origami paper airplane with a handle tailfin.",
+      "h": 2,
+      "k": "pan+paperplane",
+      "r": "Stock white paper airplane and loose paperclips sitting passively inside a cast-iron frying pan.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Taper an ink-filled cast-iron skillet's lip into a giant split fountain-pen nib triggered by a spring-clicker handle.",
+      "h": 2,
+      "k": "pan+pen",
+      "r": "Giant fountain pen resting diagonally across an ink-filled cast-iron frying pan.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sleeve a giant wobbly neon pool noodle as the bendable shaft of a heavy cast-iron skillet flail.",
+      "h": 2,
+      "k": "pan+poolnoodle",
+      "r": "Blue pool noodle arching awkwardly from a frying pan handle to spray water into the empty skillet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge a boulder-crusted skillet mace with a spring-hinged pan lid that catapults glowing hot gravel scattershot mid-swing.",
+      "h": 3,
+      "k": "pan+rocks",
+      "r": "Cast-iron frying pan packed with glowing molten magma-cracked boulders.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Hinge a spinning wooden rolling-pin cylinder inside a cast-iron skillet frame like a heavy dough-flattening steamroller club.",
+      "h": 2,
+      "k": "pan+rollingpin",
+      "r": "Full two-handled wooden rolling pin awkwardly replacing the handle of a stock cast-iron skillet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Notch a cast-iron skillet rim into a heavy slingshot yoke with a giant rubber band launching iron meatballs.",
+      "h": 4,
+      "k": "pan+rubberband",
+      "r": "Cast-iron skillet strung tight with multiple vibrating rubber bands like a makeshift banjo.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Sandwich a suds-soaked sponge core between two perforated cast-iron skillet plates that burst blinding soap-foam jets on impact.",
+      "h": 2,
+      "k": "pan+sponge",
+      "r": "Stock yellow sponge passively sitting in soapy suds inside a stock cast-iron frying pan.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a cast-iron skillet-barreled cannon with glowing toaster-coil breeches and a spring lever firing flaming seared toast.",
+      "h": 2,
+      "k": "pan+toaster",
+      "r": "Stock chrome pop-up toaster passively sitting inside a stock cast-iron frying pan popping toast.",
+      "t": 2,
+      "u": true
+    }
+  ]
+}

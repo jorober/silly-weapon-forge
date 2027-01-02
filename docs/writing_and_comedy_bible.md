@@ -126,7 +126,9 @@ Every weapon shows **at most 1** tappable Physical Trait chip (Slot 1 wins ties 
 | **`WATCH` / `TRACE!` · `LISTEN` / `TAP!` · `BRACE`** | Multi-word QTE instructions | Readable under ticking minigame timers |
 | **`♪ TAP FOR MUSIC`** | `SOUND: ON` (when blocked) | Prevents accidental mute on first tap |
 
-### Copy Cuts (Zero Botsplaining & Zero Dev Math)
+### Copy Cuts (Zero Botsplaining, Zero Dev Math & Plain-English Rule)
+- **Plain-English Rule (No RPG/Dev Jargon):** Explain every mechanic in short, friendly everyday English a casual player understands on the first read. Never use dev/RPG shorthand like `"glass-cannon"`, `"mutual 1.5x"`, `"base 5 ring"`, `"eldritch"`, `"proc"`, `"DPS"`, `"meta"`, or unexplained keywords (`"2x Ward"` -> `"soften their big hits"`).
+- **Progressive Disclosure:** Do not spoil locked late-game elements, tiers, or mechanics in the Guide or filters before the player unlocks them; introduce them on the Boss Victory unlock screen first.
 - Cut tutorial sentences where visual affordances do the work (`"Pick 2 items"`, `"Tap to inspect"`, `"Tap STRIKE in the gold zone!"`, `"GOLD CRIT · GREEN HIT"`).
 - Cut AI filler prose (`"Pure unfettered weapon fusion..."` -> `"No element · Free"`).
 - Cut leaked balancing formulas in customer cards (`"+45% at high silly, HUGE bonus for honk/poof..."` -> concise preference chips like `♥ PWR`, `✕ SOFT`).

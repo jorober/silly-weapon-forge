@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Silly Weapon Forge — Mockup v4: Full-Body Battle Stage & Top-HUD Options</title>
+<style>
+  :root {
+    --ink: #120d1d;
+    --gold: #ffca3a;
+    --cyan: #4fd1e8;
+    --green: #4ce08a;
+    --red: #ff5964;
+    --cream: #fff7e6;
+    --muted: #b8aed0;
+    --font-ui: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0b0813;
+    color: var(--cream);
+    font-family: var(--font-ui);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .board {
+    background: #141022;
+    border: 2px solid #2e254a;
+    border-radius: 22px;
+    padding: 22px 26px 26px;
+    width: fit-content;
+  }
+  .board-head { margin-bottom: 16px; display: flex; flex-direction: column; gap: 4px; }
+  .board-kicker { font-size: 12px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--cyan); }
+  .board-title { font-size: 25px; font-weight: 900; color: var(--gold); text-shadow: 0 2px 0 var(--ink); }
+  .board-sub { font-size: 13.5px; color: var(--muted); max-width: 1600px; }
+
+  .phone-row { display: flex; gap: 22px; align-items: flex-start; }
+  .phone-col { display: flex; flex-direction: column; align-items: center; gap: 9px; width: 390px; }
+  .phone-col.sm { width: 375px; }
+  .col-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #231b38; border: 1.5px solid #483973; border-radius: 999px;
+    padding: 5px 13px; font-size: 12.5px; font-weight: 900; color: var(--cream);
+  }
+  .col-tag.cur { background: #2a1826; border-color: #8f4464; color: #ff9fb8; }
+  .col-tag.optA { background: linear-gradient(180deg, #3c2a12, #261a0a); border-color: var(--gold); color: var(--gold); }
+  .col-tag.optB { background: linear-gradient(180deg, #133329, #0c211a); border-color: var(--green); color: var(--green); }
+  .col-tag.optC { background: linear-gradient(180deg, #163042, #0d1d29); border-color: var(--cyan); color: var(--cyan); }
+  .col-note { width: 100%; font-size: 12px; line-height: 1.4; color: #cfc6e6; text-align: center; min-height: 50px; }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    border-radius: 32px;
+    border: 5px solid #2b2342;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.65), inset 0 0 0 2px #090612;
+    overflow: hidden;
+    position: relative;
+    background: #141020;
+  }
+  .phone.h667 {
+    width: 375px;
+    height: 667px;
+  }
+
+  .stage-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+  .stage-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Measurement callout badge on stage */
+  .measure-pill {
+    position: absolute;
+    right: 8px;
+    z-index: 6;
+    background: rgba(14, 10, 26, 0.84);
+    border: 1px dashed rgba(255, 224, 102, 0.72);
+    color: #ffe066;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.2px;
+  }
+
+  /* ================= CURRENT BASELINE TOP CHROME (~208px) ================= */
+  .hud-cur {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    padding: 8px 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 3;
+  }
+  .cur-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cur-vs-pill {
+    background: #2b2108;
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    font-size: 11.5px;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .cur-forfeit-btn {
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: rgba(24, 20, 38, 0.9);
+    border: 2px solid #483d6b;
+    color: #e5ddf7;
+    font-weight: 900;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 3px 0 #0e0a18;
+  }
+  .cur-hp-card {
+    background: rgba(14, 10, 26, 0.76);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 7px 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .cur-side { display: flex; gap: 6px; align-items: flex-start; min-width: 0; }
+  .cur-side.r { flex-direction: row-reverse; text-align: right; }
+  .cur-thumb {
+    width: 42px; height: 42px; border-radius: 9px;
+    background: rgba(26, 20, 44, 0.9); border: 1.5px solid #594b82;
+    padding: 3px; flex-shrink: 0; object-fit: contain;
+  }
+  .cur-bars { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .cur-name { font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hp-track { height: 9px; background: #120d1d; border-radius: 999px; border: 1.5px solid #090612; overflow: hidden; }
+  .hp-fill-p { height: 100%; width: 100%; background: linear-gradient(90deg, #32d583, #6ee787); }
+  .hp-fill-r { height: 100%; width: 84%; background: linear-gradient(90deg, #ff5964, #ff858d); margin-left: auto; }
+  .cur-hp-num { font-size: 11px; font-weight: 800; color: #dcd4f0; }
+  .el-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+    border: 1.5px solid; width: fit-content;
+  }
+  .el-pill.wood { background: rgba(40, 92, 44, 0.55); border-color: #6ee787; color: #9effb0; }
+  .el-pill.fire { background: rgba(112, 32, 24, 0.55); border-color: #ff6b4a; color: #ffb39e; margin-left: auto; }
+  .el-pill img { width: 11px; height: 11px; }
+
+  .race-box {
+    background: rgba(14, 10, 26, 0.58);
+    border-radius: 10px;
+    padding: 3px 5px;
+    height: 38px;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .race-track-inner {
+    width: 100%;
+    height: 26px;
+    background: #141022;
+    border: 2px solid #9c7b38;
+    border-radius: 7px;
+    position: relative;
+    overflow: hidden;
+  }
+  .race-lane-p { position: absolute; top: 4px; left: 6px; right: 20px; height: 7px; background: rgba(79,209,232,0.22); border-radius: 4px; }
+  .race-lane-r { position: absolute; bottom: 4px; left: 6px; right: 20px; height: 7px; background: rgba(255,89,100,0.22); border-radius: 4px; }
+  .race-fill-p { height: 100%; width: 74%; background: var(--cyan); border-radius: 4px; }
+  .race-fill-r { height: 100%; width: 46%; background: var(--red); border-radius: 4px; }
+  .race-check {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 14px;
+    background: repeating-conic-gradient(#fff 0% 25%, #120d1d 0% 50%) 50% / 7px 7px;
+    border-left: 2px solid var(--gold);
+  }
+  .race-pip {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 18px; height: 18px; border-radius: 50%; border: 2px solid; background: #141022;
+  }
+
+  /* ================= OPTION A: UNIFIED ARCADE BAR (~110px) ================= */
+  .hud-optA {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    padding: 8px 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 3;
+  }
+  .arcade-bar-card {
+    background: rgba(14, 10, 26, 0.74);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    padding: 6px 8px 7px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+  }
+  .arc-side { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .arc-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .arc-side.r .arc-top { flex-direction: row-reverse; }
+  .arc-name {
+    font-size: 11.5px; font-weight: 900; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-shadow: 0 1px 2px #000;
+  }
+  .arc-sub { font-size: 10px; font-weight: 800; color: var(--gold); flex-shrink: 0; }
+  .arc-bar-row { display: flex; align-items: center; gap: 5px; }
+  .arc-side.r .arc-bar-row { flex-direction: row-reverse; }
+  .el-medallion {
+    width: 22px; height: 22px; border-radius: 7px;
+    display: grid; place-items: center; flex-shrink: 0;
+    border: 1.5px solid;
+  }
+  .el-medallion.wood { background: #183b20; border-color: #6ee787; }
+  .el-medallion.fire { background: #4a1914; border-color: #ff6b4a; }
+  .el-medallion img { width: 14px; height: 14px; }
+  .arc-hp-outer {
+    flex: 1; height: 18px; background: #100c1c;
+    border: 2px solid #090612; border-radius: 9px;
+    position: relative; overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+  }
+  .arc-hp-fill-p { height: 100%; width: 100%; background: linear-gradient(180deg, #6ef0a4, #26b869); }
+  .arc-hp-fill-r { height: 100%; width: 84%; margin-left: auto; background: linear-gradient(180deg, #ff7b84, #d93442); }
+  .arc-hp-txt {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; padding: 0 7px;
+    font-size: 10.5px; font-weight: 900; color: #fff;
+    text-shadow: 0 1px 2px #000, 0 0 3px #000;
+  }
+  .arc-side.r .arc-hp-txt { justify-content: flex-end; }
+  .center-retreat-btn {
+    width: 34px; height: 38px;
+    border-radius: 10px;
+    background: rgba(28, 22, 46, 0.95);
+    border: 1.5px solid #635391;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1px; color: #e2daf5; font-size: 12px; font-weight: 900;
+    box-shadow: 0 2px 0 #0b0814;
+  }
+  .center-retreat-btn small { font-size: 8px; letter-spacing: 0.3px; color: var(--muted); }
+
+  .race-slim {
+    height: 28px;
+    background: rgba(14, 10, 26, 0.62);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 9px;
+    padding: 3px 5px;
+    display: flex; align-items: center;
+  }
+  .race-slim .race-track-inner { height: 20px; }
+  .race-slim .race-lane-p { top: 3px; height: 5px; }
+  .race-slim .race-lane-r { bottom: 3px; height: 5px; }
+  .race-slim .race-pip { width: 14px; height: 14px; }
+
+  /* ================= OPTION B: TOP SLIM HP ONLY + BOTTOM COCKPIT RACE (~68px TOP!) ================= */
+  .hud-optB {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    padding: 8px 10px 0;
+    z-index: 3;
+  }
+
+  /* ================= OPTION C: DIEGETIC FLOATING RIBBONS (NO DARK BOX, ~94px TOP) ================= */
+  .hud-optC {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    padding: 8px 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 3;
+  }
+  .float-hp-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 6px;
+  }
+  .float-name {
+    font-size: 11.5px; font-weight: 900; color: #fff;
+    text-shadow: 0 2px 0 #120d1d, -1px -1px 0 #120d1d, 1px -1px 0 #120d1d, -1px 1px 0 #120d1d, 1px 1px 0 #120d1d;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .float-side.r .float-name { text-align: right; }
+  .float-bar-wrap {
+    display: flex; align-items: center; gap: 4px; margin-top: 2px;
+  }
+  .float-side.r .float-bar-wrap { flex-direction: row-reverse; }
+  .float-hp-track {
+    flex: 1; height: 19px; background: rgba(16, 12, 28, 0.85);
+    border: 2.5px solid #120d1d; border-radius: 999px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.48);
+  }
+  .float-vs-pill {
+    height: 30px; padding: 0 9px; border-radius: 999px;
+    background: rgba(18, 13, 29, 0.82); border: 2px solid #120d1d;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10.5px; font-weight: 900; color: var(--gold);
+  }
+  .float-race {
+    margin: 0 18px;
+    height: 22px;
+    background: rgba(16, 12, 28, 0.78);
+    border: 2px solid #8c6d32;
+    border-radius: 999px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+  }
+
+  /* ================= BOTTOM STRIKE DECK ================= */
+  .strike-deck {
+    position: absolute;
+    left: 10px; right: 10px; bottom: 12px;
+    z-index: 4;
+    background: rgba(14, 10, 26, 0.78);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 16px;
+    padding: 8px 9px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.52);
+  }
+  .phone.h667 .strike-deck { bottom: 8px; padding: 6px 8px 8px; gap: 5px; }
+  .crit-bar-mock {
+    height: 36px;
+    background: #141022;
+    border: 2px solid #7c689c;
+    border-radius: 10px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .crit-green { width: 84px; height: 18px; background: #2fd07a; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+  .crit-gold { width: 26px; height: 22px; background: var(--gold); border: 2px solid #fff; border-radius: 3px; }
+  .strike-btn-mock {
+    height: 52px;
+    border-radius: 13px;
+    background: linear-gradient(180deg, #ffe066, #f5a623);
+    border: 2.5px solid #120d1d;
+    box-shadow: 0 4px 0 #120d1d;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    font-weight: 900;
+    color: #1c1204;
+    letter-spacing: 0.6px;
+  }
+  .phone.h667 .strike-btn-mock { height: 46px; font-size: 16px; }
+
+  /* Slim Parry Overlay for 375x667 check */
+  .parry-overlay-mock {
+    position: absolute;
+    left: 10px; right: 10px; bottom: 8px;
+    height: 312px;
+    z-index: 5;
+    background: rgba(12, 9, 24, 0.56);
+    border: 1.5px solid rgba(79, 209, 232, 0.45);
+    border-radius: 16px;
+    padding: 6px 8px 8px;
+    display: flex; flex-direction: column; gap: 4px;
+    backdrop-filter: blur(2px);
+  }
+  .parry-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 900; color: var(--cyan); padding: 0 4px; }
+  .parry-timer { height: 6px; background: #141022; border-radius: 99px; overflow: hidden; }
+  .parry-timer > div { width: 68%; height: 100%; background: var(--cyan); }
+  .parry-frame-box {
+    flex: 1; position: relative; display: grid; place-items: center;
+  }
+  .parry-frame-box img.frame {
+    width: 232px; height: 232px; object-fit: contain; opacity: 0.92;
+  }
+  .parry-nodes {
+    position: absolute; width: 180px; height: 180px;
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    place-items: center;
+  }
+  .p-node {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(20, 28, 44, 0.88); border: 2px solid #5d7599;
+    display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #fff;
+  }
+  .p-node.on { background: #1b4d6e; border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+</style>
+</head>
+<body>
+
+<!-- ==================== BOARD 1: 390x844 FULL-BODY STAGE COMPARISON ==================== -->
+<div class="board" id="board-390">
+  <div class="board-head">
+    <div class="board-kicker">MOCKUP V4 · 390×844 PORTRAIT · REAL FULL-BODY HERO SPRITE LEFT &amp; RIGHT + FLOATING WEAPONS</div>
+    <div class="board-title">Reclaiming Top-of-Screen Space for Full-Body Fighters &amp; Floating Weapons</div>
+    <div class="board-sub">Both sides render the real full-body <code>veo_hero_01</code> sprite standing head-to-boots on the stage floor with floating HD weapons above. Compare how much open sky &amp; combat headroom each top-HUD layout unlocks.</div>
+  </div>
+
+  <div class="phone-row">
+    <!-- COL 1: CURRENT BASELINE -->
+    <div class="phone-col">
+      <div class="col-tag cur">CURRENT · 208px Top Chrome (3 Stacked Rows)</div>
+      <div class="phone" data-mode="current" data-h="844">
+        <img class="stage-bg" src="../../dist/assets/webp/bg/bg_tier_01.webp" alt="" />
+        <canvas class="stage-canvas" width="780" height="1688" data-top-hud="208"></canvas>
+        <div class="measure-pill" style="top: 214px;">▼ Top HUD ends y=208px (498px open stage)</div>
+
+        <div class="hud-cur">
+          <div class="cur-top-row">
+            <span class="cur-vs-pill">VS BOBO THE CLOWN (ROOKIE)</span>
+            <div class="cur-forfeit-btn">FORFEIT</div>
+          </div>
+          <div class="cur-hp-card">
+            <div class="cur-side">
+              <img class="cur-thumb" src="../../dist/assets/webp/weapons/bat+toaster.webp" alt="" />
+              <div class="cur-bars">
+                <div class="cur-name">Slugger Toaster</div>
+                <div class="hp-track"><div class="hp-fill-p"></div></div>
+                <div class="cur-hp-num">215+22🛡/215</div>
+                <span class="el-pill wood"><img src="../../dist/assets/webp/ui/el_wood.webp" alt="" /> WOOD</span>
+              </div>
+            </div>
+            <div class="cur-side r">
+              <img class="cur-thumb" src="../../dist/assets/webp/weapons/toaster+woodenspoon.webp" alt="" />
+              <div class="cur-bars">
+                <div class="cur-name">Toast Paddle</div>
+                <div class="hp-track"><div class="hp-fill-r"></div></div>
+                <div class="cur-hp-num">162/194</div>
+                <span class="el-pill fire"><img src="../../dist/assets/webp/ui/el_fire.webp" alt="" /> FIRE</span>
+              </div>
+            </div>
+          </div>
+          <div class="race-box">
+            <div class="race-track-inner">
+              <div class="race-lane-p"><div class="race-fill-p"></div></div>
+              <div class="race-lane-r"><div class="race-fill-r"></div></div>
+              <div class="race-check"></div>
+              <div class="race-pip" style="left:72%;border-color:var(--cyan);"></div>
+              <div class="race-pip" style="left:45%;border-color:var(--red);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="strike-deck">
+          <div class="crit-bar-mock"><div class="crit-green"><div class="crit-gold"></div></div></div>
+          <div class="strike-btn-mock">STRIKE</div>
+        </div>
+      </div>
+      <div class="col-note"><strong>Why it feels cramped:</strong> Separate <code>VS / FORFEIT</code> top bar + duplicate 44px weapon thumbnails + 2nd-line wrapped element pills eat <strong>208px</strong> before the speech bubble even starts.</div>
+    </div>
+
+    <!-- COL 2: OPTION A -->
+    <div class="phone-col">
+      <div class="col-tag optA">OPTION A · Unified Arcade Bar (108px · +100px Freed!)</div>
+      <div class="phone" data-mode="optA" data-h="844">
+        <img class="stage-bg" src="../../dist/assets/webp/bg/bg_tier_01.webp" alt="" />
+        <canvas class="stage-canvas" width="780" height="1688" data-top-hud="108"></canvas>
+        <div class="measure-pill" style="top: 114px;">▼ Top HUD ends y=108px (+100px headroom!)</div>
+
+        <div class="hud-optA">
+          <div class="arcade-bar-card">
+            <div class="arc-side">
+              <div class="arc-top"><span class="arc-name">Slugger Toaster</span><span class="arc-sub">YOU</span></div>
+              <div class="arc-bar-row">
+                <div class="el-medallion wood"><img src="../../dist/assets/webp/ui/el_wood.webp" alt="" /></div>
+                <div class="arc-hp-outer">
+                  <div class="arc-hp-fill-p"></div>
+                  <div class="arc-hp-txt">215 +22🛡</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="center-retreat-btn" title="Tap twice to Forfeit">
+              <span>🏳</span>
+              <small>EXIT</small>
+            </div>
+
+            <div class="arc-side r">
+              <div class="arc-top"><span class="arc-name">Toast Paddle</span><span class="arc-sub">BOBO</span></div>
+              <div class="arc-bar-row">
+                <div class="el-medallion fire"><img src="../../dist/assets/webp/ui/el_fire.webp" alt="" /></div>
+                <div class="arc-hp-outer">
+                  <div class="arc-hp-fill-r"></div>
+                  <div class="arc-hp-txt">162/194</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="race-slim">
+            <div class="race-track-inner">
+              <div class="race-lane-p"><div class="race-fill-p"></div></div>
+              <div class="race-lane-r"><div class="race-fill-r"></div></div>
+              <div class="race-check"></div>
+              <div class="race-pip" style="left:72%;border-color:var(--cyan);"></div>
+              <div class="race-pip" style="left:45%;border-color:var(--red);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="strike-deck">
+          <div class="crit-bar-mock"><div class="crit-green"><div class="crit-gold"></div></div></div>
+          <div class="strike-btn-mock">STRIKE</div>
+        </div>
+      </div>
+      <div class="col-note"><strong>Kills Row 1 &amp; duplicate thumbs:</strong> Rival name (<code>BOBO</code>) lives on the right bar, 2-tap <code>🏳 EXIT</code> crest sits between bars, HP numbers sit inside the bar (zero wrap), Race strip stays up top.</div>
+    </div>
+
+    <!-- COL 3: OPTION B -->
+    <div class="phone-col">
+      <div class="col-tag optB">OPTION B · Top HP + Bottom Cockpit Race (72px Top · +136px Sky!)</div>
+      <div class="phone" data-mode="optB" data-h="844">
+        <img class="stage-bg" src="../../dist/assets/webp/bg/bg_tier_01.webp" alt="" />
+        <canvas class="stage-canvas" width="780" height="1688" data-top-hud="72" data-bot-extra="30"></canvas>
+        <div class="measure-pill" style="top: 78px;">▼ Top HUD ends y=72px (+136px open sky!)</div>
+
+        <div class="hud-optB">
+          <div class="arcade-bar-card">
+            <div class="arc-side">
+              <div class="arc-top"><span class="arc-name">Slugger Toaster</span><span class="arc-sub">YOU</span></div>
+              <div class="arc-bar-row">
+                <div class="el-medallion wood"><img src="../../dist/assets/webp/ui/el_wood.webp" alt="" /></div>
+                <div class="arc-hp-outer">
+                  <div class="arc-hp-fill-p"></div>
+                  <div class="arc-hp-txt">215 +22🛡</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="center-retreat-btn">
+              <span>🏳</span>
+              <small>EXIT</small>
+            </div>
+
+            <div class="arc-side r">
+              <div class="arc-top"><span class="arc-name">Toast Paddle</span><span class="arc-sub">BOBO</span></div>
+              <div class="arc-bar-row">
+                <div class="el-medallion fire"><img src="../../dist/assets/webp/ui/el_fire.webp" alt="" /></div>
+                <div class="arc-hp-outer">
+                  <div class="arc-hp-fill-r"></div>
+                  <div class="arc-hp-txt">162/194</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="strike-deck">
+          <div class="race-slim" style="background:transparent;border:none;padding:0;">
+            <div class="race-track-inner">
+              <div class="race-lane-p"><div class="race-fill-p"></div></div>
+              <div class="race-lane-r"><div class="race-fill-r"></div></div>
+              <div class="race-check"></div>
+              <div class="race-pip" style="left:72%;border-color:var(--cyan);"></div>
+              <div class="race-pip" style="left:45%;border-color:var(--red);"></div>
+            </div>
+          </div>
+          <div class="crit-bar-mock"><div class="crit-green"><div class="crit-gold"></div></div></div>
+          <div class="strike-btn-mock">STRIKE</div>
+        </div>
+      </div>
+      <div class="col-note"><strong>Maximum upper-stage breathing room:</strong> Moves the Turn-Race strip onto the bottom Strike deck (where your eyes already watch timing), leaving a single <strong>60px</strong> fighter bar at the top!</div>
+    </div>
+
+    <!-- COL 4: OPTION C -->
+    <div class="phone-col">
+      <div class="col-tag optC">OPTION C · Glassless Floating Ribbons (92px Top · Open Art)</div>
+      <div class="phone" data-mode="optC" data-h="844">
+        <img class="stage-bg" src="../../dist/assets/webp/bg/bg_tier_01.webp" alt="" />
+        <canvas class="stage-canvas" width="780" height="1688" data-top-hud="92"></canvas>
+        <div class="measure-pill" style="top: 98px;">▼ Top HUD ends y=92px (Zero dark box!)</div>
+
+        <div class="hud-optC">
+          <div class="float-hp-row">
+            <div class="float-side">
+              <div class="float-name">Slugger Toaster</div>
+              <div class="float-bar-wrap">
+                <div class="el-medallion wood"><img src="../../dist/assets/webp/ui/el_wood.webp" alt="" /></div>
+                <div class="float-hp-track">
+                  <div class="arc-hp-fill-p"></div>
+                  <div class="arc-hp-txt">215 +22🛡</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="float-vs-pill">🏳 <span>BOBO</span></div>
+
+            <div class="float-side r">
+              <div class="float-name">Toast Paddle</div>
+              <div class="float-bar-wrap">
+                <div class="el-medallion fire"><img src="../../dist/assets/webp/ui/el_fire.webp" alt="" /></div>
+                <div class="float-hp-track">
+                  <div class="arc-hp-fill-r"></div>
+                  <div class="arc-hp-txt" style="justify-content:flex-end;">162</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="float-race">
+            <div class="race-lane-p" style="top:3px;height:5px;"><div class="race-fill-p"></div></div>
+            <div class="race-lane-r" style="bottom:3px;height:5px;"><div class="race-fill-r"></div></div>
+            <div class="race-check"></div>
+            <div class="race-pip" style="left:72%;border-color:var(--cyan);width:13px;height:13px;"></div>
+            <div class="race-pip" style="left:45%;border-color:var(--red);width:13px;height:13px;"></div>
+          </div>
+        </div>
+
+        <div class="strike-deck">
+          <div class="crit-bar-mock"><div class="crit-green"><div class="crit-gold"></div></div></div>
+          <div class="strike-btn-mock">STRIKE</div>
+        </div>
+      </div>
+      <div class="col-note"><strong>Brawl-style diegetic ribbons:</strong> Drops the dark outer HUD card altogether so the painted sky shines right through to the top bezel, with thick comic-stroked HP pills + slim race pill.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BOARD 2: 375x667 SHORT SCREEN STRESS-TEST & PARRY OVERLAY ==================== -->
+<div class="board" id="board-375">
+  <div class="board-head">
+    <div class="board-kicker">STRESS TEST · 375×667 SHORT PORTRAIT (iPHONE SE) · FULL-BODY SPRITES + FLOATING WEAPONS + PARRY OVERLAY</div>
+    <div class="board-title">How Full-Body Sprites Fit on Short 667px Phones (Where Current 208px Top HUD Squeezes Hardest)</div>
+    <div class="board-sub">On <code>375×667</code>, reclaiming ~100–136px at the top makes the difference between weapons colliding with full-body heads vs clean separation—and keeps the zero-shift Parry overlay working cleanly.</div>
+  </div>
+
+  <div class="phone-row">
+    <!-- 375 CURRENT -->
+    <div class="phone-col sm">
+      <div class="col-tag cur">375×667 · CURRENT (Cramped: 325px stage)</div>
+      <div class="phone h667" data-mode="current" data-h="667">
+        <img class="stage-bg" src="../../dist/assets/webp/bg/bg_tier_01.webp" alt="" />
+        <canvas class="stage-canvas" width="750" height="1334" data-top-hud="204"></canvas>
+        <div class="hud-cur">
+          <div class="cur-top-row">
+            <span class="cur-vs-pill">VS BOBO (ROOKIE)</span>
+            <div class="cur-forfeit-btn">FORFEIT</div>
+          </div>
+          <div class="cur-hp-card">
+            <div class="cur-side">
+              <img class="cur-thumb" src="../../dist/assets/webp/weapons/bat+toaster.webp" alt="" />
+              <div class="cur-bars">
+                <div class="cur-name">Slugger Toaster</div>
+                <div class="hp-track"><div class="hp-fill-p"></div></div>
+                <div class="cur-hp-num">215+22🛡/215</div>
+                <span class="el-pill wood"><img src="../../dist/assets/webp/ui/el_wood.webp" alt="" /> WOOD</span>
+              </div>
+            </div>
+            <div class="cur-side r">
+              <img class="cur-thumb" src="../../dist/assets/webp/weapons/toaster+woodenspoon.webp" alt="" />
+              <div class="cur-bars">
+                <div class="cur-name">Toast Paddle</div>
+                <div class="hp-track"><div class="hp-fill-r"></div></div>
+                <div class="cur-hp-num">162/194</div>
+                <span class="el-pill fire"><img src="../../dist/assets/webp/ui/el_fire.webp" alt="" /> FIRE</span>
+              </div>
+            </div>
+          </div>
+          <div class="race-box">
+            <div class="race-track-inner">
+              <div class="race-lane-p"><div class="race-fill-p"></div></div>
+              <div class="race-lane-r"><div class="race-fill-r"></div></div>
+              <div class="race-check"></div>
+            </div>
+          </div>
+        </div>
+        <div class="strike-deck">
+          <div class="crit-bar-mock"><div class="crit-green"><div class="crit-gold"></div></div></div>
+          <div class="strike-btn-mock">STRIKE</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 375 OPTION A -->
+    <div class="phone-col sm">
+      <div class="col-tag optA">375×667 · OPTION A (425px stage · +100px!)</div>
+      <div class="phone h667" data-mode="optA" data-h="667">
+        <img class="stage-bg" src="../../dist/assets/webp/bg/bg_tier_01.webp" alt="" />
+        <canvas class="stage-canvas" width="750" height="1334" data-top-hud="106"></canvas>
+        <div class="hud-optA">
+          <div class="arcade-bar-card">
+            <div class="arc-side">
+              <div class="arc-top"><span class="arc-name">Slugger Toaster</span><span class="arc-sub">YOU</span></div>
+              <div class="arc-bar-row">
+                <div class="el-medallion wood"><img src="../../dist/assets/webp/ui/el_wood.webp" alt="" /></div>
+                <div class="arc-hp-outer"><div class="arc-hp-fill-p"></div><div class="arc-hp-txt">215 +22🛡</div></div>
+              </div>
+            </div>
+            <div class="center-retreat-btn"><span>🏳</span><small>EXIT</small></div>
+            <div class="arc-side r">
+              <div class="arc-top"><span class="arc-name">Toast Paddle</span><span class="arc-sub">BOBO</span></div>
+              <div class="arc-bar-row">
+                <div class="el-medallion fire"><img src="../../dist/assets/webp/ui/el_fire.webp" alt="" /></div>
+                <div class="arc-hp-outer"><div class="arc-hp-fill-r"></div><div class="arc-hp-txt">162/194</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="race-slim">
+            <div class="race-track-inner">
+              <div class="race-lane-p"><div class="race-fill-p"></div></div>
+              <div class="race-lane-r"><div class="race-fill-r"></div></div>
+              <div class="race-check"></div>
+            </div>
+          </div>
+        </div>
+        <div class="strike-deck">
+          <div class="crit-bar-mock"><div class="crit-green"><div class="crit-gold"></div></div></div>
+          <div class="strike-btn-mock">STRIKE</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 375 OPTION B -->
+    <div class="phone-col sm">
+      <div class="col-tag optB">375×667 · OPTION B (Bottom Race Cockpit)</div>
+      <div class="phone h667" data-mode="optB" data-h="667">
+        <img class="stage-bg" src="../../dist/assets/webp/bg/bg_tier_01.webp" alt="" />
+        <canvas class="stage-canvas" width="750" height="1334" data-top-hud="70" data-bot-extra="30"></canvas>
+        <div class="hud-optB">
+          <div class="arcade-bar-card">
+            <div class="arc-side">
+              <div class="arc-top"><span class="arc-name">Slugger Toaster</span><span class="arc-sub">YOU</span></div>
+              <div class="arc-bar-row">
+                <div class="el-medallion wood"><img src="../../dist/assets/webp/ui/el_wood.webp" alt="" /></div>
+                <div class="arc-hp-outer"><div class="arc-hp-fill-p"></div><div class="arc-hp-txt">215 +22🛡</div></div>
+              </div>
+            </div>
+            <div class="center-retreat-btn"><span>🏳</span><small>EXIT</small></div>
+            <div class="arc-side r">
+              <div class="arc-top"><span class="arc-name">Toast Paddle</span><span class="arc-sub">BOBO</span></div>
+              <div class="arc-bar-row">
+                <div class="el-medallion fire"><img src="../../dist/assets/webp/ui/el_fire.webp" alt="" /></div>
+                <div class="arc-hp-outer"><div class="arc-hp-fill-r"></div><div class="arc-hp-txt">162/194</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="strike-deck">
+          <div class="race-slim" style="background:transparent;border:none;padding:0;">
+            <div class="race-track-inner">
+              <div class="race-lane-p"><div class="race-fill-p"></div></div>
+              <div class="race-lane-r"><div class="race-fill-r"></div></div>
+              <div class="race-check"></div>
+            </div>
+          </div>
+          <div class="crit-bar-mock"><div class="crit-green"><div class="crit-gold"></div></div></div>
+          <div class="strike-btn-mock">STRIKE</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 375 OPTION A + PARRY OVERLAY -->
+    <div class="phone-col sm">
+      <div class="col-tag optC">375×667 · OPTION A + Zero-Shift Parry Overlay</div>
+      <div class="phone h667" data-mode="optA-parry" data-h="667">
+        <img class="stage-bg" src="../../dist/assets/webp/bg/bg_tier_01.webp" alt="" />
+        <canvas class="stage-canvas" width="750" height="1334" data-top-hud="106" data-no-bubble="1"></canvas>
+        <div class="hud-optA">
+          <div class="arcade-bar-card">
+            <div class="arc-side">
+              <div class="arc-top"><span class="arc-name">Slugger Toaster</span><span class="arc-sub">YOU</span></div>
+              <div class="arc-bar-row">
+                <div class="el-medallion wood"><img src="../../dist/assets/webp/ui/el_wood.webp" alt="" /></div>
+                <div class="arc-hp-outer"><div class="arc-hp-fill-p"></div><div class="arc-hp-txt">215 +22🛡</div></div>
+              </div>
+            </div>
+            <div class="center-retreat-btn"><span>🏳</span><small>EXIT</small></div>
+            <div class="arc-side r">
+              <div class="arc-top"><span class="arc-name">Toast Paddle</span><span class="arc-sub">BOBO</span></div>
+              <div class="arc-bar-row">
+                <div class="el-medallion fire"><img src="../../dist/assets/webp/ui/el_fire.webp" alt="" /></div>
+                <div class="arc-hp-outer"><div class="arc-hp-fill-r"></div><div class="arc-hp-txt">162/194</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="race-slim">
+            <div class="race-track-inner">
+              <div class="race-lane-p"><div class="race-fill-p"></div></div>
+              <div class="race-lane-r"><div class="race-fill-r"></div></div>
+              <div class="race-check"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="parry-overlay-mock">
+          <div class="parry-head"><span>TRACE!</span><span>● ● ○ ○</span></div>
+          <div class="parry-timer"><div></div></div>
+          <div class="parry-frame-box">
+            <img class="frame" src="../../dist/assets/webp/ui/ui_parry_frame.webp" alt="" />
+            <div class="parry-nodes">
+              <div class="p-node on">1</div><div class="p-node"></div><div class="p-node"></div>
+              <div class="p-node"></div><div class="p-node on">2</div><div class="p-node"></div>
+              <div class="p-node"></div><div class="p-node"></div><div class="p-node"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(async function () {
+  function loadImg(src) {
+    return new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = reject;
+      im.src = src;
+    });
+  }
+
+  const [heroImg, wpnLeft, wpnRight] = await Promise.all([
+    loadImg("./hero_01_fullbody_mock.png"),
+    loadImg("../../dist/assets/webp/weapons/bat+toaster.webp"),
+    loadImg("../../dist/assets/webp/weapons/toaster+woodenspoon.webp")
+  ]);
+
+  const canvases = document.querySelectorAll("canvas.stage-canvas");
+  canvases.forEach((cv) => {
+    const ctx = cv.getContext("2d");
+    const W = cv.width / 2;   // CSS logical px (390 or 375)
+    const H = cv.height / 2;  // CSS logical px (844 or 667)
+    ctx.scale(2, 2);
+
+    const topHud = Number(cv.dataset.topHud || 110);
+    const botExtra = Number(cv.dataset.botExtra || 0);
+    const noBubble = cv.dataset.noBubble === "1";
+    const isShort = H < 700;
+
+    // Bottom strike deck top Y
+    const deckTopY = (H - (isShort ? 116 : 130)) - botExtra;
+
+    // Full-body fighter standing feet Y (cleanly above bottom strike deck, 0px shift during overlays!)
+    const feetY = (H - (isShort ? 122 : 138)) - botExtra;
+    const charSz = isShort ? 194 : 218;
+    const hasMeasure = !isShort;
+
+    // Floating weapons positioned cleanly in the open air between topHud and full-body heads!
+    const headTopY = feetY - charSz * 0.87;
+    const bubbleTopY = topHud + (hasMeasure ? 28 : 8);
+    const availMidTop = noBubble ? (topHud + 14) : (bubbleTopY + 38);
+    const wpnSz = isShort ? 112 : 128;
+    const wpnCenterY = Math.round(Math.min(headTopY - wpnSz * 0.38, Math.max(availMidTop + wpnSz * 0.44, (availMidTop + headTopY) * 0.48)));
+
+    const leftX = Math.round(W * 0.25);
+    const rightX = Math.round(W * 0.75);
+
+    // Subtle dashed top-HUD boundary line to visualize reclaimed open sky
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 224, 102, 0.45)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(10, topHud + 2);
+    ctx.lineTo(W - 10, topHud + 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Ground shadows under both full-body fighters
+    ctx.fillStyle = "rgba(12, 8, 20, 0.42)";
+    ctx.beginPath(); ctx.ellipse(leftX, feetY + 2, 48, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(rightX, feetY + 2, 48, 11, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Draw single packed 512x512 full-body hero sprite (feet at 246/256, center at 116/256)
+    const sw = heroImg.naturalWidth;
+    const sh = heroImg.naturalHeight;
+    const anchorX = charSz * (116 / 256);
+    const anchorY = charSz * (246 / 256);
+
+    // Left full-body fighter (Player, facing right)
+    ctx.save();
+    ctx.translate(leftX, feetY);
+    ctx.drawImage(heroImg, 0, 0, sw, sh, -anchorX, -anchorY, charSz, charSz);
+    ctx.restore();
+
+    // Right full-body fighter (Mirrored full-body hero sprite representing full-body Rival!)
+    ctx.save();
+    ctx.translate(rightX, feetY);
+    ctx.scale(-1, 1);
+    ctx.drawImage(heroImg, 0, 0, sw, sh, -anchorX, -anchorY, charSz, charSz);
+    ctx.restore();
+
+    // Floating Weapons (Left & Right) with soft aura glow
+    function drawFloatingWeapon(img, cx, cy, sz, rot, glowCol, flip) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      const g = ctx.createRadialGradient(0, 0, 6, 0, 0, sz * 0.52);
+      g.addColorStop(0, glowCol);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, sz * 0.52, 0, Math.PI * 2); ctx.fill();
+      if (flip) ctx.scale(-1, 1);
+      ctx.rotate(rot);
+      ctx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
+      ctx.restore();
+    }
+
+    drawFloatingWeapon(wpnLeft, leftX + 4, wpnCenterY, wpnSz, -0.08, "rgba(110, 231, 135, 0.30)", false);
+    drawFloatingWeapon(wpnRight, rightX - 4, wpnCenterY, wpnSz, -0.08, "rgba(255, 107, 74, 0.30)", true);
+
+    // Rival Speech Bubble right below topHud (and below measure-pill on board 1)
+    if (!noBubble) {
+      const bx = 54, bw = W - 108, bh = 31, by = bubbleTopY;
+      ctx.save();
+      ctx.fillStyle = "#fff9e6";
+      ctx.strokeStyle = "#120d1d";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#120d1d";
+      ctx.font = "700 11px 'Trebuchet MS', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText('"My giant shoes smell victory!"', bx + bw / 2, by + bh / 2);
+      ctx.restore();
+    }
+
+    // Outlined CHARGING... status above bottom deck
+    const statusY = deckTopY - 8;
+    ctx.save();
+    ctx.font = "800 12px 'Trebuchet MS', sans-serif";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(18, 13, 29, 0.85)";
+    ctx.strokeText("CHARGING...", W / 2, statusY);
+    ctx.fillStyle = "rgba(255, 224, 102, 0.92)";
+    ctx.fillText("CHARGING...", W / 2, statusY);
+    ctx.restore();
+  });
+
+  window.__MOCKUP_V4_READY__ = true;
+})();
+</script>
+</body>
+</html>

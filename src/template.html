@@ -306,12 +306,6 @@
       </div>
     </div>
 
-    <div class="px-box info-card how-to-pills">
-      <div class="how-to-pill"><span class="how-to-step">1</span><strong>FORGE</strong><span>Combine 2 items</span></div>
-      <div class="how-to-pill"><span class="how-to-step">2</span><strong>ARENA</strong><span>Clash &amp; climb</span></div>
-      <div class="how-to-pill"><span class="how-to-step">3</span><strong>UPGRADE</strong><span>Unlock T1-T20</span></div>
-    </div>
-
     <div class="px-box danger-zone">
       <div class="danger-zone-title">DANGER ZONE</div>
       <p class="danger-zone-desc">Wipes coins, tiers, Arsenal, and Dex.</p>
@@ -387,7 +381,7 @@
         <button class="btn btn-ghost btn-sm btn-inline" id="closeFuseModalBtn" type="button">CLOSE</button>
       </div>
     </div>
-    <div class="fuse-modal-sub">Combine 2 Gen 0/I Arsenal weapons into a higher-generation hybrid (+18% stats, dual traits).</div>
+    <div class="fuse-modal-sub">Fuse 2 weapons for dual elements &amp; higher power. Fuse two 10-win Veterans for 4 traits!</div>
     <div class="slots-row preview-bench-row fuse-bench-row">
       <div class="slot active-target" id="fuseSlot0" role="button" tabindex="0" aria-label="Parent weapon 1">
         <div class="slot-empty">WPN 1</div>
@@ -508,6 +502,7 @@
               <div class="weapon-title" id="mWeaponName">Ink-Slugger Bat</div>
               <div class="weapon-recipe-label" id="mWeaponCombo">Baseball Bat + Clicky Pen</div>
               <div class="weapon-hero-pills">
+                <span class="badge badge-tier" id="mTierBadge">T1</span>
                 <span class="badge rarity-common" id="mRarityBadge">COMMON</span>
                 <span class="btype-pill btype-HEAVY" id="mTypeClassBadge">HEAVY</span>
                 <span class="btype-pill" id="mTypeClassBadge2" style="display:none;"></span>
@@ -606,56 +601,60 @@
 <div class="modal-backdrop" id="battleModal">
   <div class="modal battle-modal-box" id="battleModalBox">
     <div class="battle-live-chrome" id="battleLiveChrome">
-      <div class="badge-row battle-top-row">
-        <div class="badge-group">
-          <span class="badge badge-star" id="bModalTitle">VS RIVAL</span>
-        </div>
-        <button class="btn btn-ghost btn-sm btn-inline b-forfeit-btn" id="forfeitBattleBtn">FORFEIT</button>
-      </div>
+      <span id="bModalTitle" style="display:none;" aria-hidden="true">VS RIVAL</span>
 
-      <div class="battle-hp-row">
-        <div class="b-side b-side-with-avatar">
-          <button class="b-weapon-icon-btn" id="bPlayerWeaponBtn" type="button" title="Inspect your weapon" aria-label="Inspect your weapon">
-            <img class="b-hud-portrait hd-portrait" id="bPlayerPortrait" alt="You" />
-          </button>
-          <div class="b-side-bars">
-            <div class="b-name-line">
-              <span class="b-name" id="bPlayerName">Weapon</span>
-            </div>
-            <div class="bar-track"><div class="bar-trail" id="bPlayerHpTrail" style="width:100%"></div><div class="bar-fill bar-eff" id="bPlayerHpBar" style="width:100%"></div></div>
-            <div class="b-hp-meta">
-              <span class="b-hp-txt" id="bPlayerHpTxt">100/100</span>
-              <span class="btype-pill btype-HEAVY b-mini-type" id="bPlayerType">HEAVY</span>
+      <div class="battle-hp-row battle-arcade-hud" id="battleHpRow">
+        <button class="b-side b-arcade-side b-weapon-icon-btn" id="bPlayerWeaponBtn" type="button" title="Inspect your weapon" aria-label="Inspect your weapon">
+          <div class="b-name-line">
+            <span class="b-name" id="bPlayerName">Weapon</span>
+            <span class="b-owner-tag" id="bPlayerOwnerTag">YOU</span>
+          </div>
+          <div class="b-arcade-bar-row">
+            <span class="b-el-medallion" id="bPlayerMedallion">
+              <span class="btype-pill btype-HEAVY b-medallion-icon" id="bPlayerType"></span>
+              <img class="b-hud-portrait hd-portrait" id="bPlayerPortrait" alt="" style="display:none;" />
+            </span>
+            <div class="bar-track b-arcade-hp-track">
+              <div class="bar-trail" id="bPlayerHpTrail" style="width:100%"></div>
+              <div class="bar-fill bar-eff" id="bPlayerHpBar" style="width:100%"></div>
+              <span class="b-hp-txt b-arcade-hp-txt" id="bPlayerHpTxt">100/100</span>
             </div>
           </div>
-        </div>
-        <div class="b-side right b-side-with-avatar">
-          <div class="b-side-bars">
-            <div class="b-name-line">
-              <span class="b-name" id="bRivalName">Rival</span>
-            </div>
-            <div class="bar-track"><div class="bar-trail" id="bRivalHpTrail" style="width:100%"></div><div class="bar-fill bar-rival" id="bRivalHpBar" style="width:100%"></div></div>
-            <div class="b-hp-meta">
-              <span class="btype-pill btype-HEAVY b-mini-type" id="bRivalType">HEAVY</span>
-              <span class="b-hp-txt" id="bRivalHpTxt">100/100</span>
+        </button>
+
+        <button class="btn b-forfeit-btn b-center-retreat-btn" id="forfeitBattleBtn" type="button" title="Forfeit battle" aria-label="Forfeit battle">
+          <span class="b-retreat-flag" aria-hidden="true">&#127987;</span>
+          <small class="b-retreat-lbl" id="forfeitBattleLbl">EXIT</small>
+        </button>
+
+        <button class="b-side right b-arcade-side b-weapon-icon-btn" id="bRivalWeaponBtn" type="button" title="Inspect rival weapon" aria-label="Inspect rival weapon">
+          <div class="b-name-line">
+            <span class="b-name" id="bRivalName">Rival</span>
+            <span class="b-owner-tag" id="bRivalOwnerTag">RIVAL</span>
+          </div>
+          <div class="b-arcade-bar-row">
+            <span class="b-el-medallion" id="bRivalMedallion">
+              <span class="btype-pill btype-HEAVY b-medallion-icon" id="bRivalType"></span>
+              <img class="b-hud-portrait hd-portrait" id="bRivalPortrait" alt="" style="display:none;" />
+            </span>
+            <div class="bar-track b-arcade-hp-track">
+              <div class="bar-trail" id="bRivalHpTrail" style="width:100%"></div>
+              <div class="bar-fill bar-rival" id="bRivalHpBar" style="width:100%"></div>
+              <span class="b-hp-txt b-arcade-hp-txt" id="bRivalHpTxt">100/100</span>
             </div>
           </div>
-          <button class="b-weapon-icon-btn" id="bRivalWeaponBtn" type="button" title="Inspect rival weapon" aria-label="Inspect rival weapon">
-            <img class="b-hud-portrait hd-portrait" id="bRivalPortrait" alt="Rival" />
-          </button>
-        </div>
+        </button>
       </div>
 
       <div class="arena-wrap battle-canvas-wrap">
         <canvas id="battleCanvas" width="400" height="380"></canvas>
       </div>
-
-      <div class="turn-race-wrap" id="turnRaceWrap">
-        <canvas class="turn-race-canvas" id="turnRaceCanvas" width="360" height="36" aria-label="Turn Order Race Track"></canvas>
-      </div>
     </div>
 
     <div class="crit-bar-section" id="critBarSection">
+      <div class="turn-race-wrap turn-race-cockpit" id="turnRaceWrap">
+        <canvas class="turn-race-canvas" id="turnRaceCanvas" width="360" height="36" aria-label="Turn Order Race Track"></canvas>
+      </div>
       <canvas class="crit-gauge-canvas" id="critGaugeCanvas" width="360" height="52" aria-label="Strike Timing Gauge"></canvas>
       <div class="battle-action-row">
         <button class="btn btn-gold btn-cta" id="strikeBtn">STRIKE</button>
@@ -671,7 +670,7 @@
       <div class="qte-btn-row qte-btn-row-3">
         <button class="btn qte-brace-btn" id="qteBraceBtn"><span>&#128737; BRACE</span><small>&times;3</small></button>
         <button class="btn qte-parry-btn" id="qteParryBtn"><span>&#10022; PARRY</span><small>&times;2</small></button>
-        <button class="btn qte-counter-btn" id="qteCounterBtn"><span>&#9889; COUNTER</span><small>&times;1</small></button>
+        <button class="btn qte-counter-btn" id="qteCounterBtn"><span>&#9889;&#xFE0E; COUNTER</span><small>&times;1</small></button>
       </div>
       <button class="btn btn-ghost btn-sm qte-take-hit-btn" id="qteTakeHitBtn" type="button" style="display:none;">TAKE HIT</button>
     </div>
@@ -774,10 +773,12 @@
     <div class="menu-window-spacer" aria-hidden="true"></div>
 
     <div class="menu-dock px-box">
-      <div class="menu-avatar-wrap" id="menuAvatarWrap" style="display:none;">
-        <img id="menuAvatarImg" class="menu-avatar-img" alt="Your Avatar" />
+      <div class="menu-inline-hero" id="menuHeroStrip" style="display:none;">
+        <div class="menu-avatar-wrap" id="menuAvatarWrap" style="display:none;">
+          <img id="menuAvatarImg" class="menu-avatar-img" alt="Your Avatar" />
+        </div>
+        <div class="menu-active-summary" id="menuActiveSummary" style="display:none;"></div>
       </div>
-      <div class="menu-active-summary" id="menuActiveSummary" style="display:none;"></div>
 
       <button class="btn btn-gold btn-cta menu-continue-btn" id="menuContinueBtn">
         PLAY
@@ -844,7 +845,9 @@
     <div class="modal-head-row">
       <div class="badge-group">
         <span class="badge badge-paused" id="wiPausedBadge" style="display:none;">&#9208; PAUSED</span>
+        <span class="badge badge-tier" id="wiTierBadge">T1</span>
         <span class="badge rarity-common" id="wiRarity">COMMON</span>
+        <span class="badge badge-vet" id="wiVetBadge" style="display:none;">&#9733; VETERAN</span>
         <span class="badge badge-star-weapon" id="wiStarBadge" style="display:none;">&#10022; ICONIC</span>
         <span class="btype-pill btype-NEUTRAL" id="wiTypeBadge">NEUTRAL</span>
         <span class="btype-pill" id="wiTypeBadge2" style="display:none;"></span>
@@ -859,9 +862,9 @@
       <div class="wi-meta">
         <div class="weapon-title" id="wiName">Weapon</div>
         <div class="weapon-recipe-label" id="wiRecipe">Item A + Item B</div>
-        <div class="traits-row" id="wiTraits"></div>
       </div>
     </div>
+    <div class="traits-row wi-traits-row" id="wiTraits"></div>
     <div class="weapon-stats-strip">
       <div class="wstat-tile"><span class="wstat-lbl">PWR</span><span class="wstat-val" id="wiPower">42</span></div>
       <div class="wstat-tile"><span class="wstat-lbl">DEF (HP)</span><span class="wstat-val" id="wiDef">50</span></div>
@@ -869,6 +872,8 @@
       <div class="wstat-tile"><span class="wstat-lbl">CRIT</span><span class="wstat-val" id="wiCrit">NORMAL</span></div>
     </div>
     <div class="weapon-matchup-line" id="wiMatchup"></div>
+    <div class="wi-vet-box" id="wiVetBox" style="display:none;"></div>
+    <div class="wi-kit-box" id="wiKitBox" style="display:none;"></div>
     <div class="wi-extra-line" id="wiExtra" style="display:none;"></div>
     <div class="weapon-desc" id="wiDesc"></div>
     <div class="wi-actions" id="wiActions"></div>

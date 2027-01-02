@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_025",
+  "count": 72,
+  "items": [
+    {
+      "f": "Rebuild the rolling pin as a spring-loaded piston ram whose handles cock back a central steel coil to punch dough shockwaves.",
+      "h": 2,
+      "k": "rollingpin+springcoil",
+      "r": "A stock wooden rolling pin sits passively inside a loose metal garage spring coil.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Blow the disco ball like a giant expanding pink bubblegum bubble tiled with mirror shards about to pop mid-spin.",
+      "h": 2,
+      "k": "bubblegum+discoball",
+      "r": "A stock disco ball is merely coated in dripping pink bubblegum goo.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Curl the hedgehog into a prickly cannonball housing an ignited rocket thruster blasting sparks out its tail end.",
+      "h": 3,
+      "k": "firework+hedgehog",
+      "r": "A bottle rocket is crudely strapped onto the back of an unmodified plush hedgehog.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Reshape the frisbee into a spinning turbine saucer with a central shop-vac intake hose inhaling debris into a cyclone rim.",
+      "h": 3,
+      "k": "frisbee+vacuum",
+      "r": "A red frisbee hovers atop a disembodied vacuum hose tornado with no shop-vac body.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch the woven hammock between twin hot-sauce bottle posts as a flaming slingshot catapulting a molten chili fireball.",
+      "h": 3,
+      "k": "hammock+hotsauce",
+      "r": "A literal rock volcano erupts inside a beach hammock instead of using a hot sauce bottle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Invert the spaghetti pot into an armored turtle-shell skateboard deck venting boiling marinara jet propulsion out the tail.",
+      "h": 2,
+      "k": "skateboard+spaghettipot",
+      "r": "A stock pot of spaghetti is passively balanced on top of a stock skateboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Meld the rubber plunger cup directly into a flared stadium airhorn bell pumped by slamming the wooden stick down.",
+      "h": 3,
+      "k": "airhorn+plunger",
+      "r": "A red airhorn bell sticks sideways out of a plain wooden plunger shaft without a canister.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the bowling ball into a heavy jawed skull chomping a squeaky bone trigger that blasts sonic shockwaves from finger holes.",
+      "h": 2,
+      "k": "bowlingball+dogbone",
+      "r": "A stock squeaky bone is simply skewered straight through a purple bowling ball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Split the boxing glove knuckles open like mechanical jaws so a spring-loaded steel hammer head punches through on impact.",
+      "h": 3,
+      "k": "boxingglove+hammer",
+      "r": "A red boxing glove passively grips an unmodified claw hammer.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Turn the cast-iron skillet into an electrified arcade paddle whose glowing bumper center launches sizzling eggs like pinballs.",
+      "h": 3,
+      "k": "pan+pinballbumper",
+      "r": "A glowing pinball bumper sits embedded in the middle of a cast-iron frying pan.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build the caliper jaws into a precision laser slingshot pinching a glowing boulder ready to fire down a targeting beam.",
+      "h": 2,
+      "k": "calipers+rocks",
+      "r": "Stock digital calipers hover over a single pebble with a small red laser dot.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge the trash lid into a handheld gyro-shield with a glowing red-hot turbocharger intake roaring through its center grip.",
+      "h": 3,
+      "k": "carturbo+trashlid",
+      "r": "A car turbocharger housing is built into the center of a spinning metal trash lid.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Coil heavy tempered spring steel directly into a razor-sharp perforated cheese-grater slinky that snaps forward like a shredder punch.",
+      "h": 3,
+      "k": "cheesegrater+springcoil",
+      "r": "A box cheese grater is sliced in half with a garage spring bridging the middle.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build a pneumatic jackhammer-blower rifle where turbine air blasts a piston-driven claw hammer head Rapid-Fire out the nozzle.",
+      "h": 2,
+      "k": "hammer+leafblower",
+      "r": "A stock claw hammer is wrapped onto a leaf blower barrel with silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Bend the metal spaghetti pot itself into a U-shaped magnetic cauldron shooting twin streams of electrified meatballs from its poles.",
+      "h": 2,
+      "k": "magnet+spaghettipot",
+      "r": "A red horseshoe magnet clings passively to the side of a boiling spaghetti pot.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Braid mop strands around a spinning dual-drum paint roller cannon flinging twin arcs of soapy water and neon paint.",
+      "h": 2,
+      "k": "mop+paintroller",
+      "r": "An unmodified mop and paint roller are crossed and bound together with silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Hinge the waffle iron into fierce chomping jaws extruding a molten waffle-patterned traffic cone tongue like a hot press.",
+      "h": 3,
+      "k": "trafficcone+waffleiron",
+      "r": "An open waffle iron sits sideways on top of a melting orange traffic cone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Flatten the mirrored disco ball into an aerodynamic razor-rimmed saucer throwing blinding rainbow laser beams as it spins.",
+      "h": 2,
+      "k": "discoball+frisbee",
+      "r": "A round disco ball rests passively on top of a flat red frisbee.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow the squeaky dog bone into a twin-bell rocket fuselage blasting colorful firework sparks out of one chewed end.",
+      "h": 2,
+      "k": "dogbone+firework",
+      "r": "A stock dog bone is strapped onto the side of a bottle rocket.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Tilt the skillet into a flamethrower ladle where squeezing a hot-sauce bottle handle jets fiery pepper spray across red-hot iron.",
+      "h": 2,
+      "k": "hotsauce+pan",
+      "r": "A miniature erupting volcano sits inside a frying pan with no hot sauce bottle visible.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Integrate the shop-vac canister as the pogo cylinder so every bounce pumps suction through the bottom nozzle footpad.",
+      "h": 2,
+      "k": "pogostick+vacuum",
+      "r": "A shop vacuum is strapped onto an unmodified pogo stick with brown belts.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Carve the skateboard deck from dough-dusted baker wood riding twin oversized rolling-pin steamroller drums that flatten obstacles.",
+      "h": 3,
+      "k": "rollingpin+skateboard",
+      "r": "A wooden rolling pin replaces the front wheel axle beneath a skateboard deck.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Sculpt the plush hedgehog with a wide screaming mouth that morphs into a chrome stadium airhorn bell powered by squeezing its belly.",
+      "h": 2,
+      "k": "airhorn+hedgehog",
+      "r": "A plush hedgehog sits passively atop a stadium airhorn beside floating comic text.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow the bowling ball into a spherical acoustic cannon with a flared megaphone muzzle roaring sonic waves from the thumb hole.",
+      "h": 2,
+      "k": "bowlingball+megaphone",
+      "r": "A megaphone protrudes from a bowling ball surrounded by floating comic text labels.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Inflate the entire boxing glove out of glossy pink bubblegum blowing a giant explosive knuckle-bubble mid-punch.",
+      "h": 2,
+      "k": "boxingglove+bubblegum",
+      "r": "A stock red boxing glove is coated in dripping pink bubblegum.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Weave glowing arcade bumper rings directly into a taut trampoline-hammock slingshot launching a dazzling pinball projectile.",
+      "h": 2,
+      "k": "hammock+pinballbumper",
+      "r": "Two disconnected pinball bumpers float underneath a beach hammock with floating text.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Transform the 9V battery casing into an armored winch chassis extending three electrified terminal claws crackling with arc lightning.",
+      "h": 2,
+      "k": "battery+clawgrabber",
+      "r": "A 9V battery and arcade claw sit separately connected only by a wire with text.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold the cheese grater into an angled turbo-intake hood sucking whole cheddar blocks into spinning turbine blades that blast shredded shrapnel.",
+      "h": 4,
+      "k": "carturbo+cheesegrater",
+      "r": "A car turbocharger feeds into a tilted box cheese grater blasting shredded cheese bits.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Forge a heavy cast-iron sledgehammer whose hinged waffle-iron head snaps shut on swing to stamp steaming waffle craters.",
+      "h": 3,
+      "k": "hammer+waffleiron",
+      "r": "An open waffle iron serves as the head on a plain wooden handle missing hammer claws.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Expand the leaf blower muzzle into a transparent breech chamber spinning a bristling hedgehog projectile down rifled air vents.",
+      "h": 4,
+      "k": "hedgehog+leafblower",
+      "r": "A plush hedgehog is wedged face-out inside the nozzle of a handheld leaf blower.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Forge the pogo stick frame itself from a tall elongated red-and-silver horseshoe magnet arcing lightning between its bouncing poles.",
+      "h": 3,
+      "k": "magnet+pogostick",
+      "r": "A pogo stick features a red horseshoe magnet replacing its bottom rubber bounce tip.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Replace the roller cylinder with a spinning striped traffic-cone drum slinging wet road-hazard orange paint from an angled handle.",
+      "h": 2,
+      "k": "paintroller+trafficcone",
+      "r": "A stock traffic cone is jammed awkwardly onto a bent paint roller wire frame.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a jack-in-the-box buckler where two dented trash lids clamp a compressed garage spring ready to pop like a punch shield.",
+      "h": 2,
+      "k": "springcoil+trashlid",
+      "r": "A stock metal trash can lid rests loosely atop a coiled garage spring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Tile a giant squeaky dog bone entirely in sparkling mirror-ball facets shooting disco beams whenever its ends compress.",
+      "h": 2,
+      "k": "discoball+dogbone",
+      "r": "A stock dog bone is skewered straight through a spherical disco ball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow the rubber plunger cup into a red-and-white rocket thruster bell firing sparks downward as the stick launches skyward.",
+      "h": 2,
+      "k": "firework+plunger",
+      "r": "A bottle rocket is wrapped onto a wooden plunger handle with silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace the skateboard wheels with spinning wet mop-head rollers spraying soapy wake trails from a bucket-handle tail.",
+      "h": 3,
+      "k": "mop+skateboard",
+      "r": "A stock mop pokes straight through a hole in the center of a skateboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Convert the steel spaghetti pot into a wheeled shop-vac drum whose suction hose slurps and fires knotted pasta whips.",
+      "h": 3,
+      "k": "spaghettipot+vacuum",
+      "r": "A disembodied vacuum hose dips into a boiling spaghetti pot with no vacuum canister.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hammer the frying pan bowl into a wide brass-iron acoustic horn dish blasting concentric shockwaves from a trigger-grip air canister.",
+      "h": 2,
+      "k": "airhorn+pan",
+      "r": "A red stadium airhorn is passively perched on the rim of a frying pan.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Blow a translucent pink bubblegum sphere encasing a suspended bowling-ball core stretching back like a sticky wrecking-ball flail.",
+      "h": 2,
+      "k": "bowlingball+bubblegum",
+      "r": "A dark bowling ball sits in a puddle of splashing pink bubblegum goo.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rig twin wooden posts into a taut hammock-net catapult cocked back with an oversized red boxing glove boulder ready to snap.",
+      "h": 2,
+      "k": "boxingglove+hammock",
+      "r": "A single boxing glove dangles by string from one post of a beach hammock.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build the hot-sauce bottle directly in as the pressurized fuel cartridge feeding an atomizing megaphone flamethrower cone.",
+      "h": 3,
+      "k": "hotsauce+megaphone",
+      "r": "A separate floating hot sauce bottle pours liquid into an untouched megaphone beside it.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Encase the rolling pin barrel in concentric neon pinball bumper rings that flash and pulse outward when rolled.",
+      "h": 3,
+      "k": "pinballbumper+rollingpin",
+      "r": "A wooden rolling pin is split in two with a single pinball bumper inserted mid-cylinder.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Turn the slushie cup into an icy cryo-lantern flashlight projecting a freezing neon-blue beam through its domed straw lens.",
+      "h": 2,
+      "k": "slushie+torch",
+      "r": "A gas blowtorch is wrapped onto a blue slushie cup with silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Lay the traffic cone horizontally as a jet-engine nosecone fed by a roaring twin-scroll turbocharger intake and handlebar grips.",
+      "h": 3,
+      "k": "carturbo+trafficcone",
+      "r": "An angry orange traffic cone sits upright with a turbocharger bolted to one side.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Add flying shredded cheddar shrapnel and curled wall shavings spraying off the spinning perforated grater-roller cylinder.",
+      "h": 3,
+      "k": "cheesegrater+paintroller",
+      "r": "A paint roller frame holds a cylindrical metal cheese grater sleeve cleanly in place.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Sculpt the leaf blower nozzle into gaping cartoon dog-bone jaws whistling visible sonic squeak-rings downrange.",
+      "h": 3,
+      "k": "dogbone+leafblower",
+      "r": "A stock squeaky bone is simply wedged halfway into a red leaf blower tube.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "hammer+magnet",
+      "r": "The claw hammer head seamlessly morphs into a glowing red-and-silver horseshoe magnet yanking nails mid-air.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Hinge the pogo footpad as snapping dual waffle-iron jaws that slam shut on every hop to eject crispy waffle projectiles.",
+      "h": 4,
+      "k": "pogostick+waffleiron",
+      "r": "A pogo stick uses an open waffle iron as its base to stamp waffles below.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build a spring-loaded pasta mortar tube inside a tilted spaghetti pot launching tangled meatball clusters via a pull-handle coil.",
+      "h": 3,
+      "k": "spaghettipot+springcoil",
+      "r": "A stock boiling spaghetti pot balances atop a plain vertical garage spring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hammer the entire domed trash lid out of gleaming faceted disco-mirror tiles flashing blinding beams from its central shield handle.",
+      "h": 3,
+      "k": "discoball+trashlid",
+      "r": "A spherical disco ball is inset neatly into the center of a metal trash lid.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Bundle wet mop strands into the fiery tail plume of a giant red-and-white bottle rocket spear streaking soapy sparks.",
+      "h": 2,
+      "k": "firework+mop",
+      "r": "A bottle rocket is strapped onto a soggy mop handle with silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Turn the shop-vac hose into a pressurized cannon firing a curled spiky hedgehog ball as the canister gauges redline.",
+      "h": 3,
+      "k": "hedgehog+vacuum",
+      "r": "A giant plush hedgehog sits passively inside the open top of a shop vacuum.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace all four skateboard wheels with suction-cup mini-plungers while a giant lever-plunger stick steers like a wacky scooter.",
+      "h": 2,
+      "k": "plunger+skateboard",
+      "r": "A single stock rubber plunger stands upright on the top surface of a skateboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow the wooden rolling pin into a pneumatic cylinder whistling blasts through twin flared airhorn bells replacing both handles.",
+      "h": 2,
+      "k": "airhorn+rollingpin",
+      "r": "A stadium airhorn is bound across a wooden rolling pin with silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Mold a spinning saucer rim around a spring-cocked central boxing fist that pops upward on impact like a flying uppercut mine.",
+      "h": 2,
+      "k": "boxingglove+frisbee",
+      "r": "A stock red boxing glove rests passively on top of a flat blue frisbee.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fill a glass-domed pinball bumper cap with bubbling hot sauce and chili seeds that spray fiery rings whenever its base compresses.",
+      "h": 2,
+      "k": "hotsauce+pinballbumper",
+      "r": "A miniature volcano sits on a pinball bumper instead of incorporating hot sauce.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Cut the frying pan center into a flared megaphone horn throat so swinging the pan handle projects deafening iron-clang shockwaves.",
+      "h": 2,
+      "k": "megaphone+pan",
+      "r": "A stock megaphone hovers awkwardly inside the bowl of a cast-iron frying pan.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Split the upper baseball bat barrel into sliding steel caliper jaws projecting a red laser sight across whatever it clubs.",
+      "h": 2,
+      "k": "bat+calipers",
+      "r": "Digital calipers are strapped onto a wooden baseball bat using silver tape bands.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Project a searing neon laser blade from the pen nib melting an ink puddle while the pocket clip glows red-hot.",
+      "h": 3,
+      "k": "laserpointer+pen",
+      "r": "A metallic clicky pen chassis houses a glowing blue laser core and sparkling emitter tip.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Angle the pressurized spaghetti pot forward like a cannon barrel driven by a rear turbocharger blasting high-velocity noodle jets.",
+      "h": 3,
+      "k": "carturbo+spaghettipot",
+      "r": "A boiling metal spaghetti pot has a car turbocharger housing plumbed into its side.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Cast the hinged waffle iron plates in the silhouette of a giant dog bone clamping down to fire sizzling bone-shaped waffles.",
+      "h": 3,
+      "k": "dogbone+waffleiron",
+      "r": "A squeaky dog bone sits passively on the grid of an open waffle iron.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Curve the plush hedgehog body itself into a bristling red-and-silver horseshoe arch whose magnetic paws yank flying metal scraps.",
+      "h": 3,
+      "k": "hedgehog+magnet",
+      "r": "A plush hedgehog stands upright holding an unmodified red horseshoe magnet in front.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Show the blower pressure inflating the rubber plunger muzzle like a stretched balloon firing a suction-cup shockwave ring.",
+      "h": 3,
+      "k": "leafblower+plunger",
+      "r": "A red rubber plunger cup flares over the end of a handheld leaf blower tube.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build a twin-roller pogo frame fed by an onboard paint reservoir cylinder splattering bright stripes with every compressed bounce.",
+      "h": 3,
+      "k": "paintroller+pogostick",
+      "r": "A pogo stick shaft terminates in a green-paint-soaked roller frame instead of a footpad.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Cut the orange traffic cone into a helical spring-steel coil cone that compresses flat and launches upward like a road-hazard mortar.",
+      "h": 2,
+      "k": "springcoil+trafficcone",
+      "r": "A stock orange traffic cone sits perched on top of a vertical garage spring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "cheesegrater+skateboard",
+      "r": "The skateboard deck is forged as a curved perforated steel cheese-grater plate actively shredding flying crumbs.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Uncork a spinning disco-ball grenade fitted with a hot-sauce bottle neck flinging flaming chili droplets from cracked mirror seams.",
+      "h": 2,
+      "k": "discoball+hotsauce",
+      "r": "A stock disco ball drips red sauce surrounded by floating chili peppers.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a pneumatic shop-vac hammer cannon whose suction hose inhales debris to fire a piston-mounted steel claw head.",
+      "h": 1,
+      "k": "hammer+vacuum",
+      "r": "An untouched claw hammer and shop vacuum sit completely disconnected side by side.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Shape the stadium airhorn bell into a rocket nosecone screeching sonic shockwaves forward while firework sparks roar out its canister tail.",
+      "h": 2,
+      "k": "airhorn+firework",
+      "r": "A bottle rocket is wrapped onto a stadium airhorn canister with silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Hinge the dented trash lid center as a spring-loaded trapdoor buckler through which a giant red boxing glove punches outward.",
+      "h": 2,
+      "k": "boxingglove+trashlid",
+      "r": "A boxing glove and trash lid sit atop an unexplained garage spring coil.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Run a spinning wooden rolling-pin axle crosswise through a flared megaphone muzzle flattening and blasting sonic dough sheets.",
+      "h": 1,
+      "k": "megaphone+rollingpin",
+      "r": "Only a plain megaphone with a wooden grip is drawn; the rolling pin is missing.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace the mop collar with an electrified arcade bumper dome whose pulsing light-ring flings high-speed soapy water bursts outward.",
+      "h": 2,
+      "k": "mop+pinballbumper",
+      "r": "A pinball bumper cap sits loosely over a severed mop head with no handle.",
+      "t": 2,
+      "u": true
+    }
+  ]
+}

@@ -472,7 +472,7 @@ const ITEMS = [
     power: 34, defense: 58, silly: 88, adj: "Groovy", noun: "Disco", effect: "glitter", motion: "spin",
     tag: "PARTY", flavor: "Legally obligates all nearby skeletons to moonwalk.",
     chassis: "bomb", motif: "disco", palette: ["w","p","e"], texture: "glitter",
-    physicsType: "NEUTRAL", traits: ["ROYAL"], precision: 54, speed: 58
+    physicsType: "ASTRAL", traits: ["ROYAL"], precision: 54, speed: 58
   },
   // ---- TIER 11: RETRO ARCADE ALLEY (5) ----
   {
@@ -588,7 +588,7 @@ const ITEMS = [
     power: 44, defense: 44, silly: 82, adj: "Peeky", noun: "Goggles", effect: "laser", motion: "beam",
     tag: "SCAN", flavor: "Reveals spooky skeletons and hidden lunchbox cookies.",
     chassis: "shield", motif: "disco", palette: ["e","y","D"], texture: "dots",
-    physicsType: "ELECTRIC", traits: [], precision: 86, speed: 68
+    physicsType: "ASTRAL", traits: [], precision: 86, speed: 68
   },
   {
     id: "teslacoil", name: "Tesla Coil", tier: 14, cost: 330,
@@ -652,7 +652,7 @@ const ITEMS = [
     power: 58, defense: 50, silly: 90, adj: "Double", noun: "Clone", effect: "slime", motion: "drop",
     tag: "CLONE", flavor: "Put one sandwich in, pull two confused geese out.",
     chassis: "bomb", motif: "slime", palette: ["l","e","w"], texture: "dots",
-    physicsType: "NEUTRAL", traits: ["STICKY"], precision: 42, speed: 48
+    physicsType: "CHAOS", traits: ["STICKY"], precision: 42, speed: 48
   },
   // ---- TIER 16: JURASSIC & DEEP-FREEZE (5) ----
   {
@@ -681,7 +681,7 @@ const ITEMS = [
     power: 68, defense: 42, silly: 74, adj: "Tiny", noun: "Ray", effect: "laser", motion: "beam",
     tag: "MINI", flavor: "Turns terrifying dragons into pocket-sized lizards.",
     chassis: "blaster", motif: "rocket", palette: ["e","p","s"], texture: "chrome",
-    physicsType: "ELECTRIC", traits: ["COSMIC"], precision: 84, speed: 72
+    physicsType: "ASTRAL", traits: ["COSMIC"], precision: 84, speed: 72
   },
   {
     id: "giantmagnet", name: "Mega Electromagnet", tier: 16, cost: 650,
@@ -710,7 +710,7 @@ const ITEMS = [
     power: 88, defense: 48, silly: 70, adj: "Arcane", noun: "Staff", effect: "laser", motion: "beam",
     tag: "MAGIC", flavor: "Casts lightning bolts, fireworks, and accidental frogs.",
     chassis: "staff", motif: "crown", palette: ["v","Y","p"], texture: "cosmic",
-    physicsType: "WOOD", traits: ["COSMIC"], precision: 72, speed: 58
+    physicsType: "CHAOS", traits: ["COSMIC"], precision: 72, speed: 58
   },
   {
     id: "lavalamp", name: "Cosmic Lava Lamp", tier: 17, cost: 740,
@@ -724,7 +724,7 @@ const ITEMS = [
     power: 74, defense: 46, silly: 64, adj: "Arcing", noun: "Plasma", effect: "zap", motion: "spin",
     tag: "ARC", flavor: "Every middle school genius touches it with both palms.",
     chassis: "staff", motif: "lightning", palette: ["v","p","e"], texture: "cosmic",
-    physicsType: "ELECTRIC", traits: ["COSMIC"], precision: 56, speed: 62
+    physicsType: "ASTRAL", traits: ["COSMIC"], precision: 56, speed: 62
   },
   // ---- TIER 18: ROYAL & DRAGON TREASURY (5) ----
   {
@@ -732,7 +732,7 @@ const ITEMS = [
     power: 55, defense: 60, silly: 95, adj: "Royal", noun: "Duck", effect: "honk", motion: "swing",
     tag: "QUACK", flavor: "Forged from pure treasure and absolute bath-time chaos.",
     chassis: "bat", motif: "chicken", palette: ["y","Y","G"], texture: "glitter",
-    physicsType: "NEUTRAL", traits: ["ROYAL"], precision: 54, speed: 62
+    physicsType: "CHAOS", traits: ["ROYAL"], precision: 54, speed: 62
   },
   {
     id: "spooncrown", name: "Crown of Spoons", tier: 18, cost: 780,
@@ -746,7 +746,7 @@ const ITEMS = [
     power: 76, defense: 56, silly: 86, adj: "Prism", noun: "Crystal", effect: "glitter", motion: "beam",
     tag: "PRISM", flavor: "Refracts sunlight into glitter bombs and good vibes.",
     chassis: "staff", motif: "disco", palette: ["p","e","y"], texture: "glitter",
-    physicsType: "NEUTRAL", traits: ["COSMIC"], precision: 74, speed: 70
+    physicsType: "ASTRAL", traits: ["COSMIC"], precision: 74, speed: 70
   },
   {
     id: "dragonchili", name: "Dragon Chili", tier: 18, cost: 920,
@@ -775,21 +775,21 @@ const ITEMS = [
     power: 85, defense: 46, silly: 84, adj: "Shreddy", noun: "Guitar", effect: "sonic", motion: "beam",
     tag: "ROCK", flavor: "Plays spooky power chords even when unplugged.",
     chassis: "bat", motif: "lightning", palette: ["v","z","s"], texture: "cosmic",
-    physicsType: "NEUTRAL", traits: ["LOUD"], precision: 54, speed: 68
+    physicsType: "CHAOS", traits: ["LOUD"], precision: 54, speed: 68
   },
   {
     id: "unicornhorn", name: "Unicorn Horn", tier: 19, cost: 1060,
     power: 78, defense: 50, silly: 90, adj: "Sparkly", noun: "Horn", effect: "glitter", motion: "beam",
     tag: "SHINE", flavor: "Fires dazzling rainbows powered by pure confidence.",
     chassis: "staff", motif: "crown", palette: ["w","p","E"], texture: "glitter",
-    physicsType: "NEUTRAL", traits: ["ROYAL"], precision: 78, speed: 74
+    physicsType: "WOOD", traits: ["ROYAL"], precision: 78, speed: 74
   },
   {
     id: "portalring", name: "Portal Ring", tier: 19, cost: 1140,
     power: 70, defense: 62, silly: 80, adj: "Warpy", noun: "Portal", effect: "void", motion: "spin",
     tag: "WARP", flavor: "Shortcut to the kitchen, or possibly the moon.",
     chassis: "shield", motif: "disco", palette: ["e","o","v"], texture: "cosmic",
-    physicsType: "ELECTRIC", traits: ["COSMIC"], precision: 62, speed: 74
+    physicsType: "ASTRAL", traits: ["COSMIC"], precision: 62, speed: 74
   },
   {
     id: "meteorchunk", name: "Meteor Chunk", tier: 19, cost: 1250,
@@ -804,7 +804,7 @@ const ITEMS = [
     power: 98, defense: 72, silly: 68, adj: "Abyssal", noun: "Void", effect: "void", motion: "drop",
     tag: "VOID", flavor: "Keep lid tightly sealed or the living room shrinks.",
     chassis: "bomb", motif: "disco", palette: ["k","v","p"], texture: "cosmic",
-    physicsType: "NEUTRAL", traits: ["COSMIC"], precision: 48, speed: 36
+    physicsType: "CHAOS", traits: ["COSMIC"], precision: 48, speed: 36
   },
   {
     id: "alienraygun", name: "Alien Raygun", tier: 20, cost: 1210,
@@ -818,7 +818,7 @@ const ITEMS = [
     power: 80, defense: 68, silly: 82, adj: "Frozen", noun: "Chrono", effect: "void", motion: "spin",
     tag: "PAUSE", flavor: "Pauses monsters, villains, and Monday morning alarms.",
     chassis: "shield", motif: "crown", palette: ["Y","e","G"], texture: "cosmic",
-    physicsType: "NEUTRAL", traits: ["COSMIC"], precision: 88, speed: 78
+    physicsType: "ASTRAL", traits: ["COSMIC"], precision: 88, speed: 78
   },
   {
     id: "pixelsword", name: "Pixel Blade", tier: 20, cost: 1420,
@@ -832,7 +832,7 @@ const ITEMS = [
     power: 64, defense: 66, silly: 95, adj: "Mega", noun: "Kazoozilla", effect: "sonic", motion: "beam",
     tag: "BWOOO", flavor: "The prophesied brass horn that awakens the snack table.",
     chassis: "launcher", motif: "crown", palette: ["y","z","o"], texture: "glitter",
-    physicsType: "NEUTRAL", traits: ["LOUD"], precision: 40, speed: 42
+    physicsType: "CHAOS", traits: ["LOUD"], precision: 40, speed: 42
   }
 ];
 

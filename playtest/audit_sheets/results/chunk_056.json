@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_056",
+  "count": 72,
+  "items": [
+    {
+      "f": "Rebuild the hoverboard as a sleek raygun fuselage whose nose thruster blasts shrinking beams mid-glide.",
+      "h": 2,
+      "k": "hoverboard+shrinkray",
+      "r": "A stock shrink-ray barrel sits passively atop a stock hoverboard with tiny wheels underneath.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the hoverboard deck from a curved serrated T-Rex fang roaring across glowing magnetic hover-pads.",
+      "h": 3,
+      "k": "hoverboard+trextooth",
+      "r": "An unmodified giant T-Rex tooth is strapped beneath a stock hoverboard scraping sparks.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build the nitro canister as the shrink ray's pressurized fuel core blasting supersonic miniaturizing exhaust.",
+      "h": 3,
+      "k": "nitrocan+shrinkray",
+      "r": "A red nitro canister sits wired inside a coiled dual-nozzle shrink-ray frame.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Engineer a chomping hydraulic robo-jaw lined with snapping T-Rex fangs like an industrial fossil vise.",
+      "h": 3,
+      "k": "robotarm+trextooth",
+      "r": "A yellow hydraulic robo-arm terminates in a single massive T-Rex fang claw.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Embed glowing X-ray lenses into twin shrink-ray barrels to reveal and miniaturize panicked skeletons simultaneously.",
+      "h": 3,
+      "k": "shrinkray+xraygoggles",
+      "r": "Stock X-ray goggles sit perched atop a stock shrink ray firing orange rings.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Wind heavy copper Tesla coils around a hollow T-Rex fang spire arcing lightning from its tip.",
+      "h": 2,
+      "k": "teslacoil+trextooth",
+      "r": "An untouched T-Rex tooth leans passively beside a separate sparking Tesla coil.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Sculpt twin frosty snowball cannons into X-ray goggle frames firing homing blizzards with skeleton crosshairs.",
+      "h": 3,
+      "k": "xraygoggles+yetisnowball",
+      "r": "Stock X-ray goggles are strapped directly onto a grumpy yeti snowball face.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend a giant red horseshoe electromagnet into pressurized jar tongs firing twin magnetized pickle-clones.",
+      "h": 1,
+      "k": "cloningjar+giantmagnet",
+      "r": "A glowing green pickle jar wears plain dark metal bands with the electromagnet completely missing.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Convert the cloning jar into a pressurized brine cannon rapidly spitting snapping T-Rex fang clones.",
+      "h": 2,
+      "k": "cloningjar+trextooth",
+      "r": "Two T-Rex teeth float passively inside a green cloning pickle jar.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Integrate four drone rotors around a central downward shrink-ray turbine lens miniaturizing targets below.",
+      "h": 4,
+      "k": "drone+shrinkray",
+      "r": "A stock orange shrink ray hangs beneath a stock quad-drone shrinking a sandwich.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge the hydraulic robo-arm's pincers into glowing red horseshoe magnet jaws ripping metal bolts inward.",
+      "h": 3,
+      "k": "giantmagnet+robotarm",
+      "r": "A giant red horseshoe electromagnet replaces the hand on an articulated hydraulic robo-arm.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Transform both horseshoe magnet poles into twin Tesla coils firing magnetized lightning arcs that yank foes.",
+      "h": 3,
+      "k": "giantmagnet+teslacoil",
+      "r": "One arm of a red horseshoe magnet morphs into a sparking copper Tesla coil.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Build heavy gravity-boot thrusters around the shrink-ray muzzle so shrunken foes slam craters into floors.",
+      "h": 2,
+      "k": "gravityboots+shrinkray",
+      "r": "A stock shrink ray rests passively across the tops of two stock gravity boots.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt the hoverboard prow as a roaring fossil sabre-cat skull with twin oversized ramming fangs.",
+      "h": 3,
+      "k": "hoverboard+sabretooth",
+      "r": "A fossil sabre-cat skull is lashed with ropes onto a stock hoverboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Convert twin jetpack thrusters into dual back-worn shrink-ray cannons propelling flight on purple recoil beams.",
+      "h": 3,
+      "k": "jetpack+shrinkray",
+      "r": "A disembodied floating shrink-ray nozzle blasts a squirrel wearing a tiny jetpack.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Hollow two roaring yeti snowballs into twin cryo-jetpack tanks blasting pressurized blizzard slush downward.",
+      "h": 3,
+      "k": "jetpack+yetisnowball",
+      "r": "A grumpy yeti snowball clings onto the side of a single rocket thruster.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow a serrated T-Rex fang into a rocket-propelled nitro missile roaring on fiery turbo exhaust.",
+      "h": 3,
+      "k": "nitrocan+trextooth",
+      "r": "A red nitro canister is strapped onto the side of a roaring T-Rex head.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build twin chrome nitro exhaust pipes out of a roaring yeti snowball's ears for comet flight.",
+      "h": 4,
+      "k": "nitrocan+yetisnowball",
+      "r": "A flaming red nitro canister is jammed into the back of a screaming yeti snowball.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Plumb twin blue nitro cylinders into a hinged sabre-cat jaw blasting turbo flames between snapping fangs.",
+      "h": 3,
+      "k": "nitrokit+sabretooth",
+      "r": "Twin blue nitro bottles are strapped onto the cheek of a sabre-cat skull.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Integrate a chrome nitro intake into the yeti snowball's mouth with twin blue rear afterburners.",
+      "h": 4,
+      "k": "nitrokit+yetisnowball",
+      "r": "Twin blue nitro nozzles protrude from the rear of a charging yeti snowball.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build hydraulic pistons into a fossil sabre-cat jaw hinge so the arm snaps like power shears.",
+      "h": 3,
+      "k": "robotarm+sabretooth",
+      "r": "A yellow hydraulic robo-arm ends in a fossil sabre-cat skull head.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Cage a crackling copper Tesla core inside a translucent yeti snowball bursting electric arcs through slush.",
+      "h": 3,
+      "k": "teslacoil+yetisnowball",
+      "r": "A stock copper Tesla coil sticks straight out of a melting yeti snowball's head.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a serrated T-Rex fang blade housing a glowing X-ray lens guard highlighting skeleton weak spots.",
+      "h": 2,
+      "k": "trextooth+xraygoggles",
+      "r": "Stock X-ray goggles wrap tightly around an upright unmodified T-Rex tooth.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge the heavy steel soles of gravity boots into glowing red horseshoe electromagnets ripping up steel.",
+      "h": 2,
+      "k": "giantmagnet+gravityboots",
+      "r": "A giant red horseshoe magnet balances upright atop a pair of stock gravity boots.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Shape both poles of a red horseshoe electromagnet into curved fossil sabre-fangs crackling with magnetic force.",
+      "h": 2,
+      "k": "giantmagnet+sabretooth",
+      "r": "A sabre-tooth fang is clamped with metal bands onto one pole of a horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Form the shrink ray's barrel rails from glowing horseshoe magnet prongs yanking shrunken metal targets together.",
+      "h": 3,
+      "k": "giantmagnet+shrinkray",
+      "r": "A red horseshoe electromagnet serves as the emitter muzzle on a pistol grip pulling bolts.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Carve the giant horseshoe electromagnet's twin tips into serrated T-Rex fangs snapping shut magnetically.",
+      "h": 2,
+      "k": "giantmagnet+trextooth",
+      "r": "Silver adhesive strips wrap an unmodified T-Rex tooth onto one prong of a horseshoe magnet.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Sculpt red horseshoe magnet poles as giant horns on a yeti snowball yanking metal helmets inward.",
+      "h": 3,
+      "k": "giantmagnet+yetisnowball",
+      "r": "A panicked melting yeti snowball sits wedged inside the curve of a horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Flank a giant serrated T-Rex fang battering-ram with twin roaring jetpack thrusters like a guided missile.",
+      "h": 2,
+      "k": "jetpack+trextooth",
+      "r": "A T-Rex tooth is strapped with riveted bands onto a single rocket tube.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a hinged sabre-cat skull nozzle onto a pressurized nitro tank blasting flames between twin fangs.",
+      "h": 3,
+      "k": "nitrocan+sabretooth",
+      "r": "A sabre-tooth fang is clamped onto the top of a blazing yellow nitro canister.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Embed a glowing shrink-ray lens inside the hydraulic robo-arm's palm to miniaturize and flick boulders.",
+      "h": 1,
+      "k": "robotarm+shrinkray",
+      "r": "A plain grey hydraulic robo-arm sparks slightly with the shrink ray completely missing.",
+      "t": 1,
+      "u": false
+    },
+    {
+      "f": "Curve twin fossil sabre-fangs around the shrink ray's emitter ring focusing a razor-sharp miniaturizing beam.",
+      "h": 2,
+      "k": "sabretooth+shrinkray",
+      "r": "A stock shrink ray points at a separate tiny sabre-tooth floating disconnected in midair.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Cross-forge a curved sabre-fang and broad serrated T-Rex tooth into snapping prehistoric bone-shears.",
+      "h": 2,
+      "k": "sabretooth+trextooth",
+      "r": "A sabre-cat skull sits skewered atop the point of an upright T-Rex tooth.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Give the roaring yeti snowball two giant curved fossil sabre-fangs jutting from its icy upper jaw.",
+      "h": 2,
+      "k": "sabretooth+yetisnowball",
+      "r": "A single sabre-tooth fang juts awkwardly from the forehead of a grumpy yeti snowball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the shrink ray's barrel shroud from a hollowed T-Rex fang firing glowing miniaturization rings.",
+      "h": 2,
+      "k": "shrinkray+trextooth",
+      "r": "An unmodified T-Rex tooth sits jammed inside the circular muzzle of a stock shrink ray.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Load a swirling yeti snowball inside the shrink ray's glass chamber blasting flash-freezing mini blizzards.",
+      "h": 3,
+      "k": "shrinkray+yetisnowball",
+      "r": "A grumpy melting yeti snowball rests on the front barrel of a stock shrink ray.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Line a gaping yeti snowball's mouth with jagged T-Rex fangs as a chomping prehistoric avalanche.",
+      "h": 2,
+      "k": "trextooth+yetisnowball",
+      "r": "An unmodified T-Rex tooth sticks upside-down out of a grumpy yeti snowball's head.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build the lava lamp's glass chamber directly atop a 9V battery base firing superheated plasma blobs.",
+      "h": 2,
+      "k": "battery+lavalamp",
+      "r": "A stock 9V battery sits beside a stock lava lamp linked only by thin wires.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Morph a writhing kraken tentacle tip into a retractable chrome ballpoint nib squirting pressurized abyssal ink.",
+      "h": 4,
+      "k": "krakententacle+pen",
+      "r": "A purple kraken tentacle coils tightly around a giant clicky pen splattering blue ink.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Embed a blinding strobe lens inside a spinning ninja starfish center throwing dazzling disco light arcs.",
+      "h": 2,
+      "k": "ninjastarfish+torch",
+      "r": "Brown rope wraps a stock flashlight in front of an unmodified pink ninja starfish.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Encase a crackling plasma core inside a porous yellow sponge ball oozing electrified neon suds.",
+      "h": 2,
+      "k": "plasmaglobe+sponge",
+      "r": "A soggy green-and-yellow sponge rests flat atop a stock glass plasma globe.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Orbit glowing rune-carved pocket rocks between split wooden wizard-staff prongs ready to sling arcane gravel.",
+      "h": 2,
+      "k": "rocks+wizardstaff",
+      "r": "Pebbles are bound with brown twine onto the tip of a plain wooden stick.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "banana+dragonchili",
+      "r": "A peeled yellow banana skin opens seamlessly into a fiery grinning red dragon-chili body.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Stud a heavy wooden baseball bat barrel with outward-flaring silver spoon bowls like a royal mace.",
+      "h": 2,
+      "k": "bat+spooncrown",
+      "r": "Plain spoons are tied around a wooden baseball bat using wrapped brown twine.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Stitch faceted rainbow crystal spikes as tufted couch-cushion buttons blasting blinding prism beams on impact.",
+      "h": 2,
+      "k": "cushion+rainbowcrystal",
+      "r": "A glowing rainbow crystal rests passively atop a plush couch cushion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Woven silver adhesive bands form a taut slingshot pouch launching a pressurized, red-faced golden rubber duck.",
+      "h": 4,
+      "k": "ducttape+goldenduck",
+      "r": "Crisscross silver adhesive strips bind a furious crowned golden rubber duck trembling with suppressed squeaks.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "paperplane+phoenixfeather",
+      "r": "A folded paper airplane seamlessly merges with blazing phoenix plumage soaring upward in fiery embers.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Stretch a rainbow hair-bobble slingshot across a glowing portal ring firing shots from behind targets.",
+      "h": 3,
+      "k": "hairbobble+portalring",
+      "r": "A rainbow hair bobble loops in a static figure-eight through a glowing portal ring.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Replace the haunted guitar's neck with a flexing slap-ruler fretboard whipping sonic shockwaves per chord.",
+      "h": 2,
+      "k": "hauntedguitar+ruler",
+      "r": "A stock blue ruler lies diagonally across the face of a spooky purple guitar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Link two crackling miniature thunder-hammers on an electrified chain arcing blinding sparks mid-spin.",
+      "h": 3,
+      "k": "lightninghammer+nunchucks",
+      "r": "One glowing lightning-hammer head connects via chain to a single plain nunchuck baton.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Fork a jagged glowing meteor frame holding a stretched red rubber band slinging flaming space-rock shrapnel.",
+      "h": 2,
+      "k": "meteorchunk+rubberband",
+      "r": "A red rubber band loops passively around two separate floating brown meteor rocks.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Mold a translucent picnic fork whose three spiraled unicorn-horn tines fire sparkling rainbow magic bolts.",
+      "h": 2,
+      "k": "plasticfork+unicornhorn",
+      "r": "An unmodified pastel unicorn horn crosses in midair over an unmodified white plastic fork.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build twin golden stopwatch dials as spinning yo-yo halves freezing targets inside a glowing clockface aura.",
+      "h": 2,
+      "k": "timestopwatch+yoyo",
+      "r": "A colorful yo-yo sits beside a separate golden stopwatch tangled in gold chain.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Carve a gnarled slugger bat whose crystal wizard-staff tip launches orbiting arcane fireballs every swing.",
+      "h": 3,
+      "k": "bat+wizardstaff",
+      "r": "A taped baseball bat handle morphs into a gnarled wooden staff holding a glowing crystal.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Snap a crackling glass plasma-globe warhead onto a chunky 9V battery grip as a lightning mace.",
+      "h": 3,
+      "k": "battery+plasmaglobe",
+      "r": "A glass plasma globe sits wired into a collar atop an angled 9V battery.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Morph a bioluminescent kraken tentacle so each glowing suction cup beams blinding spotlight rays mid-whip.",
+      "h": 3,
+      "k": "krakententacle+torch",
+      "r": "A purple kraken tentacle curls around an unmodified handheld pocket flashlight.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fill a glass lava-lamp grenade with bubbling neon sponge cubes bursting in sticky cosmic suds.",
+      "h": 3,
+      "k": "lavalamp+sponge",
+      "r": "A yellow sponge sits crammed inside the uncapped neck of a dripping purple lava lamp.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Tip all five spinning ninja-starfish arms with retractable clicky-pen nibs spraying messy blue ink slashes.",
+      "h": 3,
+      "k": "ninjastarfish+pen",
+      "r": "A frowning pink ninja starfish holds an unmodified blue clicky pen beside itself.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Peel open a yellow banana skin revealing a jagged rainbow-crystal blade shooting dazzling prism lasers.",
+      "h": 3,
+      "k": "banana+rainbowcrystal",
+      "r": "A faceted rainbow crystal protrudes from the top of a peeled yellow banana skin.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Stuff an overpressurized couch cushion with roaring dragon chilies blasting pepper flames out ripped corner seams.",
+      "h": 3,
+      "k": "cushion+dragonchili",
+      "r": "A grinning red chili pepper sits atop a scorched, smoking plush couch cushion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Woven silver adhesive bands form a wrist-launcher firing blazing phoenix-feather darts trailing molten sparks.",
+      "h": 2,
+      "k": "ducttape+phoenixfeather",
+      "r": "Melting silver adhesive strips wrap around the shaft of a single glowing phoenix feather.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Fold gleaming golden-foil airplane wings directly from a screaming royal rubber duck into a supersonic dart.",
+      "h": 3,
+      "k": "goldenduck+paperplane",
+      "r": "A stock crowned golden rubber duck sits passively atop a white paper airplane.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Load jagged pocket rocks into outward-bent spoons of a spinning crown flinging rapid-fire catapult gravel.",
+      "h": 2,
+      "k": "rocks+spooncrown",
+      "r": "Small pebbles sit glued around the rim of upright silver spoons.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "hairbobble+meteorchunk",
+      "r": "Braided rainbow hair bobbles form a taut Y-slingshot actively launching a blazing meteor rock.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Carve the haunted guitar's headstock into giant snapping white plastic-fork tines firing sonic prong-bolts.",
+      "h": 2,
+      "k": "hauntedguitar+plasticfork",
+      "r": "A broken white plastic fork floats detached beside an unmodified spooky black guitar.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Rig a thunder-hammer head inside a stretched giant rubber-band catapult frame snapping electrified rebound strikes.",
+      "h": 2,
+      "k": "lightninghammer+rubberband",
+      "r": "Brown rubber bands wrap in a simple X around a stock lightning hammer head.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Stretch a pink whoopee-cushion membrane across a glowing portal ring blasting supersonic toot-shockwaves anywhere.",
+      "h": 4,
+      "k": "portalring+whoopee",
+      "r": "An inflated pink whoopee cushion pokes halfway through a glowing portal ring puffing air.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Forge a flexing pastel slap-ruler blade tapering into a spiraled unicorn-horn lance snapping rainbow shockwaves.",
+      "h": 2,
+      "k": "ruler+unicornhorn",
+      "r": "Brown straps bind a wooden ruler onto the side of a pastel unicorn horn.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Link two glowing 8-bit pixel broadswords with a voxel chain trailing retro arcade hit-sparks mid-spin.",
+      "h": 3,
+      "k": "nunchucks+pixelsword",
+      "r": "Two blocky pixelated sword blades connect end-to-end via an 8-bit metal chain.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Curl the gnarled wooden wizard-staff head into peeled banana prongs suspending a glowing slippery-orb core.",
+      "h": 3,
+      "k": "banana+wizardstaff",
+      "r": "A peeled yellow banana sits impaled atop a plain twisted wooden staff.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plug a writhing kraken tentacle straight into a chunky 9V battery hilt as an electrified sea-whip.",
+      "h": 3,
+      "k": "battery+krakententacle",
+      "r": "A purple kraken tentacle wraps around a sparking stock 9V battery.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Pressing the lava-lamp pen's glowing plunger blasts pressurized blobs of molten cosmic wax from its nib.",
+      "h": 3,
+      "k": "lavalamp+pen",
+      "r": "A clicky pen barrel formed from a glowing purple lava lamp drips molten orange wax.",
+      "t": 4,
+      "u": false
+    }
+  ]
+}

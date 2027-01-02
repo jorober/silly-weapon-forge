@@ -389,7 +389,7 @@ const FusionRenderer = (function () {
       img = new Image();
       img.onload = function () {
         for (const k in snapshotURLCache) {
-          if (k.indexOf(key + "_") === 0) delete snapshotURLCache[k];
+          if (k.indexOf(key) !== -1) delete snapshotURLCache[k];
         }
         for (const hk in hybridCanvasCache) {
           if (hk.indexOf(key) !== -1) delete hybridCanvasCache[hk];
@@ -417,17 +417,57 @@ const FusionRenderer = (function () {
     }
   }
 
-  function preloadWeapon(weapon) {
+  function isWeaponArtReady(w) {
+    if (!w) return true;
+    if (w.fusionDepth >= 1 && Array.isArray(w.parents) && w.parents.length >= 2) {
+      const p0 = typeof hydrateWeaponSpec === "function" ? hydrateWeaponSpec(w.parents[0]) : w.parents[0];
+      const p1 = typeof hydrateWeaponSpec === "function" ? hydrateWeaponSpec(w.parents[1]) : w.parents[1];
+      return isWeaponArtReady(p0) && isWeaponArtReady(p1);
+    }
+    if (w.key && hasHDArt(w.key)) return !!getHDImage(w.key);
+    if (w.key && hasHDContraption(w.key)) {
+      const pair = parsePairIds(w.key);
+      if (!pair) return true;
+      const r0 = !pair[0] || !SpriteEngine.hasHDItem(pair[0]) || !!SpriteEngine.getHDItemImage(pair[0]);
+      const r1 = !pair[1] || !SpriteEngine.hasHDItem(pair[1]) || !!SpriteEngine.getHDItemImage(pair[1]);
+      return !!(r0 && r1);
+    }
+    return true;
+  }
+
+  function preloadWeapon(weapon, onReady) {
     if (!weapon) return;
-    if (weapon.key && hasHDArt(weapon.key)) getHDImage(weapon.key);
-    if (Array.isArray(weapon.items)) {
-      for (let i = 0; i < weapon.items.length; i++) {
-        if (SpriteEngine.getHDItemImage) SpriteEngine.getHDItemImage(weapon.items[i]);
+    const pendingImgs = [];
+    function collect(w) {
+      if (!w) return;
+      if (w.key && hasHDArt(w.key)) {
+        getHDImage(w.key);
+        const im = hdImgCache[w.key];
+        if (im && !im.complete) pendingImgs.push(im);
+      }
+      if (Array.isArray(w.items)) {
+        for (let i = 0; i < w.items.length; i++) {
+          if (SpriteEngine.getHDItemImage) SpriteEngine.getHDItemImage(w.items[i]);
+        }
+      }
+      if (Array.isArray(w.parents)) {
+        for (let p = 0; p < w.parents.length; p++) {
+          collect(typeof hydrateWeaponSpec === "function" ? hydrateWeaponSpec(w.parents[p]) : w.parents[p]);
+        }
       }
     }
-    if (Array.isArray(weapon.parents)) {
-      for (let p = 0; p < weapon.parents.length; p++) {
-        preloadWeapon(weapon.parents[p]);
+    collect(weapon);
+    if (typeof onReady === "function" && pendingImgs.length > 0) {
+      let rem = pendingImgs.length;
+      const done = () => {
+        rem--;
+        if (rem <= 0) {
+          try { onReady(); } catch (_) {}
+        }
+      };
+      for (let i = 0; i < pendingImgs.length; i++) {
+        pendingImgs[i].addEventListener("load", done, { once: true });
+        pendingImgs[i].addEventListener("error", done, { once: true });
       }
     }
   }
@@ -736,10 +776,8 @@ const FusionRenderer = (function () {
     octx.textBaseline = "middle";
     octx.fillText("F" + gen, 26 * sc, 20 * sc);
 
-    // Only cache once parent HD images are loaded so we never freeze a 24x24 pixel fallback
-    const pAReady = !pA.key || !hasHDArt(pA.key) || !!getHDImage(pA.key);
-    const pBReady = !pB.key || !hasHDArt(pB.key) || !!getHDImage(pB.key);
-    if (pAReady && pBReady) {
+    // Only cache once parent HD images & contraptions are loaded so we never freeze a pixel fallback
+    if (isWeaponArtReady(pA) && isWeaponArtReady(pB)) {
       return lruPut(hybridCanvasCache, hybridCanvasOrder, 24, cKey, out);
     }
     return out;
@@ -2142,7 +2180,7 @@ const FusionRenderer = (function () {
     }
 
     const url = c.toDataURL("image/png");
-    if (!isHDContraption || contraptionReady) {
+    if ((!isHDContraption || contraptionReady) && (!isHybrid || isWeaponArtReady(weapon))) {
       lruPut(snapshotURLCache, snapshotURLOrder, 128, cacheKey, url);
     }
     return url;

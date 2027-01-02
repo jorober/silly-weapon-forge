@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Silly Weapon Forge — Mockup v2: Tall 9:16 Stage, Translucent Overlay & Procedural Hyper KO</title>
+<style>
+  :root {
+    --ink: #120d1d;
+    --gold: #ffca3a;
+    --cyan: #4fd1e8;
+    --green: #4ce08a;
+    --red: #ff5964;
+    --purple: #b388ff;
+    --cream: #fff7e6;
+    --muted: #b8aed0;
+    --font-ui: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0d0a16;
+    color: var(--cream);
+    font-family: var(--font-ui);
+    padding: 28px;
+  }
+  .board {
+    background: #141022;
+    border: 2px solid #2e254a;
+    border-radius: 22px;
+    padding: 24px 28px 28px;
+    width: fit-content;
+  }
+  .board-head { margin-bottom: 18px; display: flex; flex-direction: column; gap: 4px; }
+  .board-kicker { font-size: 12px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--cyan); }
+  .board-title { font-size: 26px; font-weight: 900; color: var(--gold); text-shadow: 0 2px 0 var(--ink); }
+  .board-sub { font-size: 14px; color: var(--muted); }
+
+  .phone-row { display: flex; gap: 26px; align-items: flex-start; }
+  .phone-col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .col-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #231b38; border: 1.5px solid #483973; border-radius: 999px;
+    padding: 5px 14px; font-size: 13px; font-weight: 800; color: var(--cream);
+  }
+  .col-tag.rec { background: linear-gradient(180deg, #3c2a12, #261a0a); border-color: var(--gold); color: var(--gold); }
+  .col-tag.new { background: linear-gradient(180deg, #163042, #0d1d29); border-color: var(--cyan); color: var(--cyan); }
+  .col-note { width: 390px; font-size: 12.5px; line-height: 1.42; color: #c8bede; text-align: center; }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    border-radius: 34px;
+    border: 5px solid #2b2342;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.65), inset 0 0 0 2px #090612;
+    overflow: hidden;
+    position: relative;
+    background: #141020;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Full-bleed Tall 9:16 Stage Background Simulation (Outpainted Top Sky + Bottom Floor) */
+  .tall-stage-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg,
+        #d9a86c 0%,
+        #e8c28c 16%,
+        #ebd0a2 24%,
+        transparent 32%,
+        transparent 68%,
+        #5e4934 76%,
+        #423124 88%,
+        #261c17 100%);
+  }
+  .tall-stage-bg img {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    top: 175px;
+    height: 410px;
+    object-fit: cover;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 88%, transparent 100%);
+  }
+  .tall-stage-clouds {
+    position: absolute;
+    top: 72px; left: 0; right: 0; height: 140px;
+    background:
+      radial-gradient(ellipse 90px 30px at 22% 45%, rgba(255,244,218,0.65) 0%, transparent 72%),
+      radial-gradient(ellipse 120px 36px at 74% 35%, rgba(255,244,218,0.60) 0%, transparent 72%),
+      radial-gradient(ellipse 75px 24px at 50% 62%, rgba(255,244,218,0.45) 0%, transparent 72%);
+  }
+  .tall-stage-floor-lines {
+    position: absolute;
+    left: 0; right: 0; bottom: 0; height: 280px;
+    background:
+      radial-gradient(ellipse 180px 44px at 50% 42%, rgba(255,214,142,0.14) 0%, transparent 75%),
+      linear-gradient(180deg, transparent 0%, rgba(16,11,22,0.55) 72%, rgba(12,8,18,0.92) 100%);
+  }
+
+  /* Floating Top HUD over Full-Bleed Tall Stage */
+  .hud-float {
+    position: relative;
+    z-index: 6;
+    padding: 12px 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .b-top { display: flex; justify-content: space-between; align-items: center; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 7px; font-size: 11px; font-weight: 900;
+    border: 1.5px solid var(--ink); text-transform: uppercase;
+  }
+  .badge-gold { background: var(--gold); color: var(--ink); }
+  .badge-wood { background: #8ce84b; color: #0e2204; }
+  .badge-fire { background: #ff6b4a; color: #2b0902; }
+
+  .b-hp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .b-hp-side {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(16, 12, 26, 0.80);
+    backdrop-filter: blur(6px);
+    border: 1.5px solid #473970; border-radius: 12px; padding: 5px 7px;
+  }
+  .b-hp-side.right { flex-direction: row-reverse; text-align: right; }
+  .b-mini-wpn { width: 32px; height: 32px; border-radius: 8px; background: #282040; border: 1.5px solid #59468a; object-fit: contain; padding: 2px; }
+  .b-bars { flex: 1; min-width: 0; }
+  .b-wname { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hp-track { height: 10px; background: #0b0814; border: 1.5px solid #000; border-radius: 6px; overflow: hidden; margin: 2px 0; }
+  .hp-fill { height: 100%; border-radius: 4px; }
+  .hp-fill.p { background: linear-gradient(90deg, #2ecc71, #6ef2a4); }
+  .hp-fill.r { background: linear-gradient(90deg, #ff4757, #ff8566); }
+  .b-hp-meta { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800; color: #ddd; }
+
+  .btn {
+    border: 2.5px solid var(--ink); border-radius: 12px;
+    font-family: var(--font-ui); font-weight: 900; text-transform: uppercase;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 0 12px; font-size: 14px;
+    box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,0.28);
+    color: var(--ink);
+  }
+  .btn-gold { background: linear-gradient(180deg, #ffe066 0%, #f5b31a 60%, #d98a16 100%); }
+  .btn-cyan { background: linear-gradient(180deg, #7be6f7 0%, #3ec4db 100%); }
+  .btn-ghost { background: rgba(20, 15, 34, 0.78); border-color: rgba(255,255,255,0.24); color: var(--cream); min-height: 30px; font-size: 11px; padding: 0 9px; border-radius: 8px; }
+
+  /* Stage Entities Layer */
+  .stage-layer {
+    position: relative;
+    flex: 1;
+    z-index: 3;
+  }
+  .shadow-oval {
+    position: absolute; border-radius: 50%;
+    background: rgba(8, 5, 16, 0.56); filter: blur(3px);
+  }
+  .streak-pill {
+    position: absolute; top: 8px; left: 10px; z-index: 5;
+    background: linear-gradient(90deg, #ff6b00, #ffd43b);
+    color: #1f0a00; border: 2px solid #fff6c2; border-radius: 999px;
+    padding: 4px 10px; font-size: 11.5px; font-weight: 900;
+    box-shadow: 0 0 16px rgba(255, 202, 58, 0.8), 0 3px 0 #120d1d;
+  }
+  .speech-bubble {
+    position: absolute; top: 10px; right: 10px; width: 158px; z-index: 5;
+    background: #fff9e6; color: var(--ink); border: 2px solid var(--ink);
+    border-radius: 10px; padding: 5px 8px; font-size: 10.5px; font-weight: 800; text-align: center;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.35);
+  }
+  .outpaint-callout {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    border: 1.5px dashed rgba(255,255,255,0.7);
+    background: rgba(14,10,24,0.68);
+    color: #fff; font-size: 10.5px; font-weight: 800;
+    padding: 2px 10px; border-radius: 999px; white-space: nowrap; z-index: 5;
+  }
+
+  /* Coach Full-Body Veo Frame (Frame 5 running/idle stance or Frame 3 punch) */
+  .veo-coach-full {
+    position: absolute;
+    width: 162px; height: 162px;
+    background-image: url('../../playtest/veo_sprite_pilot/out/coach_attack_veo_strip.webp');
+    background-size: 972px 162px;
+    background-position: -648px 0; /* Frame 5 full-body stance with legs! */
+    background-repeat: no-repeat;
+    transform: scaleX(-1);
+    filter: drop-shadow(0 8px 10px rgba(0,0,0,0.62));
+  }
+  .saiyan-aura {
+    position: absolute; inset: -16px -14px -4px -14px;
+    background: radial-gradient(ellipse at 50% 60%, rgba(255, 224, 72, 0.85) 0%, rgba(255, 166, 36, 0.45) 45%, rgba(255, 120, 0, 0) 74%);
+    filter: blur(2px);
+  }
+  .saiyan-spikes {
+    position: absolute; inset: -24px -10px 4px -10px;
+    clip-path: polygon(50% 0%, 62% 24%, 82% 8%, 74% 38%, 96% 36%, 80% 62%, 94% 85%, 50% 95%, 8% 84%, 20% 58%, 4% 35%, 26% 36%, 18% 8%, 38% 24%);
+    background: linear-gradient(180deg, rgba(255, 250, 170, 0.90) 0%, rgba(255, 196, 36, 0.60) 55%, rgba(255, 136, 0, 0.0) 100%);
+  }
+
+  /* Bottom Combat Controls Dock */
+  .bottom-deck {
+    position: relative;
+    z-index: 6;
+    padding: 8px 10px 14px;
+    background: linear-gradient(180deg, rgba(16,12,26,0.0) 0%, rgba(16,12,26,0.84) 24%, rgba(12,9,20,0.96) 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .turn-race-bar {
+    height: 28px; border-radius: 9px;
+    background: rgba(24,18,40,0.86); border: 1.5px solid #59468a;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 10px; font-size: 10.5px; font-weight: 900; color: var(--muted);
+  }
+  .crit-bar-mock {
+    height: 40px; border-radius: 11px; background: #120d1f; border: 2px solid var(--gold);
+    position: relative; overflow: hidden; box-shadow: 0 0 12px rgba(255,202,58,0.35);
+  }
+  .crit-zone-good { position: absolute; top: 4px; bottom: 4px; left: 32%; width: 36%; background: rgba(76, 224, 138, 0.35); border-left: 2px solid #4ce08a; border-right: 2px solid #4ce08a; }
+  .crit-zone-gold { position: absolute; top: 2px; bottom: 2px; left: 45%; width: 10%; background: linear-gradient(180deg, #fff099, #ffca3a); }
+  .crit-needle { position: absolute; top: 0; bottom: 0; left: 49%; width: 5px; background: #fff; box-shadow: 0 0 10px #fff; }
+  .strike-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+
+  /* Full-Stage Translucent Minigame Overlay (Panel B) */
+  .full-mg-overlay {
+    position: absolute;
+    inset: 112px 10px 102px 10px;
+    z-index: 9;
+    background: radial-gradient(circle at 50% 45%, rgba(16, 12, 30, 0.56) 0%, rgba(10, 7, 20, 0.72) 100%);
+    backdrop-filter: blur(4px);
+    border: 2px solid rgba(79, 209, 232, 0.82);
+    border-radius: 22px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.55), inset 0 0 36px rgba(79,209,232,0.14);
+  }
+  .mg-head { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 900; color: var(--gold); }
+  .mg-timer { height: 9px; border-radius: 99px; background: rgba(0,0,0,0.58); overflow: hidden; border: 1px solid rgba(255,255,255,0.22); }
+  .mg-timer-fill { height: 100%; width: 66%; background: linear-gradient(90deg, #4fd1e8, #ffca3a); }
+  .parry-field { flex: 1; position: relative; }
+  .parry-node { position: absolute; width: 68px; height: 68px; transform: translate(-50%, -50%); }
+  .parry-node img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6)); }
+  .parry-node span {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 #120d1d;
+  }
+
+  .beat-strip {
+    position: relative;
+    z-index: 10;
+    margin: auto 10px 14px;
+    background: rgba(18, 13, 32, 0.94);
+    border: 1.5px solid var(--cyan);
+    border-radius: 14px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .beat-steps {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 900;
+  }
+  .beat-pill {
+    background: #271e42; border: 1px solid #59468a; border-radius: 7px; padding: 4px 4px; color: #ddd;
+  }
+  .beat-pill.active { background: #14364a; border-color: var(--cyan); color: var(--cyan); }
+  .beat-pill.go { background: #3b2a0e; border-color: var(--gold); color: var(--gold); }
+
+  /* Panel C: Procedural Canvas Hyper KO */
+  #hyperCanvas {
+    position: absolute;
+    inset: 0;
+    width: 380px;
+    height: 834px;
+    display: block;
+    z-index: 2;
+  }
+</style>
+</head>
+<body>
+
+<section class="board" id="board-v2">
+  <div class="board-head">
+    <span class="board-kicker">Mockup v2 · Tall 9:16 Stage + Full-Stage Translucent Overlay + Live Procedural Canvas Hyper KO</span>
+    <h1 class="board-title">9:16 Outpainted Arena, Uncluttered Minigame Overlay &amp; Code-Driven Hyper KO</h1>
+    <p class="board-sub">Real assets + Panel C rendered on an actual HTML5 2D &lt;canvas&gt; (zero video files, 60fps vector sunburst + comic halftone + Veo Frame 3)</p>
+  </div>
+
+  <div class="phone-row">
+    <!-- PANEL A: Tall 9:16 Outpainted Stage + Full-Body Characters -->
+    <div class="phone-col">
+      <div class="col-tag rec">A · Tall 9:16 Battle Stage (Outpainted)</div>
+      <div class="phone">
+        <div class="tall-stage-bg">
+          <div class="tall-stage-clouds"></div>
+          <img src="../../assets/webp/bg/bg_biome_1_scrapyard.webp" />
+          <div class="tall-stage-floor-lines"></div>
+        </div>
+
+        <div class="hud-float">
+          <div class="b-top">
+            <span class="badge badge-gold">VS COACH WHISTLE · T3</span>
+            <button class="btn btn-ghost">FORFEIT</button>
+          </div>
+          <div class="b-hp-row">
+            <div class="b-hp-side" style="border-color:var(--gold);box-shadow:0 0 12px rgba(255,202,58,0.35);">
+              <img class="b-mini-wpn" src="../../assets/webp/weapons/bat+plunger.webp" />
+              <div class="b-bars">
+                <div class="b-wname">Throne-Breaker</div>
+                <div class="hp-track"><div class="hp-fill p" style="width:82%"></div></div>
+                <div class="b-hp-meta"><span>284/346</span><span class="badge badge-wood" style="padding:1px 5px;font-size:9px;">WOOD</span></div>
+              </div>
+            </div>
+            <div class="b-hp-side right">
+              <img class="b-mini-wpn" src="../../assets/webp/weapons/toaster+woodenspoon.webp" />
+              <div class="b-bars">
+                <div class="b-wname">Toast Paddle</div>
+                <div class="hp-track"><div class="hp-fill r" style="width:42%"></div></div>
+                <div class="b-hp-meta"><span class="badge badge-fire" style="padding:1px 5px;font-size:9px;">FIRE</span><span>138/328</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-layer">
+          <div class="streak-pill">🔥 ON FIRE · 3× (2.0×)</div>
+          <div class="speech-bubble">"WAIT—IS THAT A PLUNGER?!"</div>
+
+          <div class="outpaint-callout" style="top:58px;">↑ Outpainted sky/headroom (+180px)</div>
+
+          <!-- Floating Weapons Clashing in Center-Upper Air -->
+          <img src="../../assets/webp/weapons/bat+plunger.webp" style="position:absolute;left:74px;top:154px;width:106px;height:106px;object-fit:contain;opacity:0.25;filter:sepia(1) saturate(6);transform:rotate(-16deg);" />
+          <img src="../../assets/webp/weapons/bat+plunger.webp" style="position:absolute;left:114px;top:148px;width:116px;height:116px;object-fit:contain;transform:rotate(14deg);filter:drop-shadow(0 10px 12px rgba(0,0,0,0.65));z-index:4;" />
+          <img src="../../assets/webp/weapons/toaster+woodenspoon.webp" style="position:absolute;right:78px;top:156px;width:108px;height:108px;object-fit:contain;transform:scaleX(-1) rotate(-8deg);filter:drop-shadow(0 10px 12px rgba(0,0,0,0.65));z-index:3;" />
+          <img src="../../assets/webp/vfx/vfx_crit_burst.webp" style="position:absolute;left:176px;top:162px;width:92px;height:92px;z-index:5;" />
+
+          <!-- Full-Body Characters Grounded on Extended Lower Floor -->
+          <div class="shadow-oval" style="left:28px;bottom:34px;width:120px;height:22px;"></div>
+          <div style="position:absolute;left:10px;bottom:36px;width:154px;height:164px;z-index:4;">
+            <div class="saiyan-aura"></div>
+            <div class="saiyan-spikes"></div>
+            <img src="../../assets/webp/avatar/hero_01_attack.webp" style="position:relative;z-index:2;width:154px;height:154px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,0.65));" />
+          </div>
+
+          <div class="shadow-oval" style="right:28px;bottom:34px;width:124px;height:22px;"></div>
+          <div class="veo-coach-full" style="right:8px;bottom:34px;z-index:4;" title="Real Veo Full-Body Coach Frame"></div>
+
+          <div class="outpaint-callout" style="bottom:6px;border-color:var(--gold);color:var(--gold);">↓ Outpainted floor: full-body Veo Idle / Atk / Hit</div>
+        </div>
+
+        <div class="bottom-deck">
+          <div class="turn-race-bar">
+            <span style="color:var(--gold);">🔥 STREAK ×3</span>
+            <span style="color:var(--cyan);">SUPER CHARGED!</span>
+            <span>COACH · 48%</span>
+          </div>
+          <div class="crit-bar-mock">
+            <div class="crit-zone-good"></div>
+            <div class="crit-zone-gold"></div>
+            <div class="crit-needle"></div>
+          </div>
+          <div class="strike-row">
+            <button class="btn btn-gold">🔥 STRIKE 2.0×</button>
+            <button class="btn btn-cyan">🔥 INFERNO (2)</button>
+          </div>
+        </div>
+      </div>
+      <p class="col-note"><strong>Tall 9:16 Stage:</strong> Outpainting top &amp; bottom gives big full-body Veo characters (Coach shown using real full-body Veo frame!) room to breathe while weapons clash cleanly above.</p>
+    </div>
+
+    <!-- PANEL B: Full-Stage Translucent Minigame Overlay -->
+    <div class="phone-col">
+      <div class="col-tag new">B · Full-Stage Translucent Overlay (Zero Push-Up)</div>
+      <div class="phone">
+        <div class="tall-stage-bg">
+          <div class="tall-stage-clouds"></div>
+          <img src="../../assets/webp/bg/bg_biome_1_scrapyard.webp" />
+          <div class="tall-stage-floor-lines"></div>
+        </div>
+
+        <div class="hud-float">
+          <div class="b-top">
+            <span class="badge badge-gold">VS COACH WHISTLE · T3</span>
+            <span class="badge" style="background:#14364a;color:var(--cyan);border-color:var(--cyan);">INCOMING ATTACK!</span>
+          </div>
+          <div class="b-hp-row">
+            <div class="b-hp-side">
+              <img class="b-mini-wpn" src="../../assets/webp/weapons/bat+plunger.webp" />
+              <div class="b-bars">
+                <div class="b-wname">Throne-Breaker</div>
+                <div class="hp-track"><div class="hp-fill p" style="width:74%"></div></div>
+                <div class="b-hp-meta"><span>256/346</span><span class="badge badge-wood" style="padding:1px 5px;font-size:9px;">WOOD</span></div>
+              </div>
+            </div>
+            <div class="b-hp-side right">
+              <img class="b-mini-wpn" src="../../assets/webp/weapons/toaster+woodenspoon.webp" />
+              <div class="b-bars">
+                <div class="b-wname">Toast Paddle</div>
+                <div class="hp-track"><div class="hp-fill r" style="width:62%"></div></div>
+                <div class="b-hp-meta"><span class="badge badge-fire" style="padding:1px 5px;font-size:9px;">FIRE</span><span>203/328</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Same Grounded Stage Underneath (Zero Shift / Zero Push-Up!) -->
+        <div class="stage-layer">
+          <img src="../../assets/webp/weapons/bat+plunger.webp" style="position:absolute;left:94px;top:154px;width:108px;height:108px;object-fit:contain;opacity:0.85;" />
+          <img src="../../assets/webp/weapons/toaster+woodenspoon.webp" style="position:absolute;right:84px;top:150px;width:108px;height:108px;object-fit:contain;transform:scaleX(-1);opacity:0.85;" />
+          <img src="../../assets/webp/avatar/hero_01_idle.webp" style="position:absolute;left:10px;bottom:106px;width:150px;height:150px;object-fit:contain;" />
+          <div class="veo-coach-full" style="right:8px;bottom:104px;"></div>
+        </div>
+
+        <!-- Translucent Overlay Floating Right Over Everything -->
+        <div class="full-mg-overlay">
+          <div class="mg-head">
+            <span>✦ PARRY · SWIPE 1 → 4</span>
+            <span style="color:var(--cyan);">2 / 4 NODES</span>
+          </div>
+          <div class="mg-timer"><div class="mg-timer-fill"></div></div>
+          <div class="parry-field">
+            <svg viewBox="0 0 340 480" style="position:absolute;inset:0;width:100%;height:100%;">
+              <polyline points="78,96 264,166 106,304 252,402" fill="none" stroke="rgba(79,209,232,0.58)" stroke-width="9" stroke-dasharray="12 9" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="78,96 264,166" fill="none" stroke="#ffca3a" stroke-width="10" stroke-linecap="round"/>
+            </svg>
+            <div class="parry-node" style="left:23%;top:20%;"><img src="../../assets/webp/ui/parry_node_active.webp" /><span>1</span></div>
+            <div class="parry-node" style="left:78%;top:35%;"><img src="../../assets/webp/ui/parry_node_active.webp" /><span>2</span></div>
+            <div class="parry-node" style="left:31%;top:63%;"><img src="../../assets/webp/ui/parry_node_cue.webp" /><span>3</span></div>
+            <div class="parry-node" style="left:74%;top:84%;"><img src="../../assets/webp/ui/parry_node_idle.webp" /><span>4</span></div>
+          </div>
+          <div style="text-align:center;font-size:11px;font-weight:800;color:#dff8ff;background:rgba(12,9,24,0.62);border-radius:8px;padding:4px 8px;">
+            Huge swipe area · Stage stays 100% still underneath
+          </div>
+        </div>
+
+        <!-- Sequence Timing Callout -->
+        <div class="beat-strip">
+          <div style="font-size:10.5px;font-weight:900;color:var(--cyan);text-align:center;">CLEAR-STAGE PAYOFF TIMING (NO MISSED ACTION)</div>
+          <div class="beat-steps">
+            <div class="beat-pill active">1. INPUT<br/>Overlay</div>
+            <span style="color:var(--gold);">→</span>
+            <div class="beat-pill">2. FADE OUT<br/>220ms Beat</div>
+            <span style="color:var(--gold);">→</span>
+            <div class="beat-pill go">3. PAYOFF<br/>Full Stage!</div>
+          </div>
+        </div>
+      </div>
+      <p class="col-note"><strong>Full-Stage Overlay:</strong> Characters never jump or clip. Overlay dissolves immediately on completion with a 220ms beat before the Parry/Counter/Attack animation plays out unobstructed.</p>
+    </div>
+
+    <!-- PANEL C: Live Procedural HTML5 Canvas Hyper KO -->
+    <div class="phone-col">
+      <div class="col-tag rec">C · Procedural 60fps Canvas Hyper KO (Code)</div>
+      <div class="phone">
+        <canvas id="hyperCanvas" width="760" height="1668"></canvas>
+
+        <div class="hud-float" style="z-index:10;">
+          <div class="b-top">
+            <span class="badge badge-gold">VS COACH WHISTLE · T3</span>
+            <span class="badge" style="background:#ff2e63;color:#fff;">CRIT FINISHER!</span>
+          </div>
+          <div class="b-hp-row">
+            <div class="b-hp-side" style="border-color:var(--gold);">
+              <img class="b-mini-wpn" src="../../assets/webp/weapons/bat+plunger.webp" />
+              <div class="b-bars">
+                <div class="b-wname">Throne-Breaker</div>
+                <div class="hp-track"><div class="hp-fill p" style="width:82%"></div></div>
+                <div class="b-hp-meta"><span>284/346</span><span class="badge badge-wood" style="padding:1px 5px;font-size:9px;">WOOD</span></div>
+              </div>
+            </div>
+            <div class="b-hp-side right" style="border-color:#ff2e63;">
+              <img class="b-mini-wpn" src="../../assets/webp/weapons/toaster+woodenspoon.webp" />
+              <div class="b-bars">
+                <div class="b-wname">Toast Paddle</div>
+                <div class="hp-track"><div class="hp-fill r" style="width:0%"></div></div>
+                <div class="b-hp-meta"><span class="badge badge-fire" style="padding:1px 5px;font-size:9px;">FIRE</span><span style="color:#ff5964;">0/328</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="position:relative;z-index:10;margin-top:auto;padding:12px;">
+          <div style="background:rgba(14,10,24,0.86);border:2px solid var(--gold);border-radius:14px;padding:9px 12px;text-align:center;">
+            <div style="font-size:12px;font-weight:900;color:var(--gold);">100% PROCEDURAL CANVAS (0 KB VIDEO · 60 FPS)</div>
+            <div style="font-size:11px;color:#e0d6f5;margin-top:2px;">Rotating Capcom rays + halftone dots + chromatic speedlines + auto-tinted per Element/Mutation + VO stinger!</div>
+          </div>
+        </div>
+      </div>
+      <p class="col-note"><strong>Rendered via real Canvas 2D code:</strong> Sharp at any DPI, tints to Fire/Volt/Cosmic/etc., zero video bloat—and trivially swappable for Veo if you ever want video instead.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+(function renderProceduralHyperKO() {
+  const c = document.getElementById('hyperCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const cx = W * 0.52, cy = H * 0.48;
+
+  // 1. Deep comic sunburst base (X-Men vs SF / MvC2 palette)
+  ctx.fillStyle = '#0e0720';
+  ctx.fillRect(0, 0, W, H);
+
+  const palette = ['#ff1756', '#ffd43b', '#00d4ff', '#8b2cf5', '#ff6d00', '#fff8d6', '#00e676', '#ff2e93'];
+  const rayCount = 32;
+  const maxR = Math.hypot(W, H);
+  for (let i = 0; i < rayCount; i++) {
+    const a0 = (i / rayCount) * Math.PI * 2 - 0.14;
+    const a1 = ((i + 1) / rayCount) * Math.PI * 2 - 0.14;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, maxR, a0, a1);
+    ctx.closePath();
+    const grad = ctx.createRadialGradient(cx, cy, 40, cx, cy, maxR * 0.78);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.18, palette[i % palette.length]);
+    grad.addColorStop(0.75, palette[(i + 2) % palette.length]);
+    grad.addColorStop(1, '#120826');
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  // 2. Concentric arcade energy rings (MvC style pattern distortion)
+  ctx.save();
+  for (let r = 90; r < maxR; r += 62) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = (r % 124 === 0) ? 'rgba(255,255,255,0.42)' : 'rgba(18,13,29,0.28)';
+    ctx.lineWidth = (r % 124 === 0) ? 10 : 18;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 3. Comic Ben-Day halftone dots around edges
+  ctx.save();
+  ctx.fillStyle = 'rgba(18, 13, 29, 0.24)';
+  for (let y = 0; y < H; y += 22) {
+    for (let x = 0; x < W; x += 22) {
+      const dist = Math.hypot(x - cx, y - cy);
+      if (dist > 260) {
+        const dotR = Math.min(7, (dist - 260) / 95);
+        ctx.beginPath();
+        ctx.arc(x + ((y / 22) % 2 ? 11 : 0), y, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+
+  // 4. Radial white/gold speedlines
+  ctx.save();
+  for (let i = 0; i < 64; i++) {
+    const ang = (i / 64) * Math.PI * 2 + 0.05;
+    const rIn = 170 + (i % 5) * 48;
+    const rOut = maxR;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn);
+    ctx.lineTo(cx + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut);
+    ctx.strokeStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.58)' : 'rgba(255,212,59,0.45)';
+    ctx.lineWidth = (i % 3 === 0) ? 6 : 2.5;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 5. Slanted Hyper Cut-in Band
+  ctx.save();
+  ctx.translate(0, 620);
+  ctx.transform(1, -0.09, 0, 1, 0, 0);
+  const bandGrad = ctx.createLinearGradient(0, 0, W, 0);
+  bandGrad.addColorStop(0, 'rgba(14, 8, 28, 0.94)');
+  bandGrad.addColorStop(0.65, 'rgba(38, 16, 72, 0.88)');
+  bandGrad.addColorStop(1, 'rgba(14, 8, 28, 0.55)');
+  ctx.fillStyle = bandGrad;
+  ctx.fillRect(-20, 0, W + 40, 380);
+  ctx.fillStyle = '#ffd43b';
+  ctx.fillRect(-20, 0, W + 40, 12);
+  ctx.fillStyle = '#4fd1e8';
+  ctx.fillRect(-20, 368, W + 40, 12);
+
+  // Inner horizontal speed streaks inside cut-in band
+  for (let s = 0; s < 14; s++) {
+    ctx.fillStyle = s % 2 ? 'rgba(255,212,59,0.22)' : 'rgba(79,209,232,0.22)';
+    ctx.fillRect((s * 97) % W, 28 + s * 24, 240, 5);
+  }
+  ctx.restore();
+
+  // 6. Composite real Veo Frame 3 + Crit Burst + Flying Rival once loaded
+  const veoStrip = new Image();
+  const burstImg = new Image();
+  const defeatImg = new Image();
+  let loaded = 0;
+  function onAllLoaded() {
+    loaded++;
+    if (loaded < 3) return;
+
+    // Draw Coach Veo Frame 3 (sx = 640, sw = 320, sh = 320) huge inside cut-in band!
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.8)';
+    ctx.shadowBlur = 24;
+    ctx.drawImage(veoStrip, 640, 0, 320, 320, 16, 560, 390, 390);
+    ctx.restore();
+
+    // Impact burst + KO'd rival bottom right
+    ctx.drawImage(burstImg, 430, 1020, 310, 310);
+    ctx.save();
+    ctx.translate(585, 1185);
+    ctx.rotate(0.42);
+    ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 20;
+    ctx.drawImage(defeatImg, -125, -125, 250, 250);
+    ctx.restore();
+
+    // Slanted Arcade "HYPER K.O.!!" Typography
+    ctx.save();
+    ctx.translate(715, 730);
+    ctx.rotate(-0.07);
+    ctx.textAlign = 'right';
+    ctx.font = '900 30px "Trebuchet MS", sans-serif';
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = '#120d1d';
+    ctx.strokeText('CRIT STREAK ×3 FINISH', 0, -68);
+    ctx.fillStyle = '#4fd1e8';
+    ctx.fillText('CRIT STREAK ×3 FINISH', 0, -68);
+
+    ctx.font = 'italic 900 108px Impact, "Arial Black", sans-serif';
+    ctx.lineWidth = 16;
+    ctx.strokeStyle = '#120d1d';
+    ctx.strokeText('HYPER', 0, 20);
+    ctx.strokeText('K.O.!!', 0, 118);
+
+    const txtGrad = ctx.createLinearGradient(0, -60, 0, 130);
+    txtGrad.addColorStop(0, '#fff9c4');
+    txtGrad.addColorStop(0.5, '#ffca3a');
+    txtGrad.addColorStop(1, '#ff6b00');
+    ctx.fillStyle = txtGrad;
+    ctx.fillText('HYPER', 0, 20);
+    ctx.fillText('K.O.!!', 0, 118);
+
+    // Damage tag pill
+    ctx.fillStyle = '#ff2e63';
+    ctx.strokeStyle = '#120d1d';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.roundRect(-270, 144, 270, 48, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 26px "Trebuchet MS", sans-serif';
+    ctx.fillText('-196 SUPER CRIT!', -18, 177);
+    ctx.restore();
+
+    window.__HYPER_READY__ = true;
+  }
+  veoStrip.onload = onAllLoaded;
+  burstImg.onload = onAllLoaded;
+  defeatImg.onload = onAllLoaded;
+  veoStrip.src = '../../playtest/veo_sprite_pilot/out/coach_attack_veo_strip.webp';
+  burstImg.src = '../../assets/webp/vfx/vfx_crit_burst.webp';
+  defeatImg.src = '../../assets/webp/customers/coach_defeat.webp';
+})();
+</script>
+</body>
+</html>

@@ -243,6 +243,9 @@ function renderTraitsHtml(traits) {
 
 function renderDirectMatchupHtml(weapon) {
   if (!weapon || typeof TypeSystem === "undefined") return "";
+  if (weapon && weapon.isSecretOneShot) {
+    return '<span class="matchup-seg strong" style="color:var(--gold);">&#9733; SUPER EFFECTIVE (1.5&times;) vs EVERY ELEMENT!</span>';
+  }
   const bt = BattleSystem.getWeaponBattleType(weapon);
   const sum = TypeSystem.getDirectMatchupSummary(bt, weapon.secondaryType || null);
   if (!sum) return "";
@@ -284,8 +287,22 @@ function openWeaponInspect(weapon, opts) {
 
   const pausedEl = document.getElementById("wiPausedBadge");
   if (pausedEl) pausedEl.style.display = battleActive ? "inline-flex" : "none";
+  const tierEl = document.getElementById("wiTierBadge");
+  if (tierEl) tierEl.textContent = "T" + Math.max(0, Math.min(20, typeof weapon.maxTier === "number" ? weapon.maxTier : 1));
   const rEl = document.getElementById("wiRarity");
   if (rEl) { rEl.textContent = rarity.label; rEl.className = "badge " + rarity.cls; }
+  const vetBadgeEl = document.getElementById("wiVetBadge");
+  if (vetBadgeEl) {
+    if (weapon.isVeteranFusion) {
+      vetBadgeEl.style.display = "inline-flex";
+      vetBadgeEl.innerHTML = "&#9733; VET FUSION";
+    } else if (weapon.isVeteran || (weapon.wins || 0) >= 10) {
+      vetBadgeEl.style.display = "inline-flex";
+      vetBadgeEl.innerHTML = "&#9733; VETERAN";
+    } else {
+      vetBadgeEl.style.display = "none";
+    }
+  }
   const starEl = document.getElementById("wiStarBadge");
   if (starEl) starEl.style.display = weapon.isStar ? "inline-flex" : "none";
   const t1 = document.getElementById("wiTypeBadge");
@@ -346,6 +363,43 @@ function openWeaponInspect(weapon, opts) {
   const mEl = document.getElementById("wiMatchup");
   if (mEl) mEl.innerHTML = renderDirectMatchupHtml(weapon);
 
+  const vetBoxEl = document.getElementById("wiVetBox");
+  if (vetBoxEl) {
+    const ownedVetEntry = weapon.uid ? getRackEntry(weapon.uid) : null;
+    if (weapon.isSecretOneShot) {
+      vetBoxEl.style.display = "block";
+      vetBoxEl.className = "wi-vet-box is-secret";
+      vetBoxEl.innerHTML = "<strong>&#10022; 1-FIGHT SECRET WEAPON:</strong> Shatters into 1,000 pieces after 1 battle (even with a Shield).";
+    } else if (weapon.isVeteranFusion) {
+      vetBoxEl.style.display = "block";
+      vetBoxEl.className = "wi-vet-box is-vet";
+      vetBoxEl.innerHTML = "<strong>&#9733; VETERAN FUSION:</strong> 1.85&times; Super hits on both elements, ignores elemental resist, softens rival Super hits &amp; holds up to 4 Traits!";
+    } else if (weapon.isVeteran || (weapon.wins || 0) >= 10) {
+      vetBoxEl.style.display = "block";
+      vetBoxEl.className = "wi-vet-box is-vet";
+      vetBoxEl.innerHTML = "<strong>&#9733; VETERAN (10/10):</strong> +1 Bonus Trait unlocked! Fuse two Veterans for 1.85&times; Super hits, tough elemental defense &amp; 4 Traits.";
+    } else if (ownedVetEntry) {
+      const wNow = Math.min(10, Math.max(0, weapon.wins || 0));
+      vetBoxEl.style.display = "block";
+      vetBoxEl.className = "wi-vet-box";
+      vetBoxEl.innerHTML = "<strong>VETERAN: " + wNow + "/10</strong> &middot; Reach 10 wins for +1 bonus trait &amp; Veteran Fusion bonuses.";
+    } else {
+      vetBoxEl.style.display = "none";
+      vetBoxEl.innerHTML = "";
+    }
+  }
+
+  const kitBoxEl = document.getElementById("wiKitBox");
+  if (kitBoxEl) {
+    const ownedKitEntry = (!battleActive && weapon.uid && !weapon.isSecretOneShot) ? getRackEntry(weapon.uid) : null;
+    if (ownedKitEntry) {
+      renderWeaponInspectKits(kitBoxEl, ownedKitEntry, weapon, o);
+    } else {
+      kitBoxEl.style.display = "none";
+      kitBoxEl.innerHTML = "";
+    }
+  }
+
   const exEl = document.getElementById("wiExtra");
   if (exEl) {
     const bits = [];
@@ -377,7 +431,7 @@ function openWeaponInspect(weapon, opts) {
   if (actEl) {
     actEl.innerHTML = "";
     const actionsList = (o.actions && Array.isArray(o.actions)) ? o.actions.slice() : [];
-    const ownedEntry = (!o.hideMutate && !battleActive && weapon.uid) ? getRackEntry(weapon.uid) : null;
+    const ownedEntry = (!o.hideMutate && !battleActive && weapon.uid && !weapon.isSecretOneShot) ? getRackEntry(weapon.uid) : null;
     if (ownedEntry && !actionsList.some(a => a && a.id === "mutate")) {
       actionsList.push({
         id: "mutate",
@@ -413,6 +467,21 @@ function closeWeaponInspect() {
   syncModalBodyClass();
 }
 
+let menuAvatarConfig = null;
+
+function getMenuAvatarDisplayName(avCfg) {
+  if (!avCfg || typeof AvatarComposer === "undefined") return "";
+  if (avCfg.skinId && Array.isArray(AvatarComposer.WARDROBE_CATALOG)) {
+    const sk = AvatarComposer.WARDROBE_CATALOG.find(c => c.id === avCfg.skinId);
+    if (sk && sk.name) return sk.name;
+  }
+  if (avCfg.heroId && Array.isArray(AvatarComposer.HERO_PRESETS)) {
+    const hr = AvatarComposer.HERO_PRESETS.find(h => h.id === avCfg.heroId);
+    if (hr && hr.label) return hr.label;
+  }
+  return "";
+}
+
 function renderMainMenu() {
   const idx = SaveManager.getIndex();
   const buildInfo = AppUpdater.getBuildInfo();
@@ -420,6 +489,7 @@ function renderMainMenu() {
   if (setVer) setVer.textContent = "Build: " + (buildInfo.version || "v5");
 
   const contBtn = document.getElementById("menuContinueBtn");
+  const heroStrip = document.getElementById("menuHeroStrip");
   const sumEl = document.getElementById("menuActiveSummary");
   const slotsBtn = document.getElementById("openSaveSlotsBtn");
   const lastId = idx.lastPlayedSlotId;
@@ -439,14 +509,36 @@ function renderMainMenu() {
     const mAvImg = document.getElementById("menuAvatarImg");
     if (lastMeta && !lastMeta.incompatible) {
       const rankShort = String(lastMeta.rank || "RANK 1").split(":")[0].replace("RANK ", "Rank ");
+      let rawSlotAv = (lastMeta && lastMeta.avatarConfig) ? lastMeta.avatarConfig : null;
+      if (!rawSlotAv && lastId && SaveManager.peekSlotAvatarConfig) {
+        rawSlotAv = SaveManager.peekSlotAvatarConfig(lastId);
+      }
+      const slotAvCfg = (typeof AvatarComposer !== "undefined" && AvatarComposer.normalizeConfig)
+        ? AvatarComposer.normalizeConfig(rawSlotAv || state.avatarConfig)
+        : (rawSlotAv || state.avatarConfig);
+      menuAvatarConfig = slotAvCfg;
+      const heroTitle = getMenuAvatarDisplayName(slotAvCfg);
+      const line1 = heroTitle ? (lastMeta.name + ' &middot; ' + heroTitle) : lastMeta.name;
+      if (heroStrip) heroStrip.style.display = "flex";
       sumEl.style.display = "block";
-      sumEl.innerHTML = lastMeta.name + ' &middot; ' + rankShort + ' &middot; Tier ' + lastMeta.maxTier + ' &middot; <strong style="color:var(--gold);">&#9733;' + lastMeta.coins + '</strong>';
+      sumEl.innerHTML =
+        '<div class="menu-sum-title">' + line1 + '</div>' +
+        '<div class="menu-sum-meta">' + rankShort + ' &middot; Tier ' + lastMeta.maxTier + ' &middot; <strong style="color:var(--gold);">&#9733;' + lastMeta.coins + '</strong></div>';
       if (mAvWrap && mAvImg && typeof AvatarComposer !== "undefined" && AvatarComposer.getPortraitURL) {
-        const slotAvCfg = (lastMeta && lastMeta.avatarConfig) ? lastMeta.avatarConfig : state.avatarConfig;
-        const avSrc = AvatarComposer.getPortraitURL(slotAvCfg, "idle");
-        if (avSrc) { mAvImg.src = avSrc; mAvWrap.style.display = "flex"; }
+        const paintMenuAv = () => {
+          const avSrc = AvatarComposer.getPortraitURL(slotAvCfg, "idle");
+          if (avSrc) { mAvImg.src = avSrc; mAvWrap.style.display = "flex"; }
+          syncPlayerAvatarUI();
+        };
+        if (AvatarComposer.preloadConfig) {
+          AvatarComposer.preloadConfig(slotAvCfg, paintMenuAv);
+        } else {
+          paintMenuAv();
+        }
       }
     } else {
+      menuAvatarConfig = null;
+      if (heroStrip) heroStrip.style.display = "none";
       sumEl.style.display = "none";
       if (mAvWrap) mAvWrap.style.display = "none";
     }
@@ -547,7 +639,7 @@ function openSlotConfirmModal(mode, slotId) {
     badgeEl.textContent = "DELETE SAVE";
     titleEl.textContent = "DELETE " + label.toUpperCase() + "?";
     titleEl.style.color = "var(--red)";
-    descEl.textContent = "This permanently deletes " + label + (meta ? (" (★" + meta.coins + ", T" + meta.maxTier + ", " + meta.starsFound + " Stars).") : ".");
+    descEl.textContent = "This permanently deletes " + label + (meta ? (" (★" + meta.coins + ", T" + meta.maxTier + ", " + meta.starsFound + " Iconic).") : ".");
     okBtn.textContent = "DELETE SLOT";
     okBtn.className = "btn btn-red";
     copyBtn.style.display = "none";
@@ -892,10 +984,103 @@ function showToast(msg, opts) {
 /* ============================================================================
    HUD & 3-SLOT WORKBENCH
 ============================================================================ */
+function ensureEntryKits(entry) {
+  if (!entry || typeof entry !== "object") return { brace: 0, parry: 0, counter: 0 };
+  if (!entry.kits || typeof entry.kits !== "object") {
+    entry.kits = { brace: 0, parry: 0, counter: 0 };
+  }
+  entry.kits.brace = Math.max(0, Math.floor(Number(entry.kits.brace) || 0));
+  entry.kits.parry = Math.max(0, Math.floor(Number(entry.kits.parry) || 0));
+  entry.kits.counter = Math.max(0, Math.floor(Number(entry.kits.counter) || 0));
+  return entry.kits;
+}
+
+function rollFreeRandomKit() {
+  const kinds = ["brace", "parry", "counter"];
+  const pick = kinds[Math.floor(Math.random() * kinds.length)];
+  return {
+    brace: pick === "brace" ? 1 : 0,
+    parry: pick === "parry" ? 1 : 0,
+    counter: pick === "counter" ? 1 : 0
+  };
+}
+
+function getWeaponKitCost(kind, weapon) {
+  const t = Math.max(1, Math.min(20, (weapon && typeof weapon.maxTier === "number") ? weapon.maxTier : getMaxUnlockedTier()));
+  if (kind === "brace") return BattleSystem.getBraceCost(t);
+  if (kind === "parry") return BattleSystem.getParryCost(t);
+  return BattleSystem.getCounterCost(t);
+}
+
+function rollVeteranBonusTrait(weapon) {
+  if (typeof TypeSystem === "undefined" || !TypeSystem.PHYSICAL_TRAITS) return null;
+  const existing = (weapon && Array.isArray(weapon.traits)) ? weapon.traits : [];
+  const allIds = Object.keys(TypeSystem.PHYSICAL_TRAITS).filter(id => existing.indexOf(id) === -1);
+  if (!allIds.length) return null;
+  return allIds[Math.floor(Math.random() * allIds.length)];
+}
+
+function renderWeaponInspectKits(kitBoxEl, entry, weapon, inspectOpts) {
+  if (!kitBoxEl || !entry) return;
+  const kits = ensureEntryKits(entry);
+  const caps = {
+    brace: BattleSystem.MAX_BRACE_STOCK,
+    parry: BattleSystem.MAX_PARRY_STOCK,
+    counter: BattleSystem.MAX_COUNTER_STOCK
+  };
+  const defs = [
+    { kind: "brace", label: "BRACE", icon: (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_brace")) || "", glyph: "&#128737;" },
+    { kind: "parry", label: "PARRY", icon: (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_parry")) || "", glyph: "&#10022;" },
+    { kind: "counter", label: "COUNTER", icon: (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_counter")) || "", glyph: "&#9889;" }
+  ];
+  const cardsHtml = defs.map(d => {
+    const qty = kits[d.kind] || 0;
+    const cap = caps[d.kind];
+    const cost = getWeaponKitCost(d.kind, weapon);
+    const overCap = qty > cap;
+    const full = qty >= cap;
+    const canBuy = !full && state.coins >= cost;
+    const btnLbl = overCap ? "MAX+" : (full ? "FULL" : ("+1 &#9733;" + cost));
+    const btnCls = overCap ? "btn-ghost wi-kit-over" : (canBuy ? "btn-gold" : "btn-ghost");
+    const iconHtml = d.icon ? ('<img class="wi-kit-icon" src="' + d.icon + '" alt="' + d.label + '" />') : ('<span class="wi-kit-glyph">' + d.glyph + '</span>');
+    return '<div class="wi-kit-card' + (overCap ? ' is-overcap' : '') + '">' +
+      iconHtml +
+      '<div class="wi-kit-cnt">' + d.label + ' ' + qty + '/' + cap + '</div>' +
+      '<button type="button" class="btn ' + btnCls + ' btn-sm wi-kit-buy-btn" data-kit-buy="' + d.kind + '"' + (canBuy ? '' : ' disabled') + '>' + btnLbl + '</button>' +
+    '</div>';
+  }).join("");
+  kitBoxEl.style.display = "flex";
+  kitBoxEl.innerHTML =
+    '<div class="wi-kit-head"><span>LOAD KITS ONTO THIS WEAPON</span><span class="wi-kit-coins">&#9733;' + state.coins + '</span></div>' +
+    '<div class="wi-kit-row">' + cardsHtml + '</div>' +
+    '<div class="wi-kit-warn">Loaded kits are lost if this weapon shatters (Shield saves both).</div>';
+  kitBoxEl.querySelectorAll("[data-kit-buy]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-kit-buy");
+      const cur = ensureEntryKits(entry)[k] || 0;
+      const cap = caps[k];
+      const cost = getWeaponKitCost(k, weapon);
+      if (cur >= cap || state.coins < cost) return;
+      state.coins -= cost;
+      entry.kits[k] = cur + 1;
+      saveState();
+      if (SFX.shopBuy) SFX.shopBuy(); else SFX.unlock();
+      renderHUD();
+      renderRack();
+      renderBattleScreen();
+      const refreshed = hydrateRackWeapon(entry) || weapon;
+      renderWeaponInspectKits(kitBoxEl, entry, refreshed, inspectOpts);
+      showToast("Loaded +1 " + k.toUpperCase() + " onto " + refreshed.name);
+    });
+  });
+}
+
 function hydrateRackWeapon(entry) {
   if (!entry) return null;
   let w = null;
-  if (entry.kind === "fused" && Array.isArray(entry.parents) && entry.parents.length === 2 && typeof hydrateWeaponSpec === "function") {
+  if (entry.kind === "secret" && typeof createSecretWeapon === "function") {
+    w = createSecretWeapon(entry.secretId || "binbag_cdcase", { maxTier: entry.maxTier });
+  } else if (entry.kind === "fused" && Array.isArray(entry.parents) && entry.parents.length === 2 && typeof hydrateWeaponSpec === "function") {
     w = hydrateWeaponSpec(entry);
   } else if (Array.isArray(entry.items) && entry.items.length >= 2) {
     w = craftWeapon(entry.items[0], entry.items[1], entry.mutationId || null, {
@@ -904,16 +1089,27 @@ function hydrateRackWeapon(entry) {
     });
   }
   if (!w) return null;
-  if (entry.bonusTrait && typeof TypeSystem !== "undefined" && TypeSystem.PHYSICAL_TRAITS && TypeSystem.PHYSICAL_TRAITS[entry.bonusTrait]) {
+  if (entry.bonusTrait && !w.isVeteranFusion && typeof TypeSystem !== "undefined" && TypeSystem.PHYSICAL_TRAITS && TypeSystem.PHYSICAL_TRAITS[entry.bonusTrait]) {
     w.bonusTrait = entry.bonusTrait;
-    w.traits = [entry.bonusTrait];
+    if (!Array.isArray(w.traits)) w.traits = [];
+    if (w.traits.indexOf(entry.bonusTrait) === -1) w.traits = [entry.bonusTrait].concat(w.traits);
   }
   w.uid = entry.uid;
   w.wins = entry.wins || 0;
   w.insured = !!entry.insured;
   w.bestUpsetOdds = typeof entry.bestUpsetOdds === "number" ? entry.bestUpsetOdds : 100;
   w.dummyStamp = entry.dummyStamp || null;
-  if (typeof entry.veteranRank === "number") w.veteranRank = entry.veteranRank;
+  w.veteranRank = 0;
+  w.isVeteran = !!(entry.isVeteran || w.wins >= 10);
+  w.veteranTrait = entry.veteranTrait || null;
+  w.isVeteranFusion = !!(entry.isVeteranFusion || w.isVeteranFusion);
+  if (w.veteranTrait && typeof TypeSystem !== "undefined" && TypeSystem.PHYSICAL_TRAITS && TypeSystem.PHYSICAL_TRAITS[w.veteranTrait]) {
+    if (!Array.isArray(w.traits)) w.traits = [];
+    if (w.traits.indexOf(w.veteranTrait) === -1 && w.traits.length < 4) {
+      w.traits = w.traits.concat([w.veteranTrait]);
+    }
+  }
+  w.kits = Object.assign({}, ensureEntryKits(entry));
   if (typeof entry.paidCraftCost === "number") {
     w.paidCraftCost = entry.paidCraftCost;
     w.isSellable = entry.isSellable !== undefined ? !!entry.isSellable : entry.paidCraftCost > 0;
@@ -1713,7 +1909,7 @@ function setDexModeTab(mode) {
   if (guideP) guideP.style.display = dexModeTab === "guide" ? "block" : "none";
   if (dexModeTab === "opponents") renderOpponentDex();
   if (dexModeTab === "guide" && typeof UIDexShop !== "undefined" && UIDexShop.renderGuidePanel) {
-    UIDexShop.renderGuidePanel("dexGuidePanel");
+    UIDexShop.renderGuidePanel("dexGuidePanel", { maxTier: getMaxUnlockedTier() });
   }
 }
 
@@ -1721,13 +1917,15 @@ function syncPlayerAvatarUI() {
   if (typeof AvatarComposer === "undefined" || !AvatarComposer.getPortraitURL) return;
   const cfg = state.avatarConfig || AvatarComposer.createDefaultConfig();
   const src = AvatarComposer.getPortraitURL(cfg, "idle");
-  if (!src) return;
   const hudImg = document.getElementById("hudAvatarImg");
-  if (hudImg) hudImg.src = src;
+  if (hudImg && src) hudImg.src = src;
+  const menuOverlay = document.getElementById("mainMenuScreen");
+  const menuCfg = (menuOverlay && menuOverlay.classList.contains("open") && menuAvatarConfig) ? menuAvatarConfig : cfg;
+  const menuSrc = AvatarComposer.getPortraitURL(menuCfg, "idle");
   const menuImg = document.getElementById("menuAvatarImg");
-  if (menuImg) menuImg.src = src;
+  if (menuImg && menuSrc) menuImg.src = menuSrc;
   const bPlayerImg = document.getElementById("bPlayerPortrait");
-  if (bPlayerImg) bPlayerImg.src = src;
+  if (bPlayerImg && src) bPlayerImg.src = src;
   const prevImg = document.getElementById("avatarPreviewImg");
   const avModal = document.getElementById("avatarModal");
   if (prevImg && avModal && avModal.classList.contains("open")) {
@@ -1735,7 +1933,7 @@ function syncPlayerAvatarUI() {
     if (pSrc) prevImg.src = pSrc;
   }
   const wardPrev = document.getElementById("wardrobeAvatarPreview");
-  if (wardPrev) wardPrev.src = src;
+  if (wardPrev && src) wardPrev.src = src;
 }
 
 function playTierUpAudio() {
@@ -1855,6 +2053,8 @@ function renderSlots(popIndices) {
     if (slots[0] && slots[1]) {
       const it0 = getItem(slots[0]);
       const it1 = getItem(slots[1]);
+      const predMaxTier = Math.max(0, Math.min(20, Math.max((it0 && it0.tier) || 0, (it1 && it1.tier) || 0)));
+      const tierPillHtml = '<span class="badge badge-tier preview-tier-pill">T' + predMaxTier + '</span>';
       predEl = TypeSystem.deriveWeaponType ? TypeSystem.deriveWeaponType(it0, it1, null) : "NEUTRAL";
       const pInfo = TypeSystem.getTypeInfo(predEl);
       const known = isComboKnown(slots[0], slots[1], null);
@@ -1871,7 +2071,7 @@ function renderSlots(popIndices) {
         previewEl.innerHTML =
           '<img class="preview-wpn-img ' + (isHD ? 'hd-art' : 'hd-smooth') + '" src="' + FusionRenderer.getWeaponSnapshotURL(previewWeapon) + '" alt="' + previewWeapon.name + '" />' +
           '<div class="slot-label">' + previewWeapon.name + '</div>' +
-          '<div class="preview-pills">' + TypeSystem.renderElementPill(predEl, false) + '</div>';
+          '<div class="preview-pills">' + tierPillHtml + TypeSystem.renderElementPill(predEl, false) + '</div>';
       } else {
         previewEl.className = "slot preview-slot mystery";
         previewEl.dataset.previewState = "mystery";
@@ -1879,7 +2079,7 @@ function renderSlots(popIndices) {
         previewEl.style.background = "radial-gradient(circle, " + pInfo.color + "36, rgba(14,12,24,0.64))";
         previewEl.innerHTML =
           '<div class="preview-mystery-q" style="color:' + pInfo.color + ';">???</div>' +
-          '<div class="preview-pills">' + TypeSystem.renderElementPill(predEl, false) + '</div>';
+          '<div class="preview-pills">' + tierPillHtml + TypeSystem.renderElementPill(predEl, false) + '</div>';
       }
     } else if (slots[0] || slots[1]) {
       const lone = getItem(slots[0] || slots[1]);
@@ -2004,7 +2204,17 @@ function renderInvFilters() {
   }
   if (elWrap) {
     elWrap.innerHTML = "";
-    const elIds = ["ALL"].concat(TypeSystem.TYPE_ORDER);
+    const maxUnlockedT = getMaxUnlockedTier();
+    const hasOwnedEl = (elId) => state.unlocked.some(id => {
+      const it = getItem(id);
+      return it && it.physicsType === elId;
+    });
+    const visibleEls = TypeSystem.TYPE_ORDER.filter(elId => {
+      if (elId === "ASTRAL") return maxUnlockedT >= 10 || hasOwnedEl("ASTRAL");
+      if (elId === "CHAOS") return maxUnlockedT >= 15 || hasOwnedEl("CHAOS");
+      return true;
+    });
+    const elIds = ["ALL"].concat(visibleEls);
     elIds.forEach(elId => {
       const isAll = elId === "ALL";
       const isActive = isAll ? invElementFilters.length === 0 : invElementFilters.indexOf(elId) !== -1;
@@ -2184,10 +2394,10 @@ function renderFuseModal(popIndices) {
             '<img class="preview-wpn-img hd-item" src="' + FusionRenderer.getWeaponSnapshotURL(pw) + '" alt="' + pw.name + '" />' +
             '<div class="slot-label">' + pw.name + '</div>' +
             '<div class="preview-pills">' +
+              '<span class="badge badge-gen preview-tier-pill">G' + pw.fusionDepth + '</span>' +
               TypeSystem.renderElementPill(predEl, true) +
               (pw.secondaryType ? TypeSystem.renderElementPill(pw.secondaryType, true) : '') +
-            '</div>' +
-            '<div class="slot-fee">GEN ' + pw.fusionDepth + '</div>';
+            '</div>';
           prevEl._previewWeapon = pw;
         }
       } else {
@@ -2226,7 +2436,7 @@ function renderFuseModal(popIndices) {
   const listEl = document.getElementById("fuseWeaponList");
   if (!listEl) return;
   listEl.innerHTML = "";
-  const rackWeapons = state.rack.map(hydrateRackWeapon).filter(Boolean);
+  const rackWeapons = state.rack.map(hydrateRackWeapon).filter(w => w && !w.isSecretOneShot);
   if (!rackWeapons.length) {
     listEl.innerHTML = '<div class="empty-msg">No weapons in your Arsenal yet. Forge 2 weapons first.</div>';
     return;
@@ -2306,6 +2516,11 @@ function openWeaponMutationModal(weaponUid) {
   if (!entry || !weapon) {
     if (SFX.denied) SFX.denied();
     showToast("Pick an owned weapon to mutate.");
+    return;
+  }
+  if (weapon.isSecretOneShot) {
+    if (SFX.denied) SFX.denied();
+    showToast("Secret 1-fight weapons cannot be mutated!");
     return;
   }
   mutTargetUid = weaponUid;
@@ -2512,34 +2727,16 @@ function renderShopUpgrades() {
   }).join("");
 
   box.innerHTML =
-    '<div class="upgrade-title"><span>GEAR (T' + maxT + ')</span><span>SLOTS ' + cap + '/' + BattleSystem.MAX_RACK_SLOTS + '</span></div>' +
+    '<div class="upgrade-title"><span>GLOBAL GEAR (T' + maxT + ')</span><span>SLOTS ' + cap + '/' + BattleSystem.MAX_RACK_SLOTS + '</span></div>' +
     '<div class="upgrade-grid upgrade-grid-2x2">' +
       '<div class="upgrade-card">' +
-        '<div class="upgrade-card-top">' + mkGearIcon(braceIcon, "Brace Kit") + '<div class="upgrade-card-titles"><div class="upgrade-name">Brace Kit (' + braceStock + '/' + BattleSystem.MAX_BRACE_STOCK + ')</div><div class="upgrade-desc">5-Tap Guard</div></div></div>' +
-        '<button class="btn ' + (canBuyBrace ? 'btn-gold' : 'btn-ghost') + ' btn-sm" id="buyBraceChargeBtn" ' + (canBuyBrace ? '' : 'disabled') + '>' +
-          (braceFull ? 'FULL' : ('BUY &#9733;' + braceCost)) +
-        '</button>' +
-      '</div>' +
-      '<div class="upgrade-card">' +
-        '<div class="upgrade-card-top">' + mkGearIcon(parryIcon, "Parry Kit") + '<div class="upgrade-card-titles"><div class="upgrade-name">Parry Kit (' + parryStock + '/' + BattleSystem.MAX_PARRY_STOCK + ')</div><div class="upgrade-desc">Pattern Block</div></div></div>' +
-        '<button class="btn ' + (canBuyParry ? 'btn-gold' : 'btn-ghost') + ' btn-sm" id="buyParryChargeBtn" ' + (canBuyParry ? '' : 'disabled') + '>' +
-          (parryFull ? 'FULL' : ('BUY &#9733;' + parryCost)) +
-        '</button>' +
-      '</div>' +
-      '<div class="upgrade-card">' +
-        '<div class="upgrade-card-top">' + mkGearIcon(counterIcon, "Counter Kit") + '<div class="upgrade-card-titles"><div class="upgrade-name">Counter Kit (' + counterStock + '/' + BattleSystem.MAX_COUNTER_STOCK + ')</div><div class="upgrade-desc">Button Match</div></div></div>' +
-        '<button class="btn ' + (canBuyCounter ? 'btn-gold' : 'btn-ghost') + ' btn-sm" id="buyCounterChargeBtn" ' + (canBuyCounter ? '' : 'disabled') + '>' +
-          (counterFull ? 'FULL' : ('BUY &#9733;' + counterCost)) +
-        '</button>' +
-      '</div>' +
-      '<div class="upgrade-card">' +
-        '<div class="upgrade-card-top">' + mkGearIcon(shieldIcon, "Shield") + '<div class="upgrade-card-titles"><div class="upgrade-name">Shield (' + state.shields + '/' + BattleSystem.MAX_SHIELDS + ')</div><div class="upgrade-desc">Save KO</div></div></div>' +
+        '<div class="upgrade-card-top">' + mkGearIcon(shieldIcon, "Shield") + '<div class="upgrade-card-titles"><div class="upgrade-name">Shield (' + state.shields + '/' + BattleSystem.MAX_SHIELDS + ')</div><div class="upgrade-desc">Saves wpn + kits</div></div></div>' +
         '<button class="btn ' + (canBuyShield ? 'btn-gold' : 'btn-ghost') + ' btn-sm" id="buyShieldBtn" ' + (canBuyShield ? '' : 'disabled') + '>' +
           (shieldFull ? 'FULL (3/3)' : ('BUY &#9733;' + shieldCost)) +
         '</button>' +
       '</div>' +
-      '<div class="upgrade-card wide-card">' +
-        '<div class="upgrade-card-top">' + mkGearIcon(slotIcon, "Arsenal Slot") + '<div class="upgrade-card-titles"><div class="upgrade-name">Arsenal Slot ' + (maxedSlots ? '(MAX)' : ('#' + (cap + 1))) + '</div><div class="upgrade-desc">+1 Slot</div></div></div>' +
+      '<div class="upgrade-card">' +
+        '<div class="upgrade-card-top">' + mkGearIcon(slotIcon, "Arsenal Slot") + '<div class="upgrade-card-titles"><div class="upgrade-name">Arsenal Slot ' + (maxedSlots ? '(MAX)' : ('#' + (cap + 1))) + '</div><div class="upgrade-desc">+1 Arsenal Slot</div></div></div>' +
         '<button class="btn ' + (canBuySlot ? 'btn-gold' : 'btn-ghost') + ' btn-sm" id="buyRackSlotBtn" ' + (canBuySlot ? '' : 'disabled') + '>' +
           (maxedSlots ? 'MAX 10/10' : ('BUY &#9733;' + nextSlotCost)) +
         '</button>' +
@@ -2551,6 +2748,7 @@ function renderShopUpgrades() {
         '</button>' +
       '</div>' +
     '</div>' +
+    '<div class="shop-kits-hint">Load Defense Kits (&#128737; Brace / &#10022; Parry / &#9889; Counter) onto any weapon via <strong>Arsenal &rarr; + KITS</strong>.</div>' +
     '<div class="workshop-tools-box">' +
       '<div class="upgrade-title"><span>TOOLS &amp; BOOSTERS</span><span>1-USE</span></div>' +
       '<div class="upgrade-grid upgrade-grid-2x2">' + toolsHtml + '</div>' +
@@ -2584,19 +2782,6 @@ function renderShopUpgrades() {
       renderSupplyShop();
     });
   }
-  const braceBtn = document.getElementById("buyBraceChargeBtn");
-  if (braceBtn && canBuyBrace) {
-    braceBtn.addEventListener("click", () => {
-      if ((state.braceCharges || 0) >= BattleSystem.MAX_BRACE_STOCK || state.coins < braceCost) return;
-      state.coins -= braceCost;
-      state.braceCharges = (state.braceCharges || 0) + 1;
-      saveState();
-      if (SFX.shopBuy) SFX.shopBuy(); else SFX.unlock();
-      showToast("Bought Brace Kit (" + state.braceCharges + "/" + BattleSystem.MAX_BRACE_STOCK + ")");
-      renderHUD();
-      renderSupplyShop();
-    });
-  }
   const shieldBtn = document.getElementById("buyShieldBtn");
   if (shieldBtn && canBuyShield) {
     shieldBtn.addEventListener("click", () => {
@@ -2606,32 +2791,6 @@ function renderShopUpgrades() {
       saveState();
       if (SFX.shopBuy) SFX.shopBuy(); else SFX.unlock();
       showToast("Bought Duct-Tape Shield (" + state.shields + "/" + BattleSystem.MAX_SHIELDS + ")");
-      renderHUD();
-      renderSupplyShop();
-    });
-  }
-  const parryBtn = document.getElementById("buyParryChargeBtn");
-  if (parryBtn && canBuyParry) {
-    parryBtn.addEventListener("click", () => {
-      if ((state.parryCharges || 0) >= BattleSystem.MAX_PARRY_STOCK || state.coins < parryCost) return;
-      state.coins -= parryCost;
-      state.parryCharges = (state.parryCharges || 0) + 1;
-      saveState();
-      if (SFX.shopBuy) SFX.shopBuy(); else SFX.unlock();
-      showToast("Bought Parry Kit (" + state.parryCharges + "/" + BattleSystem.MAX_PARRY_STOCK + ")");
-      renderHUD();
-      renderSupplyShop();
-    });
-  }
-  const counterBtn = document.getElementById("buyCounterChargeBtn");
-  if (counterBtn && canBuyCounter) {
-    counterBtn.addEventListener("click", () => {
-      if ((state.counterCharges || 0) >= BattleSystem.MAX_COUNTER_STOCK || state.coins < counterCost) return;
-      state.coins -= counterCost;
-      state.counterCharges = (state.counterCharges || 0) + 1;
-      saveState();
-      if (SFX.shopBuy) SFX.shopBuy(); else SFX.unlock();
-      showToast("Bought Counter Kit (" + state.counterCharges + "/" + BattleSystem.MAX_COUNTER_STOCK + ")");
       renderHUD();
       renderSupplyShop();
     });
@@ -3049,11 +3208,11 @@ function buildDiscoveredComboRow(idA, idB) {
   const rarity = getWeaponRarity(hydrated);
   let specialBadge = "";
   if (hydrated.isStar) {
-    specialBadge = '<span class="badge badge-star">STAR</span>';
+    specialBadge = '<span class="badge badge-star">ICONIC</span>';
   } else if (hydrated.isEasterEgg) {
-    specialBadge = '<span class="badge badge-egg">EGG</span>';
+    specialBadge = '<span class="badge badge-egg">SECRET</span>';
   } else if (hydrated.isAntiSynergy) {
-    specialBadge = '<span class="badge badge-blunder">FAIL</span>';
+    specialBadge = '<span class="badge badge-blunder">BACKFIRE</span>';
   } else if (hydrated.isBoosted) {
     specialBadge = '<span class="badge badge-mix">BOOST</span>';
   }
@@ -3523,7 +3682,7 @@ function renderMasteryBadges() {
       '<div class="mastery-prog">' + b.prog + '</div>';
     el.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      const statusTxt = b.earned ? "Unlocked! " : ("Progress: " + b.prog + " — ");
+      const statusTxt = b.earned ? "Unlocked! " : ("Progress: " + b.prog + " · ");
       if (typeof UIInspect !== "undefined" && UIInspect.showInfoPopover) {
         UIInspect.showInfoPopover(el, b.title, statusTxt + b.rule);
       } else {
@@ -3693,7 +3852,7 @@ function renderDex() {
   });
 
   if (!filtered.length) {
-    list.innerHTML = '<div class="empty-msg">No Star Recipes match this filter.</div>';
+    list.innerHTML = '<div class="empty-msg">No Iconic Weapons match this filter.</div>';
     return;
   }
 
@@ -3823,18 +3982,13 @@ function renderRack() {
 
   const gearStrip = document.getElementById("rackGearStrip");
   if (gearStrip) {
-    const bStk = typeof state.braceCharges === "number" ? state.braceCharges : 0;
-    const pStk = typeof state.parryCharges === "number" ? state.parryCharges : 0;
-    const cStk = typeof state.counterCharges === "number" ? state.counterCharges : 0;
     gearStrip.innerHTML =
       '<div class="gear-counts">' +
-        '<span class="gear-chip">&#128737; <strong>' + bStk + '</strong></span>' +
-        '<span class="gear-chip">&#10022; <strong>' + pStk + '</strong></span>' +
-        '<span class="gear-chip">&#9889; <strong>' + cStk + '</strong></span>' +
-        '<span class="gear-chip gear-chip-sh">&#128737;&#xFE0E; <strong>' + state.shields + '</strong></span>' +
+        '<span class="gear-chip gear-chip-sh">&#128737;&#xFE0E; <strong>' + state.shields + '/' + BattleSystem.MAX_SHIELDS + '</strong> Shields</span>' +
+        '<span class="gear-chip gear-chip-hint">Tap weapon to load Kits</span>' +
       '</div>' +
       '<div class="rack-gear-btns">' +
-        '<button type="button" class="btn btn-ghost btn-sm btn-inline" id="rackToShopBtn">GEAR</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm btn-inline" id="rackToShopBtn">SHOP GEAR</button>' +
       '</div>';
     const rts = document.getElementById("rackToShopBtn");
     if (rts) rts.addEventListener("click", openShopGearTab);
@@ -3875,14 +4029,29 @@ function renderRack() {
       const fSpd = typeof fighter.speed === "number" ? Math.round(fighter.speed) : 50;
       const fPrec = (typeof TypeSystem !== "undefined" && TypeSystem.precisionBand)
         ? TypeSystem.precisionBand(typeof fighter.precision === "number" ? fighter.precision : 48)
-        : { label: "STD", cls: "prec-std" };
-      const fCritShort = fPrec.label === "NORMAL" ? "STD" : fPrec.label;
+        : { label: "NORM", cls: "prec-std" };
+      const fCritShort = fPrec.label === "NORMAL" ? "NORM" : fPrec.label;
       const mutObj = (fighter.mutation && typeof getMutation === "function") ? getMutation(fighter.mutation) : null;
       const mutChipHtml = (mutObj && (fighter.mutationCharges || 0) > 0)
         ? ('<span class="arsenal-mut-chip">' + (mutObj.prefix || mutObj.name).toUpperCase() + ' &times;' + fighter.mutationCharges + '</span>')
         : '';
       const fUnsellable = isUnsellableWeapon(fighter);
       const estOffer = fUnsellable ? 0 : Math.min(Math.floor((fighter.paidCraftCost || fighter.craftCost || 0) * 0.50), Math.max(1, Math.round((fighter.baseValue || 0) * streak.resaleMult * getMarketSaturation(fighter).mult)));
+
+      const fKits = ensureEntryKits(entry);
+      const vetTagHtml = fighter.isVeteranFusion
+        ? '<span class="badge badge-vet">★ VET FUSION</span>'
+        : (fighter.isVeteran ? '<span class="badge badge-vet">★ VET</span>' : '');
+      const kitSummaryHtml = !fighter.isSecretOneShot
+        ? ('<div class="arsenal-kit-row">' +
+            '<span class="arsenal-kit-pills">' +
+              '<span>&#128737;' + fKits.brace + '</span>' +
+              '<span>&#10022;' + fKits.parry + '</span>' +
+              '<span>&#9889;' + fKits.counter + '</span>' +
+            '</span>' +
+            '<button type="button" class="btn btn-ghost btn-sm arsenal-kits-btn" data-act="inspect">+ KITS</button>' +
+          '</div>')
+        : '';
 
       const card = document.createElement("div");
       card.className = "px-box arsenal-card" + (isEq ? " is-equipped" : "");
@@ -3895,6 +4064,7 @@ function renderRack() {
           '<div class="arsenal-card-info">' +
             '<div class="arsenal-name-row">' +
               '<span class="arsenal-name-left">' +
+                '<span class="badge badge-tier arsenal-tier-chip">T' + Math.max(0, Math.min(20, typeof fighter.maxTier === "number" ? fighter.maxTier : 1)) + '</span>' +
                 '<span class="rack-name" style="color:' + rarity.color + ';">' + (fighter.isStar ? '&#9733; ' : '') + fighter.name + '</span>' +
                 (fighter.wins > 0 ? '<span class="win-chip">' + fighter.wins + 'W</span>' : '') +
               '</span>' +
@@ -3910,25 +4080,37 @@ function renderRack() {
             '<div class="rack-tags">' +
               TypeSystem.renderElementPill(bt, false) +
               (fighter.secondaryType ? TypeSystem.renderElementPill(fighter.secondaryType, true) : '') +
+              vetTagHtml +
               renderTraitsHtml(fighter.traits) +
               mutChipHtml +
               (fighter.insured ? '<span class="shield-chip">SHIELD</span>' : '') +
               (fighter.fusionDepth >= 1 ? ('<span class="badge badge-gen' + (fighter.fusionDepth >= 2 ? ' apex' : '') + '">G' + fighter.fusionDepth + '</span>') : '') +
             '</div>' +
+            kitSummaryHtml +
           '</div>' +
         '</div>' +
         '<div class="arsenal-card-actions">' +
           (isEq
             ? '<button type="button" class="btn btn-red btn-sm" data-act="arena">BATTLE</button>'
             : '<button type="button" class="btn btn-gold btn-sm" data-act="equip">EQUIP</button>') +
-          '<button type="button" class="btn btn-cyan btn-sm" data-act="mutate">MUTATE</button>' +
-          ((!fighter.insured && state.shields > 0)
+          (!fighter.isSecretOneShot
+            ? '<button type="button" class="btn btn-cyan btn-sm" data-act="mutate">MUTATE</button>'
+            : '') +
+          ((!fighter.isSecretOneShot && !fighter.insured && state.shields > 0)
             ? '<button type="button" class="btn btn-green btn-sm" data-act="shield">SHIELD</button>'
             : '<button type="button" class="btn btn-ghost btn-sm" data-act="dummy">DUMMY</button>') +
           '<button type="button" class="btn btn-ghost btn-sm ' + (fUnsellable ? 'act-scrap' : 'act-sell') + '" data-act="sell">' + (fUnsellable ? 'SCRAP' : ('SELL ~&#9733;' + estOffer)) + '</button>' +
         '</div>';
 
-      card.querySelector('[data-act="inspect"]').addEventListener("click", () => openWeaponInspect(fighter));
+      if (FusionRenderer.preloadWeapon) {
+        FusionRenderer.preloadWeapon(fighter, () => {
+          const im = card.querySelector(".spot-img");
+          if (im) im.src = FusionRenderer.getWeaponSnapshotURL(fighter);
+        });
+      }
+      card.querySelectorAll('[data-act="inspect"]').forEach((el) => {
+        el.addEventListener("click", () => openWeaponInspect(fighter));
+      });
       const eqBtn = card.querySelector('[data-act="equip"]');
       if (eqBtn) {
         eqBtn.addEventListener("click", () => {
@@ -3942,7 +4124,10 @@ function renderRack() {
       if (arBtn) {
         arBtn.addEventListener("click", () => switchTab("arena"));
       }
-      card.querySelector('[data-act="mutate"]').addEventListener("click", () => openWeaponMutationModal(fighter.uid));
+      const mutBtn = card.querySelector('[data-act="mutate"]');
+      if (mutBtn) {
+        mutBtn.addEventListener("click", () => openWeaponMutationModal(fighter.uid));
+      }
       const dBtn = card.querySelector('[data-act="dummy"]');
       if (dBtn) {
         dBtn.addEventListener("click", () => openWeaponModal(fighter, { isNew: false, startOnSell: false }));
@@ -4216,7 +4401,7 @@ function renderPreBattleModal() {
 
   // Wager buttons with exact live coin stakes!
   const modes = [
-    { id: "low", lbl: rv.tierId === "rookie" ? "FREE" : "SAFE" },
+    { id: "low", lbl: rv.tierId === "rookie" ? "NO BET" : "SAFE" },
     { id: "mid", lbl: "STANDARD" },
     { id: "high", lbl: "BOLD" },
     { id: "max", lbl: "MAX" }
@@ -4261,7 +4446,11 @@ function renderPreBattleModal() {
   // Shield & tactical gear prep
   const shBtn = document.getElementById("pbShieldToggleBtn");
   if (shBtn) {
-    if (rv.noShatter) {
+    if (fighter.isSecretOneShot) {
+      shBtn.textContent = "1-FIGHT";
+      shBtn.className = "btn btn-ghost btn-sm pb-shield-btn";
+      shBtn.disabled = true;
+    } else if (rv.noShatter) {
       shBtn.innerHTML = "&#128737; SAFE";
       shBtn.className = "btn btn-ghost btn-sm pb-shield-btn";
       shBtn.disabled = true;
@@ -4274,14 +4463,16 @@ function renderPreBattleModal() {
       shBtn.className = "btn btn-cyan btn-sm pb-shield-btn";
       shBtn.disabled = false;
     } else {
-      shBtn.textContent = "0 SHIELDS";
+      shBtn.textContent = "NO SHIELD";
       shBtn.className = "btn btn-ghost btn-sm pb-shield-btn";
       shBtn.disabled = true;
     }
   }
   const gearEl = document.getElementById("pbGearReadout");
   if (gearEl) {
-    gearEl.innerHTML = "&#128737; " + (state.braceCharges || 0) + " &middot; &#10022; " + (state.parryCharges || 0) + " &middot; &#9889; " + (state.counterCharges || 0);
+    const fEntry = getRackEntry(fighter.uid);
+    const fk = ensureEntryKits(fEntry);
+    gearEl.innerHTML = "&#128737; " + fk.brace + " &middot; &#10022; " + fk.parry + " &middot; &#9889; " + fk.counter;
   }
 
   // Primary FIGHT CTA
@@ -4417,6 +4608,8 @@ function beginBattle(fighter, rival, resumeState, wagerSpecArg) {
   }
   if (SFX.open) SFX.open();
   if (SaveManager.requestPersistentStorage) SaveManager.requestPersistentStorage();
+  const fighterRackEntry = getRackEntry(fighter.uid);
+  const fighterKits = ensureEntryKits(fighterRackEntry);
   BattleSystem.startBattle(fighter, rival, onBattleComplete, {
     resumeState: resumeState || null,
     firstBattle: (state.battlesWon === 0 && state.battlesLost === 0),
@@ -4428,14 +4621,21 @@ function beginBattle(fighter, rival, resumeState, wagerSpecArg) {
     wagerAmount: wager,
     wagerOpts: wagerOpts,
     playerCoins: state.coins,
-    braceStock: typeof state.braceCharges === "number" ? state.braceCharges : 0,
-    parryStock: typeof state.parryCharges === "number" ? state.parryCharges : 0,
-    counterStock: typeof state.counterCharges === "number" ? state.counterCharges : 0,
-    getStock: () => ({ brace: state.braceCharges || 0, parry: state.parryCharges || 0, counter: state.counterCharges || 0 }),
+    braceStock: fighterKits.brace,
+    parryStock: fighterKits.parry,
+    counterStock: fighterKits.counter,
+    getStock: () => {
+      const ek = ensureEntryKits(getRackEntry(fighter.uid));
+      return { brace: ek.brace, parry: ek.parry, counter: ek.counter };
+    },
     onTacticalSpent: (kind) => {
-      if (kind === "brace") state.braceCharges = Math.max(0, (state.braceCharges || 0) - 1);
-      else if (kind === "parry") state.parryCharges = Math.max(0, (state.parryCharges || 0) - 1);
-      else if (kind === "counter") state.counterCharges = Math.max(0, (state.counterCharges || 0) - 1);
+      const eNow = getRackEntry(fighter.uid);
+      if (eNow) {
+        const ek = ensureEntryKits(eNow);
+        if (kind === "brace") ek.brace = Math.max(0, ek.brace - 1);
+        else if (kind === "parry") ek.parry = Math.max(0, ek.parry - 1);
+        else if (kind === "counter") ek.counter = Math.max(0, ek.counter - 1);
+      }
       dirtyTabs.arsenal = true;
       dirtyTabs.shop = true;
       scheduleCheckpointSave();
@@ -4935,13 +5135,18 @@ function onBattleComplete(result) {
       else if (stage >= bossStage) tp.bossDefeated = true;
       tp.clearedRungs = Math.max(tp.clearedRungs || 0, nextCleared);
 
-      // One-time Boss Supply Drop per tier (+2 Brace, +1 Parry, +1 Counter)
+      // One-time Boss Supply Drop per tier (+1 Brace, +1 Parry, +1 Counter loaded onto winning weapon; allows temporary over-cap!)
       if (result.supplyDrop && !tp.supplyDropClaimed) {
         tp.supplyDropClaimed = true;
         bossDropGranted = true;
-        state.braceCharges = Math.min(BattleSystem.MAX_BRACE_STOCK, (state.braceCharges || 0) + 2);
-        state.parryCharges = Math.min(BattleSystem.MAX_PARRY_STOCK, (state.parryCharges || 0) + 1);
-        state.counterCharges = Math.min(BattleSystem.MAX_COUNTER_STOCK, (state.counterCharges || 0) + 1);
+        if (entry && !result.playerWeapon.isSecretOneShot) {
+          const wk = ensureEntryKits(entry);
+          wk.brace = (wk.brace || 0) + 1;
+          wk.parry = (wk.parry || 0) + 1;
+          wk.counter = (wk.counter || 0) + 1;
+        } else if (state.shields < BattleSystem.MAX_SHIELDS) {
+          state.shields = Math.min(BattleSystem.MAX_SHIELDS, (state.shields || 0) + 1);
+        }
       }
 
       const tierList = ensureTierRivals(rvTier);
@@ -5004,7 +5209,7 @@ function onBattleComplete(result) {
       pendingRewardQueue.push({
         title: "TIER " + nextT + " UNLOCKED!",
         color: tInfo ? tInfo.color : "#ffca3a",
-        desc: (tInfo ? (tInfo.name + " — ") : "") + ITEMS.filter(it => it.tier === nextT && !it.isWorkshopTool).length + " new items are now open in the Supply Shop.",
+        desc: (tInfo ? (tInfo.name + " · ") : "") + ITEMS.filter(it => it.tier === nextT && !it.isWorkshopTool).length + " new items are now open in the Supply Shop.",
         visualHtml: '<div class="unlock-items-row">' + thumbsHtml + '</div>',
         shopTier: nextT
       });
@@ -5018,6 +5223,30 @@ function onBattleComplete(result) {
           visualHtml: slotIconUrl
             ? '<div class="unlock-gear-row"><div class="unlock-gear-tile"><img class="unlock-gear-icon" src="' + slotIconUrl + '" alt="Arsenal Slot #2" /><strong style="color:var(--cyan);">SLOT #2</strong><span>Free Boss Bonus</span></div></div>'
             : '<div class="unlock-gear-row"><div class="unlock-gear-tile"><strong style="color:var(--cyan);">2 SLOTS</strong><span>Free Boss Bonus</span></div></div>'
+        });
+      }
+      if (nextT === 10) {
+        const astUrl = (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("el_astral")) || "";
+        pendingRewardQueue.push({
+          title: "NEW ELEMENT: ASTRAL!",
+          color: "#ffe066",
+          desc: "Starlight gear is now in the Shop! Deals and takes normal damage against the 5 basic elements. Watch for its rival at Tier 15!",
+          visualHtml: astUrl
+            ? '<div class="unlock-mut-vial-wrap" style="background:radial-gradient(circle, #ffe06655 0%, #171324 78%);--mut-glow:#ffe06688;"><img src="' + astUrl + '" alt="Astral Element" /></div>'
+            : '<div class="unlock-mut-orb" style="background:#ffe066;color:#1f1400;">ASTRAL</div>',
+          shopTier: 10
+        });
+      }
+      if (nextT === 15) {
+        const chUrl = (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("el_chaos")) || "";
+        pendingRewardQueue.push({
+          title: "NEW ELEMENT: CHAOS!",
+          color: "#ff3b9a",
+          desc: "Wild Chaos gear is now in the Shop! Astral and Chaos deal extra damage (1.5x) to each other, and normal damage to everything else.",
+          visualHtml: chUrl
+            ? '<div class="unlock-mut-vial-wrap" style="background:radial-gradient(circle, #ff3b9a55 0%, #171324 78%);--mut-glow:#ff3b9a88;"><img src="' + chUrl + '" alt="Chaos Element" /></div>'
+            : '<div class="unlock-mut-orb" style="background:#ff3b9a;color:#240314;">CHAOS</div>',
+          shopTier: 15
         });
       }
     }
@@ -5035,7 +5264,7 @@ function onBattleComplete(result) {
         pendingRewardQueue.push({
           title: "MUTATION: " + (um ? um.name.toUpperCase() : result.rival.unlocksMutation.toUpperCase()),
           color: umCol,
-          desc: um ? (um.abilityName + " — " + um.abilityDesc) : "Equip this new element in the Forge Anvil.",
+          desc: um ? (um.abilityName + " · " + um.abilityDesc) : "Apply this mutation to any weapon via MUTATE.",
           visualHtml: umVis
         });
       }
@@ -5044,17 +5273,63 @@ function onBattleComplete(result) {
       const pIconUrl = (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_parry")) || "";
       const bIconUrl = (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_brace")) || pIconUrl;
       const cIconUrl = (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_counter")) || "";
+      const dropTargetName = (result.playerWeapon && !result.playerWeapon.isSecretOneShot) ? result.playerWeapon.name : "your Arsenal";
       pendingRewardQueue.push({
         title: "BOSS SUPPLY DROP",
         color: "#4fd1e8",
-        desc: "One-time tier clear kit drop for the next Arena ladder.",
+        desc: "Loaded +1 Brace, +1 Parry & +1 Counter directly onto " + dropTargetName + "!",
         visualHtml:
           '<div class="unlock-gear-row">' +
-            '<div class="unlock-gear-tile">' + (bIconUrl ? '<img class="unlock-gear-icon" src="' + bIconUrl + '" alt="Brace Kits" />' : '') + '<strong style="color:var(--green);">+2</strong><span>Brace Kits</span></div>' +
-            '<div class="unlock-gear-tile">' + (pIconUrl ? '<img class="unlock-gear-icon" src="' + pIconUrl + '" alt="Parry Kit" />' : '') + '<strong style="color:var(--cyan);">+1</strong><span>Parry Kit</span></div>' +
-            '<div class="unlock-gear-tile">' + (cIconUrl ? '<img class="unlock-gear-icon" src="' + cIconUrl + '" alt="Counter Kit" />' : '') + '<strong style="color:var(--gold);">+1</strong><span>Counter Kit</span></div>' +
+            '<div class="unlock-gear-tile">' + (bIconUrl ? '<img class="unlock-gear-icon" src="' + bIconUrl + '" alt="Brace Kit" />' : '') + '<strong style="color:var(--green);">+1</strong><span>Brace</span></div>' +
+            '<div class="unlock-gear-tile">' + (pIconUrl ? '<img class="unlock-gear-icon" src="' + pIconUrl + '" alt="Parry Kit" />' : '') + '<strong style="color:var(--cyan);">+1</strong><span>Parry</span></div>' +
+            '<div class="unlock-gear-tile">' + (cIconUrl ? '<img class="unlock-gear-icon" src="' + cIconUrl + '" alt="Counter Kit" />' : '') + '<strong style="color:var(--gold);">+1</strong><span>Counter</span></div>' +
           '</div>'
       });
+    }
+    // Secret Easter Egg Drop (Option C): 15% from any Tier Gate Boss (guaranteed at T10 if never dropped) when not already held
+    if (result.rival && result.rival.isGateBoss && typeof createSecretWeapon === "function") {
+      const holdsSecret = state.rack.some(e => e && (e.kind === "secret" || e.secretId === "binbag_cdcase"));
+      const bossTier = typeof result.rival.ladderTier === "number" ? result.rival.ladderTier : getArenaTier();
+      const guaranteedT10 = (bossTier >= 10 && !state.binbagDroppedOnce);
+      if (!holdsSecret && (guaranteedT10 || Math.random() < 0.15)) {
+        state.binbagDroppedOnce = true;
+        const secTier = Math.max(1, Math.min(20, Math.max(bossTier, getMaxUnlockedTier())));
+        const secWpn = createSecretWeapon("binbag_cdcase", { maxTier: secTier });
+        const secUid = "ws_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        const secBuyers = rollBuyerState(state.unlockedMutations || ["fizzy"], state.shopCravingId);
+        state.rack.push({
+          uid: secUid,
+          kind: "secret",
+          secretId: "binbag_cdcase",
+          maxTier: secTier,
+          items: [],
+          mutationId: null,
+          mutationCharges: 0,
+          mutationMaxCharges: 0,
+          paidCraftCost: 0,
+          isSellable: false,
+          wins: 0,
+          insured: false,
+          bestUpsetOdds: 100,
+          isVeteran: false,
+          veteranTrait: null,
+          isVeteranFusion: false,
+          kits: { brace: 0, parry: 0, counter: 0 },
+          buyerIds: secBuyers.buyerIds,
+          buyerIndex: secBuyers.buyerIndex,
+          buyerJitters: secBuyers.buyerJitters,
+          cravingId: secBuyers.cravingId
+        });
+        const secImgUrl = FusionRenderer.getWeaponSnapshotURL ? FusionRenderer.getWeaponSnapshotURL(secWpn) : "";
+        pendingRewardQueue.push({
+          title: "SECRET DROP: BIN BAG & CD CASE!",
+          color: "#ffca3a",
+          desc: "1-fight boss weapon! Deals 1.5x Super damage against EVERY element, then shatters into 1,000 pieces.",
+          visualHtml: secImgUrl
+            ? '<div class="unlock-gear-row"><div class="unlock-gear-tile"><img class="unlock-gear-icon hd-art" src="' + secImgUrl + '" alt="Bin Bag & CD Case" style="width:76px;height:76px;" /><strong style="color:var(--gold);">1-FIGHT SECRET</strong><span>Added to Arsenal</span></div></div>'
+            : '<div class="unlock-gear-row"><div class="unlock-gear-tile"><strong style="color:var(--gold);">1-FIGHT SECRET</strong><span>Added to Arsenal</span></div></div>'
+        });
+      }
     }
     if (typeof checkWardrobeTrophies === "function") checkWardrobeTrophies(result);
     if (newlyUnlockedTier && pendingRewardQueue.length > 0) {
@@ -5063,7 +5338,7 @@ function onBattleComplete(result) {
       lastCard.finalShopTier = newlyUnlockedTier;
     }
 
-    if (entry && !result.isExhibition) {
+    if (entry && !result.isExhibition && !result.playerWeapon.isSecretOneShot) {
       entry.wins = (entry.wins || 0) + 1;
       if (result.isUnderdog && result.matchup.winChance < (entry.bestUpsetOdds || 100)) {
         entry.bestUpsetOdds = result.matchup.winChance;
@@ -5074,6 +5349,23 @@ function onBattleComplete(result) {
       entry.buyerIndex = fresh.buyerIndex;
       entry.buyerJitters = fresh.buyerJitters;
       entry.cravingId = fresh.cravingId;
+      // 10-Win Veteran Milestone: unlock +1 distinct Physical Trait!
+      if (entry.wins >= 10 && !entry.isVeteran) {
+        entry.isVeteran = true;
+        const preVet = hydrateRackWeapon(entry);
+        const rolledTrait = rollVeteranBonusTrait(preVet);
+        if (rolledTrait) {
+          entry.veteranTrait = rolledTrait;
+          const tInfo = TypeSystem.getTraitInfo ? TypeSystem.getTraitInfo(rolledTrait) : null;
+          const tLabel = tInfo ? ((tInfo.icon ? (tInfo.icon + " ") : "") + tInfo.label) : rolledTrait;
+          pendingRewardQueue.push({
+            title: "VETERAN UNLOCKED!",
+            color: "#ffca3a",
+            desc: preVet.name + " reached 10 wins and earned +1 Trait: " + tLabel + "! Fuse two Veterans for 1.85x Super hits, tough defense & up to 4 Traits.",
+            visualHtml: '<div class="unlock-gear-row"><div class="unlock-gear-tile"><strong style="color:var(--gold);">&#9733; VETERAN</strong><span>+1 Trait: ' + tLabel + '</span></div></div>'
+          });
+        }
+      }
       const updated = hydrateRackWeapon(entry);
       recordHallOfFame(updated, "ACTIVE", 0);
     }
@@ -5090,6 +5382,19 @@ function onBattleComplete(result) {
       recordHallOfFame(fallen, "SHATTERED", 0);
     }
     removeRackWeapon(result.playerWeapon.uid);
+  }
+
+  // Standalone 1-Use Secret Weapon ("Bin Bag & CD Case"): always shatters after 1 fight (win or loss)!
+  if (result.playerWeapon && result.playerWeapon.isSecretOneShot) {
+    if (!Array.isArray(state.discoveredEasterEggs)) state.discoveredEasterEggs = [];
+    if (state.discoveredEasterEggs.indexOf("secret_binbag_cdcase") === -1) {
+      state.discoveredEasterEggs.push("secret_binbag_cdcase");
+    }
+    const secFallen = Object.assign({}, result.playerWeapon, { wins: Math.max(1, (result.playerWeapon.wins || 0) + (result.outcome === "WIN" ? 1 : 0)) });
+    recordHallOfFame(secFallen, "SHATTERED", 0);
+    if (result.playerWeapon.uid) removeRackWeapon(result.playerWeapon.uid);
+    if (SFX.shatter) SFX.shatter();
+    showToast("The Bin Bag split and the CD Case shattered into 1,000 pieces!");
   }
 
   // Contextual single-use Post-Battle Upsell Strip (repeatable singles only, preserves victory_01!)
@@ -5283,6 +5588,10 @@ function openWeaponModal(weapon, opts) {
       insured: false,
       bestUpsetOdds: 100,
       dummyStamp: null,
+      isVeteran: false,
+      veteranTrait: null,
+      isVeteranFusion: false,
+      kits: rollFreeRandomKit(),
       buyerIds: freshBuyers.buyerIds,
       buyerIndex: freshBuyers.buyerIndex,
       buyerJitters: freshBuyers.buyerJitters,
@@ -5352,6 +5661,15 @@ function openWeaponModal(weapon, opts) {
   if (rarityBadge) {
     rarityBadge.textContent = rarity.label;
     rarityBadge.className = "badge " + rarity.cls;
+  }
+  const mTierEl = document.getElementById("mTierBadge");
+  if (mTierEl) {
+    const wTier = Math.max(0, Math.min(20, typeof weapon.maxTier === "number" ? weapon.maxTier : 1));
+    mTierEl.textContent = "T" + wTier;
+  }
+  const mMutBtn = document.getElementById("mMutateBtn");
+  if (mMutBtn) {
+    mMutBtn.style.display = weapon.isSecretOneShot ? "none" : "";
   }
   const previewWrap = document.getElementById("weaponPreviewWrap");
   if (previewWrap) {
@@ -5694,7 +6012,7 @@ function showBuyer() {
   const ratio = res.isUnsellable ? 0 : (currentOffer / Math.max(1, res.salvageCap || 1));
   currentOfferMeta = { ratio: ratio, cravingMatch: res.cravingMatch, isUnsellable: !!res.isUnsellable, salvagePct: res.salvagePct || 0 };
   const noteEl = document.getElementById("cNote");
-  if (res.isUnsellable) { noteEl.textContent = "Free Starter — Scrap to free slot"; noteEl.style.color = "var(--muted)"; }
+  if (res.isUnsellable) { noteEl.textContent = "Free Starter · Scrap to free slot"; noteEl.style.color = "var(--muted)"; }
   else if (res.salvagePct >= 47) { noteEl.textContent = "MAX SALVAGE!"; noteEl.style.color = "var(--gold)"; }
   else if (res.cravingMatch) { noteEl.textContent = "Craving Bonus"; noteEl.style.color = "var(--gold)"; }
   else if (res.salvagePct >= 40) { noteEl.textContent = "Top Salvage"; noteEl.style.color = "var(--green)"; }
@@ -5784,6 +6102,11 @@ document.getElementById("confirmFuseBtn").addEventListener("click", () => {
   const wA = fuseSlots[0] ? getRackWeaponByUid(fuseSlots[0]) : null;
   const wB = fuseSlots[1] ? getRackWeaponByUid(fuseSlots[1]) : null;
   if (!wA || !wB || wA.uid === wB.uid) return;
+  if (wA.isSecretOneShot || wB.isSecretOneShot) {
+    if (SFX.denied) SFX.denied();
+    showToast("Secret 1-use weapons cannot be fused!");
+    return;
+  }
   if (Math.max(wA.fusionDepth || 0, wB.fusionDepth || 0) + 1 > MAX_FUSION_GEN) {
     if (SFX.denied) SFX.denied();
     showToast("Max Gen II fusion reached!");
@@ -5813,6 +6136,13 @@ document.getElementById("confirmFuseBtn").addEventListener("click", () => {
       if (pw.insured) { state.shields = Math.min(BattleSystem.MAX_SHIELDS, state.shields + 1); refunded++; }
       if ((pw.wins || 0) >= 1) recordHallOfFame(pw, "FUSED", 0);
     });
+    const kA = ensureEntryKits(getRackEntry(wA.uid));
+    const kB = ensureEntryKits(getRackEntry(wB.uid));
+    const carriedKits = {
+      brace: (kA.brace || 0) + (kB.brace || 0),
+      parry: (kA.parry || 0) + (kB.parry || 0),
+      counter: (kA.counter || 0) + (kB.counter || 0)
+    };
     removeRackWeapon(wA.uid);
     removeRackWeapon(wB.uid);
     const uid = "wf_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
@@ -5827,7 +6157,11 @@ document.getElementById("confirmFuseBtn").addEventListener("click", () => {
       fusionDepth: hybrid.fusionDepth,
       parents: hybrid.parents,
       items: hybrid.items.slice(),
-      veteranRank: hybrid.veteranRank || 0,
+      veteranRank: 0,
+      isVeteran: false,
+      veteranTrait: null,
+      isVeteranFusion: !!hybrid.isVeteranFusion,
+      kits: carriedKits,
       mutationId: hybrid.mutation ? hybrid.mutation.id : null,
       mutationCharges: hybrid.mutation ? hybrid.mutationCharges : 0,
       mutationMaxCharges: hybrid.mutation ? hybrid.mutationMaxCharges : 0,
@@ -6334,7 +6668,7 @@ function playForgeAnimation(opts, onDone) {
       } else {
         if (!slam2Played && elapsed >= slamImpactT) {
           triggerForgeSlam(true);
-          if (labelEl) labelEl.textContent = isFuse ? "CHIMERA FUSED!" : (isSpecial ? "STAR FORGED!" : "CLANG!");
+          if (labelEl) labelEl.textContent = isFuse ? "CHIMERA FUSED!" : (isSpecial ? "ICONIC FORGED!" : "CLANG!");
         }
         // Downswing (slamT..slamImpactT) then true hit-stop freeze on anvil face (slamImpactT..slamFreezeEnd)!
         const sk = Math.min(1, (elapsed - slamT) / Math.max(1, slamImpactT - slamT));
@@ -6871,19 +7205,27 @@ let forfeitConfirmTimer = null;
 document.getElementById("forfeitBattleBtn").addEventListener("click", (e) => {
   const btn = e.currentTarget;
   if (!btn || btn.disabled) return;
+  const lblEl = document.getElementById("forfeitBattleLbl");
   if (btn.dataset.confirming !== "1") {
     SFX.tap();
     btn.dataset.confirming = "1";
     btn.classList.add("confirming");
-    const wagerMatch = (btn.textContent || "").match(/★\d+/);
-    btn.dataset.origLabel = btn.textContent;
-    btn.textContent = wagerMatch ? ("SHATTER? -" + wagerMatch[0]) : "SHATTER WEAPON?";
+    const curText = lblEl ? (lblEl.textContent || "EXIT") : (btn.textContent || "EXIT");
+    const wagerVal = Number(btn.dataset.wager || 0);
+    btn.dataset.origLabel = curText;
+    if (lblEl) {
+      lblEl.textContent = "SURE?";
+    } else {
+      btn.textContent = wagerVal > 0 ? ("SURE? -★" + wagerVal) : "SHATTER?";
+    }
+    showToast(wagerVal > 0 ? ("Tap EXIT again to forfeit (-★" + wagerVal + " & weapon shatters!)") : "Tap EXIT again to forfeit (weapon shatters!)");
     clearTimeout(forfeitConfirmTimer);
     forfeitConfirmTimer = setTimeout(() => {
       if (btn.dataset.confirming === "1") {
         btn.dataset.confirming = "0";
         btn.classList.remove("confirming");
-        btn.textContent = btn.dataset.origLabel || "FORFEIT";
+        if (lblEl) lblEl.textContent = btn.dataset.origLabel || "EXIT";
+        else btn.textContent = btn.dataset.origLabel || "EXIT";
       }
     }, 3500);
     return;
@@ -6891,6 +7233,7 @@ document.getElementById("forfeitBattleBtn").addEventListener("click", (e) => {
   clearTimeout(forfeitConfirmTimer);
   btn.dataset.confirming = "0";
   btn.classList.remove("confirming");
+  if (lblEl) lblEl.textContent = btn.dataset.origLabel || "EXIT";
   BattleSystem.forfeitBattle();
   document.getElementById("battleModal").classList.remove("open");
   syncAmbientMusicState();
@@ -7526,7 +7869,7 @@ function checkWardrobeTrophies(result) {
     pendingRewardQueue.push({
       title: "TROPHY UNLOCKED!",
       color: "#ffd447",
-      desc: item.name + " — " + (item.tag || "New prestige Avatar cosmetic."),
+      desc: item.name + " · " + (item.tag || "New prestige Avatar cosmetic."),
       visualHtml: pUrl
         ? '<div class="unlock-rival-badge"><img class="unlock-portrait hd-portrait" src="' + pUrl + '" alt="' + item.name + '" /></div>'
         : ''
@@ -8052,7 +8395,7 @@ if (typeof Music !== "undefined") {
 AppUpdater.init({
   onBeforeReload: () => { flushPendingSave(); saveState(); },
   onToast: (msg) => showToast(msg),
-  onManualReloadNeeded: () => showToast("New update ready — refresh when convenient!")
+  onManualReloadNeeded: () => showToast("New update ready. Refresh when convenient!")
 });
 function handleNativeBackButton() {
   const forgeOv = document.getElementById("forgeStageOverlay");

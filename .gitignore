@@ -12,11 +12,14 @@ assets/hd_art_pack_sheets/.batch_jobs/
 assets/hd_weapons_sheets/pilot*.jpg
 assets/hd_weapons_sheets/w*.jpg
 assets/hd_weapons_cutout/
+assets/hd_vfx_veo/
 playtest/playtest-run-v5/
 playtest/ui-audit-run/
 playtest/ui-audit-after/
 playtest/ui-polish-qa/
 playtest/ui-polish-after/
+playtest/veo_sprite_pilot/
+playtest/demucs_tmp/
 raw_sfx/forge_sfx/
 repo_bundle.md
 dist-android/

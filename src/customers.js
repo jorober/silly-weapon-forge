@@ -128,8 +128,8 @@ const CUSTOMERS = [
   {
     id: "collector",
     name: "Collector Carl",
-    trait: "Pays top coin for Star Recipes, Secrets & Mutations.",
-    prefs: [{ kind: "like", label: "STARS" }, { kind: "like", label: "SECRETS" }, { kind: "like", label: "MUTATED" }],
+    trait: "Pays top coin for Iconic Weapons, Secrets & Mutations.",
+    prefs: [{ kind: "like", label: "ICONIC" }, { kind: "like", label: "SECRETS" }, { kind: "like", label: "MUTATED" }],
     calcMult: function (w) {
       let m = 0.82;
       if (w.isStar) m += 0.45;
@@ -142,11 +142,11 @@ const CUSTOMERS = [
     quote: function (w) {
       if (w.isEasterEgg) return "WAIT A SECOND! A genuine secret pop-culture icon! Take my vault key!";
       if (w.isAntiSynergy) return "A documented scientific blunder?! Incredibly rare! Mint failure!";
-      if (w.isStar && w.mutation) return "MINT CONDITION! Mutated Star Recipe?! Don't breathe on it, box it up!";
-      if (w.isStar) return "Aha! A genuine catalogued Star Recipe! Straight into the velvet display!";
+      if (w.isStar && w.mutation) return "MINT CONDITION! Mutated Iconic Weapon?! Don't breathe on it, box it up!";
+      if (w.isStar) return "Aha! A genuine catalogued Iconic Weapon! Straight into the velvet display!";
       if (w.key === "discoball+rainbowcrystal") return "Museum-grade sparkle! I'll put this right beside my signed potato chip!";
       if (w.mutation) return "Rare elemental sheen! My appraiser hat just popped off my head!";
-      return "Hmm, unsigned non-Star blend... still, I'm a completionist. Sold!";
+      return "Hmm, unsigned non-Iconic blend... still, I'm a completionist. Sold!";
     }
   },
   {

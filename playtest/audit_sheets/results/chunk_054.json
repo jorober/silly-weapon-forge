@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_054",
+  "count": 72,
+  "items": [
+    {
+      "f": "",
+      "h": 4,
+      "k": "leafblower+yetisnowball",
+      "r": "Grumpy yeti snowball crammed into a leaf blower intake, blasting miniature snowballs from the nozzle.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Forge a U-shaped fossil bone magnet whose glowing iron sabre-fang tips snap shut on metallic armor.",
+      "h": 2,
+      "k": "magnet+sabretooth",
+      "r": "Unmodified sabre-tooth skull dangling from a stock horseshoe magnet by brown twine.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Carve the roller cylinder into a revolving dinosaur jaw of T-Rex teeth slinging wet red paint.",
+      "h": 3,
+      "k": "paintroller+trextooth",
+      "r": "Paint roller sleeve bristling with T-Rex teeth dripping red and blue paint.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Hollow the giant curved sabre-tooth into a spring-loaded plunger handle firing suction-cup fangs.",
+      "h": 2,
+      "k": "plunger+sabretooth",
+      "r": "Wooden pole with a rubber plunger cup on one end and a curved sabre-tooth on the other.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Sculpt the pogo bounce-chamber out of an angry yeti snowball spitting crushed-ice bursts on every compression.",
+      "h": 3,
+      "k": "pogostick+yetisnowball",
+      "r": "Pogo stick shaft skewered vertically through a grumpy yeti snowball.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Carve the skateboard deck itself out of a curved prehistoric sabre-tooth fang riding on flaming bone wheels.",
+      "h": 3,
+      "k": "sabretooth+skateboard",
+      "r": "Two sabre-tooth fangs bolted onto the nose of a stock skateboard with a metal bracket.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the shop vac canister into a raygun chamber inhaling giant furniture and ejecting microscopic dust cubes.",
+      "h": 2,
+      "k": "shrinkray+vacuum",
+      "r": "Stock shrink ray barrel perched passively on top of an unmodified shop vacuum lid.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Spin a transparent turbo impeller inside the raygun to spool up screaming exhaust flames and tiny shrunk cars.",
+      "h": 3,
+      "k": "carturbo+shrinkray",
+      "r": "Car turbocharger snail housing rebuilt into a coiled shrink-ray barrel firing purple rings.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Spin the mirrored disco-ball chamber to refract shrink beams in every direction, shrinking panicked dancers mid-boogie.",
+      "h": 3,
+      "k": "discoball+shrinkray",
+      "r": "Raygun pistol built around a spinning mirrored disco-ball core shooting rainbow sparkles.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Coil copper wire around a heavy iron dog-bone core that yanks flying metal collars and hydrants inward.",
+      "h": 2,
+      "k": "dogbone+giantmagnet",
+      "r": "Stock horseshoe magnet floating next to a separate squeaky dog bone.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Hollow an angry yeti snowball into a mortar cannon belching lit whistling bottle rockets from its mouth.",
+      "h": 3,
+      "k": "firework+yetisnowball",
+      "r": "Striped bottle rocket jammed nose-up into a plain snowball cloud with a lit fuse.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Wind copper coils around the paint roller so its wet paint yanks flying nails and wrenches onto walls.",
+      "h": 3,
+      "k": "giantmagnet+paintroller",
+      "r": "Electromagnet coil wound around a paint roller frame dripping red paint and sparks.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Replace the pogo footpad base with an energized electromagnet dome pulling manhole covers upward on every hop.",
+      "h": 3,
+      "k": "giantmagnet+pogostick",
+      "r": "Pogo stick shaft wrapped in copper electromagnet coils sparking with lightning.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Forge a prehistoric claw hammer whose hinged T-Rex jaw head chomps fence posts while prying nails behind.",
+      "h": 3,
+      "k": "hammer+trextooth",
+      "r": "Wooden hammer handle fitted with a jagged T-Rex tooth as the striking head.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "hedgehog+sabretooth",
+      "r": "Spiky plush hedgehog morphed with a fierce prehistoric snout and twin oversized sabre fangs.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Hollow a curved sabre-tooth fang into a pressurized squeeze-syringe squirting flaming volcano hot sauce from venomous grooves.",
+      "h": 2,
+      "k": "hotsauce+sabretooth",
+      "r": "Tipped hot sauce bottle pouring red sauce over two sabre fangs stuck to its side.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "leafblower+shrinkray",
+      "r": "Green leaf blower with shrink-coil barrel fins blasting full-size air into tiny shrunken leaves.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Freeze an angry yeti snowball around red-and-blue magnetic poles pulling terrified metal shovels into its icy grin.",
+      "h": 2,
+      "k": "magnet+yetisnowball",
+      "r": "Stock horseshoe magnet stuck halfway into a plain pile of snow.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Invert the rubber plunger bell into a vacuum slingshot launching a massive T-Rex tooth with a wet pop.",
+      "h": 2,
+      "k": "plunger+trextooth",
+      "r": "Giant T-Rex tooth jammed point-up inside a dripping rubber plunger cup.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Line a hinged waffle-iron press with interlocking sabre-tooth fangs that chomp targets into steaming waffle-patterned batter.",
+      "h": 3,
+      "k": "sabretooth+waffleiron",
+      "r": "Open waffle iron clamping down on a sabre-tooth fang imprinted with crispy waffle grids.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build a spring-cocked shrink pistol whose recoiling garage coil launches microscopic anvils that expand midair.",
+      "h": 3,
+      "k": "shrinkray+springcoil",
+      "r": "Raygun pistol whose barrel is a heavy steel garage spring firing red beams.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Carve a roaring yeti-snowball plow deck rolling on ice-skate trucks that kick up freezing blizzard wakes.",
+      "h": 3,
+      "k": "skateboard+yetisnowball",
+      "r": "Giant grumpy yeti snowball balanced passively on top of a stock skateboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Flare the shop-vac hose nozzle into a chomping ring of T-Rex teeth shredding debris into the suction vortex.",
+      "h": 3,
+      "k": "trextooth+vacuum",
+      "r": "Full T-Rex dinosaur head sprouting from the lid of an unmodified orange shop vacuum.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a hollowed giant T-Rex tooth into an airhorn trumpet bell blasting visible prehistoric shockwaves, without caption text.",
+      "h": 3,
+      "k": "airhorn+trextooth",
+      "r": "Red airhorn topped with a whole roaring T-Rex head and burned-in caption text.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Split a bowling ball into glowing red-and-blue electromagnet hemispheres yanking metal bowling pins inward, with zero text.",
+      "h": 2,
+      "k": "bowlingball+giantmagnet",
+      "r": "Stock horseshoe magnet hovering behind a black bowling ball with burned-in caption text.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Sculpt oversized punching fists directly out of snarling yeti snowballs laced up with red leather boxing cuffs, no text.",
+      "h": 3,
+      "k": "boxingglove+yetisnowball",
+      "r": "Pair of red boxing gloves topped with angry yeti snowballs and burned-in caption text.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Replace the shrink-ray muzzle with a three-pronged arcade claw pinching a giant plush bear down to keychain size.",
+      "h": 2,
+      "k": "clawgrabber+shrinkray",
+      "r": "Shrink ray shooting a beam at a disconnected tiny arcade claw above burned-in text.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Facet a giant curved T-Rex tooth entirely out of sparkling disco mirror tiles shooting blinding laser reflections, no text.",
+      "h": 2,
+      "k": "discoball+trextooth",
+      "r": "Stock T-Rex tooth stuck onto a stock disco ball above burned-in caption text.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Wrap copper electromagnet coils around a whistling rocket body that curves mid-flight dragging metal tools behind, no text.",
+      "h": 2,
+      "k": "firework+giantmagnet",
+      "r": "Wire-wrapped bottle rocket hovering over a horseshoe magnet with burned-in caption text.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend a giant red-and-blue horseshoe magnet flat into a hovering skateboard deck sparking over yanked steel rails, no text.",
+      "h": 2,
+      "k": "giantmagnet+skateboard",
+      "r": "Stock horseshoe magnet resting on top of a skateboard deck with burned-in caption text.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Slot the hot sauce bottle upside-down as the shrink ray ammo tank squirting microscopic nuclear-spicy fire drops, no text.",
+      "h": 2,
+      "k": "hotsauce+shrinkray",
+      "r": "Shrink ray zapping a separate hot sauce bottle side-by-side above burned-in text.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Hollow a fossil T-Rex tooth into a glowing crystal laser barrel focusing a searing red beam through its tip.",
+      "h": 2,
+      "k": "laserpointer+trextooth",
+      "r": "T-Rex tooth strapped onto a sci-fi blaster barrel above burned-in caption text.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Keep the seamless hollow sabre-fang blower nozzle blasting gale-force winds and panicked squirrels, removing the burned-in caption text.",
+      "h": 3,
+      "k": "leafblower+sabretooth",
+      "r": "Orange leaf blower morphing into a hollow sabre-tooth nozzle above burned-in caption text.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Shape the shrink-ray emitter prongs into a glowing horseshoe magnet yanking shrunken micro-tanks right into its beam, no text.",
+      "h": 2,
+      "k": "magnet+shrinkray",
+      "r": "Shrink ray firing at a separate floating horseshoe magnet above burned-in caption text.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Ring the megaphone bell into a biting sabre-tooth maw that fires chomping sonic-fang shockwaves, removing all burned-in text.",
+      "h": 3,
+      "k": "megaphone+sabretooth",
+      "r": "Sabre-tooth fangs curving around a megaphone bell above burned-in caption text.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build an illuminated arcade bumper cap crowned with spring-loaded sabre fangs snapping outward on impact, without burned-in text.",
+      "h": 3,
+      "k": "pinballbumper+sabretooth",
+      "r": "Glowing pinball bumper ringed like a sawblade with sabre-tooth fangs above burned-in text.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Turn the slushie cup sideways into a pressurized hand-cannon firing angry brainfreeze yeti snowballs through a giant straw barrel.",
+      "h": 3,
+      "k": "slushie+yetisnowball",
+      "r": "Slushie cup topped with an angry yeti snowball dome above burned-in caption text.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Coil a heavy garage spring directly into the base of a single giant T-Rex fang like a snapping bear-trap puncher.",
+      "h": 3,
+      "k": "springcoil+trextooth",
+      "r": "Whole T-Rex head bouncing on a garage spring above burned-in caption text.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Jam a snarling yeti snowball inside a clear shop-vac tank so the reversed hose blasts rapid-fire hailstones, no text.",
+      "h": 3,
+      "k": "vacuum+yetisnowball",
+      "r": "Shop vacuum clogged at the top by an angry yeti snowball above burned-in text.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "airhorn+yetisnowball",
+      "r": "Red airhorn canister morphing into a screaming yeti-snowball horn bell blasting icy gusts.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Carve a twin-bladed boomerang directly from two conjoined curved sabre-tooth fangs spinning with razor wind trails.",
+      "h": 2,
+      "k": "boomerang+sabretooth",
+      "r": "Stock sabre-tooth fang lashed with twine onto the elbow of a wooden boomerang.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Hollow the bowling ball into a snapping sphere split open with a row of giant T-Rex fangs biting bowling pins.",
+      "h": 3,
+      "k": "bowlingball+trextooth",
+      "r": "Angry black bowling ball with a single giant T-Rex tooth protruding from its side.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Mold the boxing glove into a roaring sabre-tooth tiger paw whose twin giant bone fangs extend on a spring punch.",
+      "h": 3,
+      "k": "boxingglove+sabretooth",
+      "r": "Red boxing glove wearing a strapped sabre-tooth skull cowl over the knuckles.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Replace both sliding caliper measuring jaws with razor-sharp fossil sabre-teeth pinching targets while displaying bite force on the LCD.",
+      "h": 2,
+      "k": "calipers+sabretooth",
+      "r": "Digital metal calipers passively pinching a separate sabre-tooth fang between its jaws.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Freeze the arcade claw prongs into icicle talons winching a furious snowball yeti ready to drop like an ice bomb.",
+      "h": 3,
+      "k": "clawgrabber+yetisnowball",
+      "r": "Stock metal arcade claw dangling an angry yeti snowball.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Spin a grumpy mirrored-ice yeti disco sphere on a chain flail flinging blinding laser snowflakes everywhere.",
+      "h": 3,
+      "k": "discoball+yetisnowball",
+      "r": "Angry yeti snowball fused over the top half of a sparkling disco ball.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Hollow out a giant curved sabre-tooth fang into a rocket casing spewing thrust flames from its root socket.",
+      "h": 2,
+      "k": "firework+sabretooth",
+      "r": "Striped bottle rocket tied onto a sabre-tooth fang with brown twine.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build an electrified arcade pinball bumper ringed in copper coils that yanks steel pinballs inward then blasts them outward.",
+      "h": 1,
+      "k": "giantmagnet+pinballbumper",
+      "r": "Horseshoe magnet pulling three small pinballs with the pinball bumper completely missing.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Wrap the slushie cup in heavy electromagnet coils so swirling metallic slush yanks spoons and foil lids into a vortex.",
+      "h": 2,
+      "k": "giantmagnet+slushie",
+      "r": "Stock horseshoe magnet resting passively on top of a blue slushie cup.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge the shop-vac intake nozzle into a glowing red-and-blue electromagnet horseshoe sucking dust while plastering nails around its rim.",
+      "h": 2,
+      "k": "giantmagnet+vacuum",
+      "r": "Stock horseshoe magnet slapped onto the side of a stock shop vacuum.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a hollowed T-Rex fang into a fiery hot-sauce pepper bottle squirting boiling magma drops through serrated venom ducts.",
+      "h": 2,
+      "k": "hotsauce+trextooth",
+      "r": "Volcano hot sauce bottle lying on top of a sauce-covered T-Rex tooth.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a sleek coaxial raygun projecting a pinpoint red laser sight that shrinks targets down along a concentric spiral funnel.",
+      "h": 2,
+      "k": "laserpointer+shrinkray",
+      "r": "Turbo laser barrel crudely strapped alongside a shrink ray with brown bands.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "megaphone+shrinkray",
+      "r": "Shrink ray pistol flaring into a megaphone horn blasting sonic waves that shrink buzzing mosquitoes.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Build a raygun chassis riding on mini skateboard trucks that fires shrink rings turning incoming obstacles into tiny fingerboards.",
+      "h": 3,
+      "k": "shrinkray+skateboard",
+      "r": "Shrink ray resting on top of a skateboard above a tiny shrunken skateboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hinge the three traffic-light visors into snapping dinosaur jaws armed with glowing red, yellow, and green T-Rex fangs.",
+      "h": 2,
+      "k": "trafficlight+trextooth",
+      "r": "T-Rex skull lashed with brown ropes onto the top of a traffic light pole.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Blow the glass acid flask itself into a glowing U-shaped electromagnet tube sloshing pressurized green acid toward yanked metal.",
+      "h": 2,
+      "k": "acidflask+giantmagnet",
+      "r": "Bubbling green acid flask floating inside the gap of a stock horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Flare the shrink-ray muzzle into a screaming red stadium airhorn bell firing deafening acoustic rings that flatten targets tiny.",
+      "h": 2,
+      "k": "airhorn+shrinkray",
+      "r": "Stock red airhorn trumpet perched passively on top of a purple shrink ray.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "boomerang+yetisnowball",
+      "r": "Icy boomerang sculpted with two furious yeti-snowball heads forming its sweeping wings.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Carve finger holes into a snarling half-frozen yeti bowling boulder trailing a slick sheet of lane ice and shattered pins.",
+      "h": 3,
+      "k": "bowlingball+yetisnowball",
+      "r": "Black bowling ball merged cleanly with an angry icy yeti snowball top half.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Embed glowing copper electromagnet coils across the boxing glove knuckles to yank enemies belt-first straight into an uppercut.",
+      "h": 2,
+      "k": "boxingglove+giantmagnet",
+      "r": "Red boxing glove thrust passively through the center of a stock horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Show the electrified magnetic caliper jaws slamming shut on a panicked steel helmet while sparks overload the digital readout.",
+      "h": 3,
+      "k": "calipers+giantmagnet",
+      "r": "Pistol-grip digital calipers with copper-coiled electromagnet jaws arcing red lightning.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Add a snapping arcade winch cable reeling a squirming lunchbox into the chomping three-pronged T-Rex fang claw.",
+      "h": 3,
+      "k": "clawgrabber+trextooth",
+      "r": "Mechanical arcade claw whose three gripping prongs are curved fossil T-Rex teeth.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Chamber a colossal sub-zero sabre-tooth fang inside a cryo-blaster barrel firing spinning frozen bone icicles.",
+      "h": 3,
+      "k": "freezegun+sabretooth",
+      "r": "Iced-over cryo freeze gun with two frozen sabre-tooth fangs jutting under the muzzle.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Rebuild the traffic light housing with heavy copper coils and magnet poles firing green-light magnetic tractor beams at bicycles.",
+      "h": 2,
+      "k": "giantmagnet+trafficlight",
+      "r": "Stock yellow traffic light floating inside a stock red-and-blue horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "laserpointer+sabretooth",
+      "r": "Sci-fi emitter hilt projecting a superheated glowing sabre-tooth fang like a prehistoric laser sword.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "megaphone+trextooth",
+      "r": "Megaphone cone morphed into a roaring dinosaur jaw lined with T-Rex teeth blasting soundwaves.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Crown a spring-loaded arcade pinball bumper with a snarling yeti snowball dome blasting ice shrapnel whenever its ring lights up.",
+      "h": 3,
+      "k": "pinballbumper+yetisnowball",
+      "r": "Angry yeti snowball colliding side-by-side against a separate spring-loaded pinball bumper.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "sabretooth+vacuum",
+      "r": "Rolling shop vacuum tipped horizontally with a chomping sabre-tooth skull forming its suction mouth.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Shoot a miniature brainfreeze shrink beam out of the straw barrel turning giant monsters into tiny shivering ice-cube figurines.",
+      "h": 3,
+      "k": "shrinkray+slushie",
+      "r": "Shrink ray pistol built into a frosted slushie cup shooting icy droplets through its straw.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Invert the bubbling green stink flask directly as the shrink-ray ammo chamber firing tiny toxic gas beads that explode huge.",
+      "h": 2,
+      "k": "shrinkray+stinkbomb",
+      "r": "Shrink ray connected by a thin tube to a separate green flask sitting beside it.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hinge the spring-loaded boot sole like a snapping jaw lined with T-Rex fangs that chomp forward on every pogo kick.",
+      "h": 3,
+      "k": "springboot+trextooth",
+      "r": "Red spring-mounted boot armored with a single large T-Rex tooth protruding from its steel toe.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Hollow a snarling yeti snowball around a glowing acid core melting angry neon-green slush trails out of its frosty mouth.",
+      "h": 2,
+      "k": "acidflask+yetisnowball",
+      "r": "Bubbling green acid flask sitting passively inside a plain mound of snow.",
+      "t": 2,
+      "u": true
+    }
+  ]
+}

@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_052",
+  "count": 72,
+  "items": [
+    {
+      "f": "Reinvent the electromagnet as a twin-pronged slingshot stretching the stinky sock to launch toxic green stink-bolts.",
+      "h": 2,
+      "k": "giantmagnet+stinkysock",
+      "r": "Stock gym sock passively drapes over one pole of an unmodified horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build the guitar amp as the boxy rear power core of a raygun blasting shrinking sonic waves.",
+      "h": 1,
+      "k": "guitaramp+shrinkray",
+      "r": "Shows only a vibrating mini guitar amp with zero shrink ray visible anywhere.",
+      "t": 1,
+      "u": false
+    },
+    {
+      "f": "Carve a grumpy yeti snowball into a bulbous frosty kazoo body with brass ice-spitting resonator ports.",
+      "h": 2,
+      "k": "kazoo+yetisnowball",
+      "r": "Stock brass kazoo is simply poked halfway into a round snowball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow a giant curved sabre-tooth into a blowgun chamber spitting pressurized volleys of swirling glass marbles.",
+      "h": 2,
+      "k": "marbles+sabretooth",
+      "r": "Unmodified sabre-tooth sits wedged inside an open drawstring bag of marbles.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the sonic screwdriver with a pressurized yeti-snowball tank that blasts high-speed icicle drill bits.",
+      "h": 2,
+      "k": "screwdriver+yetisnowball",
+      "r": "Stock sonic screwdriver drills passively into an unmodified snowball puddle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the wooden spoon bowl into a glowing raygun dish wired directly into a shrink-ray pistol grip.",
+      "h": 1,
+      "k": "shrinkray+woodenspoon",
+      "r": "Shows only a glowing wooden spoon with the shrink ray completely missing.",
+      "t": 1,
+      "u": false
+    },
+    {
+      "f": "Stretch the filled water balloon inside a carved T-Rex fang slingshot fork ready to burst on release.",
+      "h": 2,
+      "k": "trextooth+waterballoon",
+      "r": "Water balloon hangs from a stock T-Rex tooth tied with brown twine.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Sculpt the clown horn bell from solid yeti ice so squeezing the bulb blasts frowning snowball cannonballs.",
+      "h": 3,
+      "k": "bikehorn+yetisnowball",
+      "r": "Snowball sits stuffed inside the mouth of a stock brass clown horn.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold elastic pink bubblegum into a snapping jaw-catapult lined with chomping T-Rex fangs.",
+      "h": 2,
+      "k": "bubblegum+trextooth",
+      "r": "Stock T-Rex tooth sits embedded inside a melting blob of pink bubblegum.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Spiral pressurized bubble-wrap chambers around a hollow fang hilt so impacts detonate loud concussive shockwaves.",
+      "h": 2,
+      "k": "bubblewrap+trextooth",
+      "r": "Sheet of bubble wrap is loosely wrapped around the middle of a stock T-Rex tooth.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Morph the rubber chicken's head into a prehistoric fanged dino-snout that fires snapping teeth when squeezed.",
+      "h": 3,
+      "k": "chicken+trextooth",
+      "r": "Oversized T-Rex tooth sits wedged inside a screaming rubber chicken's beak.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Cluster frozen yeti-snowball plumes onto a wooden handle so every flick flings angry miniature snow-sprites.",
+      "h": 2,
+      "k": "duster+yetisnowball",
+      "r": "Stock feather duster simply has frost and icicles coating its plumes without a clear snowball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow the curved sabre-tooth into a pressurized ivory hose nozzle blasting a razor-sharp hydro jet.",
+      "h": 2,
+      "k": "gardenhose+sabretooth",
+      "r": "Sabre-tooth is lashed to a stock garden hose nozzle with rope.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Bend flexible pool-noodle foam into a giant horseshoe magnet U-frame with crackling chrome magnetic tips.",
+      "h": 2,
+      "k": "giantmagnet+poolnoodle",
+      "r": "Two pool noodle chunks are strapped across a horseshoe magnet with a metal band.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Forge the screwdriver shaft into twin glowing horseshoe magnet prongs spinning lightning-charged screws forward.",
+      "h": 2,
+      "k": "giantmagnet+screwdriver",
+      "r": "Sonic screwdriver sits wedged straight between the poles of a stock horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Suspend an unstable water balloon inside a magnetic rail-fork that hurls incoming silverware to pop splash grenades.",
+      "h": 3,
+      "k": "giantmagnet+waterballoon",
+      "r": "Water balloon is strapped onto a horseshoe magnet with colored bands as forks fly nearby.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Squeeze a pressurized super-glue tube body to launch glue-coated yeti snowballs that cement targets in ice.",
+      "h": 2,
+      "k": "glue+yetisnowball",
+      "r": "Stock super glue tube sits stuck onto the side of a melting snowball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Frame the guitar amp speaker grille inside grinning sabre-tooth jaws that bite furiously with every bass blast.",
+      "h": 2,
+      "k": "guitaramp+sabretooth",
+      "r": "Stock sabre-tooth rests passively on top of an unmodified mini guitar amp.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the raygun barrel with a rotating glass gumball-style marble hopper firing shrunk micro-marbles in rapid bursts.",
+      "h": 4,
+      "k": "marbles+shrinkray",
+      "r": "Shrink ray pistol feeds from an underslung marble pouch to shoot tiny shrunk marbles.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Rebuild the toaster sideways as a spring-loaded chrome launcher firing red-hot glowing sabre-teeth from both bread slots.",
+      "h": 3,
+      "k": "sabretooth+toaster",
+      "r": "Flaming sabre-tooth pops upward out of a stock upright toaster slot.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "shrinkray+stinkysock",
+      "r": "Shrink ray pistol body is cleverly morphed from a wrinkled green gym sock blasting stink-beams.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Spin the wire whisk cage around a glowing shrink-core barrel to whip purple shrink-vortex tornados forward.",
+      "h": 3,
+      "k": "shrinkray+whisk",
+      "r": "Shrink ray pistol handle projects a stainless wire whisk directly as its barrel.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Carve the wooden spoon bowl into a prehistoric serrated T-Rex fang spearhead with chewed bone grain.",
+      "h": 2,
+      "k": "trextooth+woodenspoon",
+      "r": "T-Rex tooth is lashed onto a wooden spoon with wrapped twine.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Curve the brass clown horn tube into a glowing red-and-silver horseshoe magnet bell blasting magnetic honk waves.",
+      "h": 2,
+      "k": "bikehorn+giantmagnet",
+      "r": "Unmodified clown bike horn floats completely disconnected beside a stock horseshoe magnet.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Blow a giant pink bubblegum bubble around a snarling yeti snowball core ready to pop icy shrapnel.",
+      "h": 3,
+      "k": "bubblegum+yetisnowball",
+      "r": "Grumpy yeti snowball is passively coated in dripping pink bubblegum.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Tailor bubble wrap into a pressurized bouncy winter parka launcher firing grumpy snowballs whenever bubbles pop.",
+      "h": 3,
+      "k": "bubblewrap+yetisnowball",
+      "r": "Grumpy yeti snowball is simply wrapped in a sheet of bubble wrap.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt curving ivory sabre-fangs directly out of the screaming rubber chicken's upper beak like a prehistoric terror-bird.",
+      "h": 2,
+      "k": "chicken+sabretooth",
+      "r": "Sabre-tooth is crudely strapped onto a stock rubber chicken's beak.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Fan glowing neon ray-emitter quills out of a shrink-ray core so sweeping blasts miniature shrink-sparks everywhere.",
+      "h": 3,
+      "k": "duster+shrinkray",
+      "r": "Shrink ray handle terminates directly in a rainbow feather duster head.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Mold a spinning UFO-like frisbee ring out of red-and-chrome electromagnet segments crackling with orbiting metal junk.",
+      "h": 2,
+      "k": "frisbee+giantmagnet",
+      "r": "Stock horseshoe magnet sits passively perched on top of a red frisbee.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Coil pressurized green garden hose around an iron core to form a hydro-powered horseshoe electromagnet cannon.",
+      "h": 2,
+      "k": "gardenhose+giantmagnet",
+      "r": "Green garden hose is loosely coiled around the base of a horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Add a squeeze-trigger grip to the crimped glue tube base so pumping fires sticky glue-coated dino fangs.",
+      "h": 3,
+      "k": "glue+trextooth",
+      "r": "Squeezed super glue tube seamlessly extrudes a giant dripping T-Rex fang as its nozzle.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Stretch woven hammock netting between twin curved sabre-tooth limbs as a giant prehistoric beach slingshot.",
+      "h": 3,
+      "k": "hammock+sabretooth",
+      "r": "Two upright sabre-teeth act as posts suspending a tiny rainbow hammock.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Turn the cast-iron skillet bottom into a glowing raygun dish firing shrinking beams that miniaturize sizzling eggs midair.",
+      "h": 3,
+      "k": "pan+shrinkray",
+      "r": "Tiny shrink ray sits mounted on the rim of a frying pan cooking bacon and eggs.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend a hollow foam pool noodle into a blowgun barrel launching snarling spiky yeti snowballs.",
+      "h": 3,
+      "k": "poolnoodle+yetisnowball",
+      "r": "Angry spiky snowball sits jammed onto one end of a stock pool noodle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "rollingpin+trextooth",
+      "r": "Wooden rolling pin cylinder is fiercely studded with jagged T-Rex teeth pulverizing dough clouds.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Mold an orange traffic cone into a roaring sabre-tooth predator snout with reflective hazard stripes and ivory fangs.",
+      "h": 2,
+      "k": "sabretooth+trafficcone",
+      "r": "Sabre-tooth fangs poke awkwardly out the top hole of a stock traffic cone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the wooden spoon bowl into twin curving sabre-fangs dripping soup like a prehistoric kitchen trident.",
+      "h": 2,
+      "k": "sabretooth+woodenspoon",
+      "r": "Sabre-tooth is tied onto a wooden spoon bowl with criss-crossed twine.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Convert the chrome toaster into a raygun chassis firing glowing shrink-beams and tiny crouton rounds from its slots.",
+      "h": 3,
+      "k": "shrinkray+toaster",
+      "r": "Shrink ray is mounted onto the side of a pop-up toaster zapping flying toast.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge curved T-Rex fangs into the spinning cage blades of a crank-driven turbo batter shredder.",
+      "h": 2,
+      "k": "trextooth+whisk",
+      "r": "Stock T-Rex tooth sits tangled inside the wires of a batter-dripping whisk.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "bikehorn+shrinkray",
+      "r": "Shrink ray chassis integrates a squeeze-bulb grip and red clown-horn muzzle blasting sonic shrink waves.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Install a bubbling glass bubblegum tank onto the shrink ray to fire sticky shrinking gum-bubbles.",
+      "h": 2,
+      "k": "bubblegum+shrinkray",
+      "r": "Disconnected shrink ray floats beside a pink bubblegum blob zapping it with a rainbow beam.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Feed a belt of popping bubble-wrap ammo through the shrink-ray breech to fire concussive micro-pop pellets.",
+      "h": 2,
+      "k": "bubblewrap+shrinkray",
+      "r": "Disconnected shrink ray zaps a separate sheet of bubble wrap floating beside tweezers.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Bend perforated steel cheese-grater sheets into a sharp-toothed horseshoe electromagnet that shreds incoming scrap metal.",
+      "h": 2,
+      "k": "cheesegrater+giantmagnet",
+      "r": "Box cheese grater lies flat across the poles of a stock horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Arrange serrated ivory T-Rex teeth in a fan of razor-sharp plumes crowning a carved bone duster handle.",
+      "h": 3,
+      "k": "duster+trextooth",
+      "r": "Full green T-Rex dinosaur head bursts out of rainbow feather duster plumes.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Rim a spinning frisbee chakram with curved ivory sabre-teeth molded cleanly around its aerodynamic edge.",
+      "h": 2,
+      "k": "frisbee+sabretooth",
+      "r": "Sabre-tooth is stuck onto a rainbow frisbee with strips of beige tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace the hose nozzle with a roaring yeti-snowball head spitting pressurized blizzards fed by the coiled green hose.",
+      "h": 2,
+      "k": "gardenhose+yetisnowball",
+      "r": "Garden hose sprays water onto a floating spiky snowball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rig woven hammock netting between horseshoe magnet poles as an electromagnetic catapult hurling glowing scrap boulders.",
+      "h": 3,
+      "k": "giantmagnet+hammock",
+      "r": "Mesh hammock hangs stretched between the upright poles of a giant horseshoe magnet.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Tilt the copper-coiled electromagnet toaster forward like a railgun blasting magnetically charged burnt-toast shurikens.",
+      "h": 4,
+      "k": "giantmagnet+toaster",
+      "r": "Toaster wrapped in copper electromagnet coils blasts out angry burnt toast slices.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Carve the wooden spoon bowl into a horseshoe magnet yoke crackling with lightning arcs along the wooden shaft.",
+      "h": 2,
+      "k": "giantmagnet+woodenspoon",
+      "r": "Wooden spoon is clamped onto a horseshoe magnet with a metal bracket.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Mold the super-glue nozzle directly into hollow dripping sabre-fangs that inject fast-setting glue on every bite.",
+      "h": 3,
+      "k": "glue+sabretooth",
+      "r": "Sabre-tooth skull sits wedged over the tip of an oozing super glue tube.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Crown the mop handle with a chomping T-Rex fang spearhead trailed by dripping mop-strand hair.",
+      "h": 2,
+      "k": "mop+trextooth",
+      "r": "T-Rex tooth is lashed with twine onto the wooden shaft of a wet mop.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Forge the frying pan from glacial ice rimmed with charred iron, catapulting sizzling-mad yeti snowballs mid-flip.",
+      "h": 3,
+      "k": "pan+yetisnowball",
+      "r": "Angry yeti snowball sits inside a frying pan surrounded by flames.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt the rainbow foam noodle into a whipping sea-serpent snout tipped with chomping T-Rex fangs.",
+      "h": 3,
+      "k": "poolnoodle+trextooth",
+      "r": "Curved rainbow pool noodle with cartoon eyes has a T-Rex tooth stuck in one end.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Embed rows of curved sabre-teeth symmetrically around the wooden rolling pin barrel as a prehistoric dough-crusher.",
+      "h": 2,
+      "k": "rollingpin+sabretooth",
+      "r": "Single sabre-tooth is lashed to a wooden rolling pin with wrapped twine.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Cage a spinning grumpy yeti snowball inside a motorized wire whisk barrel flinging razor-sharp shaved ice.",
+      "h": 2,
+      "k": "whisk+yetisnowball",
+      "r": "Stock wire whisk pokes into a splashing pile of snow.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch sticky pink bubblegum tendons between horseshoe magnet poles to slingshot captured steel bolts forward.",
+      "h": 2,
+      "k": "bubblegum+giantmagnet",
+      "r": "Stock horseshoe magnet is passively slathered in pink bubblegum and stuck hardware.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a hand-cranked rotary cheese-grater cannon fed by a grumpy yeti snowball hopper blasting ice shrapnel.",
+      "h": 3,
+      "k": "cheesegrater+yetisnowball",
+      "r": "Angry yeti snowball slides down the outside of a stock box cheese grater.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Tip a wooden duster wand with twin magnetized horseshoe plumes pulling a whirlwind of nails and dust.",
+      "h": 2,
+      "k": "duster+giantmagnet",
+      "r": "Feather duster lies across a stock horseshoe magnet as loose nails hover nearby.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Embed a glowing shrink-ray core into the center hub of a spinning saucer frisbee firing radial shrink beams.",
+      "h": 2,
+      "k": "frisbee+shrinkray",
+      "r": "Stock shrink ray sits passively perched on top of a flying frisbee.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Coil the pressurized hose into a gun-stock grip feeding the roaring dino-fang splitter nozzle for clearer weapon silhouette.",
+      "h": 4,
+      "k": "gardenhose+trextooth",
+      "r": "Coiled garden hose terminates in an angry bone-and-fang nozzle splitting twin water jets.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Wrap glowing electromagnet coils around a steel spaghetti pot cannon firing tangled meatballs and magnetized forks.",
+      "h": 3,
+      "k": "giantmagnet+spaghettipot",
+      "r": "Horseshoe magnet hovers above a worried pot lifting tangled spaghetti strands upward.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Integrate a squeeze-tube super-glue reservoir as the raygun's ammo canister firing sticky amber shrink-globs.",
+      "h": 2,
+      "k": "glue+shrinkray",
+      "r": "Stock shrink ray is covered in yellow drips with a glue tube stuck underneath.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Pull taut hammock netting back like a giant frosty sling launching an oversized snarling yeti snowball.",
+      "h": 3,
+      "k": "hammock+yetisnowball",
+      "r": "Grumpy yeti snowball rests passively inside a hanging striped hammock.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Braid wet mop strands around a fanged sabre-tooth skull head swinging from a sturdy wooden flail handle.",
+      "h": 2,
+      "k": "mop+sabretooth",
+      "r": "Sabre-tooth skull sits nestled inside the wet strings of a stock mop.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hammer curved T-Rex fangs around the cast-iron skillet rim to forge a prehistoric saw-toothed frying-pan mace.",
+      "h": 2,
+      "k": "pan+trextooth",
+      "r": "Cartoon T-Rex tooth with angry eyes sits passively inside an empty frying pan.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold the foam pool noodle end into flaring prehistoric jaws sporting twin curved ivory sabre-fangs.",
+      "h": 2,
+      "k": "poolnoodle+sabretooth",
+      "r": "Sabre-tooth skull is lashed onto the tip of a rainbow pool noodle with rope.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Sculpt a grumpy spinning yeti-snowball cylinder directly around wooden rolling-pin handles leaving crushed frost wakes.",
+      "h": 2,
+      "k": "rollingpin+yetisnowball",
+      "r": "Stock wooden rolling pin leans against an unmodified grumpy yeti snowball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Shape four curved ivory sabre-teeth into the intersecting cage loops of a ferocious spinning bone whisk.",
+      "h": 2,
+      "k": "sabretooth+whisk",
+      "r": "Single sabre-tooth sits jammed inside the wire loops of a stock whisk.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Reinvent the orange traffic cone as the flared megaphone barrel of a heavy hazard-striped shrink cannon.",
+      "h": 2,
+      "k": "shrinkray+trafficcone",
+      "r": "Stock shrink ray is bolted onto the side of an upright traffic cone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Tip the glowing toaster sideways so its red-hot springs catapult furious smoking yeti snowballs forward.",
+      "h": 3,
+      "k": "toaster+yetisnowball",
+      "r": "Grumpy yeti snowball sits wedged atop a grinning upright pop-up toaster.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Ring the dented trash-lid buckler with chomping T-Rex fangs forming a snapping prehistoric jaw-shield.",
+      "h": 3,
+      "k": "trashlid+trextooth",
+      "r": "Single angry T-Rex tooth pokes through the center of a dented metal trash can lid.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Stretch sticky pink bubblegum jaws around twin sabre-fangs to form a snapping prehistoric gum-trap mace.",
+      "h": 2,
+      "k": "bubblegum+sabretooth",
+      "r": "Sabre-tooth skull sits half-submerged in a puddle of pink bubblegum.",
+      "t": 2,
+      "u": true
+    }
+  ]
+}

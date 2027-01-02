@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_021",
+  "count": 72,
+  "items": [
+    {
+      "f": "Forge the screwdriver shaft itself into a glowing coiled garage spring that compresses and fires a sonic shockwave.",
+      "h": 3,
+      "k": "screwdriver+springcoil",
+      "r": "An unmodified sonic screwdriver is inserted vertically inside a stock garage spring coil with sparks.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Rebuild the horn bell as a spinning mirrored disco-ball megaphone blasting rainbow soundwaves when the rubber bulb squeezes.",
+      "h": 2,
+      "k": "bikehorn+discoball",
+      "r": "A stock clown bike horn is passively perched on top of a stock disco ball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "chicken+vacuum",
+      "r": "A panicked rubber chicken is being violently inhaled halfway down a shop vacuum hose while screaming.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Build the whisk handle as a lit bottle-rocket fuselage spinning fiery wire loops like a flaming helicopter rotor.",
+      "h": 3,
+      "k": "firework+whisk",
+      "r": "Two stock bottle rockets are clamped onto the sides of an unmodified wire whisk.",
+      "t": 3,
+      "u": true
+    },
+    {
+      "f": "Carve a hollow wooden-spoon catapult fed by an inverted hot-sauce bottle reservoir slinging flaming lava globs.",
+      "h": 2,
+      "k": "hotsauce+woodenspoon",
+      "r": "A hot sauce bottle stands disconnected next to a flaming sauce-dipped wooden spoon.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace all four skateboard wheels with bulging pressurized water balloons bursting high-pressure jets during a kickflip.",
+      "h": 3,
+      "k": "skateboard+waterballoon",
+      "r": "A cluster of stock water balloons is crammed underneath an unmodified skateboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt a long floppy pool noodle into a giant flared airhorn trumpet vibrating wildly from compressed-air blasts.",
+      "h": 2,
+      "k": "airhorn+poolnoodle",
+      "r": "A stadium airhorn is wrapped to a short blue pool noodle with silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Rebuild the bowling ball as a pressurized round super-glue squeeze bomb squirting sticky jets from its three finger nozzles.",
+      "h": 3,
+      "k": "bowlingball+glue",
+      "r": "Two super glue tubes are jammed into a bowling ball's finger holes oozing yellow glue.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Mold a pressurized brass fire-hose nozzle straight out of the boxing glove's knuckles firing a punch-shaped water blast.",
+      "h": 3,
+      "k": "boxingglove+gardenhose",
+      "r": "A green garden hose wraps around a stock boxing glove with water splashing in front.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build a rotary megaphone cannon firing sneezing clouds of spinning feather-duster plumes like a chaotic blunderbuss.",
+      "h": 3,
+      "k": "duster+megaphone",
+      "r": "Feather duster plumes are stuffed directly inside the bell of a stock megaphone.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Reshape the toaster body into a circular glowing pinball bumper that ricochets flaming toast slices in every direction.",
+      "h": 3,
+      "k": "pinballbumper+toaster",
+      "r": "A stock toaster sits between two wired pinball bumpers with a score sign stuck on.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Cast the bike horn's brass bell as two snapping waffle-iron jaws chomping out square waffle-patterned sonic blasts.",
+      "h": 3,
+      "k": "bikehorn+waffleiron",
+      "r": "A stock waffle iron is clamped down over an unmodified clown bike horn.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Inflate a patched stinky gym sock like a pressurized bagpipe bladder feeding toxic green fumes through a spinning turbocharger.",
+      "h": 2,
+      "k": "carturbo+stinkysock",
+      "r": "A stinky gym sock dangles passively beside the outlet of a stock car turbocharger.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Integrate the guitar amp speaker cone directly into the leaf-blower turbine intake so it blasts visible flaming power-chord shockwaves.",
+      "h": 2,
+      "k": "guitaramp+leafblower",
+      "r": "An unmodified leaf blower sits disconnected right in front of a stock mini guitar amp.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Transform the brass kazoo body into a wide T-shaped paint-roller handle vibrating rainbow paint splatter off its humming roller.",
+      "h": 1,
+      "k": "kazoo+paintroller",
+      "r": "A brass kazoo floats completely disconnected next to a rainbow paint roller.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Forge the screwdriver's glowing sonic shaft into twin red-and-silver horseshoe magnet prongs yanking spinning bolts through the air.",
+      "h": 2,
+      "k": "magnet+screwdriver",
+      "r": "A stock sonic screwdriver rests passively across a stock horseshoe magnet with loose screws.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a handheld spring-loaded coil mortar launching a stretched, trembling water balloon out of a cocked steel barrel.",
+      "h": 3,
+      "k": "springcoil+waterballoon",
+      "r": "A blue water balloon is wedged tightly inside the middle coils of a vertical garage spring.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Convert the shop vacuum into a belt-fed machine gun rapidly inhaling a bubble-wrap ammo belt to fire sonic pop-blasts.",
+      "h": 3,
+      "k": "bubblewrap+vacuum",
+      "r": "A stock shop vacuum sucks the corner of a bubble wrap sheet into its hose.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Carve a long wooden spoon cradle slinging a blazing mirrored disco ball like a funky medieval lacrosse launcher.",
+      "h": 2,
+      "k": "discoball+woodenspoon",
+      "r": "A wooden spoon handle is topped with a round mirrored disco ball instead of a bowl.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Plumb the garden hose nozzle into a finned bottle-rocket nosecone propelled wildly by tangled spiraling water-jet exhaust.",
+      "h": 3,
+      "k": "firework+gardenhose",
+      "r": "A green garden hose is loosely coiled around a stock bottle rocket with flame and water.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the hot-sauce bottle into a motorized blender-gun spinning a red-hot turbo whisk tip that flings fiery pepper magma.",
+      "h": 2,
+      "k": "hotsauce+whisk",
+      "r": "A wire whisk stirs a cooking pot of flaming red hot sauce with no weapon chassis.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Hollow the skateboard deck into a tilted pinball chute firing a volley of speeding glass marbles out the nose.",
+      "h": 3,
+      "k": "marbles+skateboard",
+      "r": "Loose colorful marbles sit passively across the top grip tape of a stock skateboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the airhorn canister with a squeezed super-glue tube blasting a hardened trumpet-shaped wave of sticky glue.",
+      "h": 2,
+      "k": "airhorn+glue",
+      "r": "A stock stadium airhorn is simply coated in dripping white glue while honking.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Hollow the bowling ball into a spinning rotary cannon firing a hurricane of ticklish feather-duster plumes from its finger holes.",
+      "h": 2,
+      "k": "bowlingball+duster",
+      "r": "A bundle of feathers sticks passively out of the side of a stock bowling ball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "boxingglove+toaster",
+      "r": "A spring-loaded boxing glove punches upward out of a toaster slot alongside flying hot toast.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Sculpt the entire pinball bumper cap into a puffed-up, wide-eyed rubber chicken head that honks shockwaves whenever struck.",
+      "h": 4,
+      "k": "chicken+pinballbumper",
+      "r": "A panicked rubber chicken head and neck stick up out of a pinball bumper center.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Twist colorful foam pool noodles into a braided giant megaphone horn flopping wildly as wobbly soundwaves blast out.",
+      "h": 2,
+      "k": "megaphone+poolnoodle",
+      "r": "Blue pool noodles are draped through and around a stock megaphone bell.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Add a panicked metallic robot face getting yanked straight into the honking magnet-bell jaws as the bulb squeezes.",
+      "h": 3,
+      "k": "bikehorn+magnet",
+      "r": "A bike horn bulb curves smoothly into a flared trumpet shaped as a horseshoe magnet pulling a key.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Motorize the paint roller into a rapid-fire steamroller drum popping pressurized paint-filled bubble-wrap blisters forward like buckshot.",
+      "h": 3,
+      "k": "bubblewrap+paintroller",
+      "r": "A paint roller sleeve is formed of rainbow-coated bubble wrap dripping bright paint.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Build the water balloon as a monstrously swollen transparent reservoir chamber bulging inside a screaming chrome turbocharger snail.",
+      "h": 3,
+      "k": "carturbo+waterballoon",
+      "r": "A blue water balloon bursts off the side outlet of a stock car turbocharger.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Hinge a heavy cast-iron waffle press into the jaws of a giant brass kazoo that hums sizzling waffle-grid shockwaves.",
+      "h": 3,
+      "k": "kazoo+waffleiron",
+      "r": "A flattened waffle-patterned brass kazoo sits inside an open stock waffle iron.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Carve the leaf blower barrel into a giant hollow wooden spoon blasting a pressurized hurricane of boiling soup.",
+      "h": 2,
+      "k": "leafblower+woodenspoon",
+      "r": "A stock wooden spoon is clamped upright onto the top of an unmodified leaf blower.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Coil heavy garage-spring steel inside a stretched, bulging gym sock cocked like a catapult flinging toxic green stink-bombs.",
+      "h": 2,
+      "k": "springcoil+stinkysock",
+      "r": "A metal garage spring is jammed upright into the ankle opening of a stinky sock.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Have the mirrored disco-ball toaster spin on a dance-floor gimbal, firing laser-reflecting burnt toast shurikens from dual slots.",
+      "h": 3,
+      "k": "discoball+toaster",
+      "r": "A toaster with a mirrored disco-ball tiled shell pops a glowing slice of toast.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Fuse the sonic screwdriver handle and glowing drill tip seamlessly into a rifled bottle-rocket missile spinning in flight.",
+      "h": 2,
+      "k": "firework+screwdriver",
+      "r": "A bottle rocket and a sonic screwdriver are strapped side-by-side with black bands.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Spiral a pressurized green garden hose out of a backpack-sized hot-sauce bottle pump firing a roaring flamethrower stream.",
+      "h": 3,
+      "k": "gardenhose+hotsauce",
+      "r": "A green garden hose feeds into the bottom of a hot sauce bottle shooting flames.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Rebuild the skateboard deck itself as a slanted electric guitar-amp cabinet propelled forward by booming speaker-cone recoil.",
+      "h": 2,
+      "k": "guitaramp+skateboard",
+      "r": "A stock mini guitar amp sits passively on top of an unmodified skateboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "marbles+vacuum",
+      "r": "A shop vacuum with a clear glass tank full of swirling marbles blasts marbles from its hose.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Rig a taut beach hammock as a giant slingshot pouch launching compressed-air sonic blasts from twin airhorn posts.",
+      "h": 2,
+      "k": "airhorn+hammock",
+      "r": "A giant stadium airhorn rests lazily inside a colorful woven beach hammock.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend a thick pool noodle into a giant foam slingshot bow firing a heavy bowling ball at high tension.",
+      "h": 2,
+      "k": "bowlingball+poolnoodle",
+      "r": "A colorful pool noodle is threaded straight through the center of a bowling ball.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Sculpt a giant spring-loaded boxing glove whose wrist squeezes a screaming rubber-chicken bellows to fire sonic uppercuts.",
+      "h": 4,
+      "k": "boxingglove+chicken",
+      "r": "A screaming rubber chicken wears a giant red boxing glove wrapped around its body.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Mold the frisbee disc around a recessed central megaphone turbine so throwing it blasts a spinning sonic shockwave ring.",
+      "h": 2,
+      "k": "frisbee+megaphone",
+      "r": "A stock megaphone sits passively upright on top of a flat stock frisbee.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the whisk handle with a glowing spring-loaded pinball bumper dome that violently ricochets spinning wire beaters outward.",
+      "h": 3,
+      "k": "pinballbumper+whisk",
+      "r": "A wire whisk is stuck onto the tilted top of a pinball bumper splashing batter.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge the clown horn's brass tube itself into a bouncy coiled garage spring that honks furiously on every rebound.",
+      "h": 2,
+      "k": "bikehorn+springcoil",
+      "r": "A metal garage spring is wrapped loosely around a stock clown bike horn.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Feed a continuous ammo belt of bubble wrap through a screaming chrome turbocharger firing rapid-fire sonic pop pellets.",
+      "h": 3,
+      "k": "bubblewrap+carturbo",
+      "r": "A strip of bubble wrap emerges from the intake of a smoking car turbocharger.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Bend a screaming rubber chicken's stretchy yellow legs into glowing red-and-silver horseshoe magnet poles yanking metal junk.",
+      "h": 3,
+      "k": "chicken+magnet",
+      "r": "A stock rubber chicken has a horseshoe magnet clamped awkwardly around its lower body.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fuse the toaster directly onto the leaf-blower turbine muzzle as a twin-slot rapid-fire flaming-toast machine gun.",
+      "h": 4,
+      "k": "leafblower+toaster",
+      "r": "A green leaf blower nozzle plugs into a toaster side, blasting toast and crumbs forward.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Replace the paint roller cylinder with an over-inflated water-balloon drum punctured with tiny nozzles spraying chaotic paint jets.",
+      "h": 3,
+      "k": "paintroller+waterballoon",
+      "r": "A colorful bulging water balloon is fitted over a paint roller frame dripping water.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Carve a giant long-handled wooden spoon whose bowl hinges open into red-hot waffle-iron jaws clamping fiery batter.",
+      "h": 2,
+      "k": "waffleiron+woodenspoon",
+      "r": "A waffle-textured wooden spoon rests passively inside an open stock waffle iron.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Stud a spinning mirrored disco ball with dozens of protruding brass kazoo nozzles humming a deafening 360-degree sonic laser show.",
+      "h": 2,
+      "k": "discoball+kazoo",
+      "r": "Two stock brass kazoos are stuck onto the top and bottom of a disco ball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a pump-action hot-sauce bottle sprayer firing a spinning rotary plume of flaming pepper-soaked feather darts.",
+      "h": 3,
+      "k": "duster+hotsauce",
+      "r": "Flaming sauce-covered duster feathers sprout directly out of a hot sauce bottle neck.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build a transparent bottle-rocket warhead packed full of rattling glass marbles ready to detonate like a colorful cluster firework.",
+      "h": 3,
+      "k": "firework+marbles",
+      "r": "A mesh bag of marbles is tied around the middle of a lit bottle rocket.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the shop vacuum canister out of a booming tweed guitar amp cabinet blasting visible sonic dust-waves from its hose.",
+      "h": 3,
+      "k": "guitaramp+vacuum",
+      "r": "A boxy guitar-amp cabinet has a vacuum hose attached directly to its front grille.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Embed a giant glowing sonic-screwdriver turbine down the center spine of a split skateboard deck firing electric curb-shredding beams.",
+      "h": 2,
+      "k": "screwdriver+skateboard",
+      "r": "A stock sonic screwdriver is clamped underneath the nose of an unmodified skateboard.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Set a high-speed air-driven wire whisk rotor spinning furiously inside a transparent stadium-airhorn bell slinging whipped-cream shockwaves.",
+      "h": 3,
+      "k": "airhorn+whisk",
+      "r": "Wire whisk loops stick straight out of the red trumpet of a stock stadium airhorn.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Stretch a braided beach hammock between twin wooden forks as a heavy catapult slinging a speeding bowling ball.",
+      "h": 2,
+      "k": "bowlingball+hammock",
+      "r": "A stock bowling ball sits passively inside a hanging woven beach hammock.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Rebuild the super-glue tube body into a giant pressurized hydraulic piston firing a glue-oozing red boxing glove punch.",
+      "h": 2,
+      "k": "boxingglove+glue",
+      "r": "A super glue tube squirts yellow glue across the knuckles of a stock boxing glove.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Coil a pressurized brass-and-rubber firehose directly into a flared megaphone cannon blasting deafening sonic tidal waves.",
+      "h": 3,
+      "k": "gardenhose+megaphone",
+      "r": "A green garden hose feeds into the back of a megaphone spraying water forward.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Inflate a glowing neon pinball-bumper dome out of stretched stinky gym-sock fabric puffing skull-shaped stink rings on impact.",
+      "h": 3,
+      "k": "pinballbumper+stinkysock",
+      "r": "A stinky olive sock is pulled loosely over the top of a round pinball bumper.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Plumb the car turbocharger snail directly into a giant flared brass clown-horn trumpet squeezed by a massive red rubber bulb.",
+      "h": 2,
+      "k": "bikehorn+carturbo",
+      "r": "A tiny stock bike horn sits passively on top of a stock car turbocharger.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold pressurized inflated bubble-wrap chambers directly around a heavy steel coil spring detonating deafening pop-blasts on compression.",
+      "h": 2,
+      "k": "bubblewrap+springcoil",
+      "r": "A sheet of bubble wrap is loosely draped around a vertical metal garage spring.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Skewers the paint-roller axle straight through a spinning, bug-eyed rubber chicken rolling squawking rainbow stripes everywhere.",
+      "h": 2,
+      "k": "chicken+paintroller",
+      "r": "A stock rubber chicken sits parallel next to the handle of a rainbow paint roller.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Hinge heavy smoking waffle-iron plates onto a long duster pole like snapping bear-trap jaws spitting scorched feathers.",
+      "h": 2,
+      "k": "duster+waffleiron",
+      "r": "A feather duster lies pressed flat inside an open smoking stock waffle iron.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Fit a handheld gas leaf-blower nozzle with three flailing multi-colored pool-noodle tentacles whipping around like a chaotic kraken.",
+      "h": 3,
+      "k": "leafblower+poolnoodle",
+      "r": "Two blue pool noodles protrude from the outlet of a grey turbocharger-style blower snail.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Curve the entire chrome toaster chassis into a giant glowing horseshoe magnet yanking flying silverware straight into red-hot toast slots.",
+      "h": 2,
+      "k": "magnet+toaster",
+      "r": "A stock horseshoe magnet clings horizontally to the side of a stock pop-up toaster.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Embed a spinning mirrored disco ball inside the hollowed speaker cavity of a booming guitar amp firing rainbow laser chords.",
+      "h": 2,
+      "k": "discoball+guitaramp",
+      "r": "A stock disco ball sits overlapping the upper corner of a stock mini guitar amp.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Ring the outer rim of a spinning frisbee with angled miniature bottle-rocket thrusters turning it into a fiery buzzsaw disc.",
+      "h": 2,
+      "k": "firework+frisbee",
+      "r": "Two bottle rockets are strapped to a blue frisbee with strips of silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Convert the shop vacuum canister into a giant squeezed super-glue tube firing high-pressure sticky glue ropes out its hose nozzle.",
+      "h": 3,
+      "k": "glue+vacuum",
+      "r": "A stock shop vacuum covered in yellow glue drips sucks glue off the floor.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Build a pressurized Volcano hot-sauce bottle gatling gun firing red-hot flaming glass marbles out of its nozzle neck.",
+      "h": 2,
+      "k": "hotsauce+marbles",
+      "r": "An upside-down hot sauce bottle is stuck into the top of a mesh bag of marbles.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Carve the skateboard deck itself into a giant curved wooden spoon bent back like a wheeled catapult slinging hot soup.",
+      "h": 1,
+      "k": "skateboard+woodenspoon",
+      "r": "A stock wooden spoon floats completely disconnected beside a tilted stock skateboard.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Stretch a bulging, patched gym sock tightly across a stadium airhorn bell ballooning outward with green stink clouds mid-honk.",
+      "h": 2,
+      "k": "airhorn+stinkysock",
+      "r": "A stinky gym sock dangles loosely underneath the trumpet of a stock stadium airhorn.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mount a heavy bowling ball at the tip of giant springy turbo-whisk wires spinning it into a batter-flinging flail.",
+      "h": 2,
+      "k": "bowlingball+whisk",
+      "r": "Bent wire whisk loops stick awkwardly out of the side of a stock bowling ball.",
+      "t": 2,
+      "u": true
+    }
+  ]
+}

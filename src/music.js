@@ -135,6 +135,93 @@ const Music = (() => {
   let duckHoldUntilCtx = 0;
   let duckCurrentTarget = 1.0;
 
+  // Adaptive Battle Tension (2-Layer Demucs Stems + Short-Fight Hysteresis — ZERO pitch shift!)
+  const TENSION_GRACE_MS = 6500;
+  const TENSION_HOLD_MS = 2500;
+  const TENSION_FADE_TAU = 0.55; // ~1.8s smooth musical crossfade
+  let battleMusicStartMs = 0;
+  let committedTension = "neutral"; // "neutral" | "winning" | "losing"
+  let pendingTension = "neutral";
+  let pendingTensionSinceMs = 0;
+
+  function hasStemPair(trackId) {
+    if (!trackId) return false;
+    const avail = (typeof window !== "undefined" && window.__SWF_BUILD__ && Array.isArray(window.__SWF_BUILD__.audioFiles))
+      ? window.__SWF_BUILD__.audioFiles
+      : null;
+    if (!avail) return false;
+    return avail.indexOf(trackId + "_groove") !== -1 && avail.indexOf(trackId + "_lead") !== -1;
+  }
+
+  function applyTrackTension(track, mode, immediate) {
+    if (!track || !ctx) return;
+    const now = ctx.currentTime;
+    const tau = immediate ? 0.02 : TENSION_FADE_TAU;
+    if (track.hasStems && track.grooveGain && track.leadGain) {
+      // Sample-locked 2-stem Demucs mix (groove = drums+bass, lead = horns+keys)
+      const gTarget = mode === "losing" ? 1.05 : 1.0;
+      const lTarget = mode === "winning" ? 1.06 : (mode === "losing" ? 0.28 : 0.86);
+      try {
+        safeCancelAndHold(track.grooveGain.gain, now);
+        safeCancelAndHold(track.leadGain.gain, now);
+        track.grooveGain.gain.setTargetAtTime(gTarget, now, tau);
+        track.leadGain.gain.setTargetAtTime(lTarget, now, tau);
+      } catch (_) {}
+    } else if (track.toneFilter && track.toneGain) {
+      // Graceful single-track fallback (subtle tonal warmth/lift, ZERO pitch shift!)
+      const freq = mode === "losing" ? 4600 : 20000;
+      const gVal = mode === "winning" ? 1.06 : (mode === "losing" ? 0.90 : 1.0);
+      try {
+        safeCancelAndHold(track.toneFilter.frequency, now);
+        safeCancelAndHold(track.toneGain.gain, now);
+        track.toneFilter.frequency.setTargetAtTime(freq, now, tau);
+        track.toneGain.gain.setTargetAtTime(gVal, now, tau);
+      } catch (_) {}
+    }
+  }
+
+  function resetBattleTension() {
+    battleMusicStartMs = Date.now();
+    committedTension = "neutral";
+    pendingTension = "neutral";
+    pendingTensionSinceMs = 0;
+    if (activeTrack && (activeTrack.state === "battle" || activeTrack.state === "boss")) {
+      applyTrackTension(activeTrack, "neutral", true);
+    }
+  }
+
+  function setBattleTension(nextMode) {
+    const mode = (nextMode === "winning" || nextMode === "losing") ? nextMode : "neutral";
+    if (desiredState !== "battle" && desiredState !== "boss") return committedTension;
+    const nowMs = Date.now();
+    if (!battleMusicStartMs) battleMusicStartMs = nowMs;
+    // 6.5s start grace window keeps short farm fights calm and un-annoying
+    if (mode !== "neutral" && (nowMs - battleMusicStartMs) < TENSION_GRACE_MS) {
+      pendingTension = "neutral";
+      pendingTensionSinceMs = 0;
+      return committedTension;
+    }
+    if (mode === committedTension) {
+      pendingTension = mode;
+      pendingTensionSinceMs = 0;
+      return committedTension;
+    }
+    // 2.5s hold hysteresis prevents single-hit flip-flopping
+    if (pendingTension !== mode) {
+      pendingTension = mode;
+      pendingTensionSinceMs = nowMs;
+      return committedTension;
+    }
+    if ((nowMs - pendingTensionSinceMs) >= TENSION_HOLD_MS) {
+      committedTension = mode;
+      pendingTensionSinceMs = 0;
+      if (activeTrack && (activeTrack.state === "battle" || activeTrack.state === "boss")) {
+        applyTrackTension(activeTrack, committedTension, false);
+      }
+    }
+    return committedTension;
+  }
+
   const rawCache = new Map();
   const rawInFlight = new Map();
   const bufferCache = new Map();
@@ -159,7 +246,13 @@ const Music = (() => {
     if (bootAmbientTrackId) keep.add(bootAmbientTrackId);
     if (lastPrewarmedId) keep.add(lastPrewarmedId);
     for (let i = 0; i < liveTracks.length; i++) {
-      if (liveTracks[i] && liveTracks[i].id) keep.add(liveTracks[i].id);
+      if (liveTracks[i] && liveTracks[i].id) {
+        keep.add(liveTracks[i].id);
+        if (liveTracks[i].hasStems) {
+          keep.add(liveTracks[i].id + "_groove");
+          keep.add(liveTracks[i].id + "_lead");
+        }
+      }
     }
     bufferCache.forEach((_, id) => {
       if (!keep.has(id)) {
@@ -416,6 +509,68 @@ const Music = (() => {
     });
   }
 
+  function getAmbientBounds(buf) {
+    if (!buf || !(buf.duration > 10) || typeof buf.getChannelData !== "function") {
+      return { startSec: 0, endSec: buf ? buf.duration : 0 };
+    }
+    if (buf.__ambientBounds) return buf.__ambientBounds;
+    try {
+      const sr = buf.sampleRate || 48000;
+      const ch0 = buf.getChannelData(0);
+      const len = ch0.length;
+      const mid0 = Math.floor(len * 0.25);
+      const mid1 = Math.floor(len * 0.75);
+      let midSq = 0;
+      let midCnt = 0;
+      for (let i = mid0; i < mid1; i += 16) {
+        const s = ch0[i];
+        midSq += s * s;
+        midCnt++;
+      }
+      const steadyRms = midCnt > 0 ? Math.sqrt(midSq / midCnt) : 0;
+      if (!(steadyRms > 0.002)) {
+        buf.__ambientBounds = { startSec: 0, endSec: buf.duration };
+        return buf.__ambientBounds;
+      }
+      const thresh = steadyRms * 0.58;
+      const winSamples = Math.max(256, Math.floor(sr * 0.20));
+      const maxStartTrimSamples = Math.min(Math.floor(len * 0.22), Math.floor(sr * 4.5));
+      const maxEndTrimSamples = Math.min(Math.floor(len * 0.28), Math.floor(sr * 6.5));
+      const winRmsAt = (idx0) => {
+        const end = Math.min(len, idx0 + winSamples);
+        let sq = 0;
+        let cnt = 0;
+        for (let k = idx0; k < end; k += 8) {
+          const v = ch0[k];
+          sq += v * v;
+          cnt++;
+        }
+        return cnt > 0 ? Math.sqrt(sq / cnt) : 0;
+      };
+      let startSample = 0;
+      for (let pos = 0; pos <= maxStartTrimSamples; pos += winSamples) {
+        if (winRmsAt(pos) >= thresh) {
+          startSample = pos;
+          break;
+        }
+      }
+      let endSample = len;
+      for (let pos = len - winSamples; pos >= len - maxEndTrimSamples; pos -= winSamples) {
+        if (winRmsAt(pos) >= thresh) {
+          endSample = Math.min(len, pos + winSamples);
+          break;
+        }
+      }
+      const startSec = Math.max(0, startSample / sr);
+      const endSec = Math.max(startSec + 8.0, Math.min(buf.duration, endSample / sr));
+      buf.__ambientBounds = { startSec: startSec, endSec: endSec };
+      return buf.__ambientBounds;
+    } catch (_) {
+      buf.__ambientBounds = { startSec: 0, endSec: buf.duration };
+      return buf.__ambientBounds;
+    }
+  }
+
   function loadBuffer(trackId) {
     if (!trackId || isFileProtocol()) return Promise.resolve(null);
     if (bufferCache.has(trackId)) return Promise.resolve(bufferCache.get(trackId));
@@ -475,9 +630,15 @@ const Music = (() => {
     const fadeEnd = scheduleCurveFade(track.gain.gain, track.env, now, now, 0.0, d, mode || "equal");
     try {
       track.src.stop(fadeEnd + 0.04);
+      if (track.leadSrc) track.leadSrc.stop(fadeEnd + 0.04);
     } catch (_) {
       removeLiveTrack(track);
       try { track.src.disconnect(); } catch (__) {}
+      if (track.leadSrc) { try { track.leadSrc.disconnect(); } catch (__) {} }
+      if (track.grooveGain) { try { track.grooveGain.disconnect(); } catch (__) {} }
+      if (track.leadGain) { try { track.leadGain.disconnect(); } catch (__) {} }
+      if (track.toneFilter) { try { track.toneFilter.disconnect(); } catch (__) {} }
+      if (track.toneGain) { try { track.toneGain.disconnect(); } catch (__) {} }
       try { track.gain.disconnect(); } catch (__) {}
     }
   }
@@ -548,13 +709,21 @@ const Music = (() => {
       return Promise.resolve(true);
     }
 
-    const loadPromise = loadBuffer(trackId).then((buf) => {
+    const isBattleState = targetState === "battle" || targetState === "boss";
+    const useStems = isBattleState && hasStemPair(trackId);
+    const loadPromise = (useStems
+      ? Promise.all([loadBuffer(trackId + "_groove"), loadBuffer(trackId + "_lead")]).then((pair) => (pair[0] && pair[1]) ? { groove: pair[0], lead: pair[1] } : null)
+      : loadBuffer(trackId).then((b) => b ? { single: b } : null)
+    ).then((loaded) => {
       if (pendingTrackLoad && pendingTrackLoad.seq === seq) {
         pendingTrackLoad = null;
       }
-      if (!buf || seq !== transitionSeq || desiredState !== targetState || muted || volume <= 0) {
+      if (!loaded || seq !== transitionSeq || desiredState !== targetState || muted || volume <= 0) {
         return false;
       }
+      const buf = loaded.single || loaded.groove;
+      const leadBuf = loaded.lead || null;
+      const hasStems = !!(loaded.groove && loaded.lead);
 
       if (!isPlaylistAdvance) {
         const lateExisting = findLiveTrack(trackId, targetState);
@@ -574,10 +743,15 @@ const Music = (() => {
         saveAmbientClockIfActive(activeTrack);
       }
 
-      const offset = (startOffset && buf.duration > 0)
-        ? (Math.max(0, startOffset) % buf.duration)
-        : 0;
       const shouldLoop = targetState === "battle" || targetState === "boss" || targetState === "victory";
+      const ambBounds = (!shouldLoop && targetState === "ambient") ? getAmbientBounds(buf) : null;
+      const rawOffset = (isPlaylistAdvance && targetState === "ambient" && !startOffset && ambBounds)
+        ? ambBounds.startSec
+        : startOffset;
+      const offset = (rawOffset && buf.duration > 0)
+        ? (Math.max(0, rawOffset) % buf.duration)
+        : 0;
+      const effEndSec = (ambBounds && ambBounds.endSec > offset + 4.0) ? ambBounds.endSec : buf.duration;
       const now = c.currentTime;
       const startAt = blendStartTime != null
         ? Math.max(now + 0.01, blendStartTime)
@@ -600,18 +774,60 @@ const Music = (() => {
         mode: curveMode
       };
       gain.gain.setValueAtTime(0.0, now);
-      src.connect(gain);
+
+      let leadSrc = null;
+      let grooveGain = null;
+      let leadGain = null;
+      let toneFilter = null;
+      let toneGain = null;
+
+      if (hasStems) {
+        leadSrc = c.createBufferSource();
+        leadSrc.buffer = leadBuf;
+        leadSrc.loop = shouldLoop;
+        if (shouldLoop) {
+          leadSrc.loopStart = 0;
+          leadSrc.loopEnd = Math.min(buf.duration, leadBuf.duration);
+        }
+        grooveGain = c.createGain();
+        leadGain = c.createGain();
+        grooveGain.gain.setValueAtTime(1.0, now);
+        leadGain.gain.setValueAtTime(0.86, now);
+        src.connect(grooveGain);
+        leadSrc.connect(leadGain);
+        grooveGain.connect(gain);
+        leadGain.connect(gain);
+      } else if (isBattleState && typeof c.createBiquadFilter === "function") {
+        toneFilter = c.createBiquadFilter();
+        toneFilter.type = "lowpass";
+        toneFilter.frequency.setValueAtTime(20000, now);
+        toneFilter.Q.setValueAtTime(0.6, now);
+        toneGain = c.createGain();
+        toneGain.gain.setValueAtTime(1.0, now);
+        src.connect(toneFilter);
+        toneFilter.connect(toneGain);
+        toneGain.connect(gain);
+      } else {
+        src.connect(gain);
+      }
       gain.connect(musicDuckGain);
 
       const track = {
         id: trackId,
         state: targetState,
         src: src,
+        leadSrc: leadSrc,
+        grooveGain: grooveGain,
+        leadGain: leadGain,
+        toneFilter: toneFilter,
+        toneGain: toneGain,
+        hasStems: hasStems,
         gain: gain,
         startedAt: startAt,
         startOffset: offset,
         duration: buf.duration,
-        endCtxTime: shouldLoop ? Infinity : (startAt + Math.max(0, buf.duration - offset)),
+        effectiveEndSec: effEndSec,
+        endCtxTime: shouldLoop ? Infinity : (startAt + Math.max(0, effEndSec - offset)),
         loop: shouldLoop,
         env: env,
         stopping: false,
@@ -623,16 +839,28 @@ const Music = (() => {
         if (track.src !== src) return;
         removeLiveTrack(track);
         try { src.disconnect(); } catch (_) {}
+        if (leadSrc) { try { leadSrc.stop(); } catch (_) {} try { leadSrc.disconnect(); } catch (_) {} }
+        if (grooveGain) { try { grooveGain.disconnect(); } catch (_) {} }
+        if (leadGain) { try { leadGain.disconnect(); } catch (_) {} }
+        if (toneFilter) { try { toneFilter.disconnect(); } catch (_) {} }
+        if (toneGain) { try { toneGain.disconnect(); } catch (_) {} }
         try { gain.disconnect(); } catch (_) {}
         pruneBufferCache();
       };
 
       try {
         src.start(startAt, offset);
+        if (leadSrc) leadSrc.start(startAt, offset);
       } catch (_) {
         try { src.disconnect(); } catch (__) {}
+        if (leadSrc) { try { leadSrc.disconnect(); } catch (__) {} }
         try { gain.disconnect(); } catch (__) {}
         return false;
+      }
+
+      if (isBattleState) {
+        resetBattleTension();
+        applyTrackTension(track, "neutral", true);
       }
 
       const hadPriorTrack = liveTracks.length > 0;
@@ -861,12 +1089,15 @@ const Music = (() => {
     }
     const buf = bufferCache.get(tr.id);
     if (!buf || !(buf.duration > 0)) return false;
+    const effEnd = (typeof tr.effectiveEndSec === "number" && tr.effectiveEndSec > 6.0)
+      ? tr.effectiveEndSec
+      : getAmbientBounds(buf).endSec;
     const rem = Math.max(4.2, Number(secRemaining) || 6.5);
     const now = ctx.currentTime;
-    if ((tr.endCtxTime - now) <= rem + 0.5 || buf.duration <= rem + 0.5) {
+    if ((tr.endCtxTime - now) <= rem + 0.5 || effEnd <= rem + 0.5) {
       return false;
     }
-    const newOffset = Math.max(0, buf.duration - rem);
+    const newOffset = Math.max(0, effEnd - rem);
     const newSrc = ctx.createBufferSource();
     newSrc.buffer = buf;
     newSrc.loop = false;
@@ -912,7 +1143,8 @@ const Music = (() => {
     tr.startedAt = now;
     tr.startOffset = newOffset;
     tr.duration = buf.duration;
-    tr.endCtxTime = now + (buf.duration - newOffset);
+    tr.effectiveEndSec = effEnd;
+    tr.endCtxTime = now + (effEnd - newOffset);
     tr.crossfadeScheduled = false;
     tickScheduler();
     return true;
@@ -1147,7 +1379,9 @@ const Music = (() => {
       startedAt: activeTrack ? activeTrack.startedAt : null,
       transitionCount: transitionCount,
       pendingDebounce: false,
-      ambientResumeOffset: ambientResume ? ambientResume.offset : 0
+      ambientResumeOffset: ambientResume ? ambientResume.offset : 0,
+      battleTension: committedTension,
+      activeTrackHasStems: !!(activeTrack && activeTrack.hasStems)
     };
   }
 
@@ -1253,6 +1487,8 @@ const Music = (() => {
     getDebugStats,
     init,
     setState,
+    setBattleTension,
+    resetBattleTension,
     playStinger,
     duck,
     toggle,

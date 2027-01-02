@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_010",
+  "count": 72,
+  "items": [
+    {
+      "f": "Rig the dented trash lid as a cocked spring-catapult bowl using a taut giant rubber band to sling tin lids.",
+      "h": 2,
+      "k": "rubberband+trashlid",
+      "r": "A giant red rubber band is loosely looped over an unmodified metal trash can lid.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a pressurized spaghetti-pot crossbow whose snapping rainbow slap-ruler bowarms fling boiling marinara meatballs.",
+      "h": 2,
+      "k": "ruler+spaghettipot",
+      "r": "A rainbow slap ruler curves passively out of a pot of spaghetti.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the traffic cone into a pump-action squeeze cannon compressing a bulbous sponge chamber to blast soapy torrents.",
+      "h": 2,
+      "k": "sponge+trafficcone",
+      "r": "A dripping green sponge sits passively perched atop an upright orange traffic cone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt the baseball bat into a giant gnarled squeaky-bone club with a screaming rubber air-valve tip on impact.",
+      "h": 2,
+      "k": "bat+dogbone",
+      "r": "A white dog bone is lashed onto a wooden baseball bat with brown twine.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Inflate a bulbous whoopee-bladder mace crowned with peacock tail-feathers that blasts a fluttering fart-gust cloud forward.",
+      "h": 2,
+      "k": "duster+whoopee",
+      "r": "Feather duster plumes poke out the back of a pink whoopee cushion on a stick.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "gardenhose+nunchucks",
+      "r": "Two brass-capped green garden hose batons linked by a chain whip around spraying pressurized water jets.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Stretch a giant glue-dripping rubber slingshot pouch pulling back an oversized solidified super-glue nozzle dart.",
+      "h": 2,
+      "k": "glue+rubberband",
+      "r": "A tube of super glue squirts goo onto a loose giant rubber band loop.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the guitar amp into a shoulder-fired bass bazooka using twin fluted pool-noodle barrels blasting sonic water rings.",
+      "h": 3,
+      "k": "guitaramp+poolnoodle",
+      "r": "A blue pool noodle sticks straight out of the speaker cone of a mini guitar amp.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Convert the geared whisk cage into a hand-cranked flywheel launcher hurling a spinning razor-rimmed yo-yo on taut string.",
+      "h": 2,
+      "k": "whisk+yoyo",
+      "r": "A geared metal whisk is tangled in colorful string beside a dangling stock yo-yo.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch beaded hair-bobble elastic across a slingshot frame firing an angry, sticky pink bubblegum-monster wad.",
+      "h": 2,
+      "k": "bubblegum+hairbobble",
+      "r": "A beaded hair bobble sits wrapped around one corner of a pink bubblegum blob.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Integrate the glowing sonic emitter as the central turbine core of a hovering bladed frisbee buzz-disc.",
+      "h": 2,
+      "k": "frisbee+screwdriver",
+      "r": "A sonic screwdriver stands upright stuck onto the center of a flat red frisbee.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fold the striped hammock canvas around spreader-bar wings cocked on a rope-tassel slingshot ready to snap-launch.",
+      "h": 3,
+      "k": "hammock+paperplane",
+      "r": "A striped beach hammock is folded like a paper airplane with trailing rope knots.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Forge the frying pan into a spring-hinged skillet catapult cooking and flinging over-pressurized boiling water balloons.",
+      "h": 2,
+      "k": "pan+waterballoon",
+      "r": "A blue water balloon sits passively inside a cast-iron frying pan.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch the stinky gym sock over a hollow rolling-pin blowgun puffing toxic green stink-cloud rings out the toe.",
+      "h": 2,
+      "k": "rollingpin+stinkysock",
+      "r": "A wooden rolling pin is shoved halfway inside a dirty stinky sock.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build the chunky 9V battery as the glowing capacitor head of a mop-pole staff crackling with electrified wet tentacles.",
+      "h": 2,
+      "k": "battery+mop",
+      "r": "A 9V battery sits jammed onto a severed wet mop head in a puddle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Encase a roaring pocket blowtorch core inside a box cheese-grater barrel projecting a waffle-grid of miniature fireballs.",
+      "h": 2,
+      "k": "cheesegrater+torch",
+      "r": "A cylindrical flashlight shoots fire through a tiny perforated tip with no recognizable cheese grater.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Pressurize the steel spaghetti pot into a mortar cannon firing a flaming, sauce-soaked couch cushion bursting feathers.",
+      "h": 2,
+      "k": "cushion+spaghettipot",
+      "r": "A striped couch cushion is stuffed upright into an unmodified metal pot.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt an armored gauntlet cannon from a ribbed traffic cone firing spinning silver duct-tapebuzzsaw rolls out its snout.",
+      "h": 2,
+      "k": "ducttape+trafficcone",
+      "r": "An upright orange traffic cone is sloppily wrapped in strips of silver duct tape.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stamp the dented metal trash lid into a jagged three-pronged gladiator buckler ending in giant snapping plastic-fork tines.",
+      "h": 2,
+      "k": "plasticfork+trashlid",
+      "r": "A white plastic fork is duct-taped flat across the front of a trash can lid.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Re-engineer the pogo stick into a giant spring-loaded clicky-pen piston whose retracting nib splatters explosive ink shockwaves.",
+      "h": 3,
+      "k": "pen+pogostick",
+      "r": "A giant blue clicky pen is strapped alongside a pogo stick shaft splashing ink.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Braid tight elastic hair-bobble cords into a high-tension rotary whip spinning a spiked feather-duster flail head.",
+      "h": 2,
+      "k": "duster+hairbobble",
+      "r": "Beaded hair bobbles are wrapped around the neck of a stock feather duster.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Loop the pressurized kinked garden hose onto a forked brass nozzle frame drawn back by a straining rubber band.",
+      "h": 2,
+      "k": "gardenhose+rubberband",
+      "r": "A coiled green garden hose has a red rubber band wrapped around its middle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Transform the super-glue bottle into a pressurized squeeze cannon firing hardened clusters of glue-crusted glass marbles.",
+      "h": 2,
+      "k": "glue+marbles",
+      "r": "A super glue tube floats beside a mesh bag of marbles squirting white glue.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold the chained pool-noodle chucks with bellowing accordion ribs that fire pressurized water-slug bursts on every swing.",
+      "h": 3,
+      "k": "nunchucks+poolnoodle",
+      "r": "Two striped wet pool noodle cylinders are chained together as dripping foam nunchucks.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Fit an inflated whoopee-cushion bellows onto a hand-cranked eggbeater whisk so pumping the bladder spins shrieking wire blades.",
+      "h": 2,
+      "k": "whisk+whoopee",
+      "r": "A red whoopee cushion is awkwardly stuffed inside the wires of a metal whisk.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold two glossy chewed-bubblegum hemispheres into a heavy sticky yo-yo stretching a gooey pink gum tether as it flies.",
+      "h": 2,
+      "k": "bubblegum+yoyo",
+      "r": "A stock yo-yo tangled in string sits in a puddle of pink bubblegum.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch a rank striped gym sock taut like a trampoline skin across a hollowed frisbee chakra trailing toxic green vapor.",
+      "h": 2,
+      "k": "frisbee+stinkysock",
+      "r": "A red frisbee dripping slime floats disconnected above a separate dirty sock.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "String the striped beach hammock tight between twin amp-cabinet arms as a sonic ballista launching vibrating soundwave boulders.",
+      "h": 2,
+      "k": "guitaramp+hammock",
+      "r": "A tiny rainbow hammock is strung across the front of a mini guitar amp.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Cast the frying pan with a giant brass-kazoo resonator bell built through its skillet bowl blasting deafening sonic shockwaves.",
+      "h": 2,
+      "k": "kazoo+pan",
+      "r": "A brass kazoo floats disconnected in midair above the rim of a frying pan.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Feed sharp origami paper-plane darts through twin hand-cranked wooden rolling-pin pinch rollers launching supersonic creased blades.",
+      "h": 2,
+      "k": "paperplane+rollingpin",
+      "r": "A wooden rolling pin rests diagonally on top of a folded white paper airplane.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a wringer-crank slot into the hollowed baseball bat barrel squeezing soapy water jets out of braided mop-cord spikes.",
+      "h": 3,
+      "k": "bat+mop",
+      "r": "A dripping wet string mop head forms the hitting end of a wooden baseball bat.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Integrate glowing 9V terminals onto the pot lid while electrified spaghetti tentacles whip outward from an arcing copper cauldron.",
+      "h": 2,
+      "k": "battery+spaghettipot",
+      "r": "A 9V battery sits next to a pot of spaghetti connected by thin jumper wires.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Roll perforated steel cheese-grater sheet into a serrated duct-tape dispenser gun firing jagged shredded-foil tape strips.",
+      "h": 2,
+      "k": "cheesegrater+ducttape",
+      "r": "A metal box cheese grater is wrapped in silver duct tape over oozing cheese.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold the orange traffic cone into a striped jousting lance guard tapering seamlessly into giant barbed white plastic-fork prongs.",
+      "h": 2,
+      "k": "plasticfork+trafficcone",
+      "r": "A small white plastic fork sticks straight out of the top of a traffic cone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Socket the glowing sonic-screwdriver emitter through the center hub of a dented trash-lid shield blasting concentric acoustic shockwaves.",
+      "h": 2,
+      "k": "screwdriver+trashlid",
+      "r": "A sonic screwdriver lies across the front face of a spinning trash can lid.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge the hammer head as a glowing brass blowtorch nozzle so every swing blasts a scorching jet flame on impact.",
+      "h": 2,
+      "k": "hammer+torch",
+      "r": "A pocket flashlight is strapped parallel to a claw hammer shaft with dark bands.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Split the wooden duster handle into a Y-frame slingshot pulling back a giant rubber band loaded with sharpened quill darts.",
+      "h": 2,
+      "k": "duster+rubberband",
+      "r": "A giant red rubber band is loosely looped around a stock feather duster.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plumb an over-inflated straining pink whoopee cushion inline mid-hose as a sputtering pressure-bladder water cannon.",
+      "h": 1,
+      "k": "gardenhose+whoopee",
+      "r": "A coiled green garden hose sprays water with the whoopee cushion completely missing.",
+      "t": 1,
+      "u": false
+    },
+    {
+      "f": "Swell a translucent rubber water-balloon belly directly off a metal super-glue nozzle tip ready to burst sticky white adhesive.",
+      "h": 2,
+      "k": "glue+waterballoon",
+      "r": "A super glue tube floats above a bursting water balloon squirting glue onto it.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Wind high-tension beaded hair-bobble elastics inside a spring-loaded whisk gun launching a spinning wire-cage projectile.",
+      "h": 2,
+      "k": "hairbobble+whisk",
+      "r": "Colorful hair bobbles are wrapped around the base of a metal wire whisk.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Feed a bulging marble-bag hopper into a bent pool-noodle blowgun barrel with a foam plunger blasting rapid-fire glass marbles.",
+      "h": 3,
+      "k": "marbles+poolnoodle",
+      "r": "A curved rainbow pool noodle shoots colorful marbles out of its open end.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Turn the guitar amp into a sonic bubble-cannon inflating a snarling pink bubblegum sphere packed with crackling lightning notes.",
+      "h": 3,
+      "k": "bubblegum+guitaramp",
+      "r": "A large pink bubblegum bubble inflates and drips out of a mini guitar amp grille.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Hinge twin recessed nunchuck grips out of a segmented razor-frisbee rim so whipping the chain slings spinning disc-blades.",
+      "h": 3,
+      "k": "frisbee+nunchucks",
+      "r": "Two wooden nunchuck sticks dangle on a metal chain wrapped around a stock frisbee.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Weave a miniature hammock sling between twin sonic-screwdriver prongs crackling with energy to hurl glowing plasma orbs.",
+      "h": 2,
+      "k": "hammock+screwdriver",
+      "r": "A sonic screwdriver floats disconnected in midair above a hanging rope hammock.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Clamp a sizzling cast-iron waffle-skillet lid down on a bulging gym sock blasting pressurized toxic green steam jets forward.",
+      "h": 2,
+      "k": "pan+stinkysock",
+      "r": "A dirty sock stands upright inside a frying pan emitting faint stink lines.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Lathe the wooden rolling pin with a deep center yo-yo axle groove so whipping the handles launches a heavy spinning roller.",
+      "h": 2,
+      "k": "rollingpin+yoyo",
+      "r": "A wooden rolling pin is wrapped in tangled string beside a separate stock yo-yo.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Flare the giant rubber bike-horn squeeze bulb directly into a ribbed orange traffic-cone megaphone blasting visible honk shockwaves.",
+      "h": 2,
+      "k": "bikehorn+trafficcone",
+      "r": "A chrome horn bell pokes sideways out of the wall of an upright traffic cone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge a spring-coiled steel slap-ruler blade perforated with razor cheese-grater teeth that snaps shut around targets.",
+      "h": 2,
+      "k": "cheesegrater+ruler",
+      "r": "A straight ruler is bolted flat along the edge of a metal box cheese grater.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Braid wet mop strands and silver duct-tape strips into a heavy weighted cat-o-nine-tails flail dripping soapy adhesive.",
+      "h": 2,
+      "k": "ducttape+mop",
+      "r": "A severed wet mop head is wrapped around the middle with silver duct tape.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Embed a giant brass kazoo membrane turret into the center of a trash-lid buckler humming deafening acoustic blasts when struck.",
+      "h": 2,
+      "k": "kazoo+trashlid",
+      "r": "A brass kazoo rests passively on top of a dented metal trash can lid.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mount the spaghetti pot sideways onto a roaring blowtorch pistol grip firing flaming meatballs and molten marinara jets.",
+      "h": 2,
+      "k": "spaghettipot+torch",
+      "r": "A tiny blue pocket blowtorch sits beside the base of a boiling spaghetti pot.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the curled hedgehog's quills with rows of copper 9V terminals arcing wild blue lightning bolts from its bristling back.",
+      "h": 2,
+      "k": "battery+hedgehog",
+      "r": "A 9V battery is jammed straight into the back of a static cartoon hedgehog.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rig a pressurized water-balloon bladder along a hollow duster wand that sprays high-speed feather-tipped water darts.",
+      "h": 3,
+      "k": "duster+waterballoon",
+      "r": "A bursting blue water balloon sits nestled inside colorful feather duster plumes.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plumb a clear marble-filled hopper chamber inline with a brass garden-hose rifle nozzle firing rapid water-propelled marble bursts.",
+      "h": 2,
+      "k": "gardenhose+marbles",
+      "r": "A mesh bag of marbles rests passively atop a coiled green garden hose spraying water.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Convert the mini guitar amp into a sonic caulk-cannon blasting vibrating ribbons of rapid-hardening super glue through its speaker horn.",
+      "h": 2,
+      "k": "glue+guitaramp",
+      "r": "An upside-down glue tube squirts white glue onto the top of a mini guitar amp.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a sliding foam pool-noodle pump plunger compressing a bulbous whoopee-cushion muzzle to fire visible green fart-rings.",
+      "h": 3,
+      "k": "poolnoodle+whoopee",
+      "r": "A red whoopee cushion is clamped onto one end of a curved blue pool noodle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Wind a giant twisted rubber-band motor inside a transparent whisk-launcher barrel spinning the wire cage into a drill projectile.",
+      "h": 2,
+      "k": "rubberband+whisk",
+      "r": "Two red rubber bands float loosely crossed around a metal wire whisk.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the frying pan handle with an oversized red rubber squeeze-bulb blowing a flared skillet-bell hornblast of grease sparks.",
+      "h": 2,
+      "k": "bikehorn+pan",
+      "r": "A clown bike horn sits bolted onto the top rim of a cast-iron frying pan.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Spin a motorized sonic-screwdriver wand whipping a sticky pink bubblegum flail-ball laced with crackling blue energy sparks.",
+      "h": 2,
+      "k": "bubblegum+screwdriver",
+      "r": "A large pink bubblegum blob sits stuck on the tip of a sonic screwdriver.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold the throwing disc entirely from pressurized giant bubble-wrap blisters arranged like radial explosive air-mines around its rim.",
+      "h": 2,
+      "k": "bubblewrap+frisbee",
+      "r": "A sheet of clear bubble wrap curls loosely underneath a stock red frisbee.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch giant beaded hair-bobble loops between hammock spreader bars to sling netted coconut-sized boulders from the striped canvas pouch.",
+      "h": 2,
+      "k": "hairbobble+hammock",
+      "r": "A rainbow hammock hangs with a small beaded hair bobble around one end knot.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow the wooden rolling pin into a twin-handled rotary siren flute with brass kazoo turrets humming sonic dough-waves as it spins.",
+      "h": 2,
+      "k": "kazoo+rollingpin",
+      "r": "A brass kazoo lies crosswise on top of a wooden rolling pin.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the wooden spoon bowl into a spring-cocked catapult arm sliding down a razor cheese-grater track to fling shredded wood-shrapnel.",
+      "h": 2,
+      "k": "cheesegrater+woodenspoon",
+      "r": "A wooden spoon is lashed beside a flat cheese grater with brown twine.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Coil a snapping steel slap-ruler handle that whips forward like a fishing rod to sling scalding soapy mop-tendril lashes.",
+      "h": 2,
+      "k": "mop+ruler",
+      "r": "A segmented colorful ruler serves as the straight handle of a wet blue string mop.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Swivel twin spiked trash-can-lid cymbals on heavy nunchuck grips that slam shut together blasting trash shrapnel and acoustic shockwaves.",
+      "h": 3,
+      "k": "nunchucks+trashlid",
+      "r": "Two metal trash can lids linked by a top chain clang together with sparks.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Wind giant twirling spaghetti noodles around a motorized three-tined plastic-fork trident erupting out of a pressurized sauce-pot cannon.",
+      "h": 2,
+      "k": "plasticfork+spaghettipot",
+      "r": "A white plastic fork sticks out of a pot of spaghetti dripping red sauce.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Invert the traffic cone into a pressurized bellows cannon launching a noxious green-fuming gym sock like a screaming mortar shell.",
+      "h": 2,
+      "k": "stinkysock+trafficcone",
+      "r": "A dirty sock leans passively against the base of an upright traffic cone with flies.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold a translucent squeaky dog-bone mace housing a glowing 9V core whose twin metal bone-knobs arc blue lightning bolts.",
+      "h": 2,
+      "k": "battery+dogbone",
+      "r": "A dark 9V battery block is clamped around the middle of a pink dog bone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Weave colorful feather-duster plumes into a spinning sling pouch whirling a heavy knotted marble-bag mace head leaking bouncing marbles.",
+      "h": 2,
+      "k": "duster+marbles",
+      "r": "Feather duster plumes poke out of a burlap marble bag beside a detached wooden stick.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plumb the green garden hose directly into an overloaded guitar-amp water cannon blasting electrified blue-sparking hydro-sonic beams.",
+      "h": 2,
+      "k": "gardenhose+guitaramp",
+      "r": "A green garden hose is wrapped around the outside of a sparking mini guitar amp.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fuse a metal super-glue squeeze chamber into the sonic-screwdriver hilt so its glowing tip fires electrified rapid-curing glue beams.",
+      "h": 2,
+      "k": "glue+screwdriver",
+      "r": "Two super glue tubes lie crossed behind a sonic screwdriver in a puddle of glue.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Coil a long foam pool noodle into a giant alpine sousaphone horn tapering into a vibrating brass-kazoo sonic blaster bell.",
+      "h": 3,
+      "k": "kazoo+poolnoodle",
+      "r": "A brass kazoo sticks out of the open tip of two crossed blue pool noodles.",
+      "t": 2,
+      "u": true
+    }
+  ]
+}

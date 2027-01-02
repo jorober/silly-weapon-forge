@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_004",
+  "count": 72,
+  "items": [
+    {
+      "f": "Build a flashlight cannon whose barrel unspools sticky silver adhesive ribbons that trap targets in mid-beam.",
+      "h": 2,
+      "k": "ducttape+torch",
+      "r": "A stock flashlight is passively taped onto the top of an unmodified duct tape roll.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Reshape two inflated whoopee cushions into yo-yo halves that blast propelled fart clouds to spin at Mach speed.",
+      "h": 3,
+      "k": "whoopee+yoyo",
+      "r": "A pink whoopee cushion is loosely wrapped in tangled yo-yo string with a yellow yo-yo dangling below.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a giant banana into an electric amp cabinet whose speaker cone blasts supersonic slippery yellow mush waves.",
+      "h": 3,
+      "k": "banana+guitaramp",
+      "r": "A peeled banana sits beside a stock mini guitar amp connected only by a patch cord.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch giant rubber bands across a hollowed armchair frame to launch overstuffed plaid cushions like a catapult.",
+      "h": 2,
+      "k": "cushion+rubberband",
+      "r": "A plaid couch cushion is passively tied in a cross with stretched rubber bands.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Chain two glowing sonic screwdrivers that arc a crackling plasma whip between their tips mid-swing.",
+      "h": 3,
+      "k": "nunchucks+screwdriver",
+      "r": "Two glowing blue sonic screwdrivers are chained end-to-end as electrified nunchuck handles.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Mold a oversized brass kazoo-horn cannon whose squeezed red bulb blasts visible jagged soundwave notes out the bell.",
+      "h": 3,
+      "k": "bikehorn+kazoo",
+      "r": "A brass kazoo body flares into a trumpet bell fitted with a red rubber squeeze bulb.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Inflate the wooden spoon bowl itself into a pressurized blister-pack hammer that detonates popping air pockets on impact.",
+      "h": 3,
+      "k": "bubblewrap+woodenspoon",
+      "r": "A stock wooden spoon has a sheet of blue bubble wrap loosely wrapped over its bowl.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Knit a screaming rubber chicken body entirely from crusty gym-sock fabric puffing toxic green stink rings when squeezed.",
+      "h": 3,
+      "k": "chicken+stinkysock",
+      "r": "A stock rubber chicken is stuffed upright inside a smelly green gym sock.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Weave colorful bobble beads into a wrist-mounted slingshot cradle pulling back a pressurized water-balloon bomb.",
+      "h": 2,
+      "k": "hairbobble+waterballoon",
+      "r": "A beaded hair bobble is simply looped around the tied neck of a stock water balloon.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "marbles+toaster",
+      "r": "A red-hot chrome toaster violently pops a chaotic barrage of colorful glass marbles from its top slot.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Coil sticky metallic tape strips between the 9V terminals into a crackling electrostatic whip handle.",
+      "h": 2,
+      "k": "battery+ducttape",
+      "r": "A stock 9V battery has two passive strips of silver duct tape wrapped around its casing.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a clicky-pen axle spinning a weighted yo-yo wheel that sprays centrifugal ink arcs across targets.",
+      "h": 2,
+      "k": "pen+yoyo",
+      "r": "A clicky pen and blue yo-yo float disconnected side-by-side amid tangled loops of string.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Turn a giant whoopee cushion into a pneumatic mortar bellows blasting jagged pocket rocks out its rubber nozzle.",
+      "h": 2,
+      "k": "rocks+whoopee",
+      "r": "Three grey rocks sit passively in a dent atop a puffing red whoopee cushion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Inflate a translucent yellow banana skin like a bulging water balloon ready to burst slippery juice.",
+      "h": 2,
+      "k": "banana+waterballoon",
+      "r": "A blue water balloon hangs by a string tied to the stem of a peeled banana.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Upholster the guitar amp itself in tufted plaid cushion fabric with speaker cones blasting stuffing feathers outward.",
+      "h": 2,
+      "k": "cushion+guitaramp",
+      "r": "A stock black guitar amp sits passively inside a torn plaid armchair cushion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Loop a thick overstretched rubber band between notched wooden handles actively snapping mid-recoil with motion blur.",
+      "h": 3,
+      "k": "nunchucks+rubberband",
+      "r": "Two wooden nunchuck batons are linked at the tops by a stretched tan rubber band.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build a spinning sonic-driver turbine cranking a stretched gym sock like a centrifugal stink-gas propeller.",
+      "h": 2,
+      "k": "screwdriver+stinkysock",
+      "r": "A glowing sonic screwdriver sticks passively out of the cuff of a dirty white sock.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the bike horn's rubber squeeze bulb with a pressurized dome of giant bubble-wrap blisters bursting air into the bell.",
+      "h": 2,
+      "k": "bikehorn+bubblewrap",
+      "r": "A brass clown horn has a small strip of blue bubble wrap wrapped around its middle tube.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a long wooden spoon whose open bowl forms a screaming rubber chicken beak snapping shut on impact.",
+      "h": 2,
+      "k": "chicken+woodenspoon",
+      "r": "A wooden spoon is crudely tied with twine onto the back of a rubber chicken.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Stretch a giant beaded hair bobble into a rotary bolo sling whirling three heavy glass marbles at blur speed.",
+      "h": 2,
+      "k": "hairbobble+marbles",
+      "r": "A plastic bag of marbles is passively cinched at the top with a beaded hair bobble.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the toaster slots as twin brass kazoo exhaust pipes blasting loud buzzing soundwaves when the lever slams down.",
+      "h": 3,
+      "k": "kazoo+toaster",
+      "r": "A stock brass kazoo sticks vertically out of a pop-up toaster slot emitting music notes.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Compress a giant sponge inside a riveted adhesive-roll cylinder plunger that fires high-pressure soapy water jets.",
+      "h": 2,
+      "k": "ducttape+sponge",
+      "r": "A dripping yellow sponge has a single strip of silver duct tape wrapped around its middle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fold stiff white plastic fork plastic into a sharp four-pronged origami dart glider with serrated tine wings.",
+      "h": 2,
+      "k": "paperplane+plasticfork",
+      "r": "A plastic fork is crudely strapped onto a paper airplane with a strip of silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Hollow the baseball bat barrel into a slotted launcher reel flinging a spinning spiked yo-yo out on taut cord.",
+      "h": 2,
+      "k": "bat+yoyo",
+      "r": "A wooden baseball bat is tangled in messy string beside a dangling red yo-yo.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "nunchucks+whoopee",
+      "r": "Two round red whoopee cushions are chained together by their nozzles as fart-blasting nunchuck flails.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Rebuild the banana as a glowing sonic wand whose peeled yellow fins peel back to fire pulsing blue fruit-zap beams.",
+      "h": 2,
+      "k": "banana+screwdriver",
+      "r": "A sonic screwdriver is jammed diagonally straight through an unmodified peeled banana.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Slot a 9V battery directly into a brass kazoo chamber shooting jagged electric lightning notes from its resonator hum-port.",
+      "h": 2,
+      "k": "battery+kazoo",
+      "r": "A 9V battery sits beside a brass kazoo connected only by two thin black wires.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Angle the torn guitar amp forward like a sonic shotgun blasting vibrating gravel shrapnel out of its booming speaker cone.",
+      "h": 3,
+      "k": "guitaramp+rocks",
+      "r": "A mini guitar amp with a ripped front mesh reveals grey pocket rocks packed inside.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Stretch a bulging water balloon thin so pressing glass marbles distort its skin into a knobby spiked water-mace.",
+      "h": 3,
+      "k": "marbles+waterballoon",
+      "r": "A translucent blue water balloon holds a cluster of sunken glass marbles inside.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Split two giant clicky-pen clips into a Y-frame slingshot launching an ink-spraying nib dart from a taut rubber band.",
+      "h": 3,
+      "k": "pen+rubberband",
+      "r": "A clicky pen sits pulled back inside a floating rubber band loop with no slingshot frame.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Angle the toaster-headed bat mid-swing as flaming toast slices shoot out the top slots like rocket thrusters.",
+      "h": 3,
+      "k": "bat+toaster",
+      "r": "A pop-up toaster is fitted onto a wooden baseball bat handle like a boxy warhammer head.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Hollow the wooden spoon handle into a brass horn tube ending in a red squeeze-bulb pommel that honks soup splatters.",
+      "h": 2,
+      "k": "bikehorn+woodenspoon",
+      "r": "A small clown bike horn is passively clamped sideways onto a wooden spoon handle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt a screaming rubber chicken entirely out of inflated translucent blue bubble-wrap blisters popping in panic.",
+      "h": 3,
+      "k": "bubblewrap+chicken",
+      "r": "A panicked rubber chicken is passively wrapped inside a tube of blue bubble wrap.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Cinched with a glowing elastic bobble collar, inflate the gym sock like a pressurized bagpipe firing concentrated stink blasts.",
+      "h": 2,
+      "k": "hairbobble+stinkysock",
+      "r": "A smelly green gym sock has a beaded hair bobble passively slipped around its cuff.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fold bright yellow banana peels themselves into a slick aerodynamic origami paper plane dripping banana mush contrails.",
+      "h": 2,
+      "k": "banana+paperplane",
+      "r": "A white paper airplane rests passively on top of a peeled yellow banana.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Embed oversized brass 9V terminal posts out the top corners of a quilted pillow arcing high-voltage static lightning between them.",
+      "h": 2,
+      "k": "battery+cushion",
+      "r": "A stock 9V battery sits passively in a dent atop a red plaid pillow.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Snap a flexible metal slap-ruler bow around a clicky-pen barrel to form a taut crossbow firing exploding ink cartridges.",
+      "h": 2,
+      "k": "pen+ruler",
+      "r": "A yellow flexible ruler is coiled loosely around an unmodified clicky pen.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a porous yellow sponge into a giant dripping trident head skewered onto a flexing plastic-fork shaft flinging suds.",
+      "h": 2,
+      "k": "plasticfork+sponge",
+      "r": "A white plastic fork is simply poked into the top of a soggy yellow sponge.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build dual flashlight lenses into the spinning halves of a yo-yo casting twin swirling laser-beam discs as it whirls.",
+      "h": 2,
+      "k": "torch+yoyo",
+      "r": "A red yo-yo and a black flashlight sit side-by-side tangled in string.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Load an oversized baseball projectile into the forked bat-slingshot pulled taut and ready to snap forward.",
+      "h": 3,
+      "k": "bat+rubberband",
+      "r": "A wooden baseball bat barrel splits into a Y-shaped slingshot fork strung with a rubber band.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Have the sonic-kazoo wand blast visible zig-zag musical laser waves rattling loose bolts in midair.",
+      "h": 3,
+      "k": "kazoo+screwdriver",
+      "r": "A brass kazoo hull is integrated with a glowing sonic screwdriver tip and rear emitter grip.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Replace the burlap sacks with transparent reinforced glass-marble flail cages bursting swirling marbles on impact.",
+      "h": 3,
+      "k": "marbles+nunchucks",
+      "r": "Two tied burlap pouches of marbles hang from short chained wooden nunchuck grips.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Distort the taut water balloon into a lumpy morningstar flail where jagged rocks press menacing spikes against the stretched rubber.",
+      "h": 3,
+      "k": "rocks+waterballoon",
+      "r": "A splashing blue water balloon contains several heavy grey rocks sunken at the bottom.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "bikehorn+chicken",
+      "r": "A rubber chicken with a red squeeze-bulb tail blasts a loud honk through a trumpet-bell beak.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "String taut colorful hair-bobble cords across a hollowed guitar-amp soundboard like an electric harp firing sonic shockwaves.",
+      "h": 2,
+      "k": "guitaramp+hairbobble",
+      "r": "A stock mini guitar amp is wrapped criss-cross in thin colorful elastic cords.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Turn a sideways toaster into a spring-loaded launcher firing flaming green stink-cloud gym socks out both red-hot slots.",
+      "h": 3,
+      "k": "stinkysock+toaster",
+      "r": "A dirty gym sock is stuffed upright into one slot of a stock toaster emitting stink lines.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow a wooden spoon so its deep bowl acts as a polished parabolic flashlight reflector projecting a blinding soup-beam.",
+      "h": 2,
+      "k": "torch+woodenspoon",
+      "r": "A black flashlight is strapped alongside a wooden spoon handle with two dark bands.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Peel back a glowing electric banana to reveal a 9V core arcing yellow potassium-lightning between two brass stem terminals.",
+      "h": 2,
+      "k": "banana+battery",
+      "r": "A stock 9V battery is wedged vertically inside a peeled yellow banana skin.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend back a springy slap-ruler launch rail flicking a sleek paper-plane dart forward with motion lines.",
+      "h": 2,
+      "k": "paperplane+ruler",
+      "r": "A white paper airplane sits passively atop a flat wooden ruler.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Inflate the pen barrel itself into a pressurized blue bubble-wrap tube where clicking the plunger pops rapid-fire air blasts.",
+      "h": 2,
+      "k": "bubblewrap+pen",
+      "r": "A stock clicky pen is loosely wrapped inside a sheet of blue bubble wrap.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend two oversized plastic forks into snapping nunchuck flails with a broken tine flying off in mid-whirl.",
+      "h": 3,
+      "k": "nunchucks+plasticfork",
+      "r": "Two white plastic forks are linked at their handle ends by a metal nunchuck chain.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Fit a giant inflated whoopee-cushion bulb onto the rear clicker of a pen cannon so squeezing blasts ink-cloud farts.",
+      "h": 2,
+      "k": "pen+whoopee",
+      "r": "A clicky pen rests passively atop an inflated red whoopee cushion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Chisel two rough boulder slabs directly into the spinning stone discs of a prehistoric Neanderthal yo-yo flail.",
+      "h": 2,
+      "k": "rocks+yoyo",
+      "r": "A red yo-yo is wrapped in twine tied to two separate dangling grey rocks.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Stretch a glowing orange gym sock over a high-powered torch barrel projecting a terrifying sock-monster shadow beam of stink.",
+      "h": 2,
+      "k": "stinkysock+torch",
+      "r": "A lit flashlight sticks halfway out of a dirty gym sock cuff.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the bat barrel itself into a flared guitar-amp speaker cabinet blasting visible sonic shockwaves on impact.",
+      "h": 3,
+      "k": "bat+guitaramp",
+      "r": "A mini guitar amp is bolted directly onto the barrel of a wooden baseball bat.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow the entire baseball bat into a giant wooden-and-brass kazoo club blasting loud buzzing shockwaves from side vents mid-swing.",
+      "h": 3,
+      "k": "bat+kazoo",
+      "r": "A wooden baseball bat has a brass kazoo resonator port recessed into its upper barrel.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Orbit charged glass marbles in crackling electric rings around a magnetized 9V battery core like an unstable atom bomb.",
+      "h": 2,
+      "k": "battery+marbles",
+      "r": "A drawstring mesh bag holds loose glass marbles mixed with a stock 9V battery.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plunge a spinning sonic screwdriver deep through a pillow core so stuffing bursts outward in vibrating blue shockwave rings.",
+      "h": 2,
+      "k": "cushion+screwdriver",
+      "r": "A sonic screwdriver rests passively on top of a red plaid cushion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold silver adhesive casing around a pressurized water-balloon grenade with a pull-tab strip ready to unleash a hydro-blast.",
+      "h": 2,
+      "k": "ducttape+waterballoon",
+      "r": "A blue water balloon is criss-crossed with strips of silver duct tape.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mount the flashlight lens inside a giant rubber-band slingshot pouch recoiling backward while firing a concentrated photon bolt.",
+      "h": 2,
+      "k": "rubberband+torch",
+      "r": "A giant rubber band is looped passively around the barrel of a stock flashlight.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the toaster slots with twin flared brass clown horns that blast deafening honks powered by popping toast pistons.",
+      "h": 3,
+      "k": "bikehorn+toaster",
+      "r": "A clown bike horn sits sideways atop toast sticking out of a stock toaster.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Squeeze a giant sponge in a twisted beaded-bobble tourniquet blasting high-pressure soapy water jets out both ends.",
+      "h": 2,
+      "k": "hairbobble+sponge",
+      "r": "A dripping yellow sponge is pinched around the waist by a colorful beaded hair bobble.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the wooden spoon's oversized head directly out of porous foaming sponge swelling with pressurized soap bubbles.",
+      "h": 2,
+      "k": "sponge+woodenspoon",
+      "r": "A soggy yellow sponge is tied onto a wooden spoon bowl with brown twine.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Sculpt a curved banana entirely from porous yellow-and-green dish sponge squirting slippery banana-soap foam when squeezed.",
+      "h": 3,
+      "k": "banana+sponge",
+      "r": "A rectangular green-and-yellow sponge grows upright out of a peeled banana skin.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build two 9V batteries face-to-face as a spinning electric yo-yo wheel arcing lightning from its copper-wire string.",
+      "h": 2,
+      "k": "battery+yoyo",
+      "r": "A 9V battery and purple yo-yo sit side-by-side tangled in colorful wires.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Coil one chained metal slap-ruler mid-snap like a whipping spring blade while the twin ruler handle anchors the swing.",
+      "h": 3,
+      "k": "nunchucks+ruler",
+      "r": "Two grey metal slap rulers are linked at the ends by a steel nunchuck chain.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Hollow a transparent window along a cracked wooden bat barrel packed full of rattling colorful marbles spilling out the tip.",
+      "h": 2,
+      "k": "bat+marbles",
+      "r": "A cracked baseball bat floats beside a separate plastic bag of colorful marbles.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Stretch a giant rubber band across the hollow core of a duct-tape wheel hub to fire sticky silver tape balls.",
+      "h": 2,
+      "k": "ducttape+rubberband",
+      "r": "An extra wooden slingshot is taped onto the side of a giant roll of duct tape.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch a crusty gym sock directly across the guitar amp's round speaker baffle billowing a giant toxic green skull cloud.",
+      "h": 2,
+      "k": "guitaramp+stinkysock",
+      "r": "A smelly gym sock is draped limp over the top edge of a stock mini guitar amp.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fuse a brass kazoo fuselage into a flashlight reflector cone so humming projects visible musical spotlight beams.",
+      "h": 2,
+      "k": "kazoo+torch",
+      "r": "A brass kazoo is strapped parallel to a black flashlight with two bands.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Inflate a giant pressurized water-balloon reservoir directly onto the back of a clicky-pen syringe firing high-pressure ink-water jets.",
+      "h": 2,
+      "k": "pen+waterballoon",
+      "r": "A blue water balloon floats balanced just above the nib of a clicky pen.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fit a jagged chunk of raw quartz-and-granite rock as the glowing vibrating drill crystal tip of a sonic screwdriver.",
+      "h": 2,
+      "k": "rocks+screwdriver",
+      "r": "Loose grey pebbles are strapped around a sonic screwdriver handle with two tan bands.",
+      "t": 1,
+      "u": true
+    }
+  ]
+}

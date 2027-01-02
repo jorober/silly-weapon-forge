@@ -1,88 +1,135 @@
-window.__SWF_BUILD__ = { version: "v6.20270101001343-79eb9bf", schemaVersion: 6, minCompatSchema: 1, assetHash: "85fd89b56703", audioFiles: ["arena_01","arena_02","arena_03","arena_04","arena_05","boss_01","boss_02","forge_01","forge_02","forge_03","forge_04","forge_05","shop_01","stinger_battle","stinger_defeat","stinger_fusion","stinger_shop","stinger_star_discovery","stinger_tier_up","stinger_victory","victory_01","victory_02"], sfxFiles: ["forge_impact","forge_reveal","forge_windup","hit_boom","hit_crit","hit_freeze","hit_honk","hit_laser","hit_slime","hit_splash","hit_whack","hit_zap","ko_bell","parry_clang","shatter_crash","shield_block","ui_buy","ui_coin","ui_denied","ui_nav","ui_slot","ui_tap","ui_tape_rip"], bgVideos: [{"scene":"landing","mp4":"./assets/video/bg/landing.mp4?v=85fd89b56703","webm":""},{"scene":"forge","mp4":"./assets/video/bg/forge.mp4?v=85fd89b56703","webm":""},{"scene":"battle","mp4":"./assets/video/bg/battle.mp4?v=85fd89b56703","webm":""},{"scene":"shop","mp4":"./assets/video/bg/shop.mp4?v=85fd89b56703","webm":""},{"scene":"dex","mp4":"./assets/video/bg/dex.mp4?v=85fd89b56703","webm":""}], builtAt: "2027-01-01T00:13:43Z" };
+window.__SWF_BUILD__ = { version: "v6.20270102104724-6d6d112", schemaVersion: 6, minCompatSchema: 1, assetHash: "92f3f6162e2e", audioFiles: ["arena_01","arena_01_groove","arena_01_lead","arena_02","arena_02_groove","arena_02_lead","arena_03","arena_03_groove","arena_03_lead","arena_04","arena_04_groove","arena_04_lead","arena_05","arena_05_groove","arena_05_lead","boss_01","boss_01_groove","boss_01_lead","boss_02","boss_02_groove","boss_02_lead","forge_01","forge_02","forge_03","forge_04","forge_05","shop_01","stinger_battle","stinger_defeat","stinger_fusion","stinger_shop","stinger_star_discovery","stinger_tier_up","stinger_victory","victory_01","victory_02"], sfxFiles: ["forge_impact","forge_reveal","forge_windup","hit_boom","hit_crit","hit_freeze","hit_honk","hit_laser","hit_slime","hit_splash","hit_whack","hit_zap","ko_bell","parry_clang","shatter_crash","shield_block","ui_buy","ui_coin","ui_denied","ui_nav","ui_slot","ui_tap","ui_tape_rip"], bgVideos: [{"scene":"landing","mp4":"./assets/video/bg/landing.mp4?v=92f3f6162e2e","webm":""},{"scene":"forge","mp4":"./assets/video/bg/forge.mp4?v=92f3f6162e2e","webm":""},{"scene":"battle","mp4":"./assets/video/bg/battle.mp4?v=92f3f6162e2e","webm":""},{"scene":"shop","mp4":"./assets/video/bg/shop.mp4?v=92f3f6162e2e","webm":""},{"scene":"dex","mp4":"./assets/video/bg/dex.mp4?v=92f3f6162e2e","webm":""}], builtAt: "2027-01-02T10:47:24Z" };
 
 /* ===== hd_cutins.js (external WebP map) ===== */
 const HD_CUTIN_ART = {
-  "alien_atk": "./assets/webp/cutins/alien_atk.webp?v=85fd89b56703",
-  "alien_hit": "./assets/webp/cutins/alien_hit.webp?v=85fd89b56703",
-  "butterscotch_atk": "./assets/webp/cutins/butterscotch_atk.webp?v=85fd89b56703",
-  "butterscotch_hit": "./assets/webp/cutins/butterscotch_hit.webp?v=85fd89b56703",
-  "chef_atk": "./assets/webp/cutins/chef_atk.webp?v=85fd89b56703",
-  "chef_hit": "./assets/webp/cutins/chef_hit.webp?v=85fd89b56703",
-  "clown_atk": "./assets/webp/cutins/clown_atk.webp?v=85fd89b56703",
-  "clown_hit": "./assets/webp/cutins/clown_hit.webp?v=85fd89b56703",
-  "coach_atk": "./assets/webp/cutins/coach_atk.webp?v=85fd89b56703",
-  "coach_hit": "./assets/webp/cutins/coach_hit.webp?v=85fd89b56703",
-  "collector_atk": "./assets/webp/cutins/collector_atk.webp?v=85fd89b56703",
-  "collector_hit": "./assets/webp/cutins/collector_hit.webp?v=85fd89b56703",
-  "dj_atk": "./assets/webp/cutins/dj_atk.webp?v=85fd89b56703",
-  "dj_hit": "./assets/webp/cutins/dj_hit.webp?v=85fd89b56703",
-  "goop_atk": "./assets/webp/cutins/goop_atk.webp?v=85fd89b56703",
-  "goop_hit": "./assets/webp/cutins/goop_hit.webp?v=85fd89b56703",
-  "grandma_atk": "./assets/webp/cutins/grandma_atk.webp?v=85fd89b56703",
-  "grandma_hit": "./assets/webp/cutins/grandma_hit.webp?v=85fd89b56703",
-  "hank_atk": "./assets/webp/cutins/hank_atk.webp?v=85fd89b56703",
-  "hank_hit": "./assets/webp/cutins/hank_hit.webp?v=85fd89b56703",
-  "knight_atk": "./assets/webp/cutins/knight_atk.webp?v=85fd89b56703",
-  "knight_hit": "./assets/webp/cutins/knight_hit.webp?v=85fd89b56703",
-  "ninja_atk": "./assets/webp/cutins/ninja_atk.webp?v=85fd89b56703",
-  "ninja_hit": "./assets/webp/cutins/ninja_hit.webp?v=85fd89b56703",
-  "penny_atk": "./assets/webp/cutins/penny_atk.webp?v=85fd89b56703",
-  "penny_hit": "./assets/webp/cutins/penny_hit.webp?v=85fd89b56703",
-  "pirate_atk": "./assets/webp/cutins/pirate_atk.webp?v=85fd89b56703",
-  "pirate_hit": "./assets/webp/cutins/pirate_hit.webp?v=85fd89b56703",
-  "principal_atk": "./assets/webp/cutins/principal_atk.webp?v=85fd89b56703",
-  "principal_hit": "./assets/webp/cutins/principal_hit.webp?v=85fd89b56703",
-  "ronnie_atk": "./assets/webp/cutins/ronnie_atk.webp?v=85fd89b56703",
-  "ronnie_hit": "./assets/webp/cutins/ronnie_hit.webp?v=85fd89b56703",
-  "scientist_atk": "./assets/webp/cutins/scientist_atk.webp?v=85fd89b56703",
-  "scientist_hit": "./assets/webp/cutins/scientist_hit.webp?v=85fd89b56703",
-  "swimmer_atk": "./assets/webp/cutins/swimmer_atk.webp?v=85fd89b56703",
-  "swimmer_hit": "./assets/webp/cutins/swimmer_hit.webp?v=85fd89b56703",
-  "wobble_atk": "./assets/webp/cutins/wobble_atk.webp?v=85fd89b56703",
-  "wobble_hit": "./assets/webp/cutins/wobble_hit.webp?v=85fd89b56703",
-  "zeke_atk": "./assets/webp/cutins/zeke_atk.webp?v=85fd89b56703",
-  "zeke_hit": "./assets/webp/cutins/zeke_hit.webp?v=85fd89b56703"
+  "alien_atk": "./assets/webp/cutins/alien_atk.webp?v=92f3f6162e2e",
+  "alien_hit": "./assets/webp/cutins/alien_hit.webp?v=92f3f6162e2e",
+  "butterscotch_atk": "./assets/webp/cutins/butterscotch_atk.webp?v=92f3f6162e2e",
+  "butterscotch_hit": "./assets/webp/cutins/butterscotch_hit.webp?v=92f3f6162e2e",
+  "chef_atk": "./assets/webp/cutins/chef_atk.webp?v=92f3f6162e2e",
+  "chef_hit": "./assets/webp/cutins/chef_hit.webp?v=92f3f6162e2e",
+  "clown_atk": "./assets/webp/cutins/clown_atk.webp?v=92f3f6162e2e",
+  "clown_hit": "./assets/webp/cutins/clown_hit.webp?v=92f3f6162e2e",
+  "coach_atk": "./assets/webp/cutins/coach_atk.webp?v=92f3f6162e2e",
+  "coach_hit": "./assets/webp/cutins/coach_hit.webp?v=92f3f6162e2e",
+  "collector_atk": "./assets/webp/cutins/collector_atk.webp?v=92f3f6162e2e",
+  "collector_hit": "./assets/webp/cutins/collector_hit.webp?v=92f3f6162e2e",
+  "dj_atk": "./assets/webp/cutins/dj_atk.webp?v=92f3f6162e2e",
+  "dj_hit": "./assets/webp/cutins/dj_hit.webp?v=92f3f6162e2e",
+  "goop_atk": "./assets/webp/cutins/goop_atk.webp?v=92f3f6162e2e",
+  "goop_hit": "./assets/webp/cutins/goop_hit.webp?v=92f3f6162e2e",
+  "grandma_atk": "./assets/webp/cutins/grandma_atk.webp?v=92f3f6162e2e",
+  "grandma_hit": "./assets/webp/cutins/grandma_hit.webp?v=92f3f6162e2e",
+  "hank_atk": "./assets/webp/cutins/hank_atk.webp?v=92f3f6162e2e",
+  "hank_hit": "./assets/webp/cutins/hank_hit.webp?v=92f3f6162e2e",
+  "knight_atk": "./assets/webp/cutins/knight_atk.webp?v=92f3f6162e2e",
+  "knight_hit": "./assets/webp/cutins/knight_hit.webp?v=92f3f6162e2e",
+  "ninja_atk": "./assets/webp/cutins/ninja_atk.webp?v=92f3f6162e2e",
+  "ninja_hit": "./assets/webp/cutins/ninja_hit.webp?v=92f3f6162e2e",
+  "penny_atk": "./assets/webp/cutins/penny_atk.webp?v=92f3f6162e2e",
+  "penny_hit": "./assets/webp/cutins/penny_hit.webp?v=92f3f6162e2e",
+  "pirate_atk": "./assets/webp/cutins/pirate_atk.webp?v=92f3f6162e2e",
+  "pirate_hit": "./assets/webp/cutins/pirate_hit.webp?v=92f3f6162e2e",
+  "principal_atk": "./assets/webp/cutins/principal_atk.webp?v=92f3f6162e2e",
+  "principal_hit": "./assets/webp/cutins/principal_hit.webp?v=92f3f6162e2e",
+  "ronnie_atk": "./assets/webp/cutins/ronnie_atk.webp?v=92f3f6162e2e",
+  "ronnie_hit": "./assets/webp/cutins/ronnie_hit.webp?v=92f3f6162e2e",
+  "scientist_atk": "./assets/webp/cutins/scientist_atk.webp?v=92f3f6162e2e",
+  "scientist_hit": "./assets/webp/cutins/scientist_hit.webp?v=92f3f6162e2e",
+  "swimmer_atk": "./assets/webp/cutins/swimmer_atk.webp?v=92f3f6162e2e",
+  "swimmer_hit": "./assets/webp/cutins/swimmer_hit.webp?v=92f3f6162e2e",
+  "wobble_atk": "./assets/webp/cutins/wobble_atk.webp?v=92f3f6162e2e",
+  "wobble_hit": "./assets/webp/cutins/wobble_hit.webp?v=92f3f6162e2e",
+  "zeke_atk": "./assets/webp/cutins/zeke_atk.webp?v=92f3f6162e2e",
+  "zeke_hit": "./assets/webp/cutins/zeke_hit.webp?v=92f3f6162e2e"
 };
 
 
 /* ===== hd_avatar.js (external WebP map) ===== */
-const HD_AVATAR_ART = (function(){const p="./assets/webp/avatar/",q=".webp?v=85fd89b56703",o={},k=["aura_bubbles","aura_disco","aura_towel","aura_void","aura_wings","hero_01_attack","hero_01_chef_attack","hero_01_chef_duress","hero_01_chef_hit","hero_01_chef_idle","hero_01_chef_winning","hero_01_dj_attack","hero_01_dj_duress","hero_01_dj_hit","hero_01_dj_idle","hero_01_dj_winning","hero_01_duress","hero_01_hit","hero_01_idle","hero_01_monarch_attack","hero_01_monarch_duress","hero_01_monarch_hit","hero_01_monarch_idle","hero_01_monarch_winning","hero_01_principal_attack","hero_01_principal_duress","hero_01_principal_hit","hero_01_principal_idle","hero_01_principal_winning","hero_01_tesla_attack","hero_01_tesla_duress","hero_01_tesla_hit","hero_01_tesla_idle","hero_01_tesla_winning","hero_01_winning","hero_02_attack","hero_02_chef_attack","hero_02_chef_duress","hero_02_chef_hit","hero_02_chef_idle","hero_02_chef_winning","hero_02_dj_attack","hero_02_dj_duress","hero_02_dj_hit","hero_02_dj_idle","hero_02_dj_winning","hero_02_duress","hero_02_hit","hero_02_idle","hero_02_monarch_attack","hero_02_monarch_duress","hero_02_monarch_hit","hero_02_monarch_idle","hero_02_monarch_winning","hero_02_principal_attack","hero_02_principal_duress","hero_02_principal_hit","hero_02_principal_idle","hero_02_principal_winning","hero_02_tesla_attack","hero_02_tesla_duress","hero_02_tesla_hit","hero_02_tesla_idle","hero_02_tesla_winning","hero_02_winning","hero_03_attack","hero_03_chef_attack","hero_03_chef_duress","hero_03_chef_hit","hero_03_chef_idle","hero_03_chef_winning","hero_03_dj_attack","hero_03_dj_duress","hero_03_dj_hit","hero_03_dj_idle","hero_03_dj_winning","hero_03_duress","hero_03_hit","hero_03_idle","hero_03_monarch_attack","hero_03_monarch_duress","hero_03_monarch_hit","hero_03_monarch_idle","hero_03_monarch_winning","hero_03_principal_attack","hero_03_principal_duress","hero_03_principal_hit","hero_03_principal_idle","hero_03_principal_winning","hero_03_tesla_attack","hero_03_tesla_duress","hero_03_tesla_hit","hero_03_tesla_idle","hero_03_tesla_winning","hero_03_winning","hero_04_attack","hero_04_chef_attack","hero_04_chef_duress","hero_04_chef_hit","hero_04_chef_idle","hero_04_chef_winning","hero_04_dj_attack","hero_04_dj_duress","hero_04_dj_hit","hero_04_dj_idle","hero_04_dj_winning","hero_04_duress","hero_04_hit","hero_04_idle","hero_04_monarch_attack","hero_04_monarch_duress","hero_04_monarch_hit","hero_04_monarch_idle","hero_04_monarch_winning","hero_04_principal_attack","hero_04_principal_duress","hero_04_principal_hit","hero_04_principal_idle","hero_04_principal_winning","hero_04_tesla_attack","hero_04_tesla_duress","hero_04_tesla_hit","hero_04_tesla_idle","hero_04_tesla_winning","hero_04_winning","hero_05_attack","hero_05_chef_attack","hero_05_chef_duress","hero_05_chef_hit","hero_05_chef_idle","hero_05_chef_winning","hero_05_dj_attack","hero_05_dj_duress","hero_05_dj_hit","hero_05_dj_idle","hero_05_dj_winning","hero_05_duress","hero_05_hit","hero_05_idle","hero_05_monarch_attack","hero_05_monarch_duress","hero_05_monarch_hit","hero_05_monarch_idle","hero_05_monarch_winning","hero_05_principal_attack","hero_05_principal_duress","hero_05_principal_hit","hero_05_principal_idle","hero_05_principal_winning","hero_05_tesla_attack","hero_05_tesla_duress","hero_05_tesla_hit","hero_05_tesla_idle","hero_05_tesla_winning","hero_05_winning","hero_06_attack","hero_06_chef_attack","hero_06_chef_duress","hero_06_chef_hit","hero_06_chef_idle","hero_06_chef_winning","hero_06_dj_attack","hero_06_dj_duress","hero_06_dj_hit","hero_06_dj_idle","hero_06_dj_winning","hero_06_duress","hero_06_hit","hero_06_idle","hero_06_monarch_attack","hero_06_monarch_duress","hero_06_monarch_hit","hero_06_monarch_idle","hero_06_monarch_winning","hero_06_principal_attack","hero_06_principal_duress","hero_06_principal_hit","hero_06_principal_idle","hero_06_principal_winning","hero_06_tesla_attack","hero_06_tesla_duress","hero_06_tesla_hit","hero_06_tesla_idle","hero_06_tesla_winning","hero_06_winning","skin_chef_attack","skin_chef_hit","skin_chef_idle","skin_dj_attack","skin_dj_hit","skin_dj_idle","skin_ducttape_attack","skin_ducttape_duress","skin_ducttape_hit","skin_ducttape_idle","skin_ducttape_winning","skin_hazmat_attack","skin_hazmat_duress","skin_hazmat_hit","skin_hazmat_idle","skin_hazmat_winning","skin_knight_attack","skin_knight_duress","skin_knight_hit","skin_knight_idle","skin_knight_winning","skin_monarch_attack","skin_monarch_hit","skin_monarch_idle","skin_ninja_attack","skin_ninja_duress","skin_ninja_hit","skin_ninja_idle","skin_ninja_winning","skin_pirate_attack","skin_pirate_duress","skin_pirate_hit","skin_pirate_idle","skin_pirate_winning","skin_principal_attack","skin_principal_hit","skin_principal_idle","skin_tesla_attack","skin_tesla_hit","skin_tesla_idle","skin_wizard_attack","skin_wizard_duress","skin_wizard_hit","skin_wizard_idle","skin_wizard_winning"];for(let i=0;i<k.length;i++)o[k[i]]=p+k[i]+q;return o;})();
+const HD_AVATAR_ART = (function(){const p="./assets/webp/avatar/",q=".webp?v=92f3f6162e2e",o={},k=["aura_bubbles","aura_disco","aura_towel","aura_void","aura_wings","hero_01_attack","hero_01_chef_attack","hero_01_chef_duress","hero_01_chef_hit","hero_01_chef_idle","hero_01_chef_winning","hero_01_dj_attack","hero_01_dj_duress","hero_01_dj_hit","hero_01_dj_idle","hero_01_dj_winning","hero_01_duress","hero_01_hit","hero_01_idle","hero_01_monarch_attack","hero_01_monarch_duress","hero_01_monarch_hit","hero_01_monarch_idle","hero_01_monarch_winning","hero_01_principal_attack","hero_01_principal_duress","hero_01_principal_hit","hero_01_principal_idle","hero_01_principal_winning","hero_01_tesla_attack","hero_01_tesla_duress","hero_01_tesla_hit","hero_01_tesla_idle","hero_01_tesla_winning","hero_01_winning","hero_02_attack","hero_02_chef_attack","hero_02_chef_duress","hero_02_chef_hit","hero_02_chef_idle","hero_02_chef_winning","hero_02_dj_attack","hero_02_dj_duress","hero_02_dj_hit","hero_02_dj_idle","hero_02_dj_winning","hero_02_duress","hero_02_hit","hero_02_idle","hero_02_monarch_attack","hero_02_monarch_duress","hero_02_monarch_hit","hero_02_monarch_idle","hero_02_monarch_winning","hero_02_principal_attack","hero_02_principal_duress","hero_02_principal_hit","hero_02_principal_idle","hero_02_principal_winning","hero_02_tesla_attack","hero_02_tesla_duress","hero_02_tesla_hit","hero_02_tesla_idle","hero_02_tesla_winning","hero_02_winning","hero_03_attack","hero_03_chef_attack","hero_03_chef_duress","hero_03_chef_hit","hero_03_chef_idle","hero_03_chef_winning","hero_03_dj_attack","hero_03_dj_duress","hero_03_dj_hit","hero_03_dj_idle","hero_03_dj_winning","hero_03_duress","hero_03_hit","hero_03_idle","hero_03_monarch_attack","hero_03_monarch_duress","hero_03_monarch_hit","hero_03_monarch_idle","hero_03_monarch_winning","hero_03_principal_attack","hero_03_principal_duress","hero_03_principal_hit","hero_03_principal_idle","hero_03_principal_winning","hero_03_tesla_attack","hero_03_tesla_duress","hero_03_tesla_hit","hero_03_tesla_idle","hero_03_tesla_winning","hero_03_winning","hero_04_attack","hero_04_chef_attack","hero_04_chef_duress","hero_04_chef_hit","hero_04_chef_idle","hero_04_chef_winning","hero_04_dj_attack","hero_04_dj_duress","hero_04_dj_hit","hero_04_dj_idle","hero_04_dj_winning","hero_04_duress","hero_04_hit","hero_04_idle","hero_04_monarch_attack","hero_04_monarch_duress","hero_04_monarch_hit","hero_04_monarch_idle","hero_04_monarch_winning","hero_04_principal_attack","hero_04_principal_duress","hero_04_principal_hit","hero_04_principal_idle","hero_04_principal_winning","hero_04_tesla_attack","hero_04_tesla_duress","hero_04_tesla_hit","hero_04_tesla_idle","hero_04_tesla_winning","hero_04_winning","hero_05_attack","hero_05_chef_attack","hero_05_chef_duress","hero_05_chef_hit","hero_05_chef_idle","hero_05_chef_winning","hero_05_dj_attack","hero_05_dj_duress","hero_05_dj_hit","hero_05_dj_idle","hero_05_dj_winning","hero_05_duress","hero_05_hit","hero_05_idle","hero_05_monarch_attack","hero_05_monarch_duress","hero_05_monarch_hit","hero_05_monarch_idle","hero_05_monarch_winning","hero_05_principal_attack","hero_05_principal_duress","hero_05_principal_hit","hero_05_principal_idle","hero_05_principal_winning","hero_05_tesla_attack","hero_05_tesla_duress","hero_05_tesla_hit","hero_05_tesla_idle","hero_05_tesla_winning","hero_05_winning","hero_06_attack","hero_06_chef_attack","hero_06_chef_duress","hero_06_chef_hit","hero_06_chef_idle","hero_06_chef_winning","hero_06_dj_attack","hero_06_dj_duress","hero_06_dj_hit","hero_06_dj_idle","hero_06_dj_winning","hero_06_duress","hero_06_hit","hero_06_idle","hero_06_monarch_attack","hero_06_monarch_duress","hero_06_monarch_hit","hero_06_monarch_idle","hero_06_monarch_winning","hero_06_principal_attack","hero_06_principal_duress","hero_06_principal_hit","hero_06_principal_idle","hero_06_principal_winning","hero_06_tesla_attack","hero_06_tesla_duress","hero_06_tesla_hit","hero_06_tesla_idle","hero_06_tesla_winning","hero_06_winning","skin_chef_attack","skin_chef_hit","skin_chef_idle","skin_dj_attack","skin_dj_hit","skin_dj_idle","skin_ducttape_attack","skin_ducttape_duress","skin_ducttape_hit","skin_ducttape_idle","skin_ducttape_winning","skin_hazmat_attack","skin_hazmat_duress","skin_hazmat_hit","skin_hazmat_idle","skin_hazmat_winning","skin_knight_attack","skin_knight_duress","skin_knight_hit","skin_knight_idle","skin_knight_winning","skin_monarch_attack","skin_monarch_hit","skin_monarch_idle","skin_ninja_attack","skin_ninja_duress","skin_ninja_hit","skin_ninja_idle","skin_ninja_winning","skin_pirate_attack","skin_pirate_duress","skin_pirate_hit","skin_pirate_idle","skin_pirate_winning","skin_principal_attack","skin_principal_hit","skin_principal_idle","skin_tesla_attack","skin_tesla_hit","skin_tesla_idle","skin_wizard_attack","skin_wizard_duress","skin_wizard_hit","skin_wizard_idle","skin_wizard_winning"];for(let i=0;i<k.length;i++)o[k[i]]=p+k[i]+q;return o;})();
 
 
 /* ===== hd_vfx.js (external WebP map) ===== */
 const HD_VFX_ART = {
-  "vfx_banana_peel": "./assets/webp/vfx/vfx_banana_peel.webp?v=85fd89b56703",
-  "vfx_beam_stream": "./assets/webp/vfx/vfx_beam_stream.webp?v=85fd89b56703",
-  "vfx_crit_burst": "./assets/webp/vfx/vfx_crit_burst.webp?v=85fd89b56703",
-  "vfx_drop_anvil": "./assets/webp/vfx/vfx_drop_anvil.webp?v=85fd89b56703",
-  "vfx_drop_bomb": "./assets/webp/vfx/vfx_drop_bomb.webp?v=85fd89b56703",
-  "vfx_goo_splat": "./assets/webp/vfx/vfx_goo_splat.webp?v=85fd89b56703",
-  "vfx_hit_star": "./assets/webp/vfx/vfx_hit_star.webp?v=85fd89b56703",
-  "vfx_ice_block": "./assets/webp/vfx/vfx_ice_block.webp?v=85fd89b56703",
-  "vfx_ink_splat": "./assets/webp/vfx/vfx_ink_splat.webp?v=85fd89b56703",
-  "vfx_lightning_bolt": "./assets/webp/vfx/vfx_lightning_bolt.webp?v=85fd89b56703",
-  "vfx_mut_cosmic": "./assets/webp/vfx/vfx_mut_cosmic.webp?v=85fd89b56703",
-  "vfx_mut_disco": "./assets/webp/vfx/vfx_mut_disco.webp?v=85fd89b56703",
-  "vfx_mut_fizzy": "./assets/webp/vfx/vfx_mut_fizzy.webp?v=85fd89b56703",
-  "vfx_mut_frost": "./assets/webp/vfx/vfx_mut_frost.webp?v=85fd89b56703",
-  "vfx_mut_inferno": "./assets/webp/vfx/vfx_mut_inferno.webp?v=85fd89b56703",
-  "vfx_mut_slime": "./assets/webp/vfx/vfx_mut_slime.webp?v=85fd89b56703",
-  "vfx_mut_void": "./assets/webp/vfx/vfx_mut_void.webp?v=85fd89b56703",
-  "vfx_mut_volt": "./assets/webp/vfx/vfx_mut_volt.webp?v=85fd89b56703",
-  "vfx_proj_electric": "./assets/webp/vfx/vfx_proj_electric.webp?v=85fd89b56703",
-  "vfx_proj_fire": "./assets/webp/vfx/vfx_proj_fire.webp?v=85fd89b56703",
-  "vfx_proj_metal": "./assets/webp/vfx/vfx_proj_metal.webp?v=85fd89b56703",
-  "vfx_proj_neutral": "./assets/webp/vfx/vfx_proj_neutral.webp?v=85fd89b56703",
-  "vfx_proj_water": "./assets/webp/vfx/vfx_proj_water.webp?v=85fd89b56703",
-  "vfx_proj_wood": "./assets/webp/vfx/vfx_proj_wood.webp?v=85fd89b56703",
-  "vfx_scorch_mark": "./assets/webp/vfx/vfx_scorch_mark.webp?v=85fd89b56703",
-  "vfx_shield_bubble": "./assets/webp/vfx/vfx_shield_bubble.webp?v=85fd89b56703",
-  "vfx_slash_arc": "./assets/webp/vfx/vfx_slash_arc.webp?v=85fd89b56703",
-  "vfx_smoke_puff": "./assets/webp/vfx/vfx_smoke_puff.webp?v=85fd89b56703",
-  "vfx_sonic_wave": "./assets/webp/vfx/vfx_sonic_wave.webp?v=85fd89b56703",
-  "vfx_spark_burst": "./assets/webp/vfx/vfx_spark_burst.webp?v=85fd89b56703",
-  "vfx_spring_coil": "./assets/webp/vfx/vfx_spring_coil.webp?v=85fd89b56703",
-  "vfx_stink_cloud": "./assets/webp/vfx/vfx_stink_cloud.webp?v=85fd89b56703"
+  "vfx_banana_peel": "./assets/webp/vfx/vfx_banana_peel.webp?v=92f3f6162e2e",
+  "vfx_beam_astral": "./assets/webp/vfx/vfx_beam_astral.webp?v=92f3f6162e2e",
+  "vfx_beam_chaos": "./assets/webp/vfx/vfx_beam_chaos.webp?v=92f3f6162e2e",
+  "vfx_beam_fire": "./assets/webp/vfx/vfx_beam_fire.webp?v=92f3f6162e2e",
+  "vfx_beam_stream": "./assets/webp/vfx/vfx_beam_stream.webp?v=92f3f6162e2e",
+  "vfx_counter_flash": "./assets/webp/vfx/vfx_counter_flash.webp?v=92f3f6162e2e",
+  "vfx_crit_astral": "./assets/webp/vfx/vfx_crit_astral.webp?v=92f3f6162e2e",
+  "vfx_crit_burst": "./assets/webp/vfx/vfx_crit_burst.webp?v=92f3f6162e2e",
+  "vfx_crit_chaos": "./assets/webp/vfx/vfx_crit_chaos.webp?v=92f3f6162e2e",
+  "vfx_drop_anvil": "./assets/webp/vfx/vfx_drop_anvil.webp?v=92f3f6162e2e",
+  "vfx_drop_bomb": "./assets/webp/vfx/vfx_drop_bomb.webp?v=92f3f6162e2e",
+  "vfx_drop_meteor": "./assets/webp/vfx/vfx_drop_meteor.webp?v=92f3f6162e2e",
+  "vfx_drop_piano": "./assets/webp/vfx/vfx_drop_piano.webp?v=92f3f6162e2e",
+  "vfx_drop_rubberduck": "./assets/webp/vfx/vfx_drop_rubberduck.webp?v=92f3f6162e2e",
+  "vfx_goo_splat": "./assets/webp/vfx/vfx_goo_splat.webp?v=92f3f6162e2e",
+  "vfx_hit_astral_comet": "./assets/webp/vfx/vfx_hit_astral_comet.webp?v=92f3f6162e2e",
+  "vfx_hit_astral_crescent": "./assets/webp/vfx/vfx_hit_astral_crescent.webp?v=92f3f6162e2e",
+  "vfx_hit_astral_nova": "./assets/webp/vfx/vfx_hit_astral_nova.webp?v=92f3f6162e2e",
+  "vfx_hit_astral_prism": "./assets/webp/vfx/vfx_hit_astral_prism.webp?v=92f3f6162e2e",
+  "vfx_hit_chaos_rift": "./assets/webp/vfx/vfx_hit_chaos_rift.webp?v=92f3f6162e2e",
+  "vfx_hit_chaos_splat": "./assets/webp/vfx/vfx_hit_chaos_splat.webp?v=92f3f6162e2e",
+  "vfx_hit_chaos_swirl": "./assets/webp/vfx/vfx_hit_chaos_swirl.webp?v=92f3f6162e2e",
+  "vfx_hit_chaos_zigzag": "./assets/webp/vfx/vfx_hit_chaos_zigzag.webp?v=92f3f6162e2e",
+  "vfx_hit_electric_arc": "./assets/webp/vfx/vfx_hit_electric_arc.webp?v=92f3f6162e2e",
+  "vfx_hit_electric_zap": "./assets/webp/vfx/vfx_hit_electric_zap.webp?v=92f3f6162e2e",
+  "vfx_hit_fire_burst": "./assets/webp/vfx/vfx_hit_fire_burst.webp?v=92f3f6162e2e",
+  "vfx_hit_fire_cross": "./assets/webp/vfx/vfx_hit_fire_cross.webp?v=92f3f6162e2e",
+  "vfx_hit_fire_flare": "./assets/webp/vfx/vfx_hit_fire_flare.webp?v=92f3f6162e2e",
+  "vfx_hit_fire_ring": "./assets/webp/vfx/vfx_hit_fire_ring.webp?v=92f3f6162e2e",
+  "vfx_hit_metal_clang": "./assets/webp/vfx/vfx_hit_metal_clang.webp?v=92f3f6162e2e",
+  "vfx_hit_metal_cross": "./assets/webp/vfx/vfx_hit_metal_cross.webp?v=92f3f6162e2e",
+  "vfx_hit_metal_shock": "./assets/webp/vfx/vfx_hit_metal_shock.webp?v=92f3f6162e2e",
+  "vfx_hit_metal_shrapnel": "./assets/webp/vfx/vfx_hit_metal_shrapnel.webp?v=92f3f6162e2e",
+  "vfx_hit_neutral_pow": "./assets/webp/vfx/vfx_hit_neutral_pow.webp?v=92f3f6162e2e",
+  "vfx_hit_neutral_stars": "./assets/webp/vfx/vfx_hit_neutral_stars.webp?v=92f3f6162e2e",
+  "vfx_hit_neutral_wham": "./assets/webp/vfx/vfx_hit_neutral_wham.webp?v=92f3f6162e2e",
+  "vfx_hit_star": "./assets/webp/vfx/vfx_hit_star.webp?v=92f3f6162e2e",
+  "vfx_hit_water_bubbles": "./assets/webp/vfx/vfx_hit_water_bubbles.webp?v=92f3f6162e2e",
+  "vfx_hit_water_geyser": "./assets/webp/vfx/vfx_hit_water_geyser.webp?v=92f3f6162e2e",
+  "vfx_hit_water_splash": "./assets/webp/vfx/vfx_hit_water_splash.webp?v=92f3f6162e2e",
+  "vfx_hit_water_wave": "./assets/webp/vfx/vfx_hit_water_wave.webp?v=92f3f6162e2e",
+  "vfx_hit_wood_bonk": "./assets/webp/vfx/vfx_hit_wood_bonk.webp?v=92f3f6162e2e",
+  "vfx_hit_wood_gust": "./assets/webp/vfx/vfx_hit_wood_gust.webp?v=92f3f6162e2e",
+  "vfx_hit_wood_splinter": "./assets/webp/vfx/vfx_hit_wood_splinter.webp?v=92f3f6162e2e",
+  "vfx_hit_wood_thwack": "./assets/webp/vfx/vfx_hit_wood_thwack.webp?v=92f3f6162e2e",
+  "vfx_ice_block": "./assets/webp/vfx/vfx_ice_block.webp?v=92f3f6162e2e",
+  "vfx_ink_splat": "./assets/webp/vfx/vfx_ink_splat.webp?v=92f3f6162e2e",
+  "vfx_lightning_bolt": "./assets/webp/vfx/vfx_lightning_bolt.webp?v=92f3f6162e2e",
+  "vfx_mut_cosmic": "./assets/webp/vfx/vfx_mut_cosmic.webp?v=92f3f6162e2e",
+  "vfx_mut_disco": "./assets/webp/vfx/vfx_mut_disco.webp?v=92f3f6162e2e",
+  "vfx_mut_fizzy": "./assets/webp/vfx/vfx_mut_fizzy.webp?v=92f3f6162e2e",
+  "vfx_mut_frost": "./assets/webp/vfx/vfx_mut_frost.webp?v=92f3f6162e2e",
+  "vfx_mut_inferno": "./assets/webp/vfx/vfx_mut_inferno.webp?v=92f3f6162e2e",
+  "vfx_mut_slime": "./assets/webp/vfx/vfx_mut_slime.webp?v=92f3f6162e2e",
+  "vfx_mut_void": "./assets/webp/vfx/vfx_mut_void.webp?v=92f3f6162e2e",
+  "vfx_mut_volt": "./assets/webp/vfx/vfx_mut_volt.webp?v=92f3f6162e2e",
+  "vfx_parry_clang": "./assets/webp/vfx/vfx_parry_clang.webp?v=92f3f6162e2e",
+  "vfx_proj_astral": "./assets/webp/vfx/vfx_proj_astral.webp?v=92f3f6162e2e",
+  "vfx_proj_chaos": "./assets/webp/vfx/vfx_proj_chaos.webp?v=92f3f6162e2e",
+  "vfx_proj_electric": "./assets/webp/vfx/vfx_proj_electric.webp?v=92f3f6162e2e",
+  "vfx_proj_fire": "./assets/webp/vfx/vfx_proj_fire.webp?v=92f3f6162e2e",
+  "vfx_proj_metal": "./assets/webp/vfx/vfx_proj_metal.webp?v=92f3f6162e2e",
+  "vfx_proj_neutral": "./assets/webp/vfx/vfx_proj_neutral.webp?v=92f3f6162e2e",
+  "vfx_proj_water": "./assets/webp/vfx/vfx_proj_water.webp?v=92f3f6162e2e",
+  "vfx_proj_wood": "./assets/webp/vfx/vfx_proj_wood.webp?v=92f3f6162e2e",
+  "vfx_scorch_mark": "./assets/webp/vfx/vfx_scorch_mark.webp?v=92f3f6162e2e",
+  "vfx_shield_bubble": "./assets/webp/vfx/vfx_shield_bubble.webp?v=92f3f6162e2e",
+  "vfx_slash_arc": "./assets/webp/vfx/vfx_slash_arc.webp?v=92f3f6162e2e",
+  "vfx_slash_astral": "./assets/webp/vfx/vfx_slash_astral.webp?v=92f3f6162e2e",
+  "vfx_slash_chaos": "./assets/webp/vfx/vfx_slash_chaos.webp?v=92f3f6162e2e",
+  "vfx_slash_electric": "./assets/webp/vfx/vfx_slash_electric.webp?v=92f3f6162e2e",
+  "vfx_slash_fire": "./assets/webp/vfx/vfx_slash_fire.webp?v=92f3f6162e2e",
+  "vfx_slash_water": "./assets/webp/vfx/vfx_slash_water.webp?v=92f3f6162e2e",
+  "vfx_smoke_puff": "./assets/webp/vfx/vfx_smoke_puff.webp?v=92f3f6162e2e",
+  "vfx_sonic_wave": "./assets/webp/vfx/vfx_sonic_wave.webp?v=92f3f6162e2e",
+  "vfx_spark_burst": "./assets/webp/vfx/vfx_spark_burst.webp?v=92f3f6162e2e",
+  "vfx_spin_whirl": "./assets/webp/vfx/vfx_spin_whirl.webp?v=92f3f6162e2e",
+  "vfx_spring_coil": "./assets/webp/vfx/vfx_spring_coil.webp?v=92f3f6162e2e",
+  "vfx_stink_cloud": "./assets/webp/vfx/vfx_stink_cloud.webp?v=92f3f6162e2e"
 };
 
 
@@ -171,7 +218,7 @@ const STAR_WEAPON_SPRITES = {};
    ============================================================================ */
 
 const TypeSystem = (() => {
-  const TYPE_ORDER = ["WATER", "FIRE", "ELECTRIC", "METAL", "WOOD", "NEUTRAL"];
+  const TYPE_ORDER = ["WATER", "FIRE", "ELECTRIC", "METAL", "WOOD", "NEUTRAL", "ASTRAL", "CHAOS"];
 
   const TYPES = {
     WATER: {
@@ -197,6 +244,14 @@ const TypeSystem = (() => {
     NEUTRAL: {
       id: "NEUTRAL", label: "NEUTRAL", color: "#cfa072", ink: "#1f1307", dark: "#2e2012",
       icon: "★", desc: "Everyday slapstick and prank gear."
+    },
+    ASTRAL: {
+      id: "ASTRAL", label: "ASTRAL", color: "#ffe066", ink: "#1f1400", dark: "#362800",
+      icon: "✦", desc: "Starlight, glowing prisms, and space gear. Strong against Chaos, and weak to it too."
+    },
+    CHAOS: {
+      id: "CHAOS", label: "CHAOS", color: "#ff3b9a", ink: "#240314", dark: "#3d0721",
+      icon: "◈", desc: "Wild portals, glitches, and cartoon magic. Strong against Astral, and weak to it too."
     }
   };
 
@@ -223,13 +278,19 @@ const TypeSystem = (() => {
       WATER: { mult: 1.5, cls: "super", tag: "SUPER EFFECTIVE!", verb: "electrifies water!" },
       WOOD: { mult: 0.75, cls: "weak", tag: "NOT EFFECTIVE", verb: "grounded by wood!" }
     },
-    NEUTRAL: {}
+    NEUTRAL: {},
+    ASTRAL: {
+      CHAOS: { mult: 1.5, cls: "super", tag: "SUPER EFFECTIVE!", verb: "pierces chaos with starlight!" }
+    },
+    CHAOS: {
+      ASTRAL: { mult: 1.5, cls: "super", tag: "SUPER EFFECTIVE!", verb: "warps astral order!" }
+    }
   };
 
   const PHYSICAL_TRAITS = {
     SLIPPY: {
       id: "SLIPPY", label: "SLIPPERY", icon: "🍌", chip: "SLIPPERY", color: "#5ce1e6", ink: "#052226",
-      desc: "Every 2nd enemy attack slips — deals less damage and delays their next turn."
+      desc: "Every 2nd enemy attack slips, dealing less damage and delaying their next turn."
     },
     STINKY: {
       id: "STINKY", label: "STINK CLOUD", icon: "☁️", chip: "STINK CLOUD", color: "#a3e635", ink: "#142402",
@@ -245,7 +306,7 @@ const TypeSystem = (() => {
     },
     BOUNCY: {
       id: "BOUNCY", label: "BOUNCE HIT", icon: "🏀", chip: "BOUNCE HIT", color: "#38bdf8", ink: "#042230",
-      desc: "Every 3rd hit — and every Gold Crit — bounces for big bonus damage."
+      desc: "Every 3rd hit (and every Gold Crit) bounces for big bonus damage."
     },
     COSMIC: {
       id: "COSMIC", label: "COSMIC PIERCE", icon: "🌌", chip: "COSMIC PIERCE", color: "#c084fc", ink: "#210a38",
@@ -280,7 +341,18 @@ const TypeSystem = (() => {
     return { mult: 1.0, cls: "neutral", tag: "NEUTRAL", verb: "" };
   }
 
-  function getWeaponAttackMatchup(weapon, defType) {
+  function getWeaponAttackMatchup(weapon, defType, defWeapon) {
+    if (weapon && weapon.isSecretOneShot) {
+      return {
+        mult: 1.5,
+        cls: "super",
+        tag: "SUPER EFFECTIVE!",
+        verb: "shards & plastic everywhere!",
+        usedType: "NEUTRAL",
+        isHybridHit: false,
+        isSecretOneShot: true
+      };
+    }
     const primaryType = (weapon && weapon.battleType && TYPES[weapon.battleType]) ? weapon.battleType : "NEUTRAL";
     let res = Object.assign({}, getTypeMatchup(primaryType, defType), {
       usedType: primaryType,
@@ -304,12 +376,31 @@ const TypeSystem = (() => {
       res.mult = Math.min(1.75, Math.round((res.mult + bonus) * 100) / 100);
       res.tag = res.isHybridHit ? "OVERDRIVE HYBRID!" : "OVERDRIVE SUPER!";
     }
+    if (weapon && weapon.isVeteranFusion) {
+      if (res.cls === "super") {
+        res.mult = 1.85;
+        res.tag = "VETERAN SUPER!";
+        res.veteranOverclock = true;
+      } else if (res.mult < 1.0) {
+        res.mult = 1.0;
+        res.cls = "neutral";
+        res.tag = "NO RESIST!";
+        res.verb = "ignores resistance!";
+        res.veteranWarded = true;
+      }
+    }
     if (weapon && Array.isArray(weapon.traits) && weapon.traits.indexOf("COSMIC") !== -1 && res.mult < 1.0) {
       res.mult = 1.0;
       res.cls = "neutral";
       res.tag = "WARP PIERCE!";
       res.verb = "warps past resistance!";
       res.cosmicPierced = true;
+    }
+    // Veteran Fusion defensive armor: reduces incoming rival Super Effective attacks from 1.5x -> 1.10x
+    if (defWeapon && defWeapon.isVeteranFusion && res.cls === "super" && res.mult > 1.10) {
+      res.mult = 1.10;
+      res.tag = "ARMOR BLOCK!";
+      res.veteranDefWard = true;
     }
     return res;
   }
@@ -410,6 +501,10 @@ const TypeSystem = (() => {
       body = '<path d="M12 3L20.5 19.5H3.5L12 3Z" fill="#ff9f43" stroke="#291200" stroke-width="2" stroke-linejoin="round"/><path d="M12 7.2L16.5 16.5H12V7.2Z" fill="#ffe0b2"/>';
     } else if (id === "WOOD") {
       body = '<path d="M19.5 4.5C12.5 4.2 6.5 8.5 5 15.5C4.6 17.5 5.4 19 6.5 19.5C13.5 19.8 19.2 14.8 19.8 7.5C19.9 6.2 19.7 5.2 19.5 4.5Z" fill="#8ce84b" stroke="#0d2403" stroke-width="2" stroke-linejoin="round"/><path d="M7.2 18.2L15.2 9.8" stroke="#dfffba" stroke-width="2" stroke-linecap="round"/>';
+    } else if (id === "ASTRAL") {
+      body = '<path d="M12 2L14.9 9.1L22 12L14.9 14.9L12 22L9.1 14.9L2 12L9.1 9.1L12 2Z" fill="#ffe066" stroke="#1b1229" stroke-width="2" stroke-linejoin="round"/><path d="M12 7L13.5 10.5L17 12L13.5 13.5L12 17L10.5 13.5L7 12L10.5 10.5L12 7Z" fill="#fffbe0"/>';
+    } else if (id === "CHAOS") {
+      body = '<circle cx="12" cy="12" r="8.5" fill="#ff3b9a" stroke="#1b1229" stroke-width="2"/><path d="M12 6C15.3 6 17.5 8.5 17 11.8C16.5 14.6 14 16.5 11.2 16C8.8 15.5 7.5 13.3 8.2 11.2C8.8 9.6 10.8 9 12.2 10.2" stroke="#fff0f8" stroke-width="2.1" stroke-linecap="round"/>';
     } else {
       body = '<path d="M12 2.8L14.8 8.7L21.3 9.5L16.5 14L17.8 20.4L12 17.2L6.2 20.4L7.5 14L2.7 9.5L9.2 8.7L12 2.8Z" fill="#e6b88a" stroke="#291908" stroke-width="2" stroke-linejoin="round"/><path d="M12 6.4L13.5 9.8" stroke="#fff3e0" stroke-width="1.6" stroke-linecap="round"/>';
     }
@@ -932,7 +1027,7 @@ const ITEMS = [
     power: 34, defense: 58, silly: 88, adj: "Groovy", noun: "Disco", effect: "glitter", motion: "spin",
     tag: "PARTY", flavor: "Legally obligates all nearby skeletons to moonwalk.",
     chassis: "bomb", motif: "disco", palette: ["w","p","e"], texture: "glitter",
-    physicsType: "NEUTRAL", traits: ["ROYAL"], precision: 54, speed: 58
+    physicsType: "ASTRAL", traits: ["ROYAL"], precision: 54, speed: 58
   },
   // ---- TIER 11: RETRO ARCADE ALLEY (5) ----
   {
@@ -1048,7 +1143,7 @@ const ITEMS = [
     power: 44, defense: 44, silly: 82, adj: "Peeky", noun: "Goggles", effect: "laser", motion: "beam",
     tag: "SCAN", flavor: "Reveals spooky skeletons and hidden lunchbox cookies.",
     chassis: "shield", motif: "disco", palette: ["e","y","D"], texture: "dots",
-    physicsType: "ELECTRIC", traits: [], precision: 86, speed: 68
+    physicsType: "ASTRAL", traits: [], precision: 86, speed: 68
   },
   {
     id: "teslacoil", name: "Tesla Coil", tier: 14, cost: 330,
@@ -1112,7 +1207,7 @@ const ITEMS = [
     power: 58, defense: 50, silly: 90, adj: "Double", noun: "Clone", effect: "slime", motion: "drop",
     tag: "CLONE", flavor: "Put one sandwich in, pull two confused geese out.",
     chassis: "bomb", motif: "slime", palette: ["l","e","w"], texture: "dots",
-    physicsType: "NEUTRAL", traits: ["STICKY"], precision: 42, speed: 48
+    physicsType: "CHAOS", traits: ["STICKY"], precision: 42, speed: 48
   },
   // ---- TIER 16: JURASSIC & DEEP-FREEZE (5) ----
   {
@@ -1141,7 +1236,7 @@ const ITEMS = [
     power: 68, defense: 42, silly: 74, adj: "Tiny", noun: "Ray", effect: "laser", motion: "beam",
     tag: "MINI", flavor: "Turns terrifying dragons into pocket-sized lizards.",
     chassis: "blaster", motif: "rocket", palette: ["e","p","s"], texture: "chrome",
-    physicsType: "ELECTRIC", traits: ["COSMIC"], precision: 84, speed: 72
+    physicsType: "ASTRAL", traits: ["COSMIC"], precision: 84, speed: 72
   },
   {
     id: "giantmagnet", name: "Mega Electromagnet", tier: 16, cost: 650,
@@ -1170,7 +1265,7 @@ const ITEMS = [
     power: 88, defense: 48, silly: 70, adj: "Arcane", noun: "Staff", effect: "laser", motion: "beam",
     tag: "MAGIC", flavor: "Casts lightning bolts, fireworks, and accidental frogs.",
     chassis: "staff", motif: "crown", palette: ["v","Y","p"], texture: "cosmic",
-    physicsType: "WOOD", traits: ["COSMIC"], precision: 72, speed: 58
+    physicsType: "CHAOS", traits: ["COSMIC"], precision: 72, speed: 58
   },
   {
     id: "lavalamp", name: "Cosmic Lava Lamp", tier: 17, cost: 740,
@@ -1184,7 +1279,7 @@ const ITEMS = [
     power: 74, defense: 46, silly: 64, adj: "Arcing", noun: "Plasma", effect: "zap", motion: "spin",
     tag: "ARC", flavor: "Every middle school genius touches it with both palms.",
     chassis: "staff", motif: "lightning", palette: ["v","p","e"], texture: "cosmic",
-    physicsType: "ELECTRIC", traits: ["COSMIC"], precision: 56, speed: 62
+    physicsType: "ASTRAL", traits: ["COSMIC"], precision: 56, speed: 62
   },
   // ---- TIER 18: ROYAL & DRAGON TREASURY (5) ----
   {
@@ -1192,7 +1287,7 @@ const ITEMS = [
     power: 55, defense: 60, silly: 95, adj: "Royal", noun: "Duck", effect: "honk", motion: "swing",
     tag: "QUACK", flavor: "Forged from pure treasure and absolute bath-time chaos.",
     chassis: "bat", motif: "chicken", palette: ["y","Y","G"], texture: "glitter",
-    physicsType: "NEUTRAL", traits: ["ROYAL"], precision: 54, speed: 62
+    physicsType: "CHAOS", traits: ["ROYAL"], precision: 54, speed: 62
   },
   {
     id: "spooncrown", name: "Crown of Spoons", tier: 18, cost: 780,
@@ -1206,7 +1301,7 @@ const ITEMS = [
     power: 76, defense: 56, silly: 86, adj: "Prism", noun: "Crystal", effect: "glitter", motion: "beam",
     tag: "PRISM", flavor: "Refracts sunlight into glitter bombs and good vibes.",
     chassis: "staff", motif: "disco", palette: ["p","e","y"], texture: "glitter",
-    physicsType: "NEUTRAL", traits: ["COSMIC"], precision: 74, speed: 70
+    physicsType: "ASTRAL", traits: ["COSMIC"], precision: 74, speed: 70
   },
   {
     id: "dragonchili", name: "Dragon Chili", tier: 18, cost: 920,
@@ -1235,21 +1330,21 @@ const ITEMS = [
     power: 85, defense: 46, silly: 84, adj: "Shreddy", noun: "Guitar", effect: "sonic", motion: "beam",
     tag: "ROCK", flavor: "Plays spooky power chords even when unplugged.",
     chassis: "bat", motif: "lightning", palette: ["v","z","s"], texture: "cosmic",
-    physicsType: "NEUTRAL", traits: ["LOUD"], precision: 54, speed: 68
+    physicsType: "CHAOS", traits: ["LOUD"], precision: 54, speed: 68
   },
   {
     id: "unicornhorn", name: "Unicorn Horn", tier: 19, cost: 1060,
     power: 78, defense: 50, silly: 90, adj: "Sparkly", noun: "Horn", effect: "glitter", motion: "beam",
     tag: "SHINE", flavor: "Fires dazzling rainbows powered by pure confidence.",
     chassis: "staff", motif: "crown", palette: ["w","p","E"], texture: "glitter",
-    physicsType: "NEUTRAL", traits: ["ROYAL"], precision: 78, speed: 74
+    physicsType: "WOOD", traits: ["ROYAL"], precision: 78, speed: 74
   },
   {
     id: "portalring", name: "Portal Ring", tier: 19, cost: 1140,
     power: 70, defense: 62, silly: 80, adj: "Warpy", noun: "Portal", effect: "void", motion: "spin",
     tag: "WARP", flavor: "Shortcut to the kitchen, or possibly the moon.",
     chassis: "shield", motif: "disco", palette: ["e","o","v"], texture: "cosmic",
-    physicsType: "ELECTRIC", traits: ["COSMIC"], precision: 62, speed: 74
+    physicsType: "ASTRAL", traits: ["COSMIC"], precision: 62, speed: 74
   },
   {
     id: "meteorchunk", name: "Meteor Chunk", tier: 19, cost: 1250,
@@ -1264,7 +1359,7 @@ const ITEMS = [
     power: 98, defense: 72, silly: 68, adj: "Abyssal", noun: "Void", effect: "void", motion: "drop",
     tag: "VOID", flavor: "Keep lid tightly sealed or the living room shrinks.",
     chassis: "bomb", motif: "disco", palette: ["k","v","p"], texture: "cosmic",
-    physicsType: "NEUTRAL", traits: ["COSMIC"], precision: 48, speed: 36
+    physicsType: "CHAOS", traits: ["COSMIC"], precision: 48, speed: 36
   },
   {
     id: "alienraygun", name: "Alien Raygun", tier: 20, cost: 1210,
@@ -1278,7 +1373,7 @@ const ITEMS = [
     power: 80, defense: 68, silly: 82, adj: "Frozen", noun: "Chrono", effect: "void", motion: "spin",
     tag: "PAUSE", flavor: "Pauses monsters, villains, and Monday morning alarms.",
     chassis: "shield", motif: "crown", palette: ["Y","e","G"], texture: "cosmic",
-    physicsType: "NEUTRAL", traits: ["COSMIC"], precision: 88, speed: 78
+    physicsType: "ASTRAL", traits: ["COSMIC"], precision: 88, speed: 78
   },
   {
     id: "pixelsword", name: "Pixel Blade", tier: 20, cost: 1420,
@@ -1292,7 +1387,7 @@ const ITEMS = [
     power: 64, defense: 66, silly: 95, adj: "Mega", noun: "Kazoozilla", effect: "sonic", motion: "beam",
     tag: "BWOOO", flavor: "The prophesied brass horn that awakens the snack table.",
     chassis: "launcher", motif: "crown", palette: ["y","z","o"], texture: "glitter",
-    physicsType: "NEUTRAL", traits: ["LOUD"], precision: 40, speed: 42
+    physicsType: "CHAOS", traits: ["LOUD"], precision: 40, speed: 42
   }
 ];
 
@@ -1325,7 +1420,7 @@ const MUTATIONS = [
     abilityName: "FOAM BURST",
     abilityKind: "atb_boost",
     dmgMult: 0.90,
-    abilityDesc: "Quick hit + fills 45% of your attack bar",
+    abilityDesc: "Quick hit + fills 45% of your Turn Bar",
     unlockBoss: "Free Starter (T0)",
     prefix: "Fizzy",
     color: "#5ce1e6",
@@ -1409,7 +1504,7 @@ const MUTATIONS = [
     abilityName: "BOOGIE FEVER",
     abilityKind: "stun_coins",
     dmgMult: 0.95,
-    abilityDesc: "Resets rival bar + 25% bonus KO coins",
+    abilityDesc: "Resets rival Turn Bar + 25% bonus KO coins",
     unlockBoss: "T10 Boss (DJ Sparkles)",
     prefix: "Prismatic",
     color: "#ff79c6",
@@ -1430,7 +1525,7 @@ const MUTATIONS = [
     abilityName: "CHAIN SHOCK",
     abilityKind: "shock_crit",
     dmgMult: 1.15,
-    abilityDesc: "Stuns rival bar & widens next 2 Crit zones",
+    abilityDesc: "Stuns rival Turn Bar & widens next 2 Crit zones",
     unlockBoss: "T14 Boss (Dr. Fizz)",
     prefix: "Shocking",
     color: "#ffd447",
@@ -1472,7 +1567,7 @@ const MUTATIONS = [
     abilityName: "SUPERNOVA",
     abilityKind: "true_nuke",
     dmgMult: 2.15,
-    abilityDesc: "2.15x true damage ignoring resistance",
+    abilityDesc: "2.15x massive damage (ignores resistance)",
     unlockBoss: "T19 Boss (Archmage Wobble)",
     prefix: "Cosmic",
     color: "#fff3a1",
@@ -8104,10 +8199,8 @@ function getWeaponCraftCost(idA, idB, mutationId) {
   const feeA = isBoostA ? 0 : tierA.craftFee;
   const feeB = isBoostB ? 0 : tierB.craftFee;
   const mutFee = mut ? mut.craftCost : 0;
-  // Close cross-tier fee arbitrage for two non-booster items with differing fees
-  const crossGap = (!isBoostA && !isBoostB && Math.max(feeA, feeB) > 0 && feeA !== feeB)
-    ? Math.round((Math.max(feeA, feeB) - Math.min(feeA, feeB)) * 0.35)
-    : 0;
+  // Mixed-tier forging has zero surcharge so players freely pair high-tier and silly low-tier items
+  const crossGap = 0;
   const boosterSunkCost = (isBoostA ? (itemA.cost || 0) : 0) + (isBoostB ? (itemB.cost || 0) : 0);
   const anvilTotal = feeA + feeB + crossGap + mutFee;
   return {
@@ -8550,8 +8643,74 @@ function stripMutPrefix(name, mut) {
   return s;
 }
 
+function createSecretWeapon(secretId, opts) {
+  const o = opts || {};
+  if (secretId === "binbag_cdcase") {
+    const t = Math.max(1, Math.min(20, typeof o.maxTier === "number" ? Math.floor(o.maxTier) : 10));
+    const dmg = computeDamage(94, t, true, null, 94, false);
+    return {
+      kind: "secret",
+      secretId: "binbag_cdcase",
+      fusionDepth: 0,
+      parents: null,
+      secondaryType: null,
+      veteranRank: 0,
+      isVeteran: false,
+      veteranTrait: null,
+      isVeteranFusion: false,
+      key: "secret_binbag_cdcase",
+      items: [],
+      itemNames: ["Bin Bag", "CD Case"],
+      maxTier: t,
+      isStar: false,
+      isEasterEgg: true,
+      isSecretOneShot: true,
+      isAntiSynergy: false,
+      isBoosted: false,
+      boostTier: 0,
+      boostSuperBonus: 0,
+      boosterId: null,
+      hostId: null,
+      name: "Bin Bag & CD Case",
+      eff: 94,
+      defense: 78,
+      silly: 100,
+      effect: "boom",
+      baseEffect: "boom",
+      battleType: "NEUTRAL",
+      traits: ["BOUNCY"],
+      bonusTrait: null,
+      precision: 84,
+      speed: 68,
+      motion: "swing",
+      baseValue: 0,
+      unmutatedBaseValue: 0,
+      desc: "A bin liner stuffed with cracked jewel cases. Hits terrifyingly hard once, then splits everywhere.",
+      popup: "SHARD-SPLOSION!",
+      seed: hashString("secret_binbag_cdcase"),
+      mutation: null,
+      mutationCharges: 0,
+      mutationMaxCharges: 0,
+      mutationDepleted: false,
+      craftCost: 0,
+      boosterSunkCost: 0,
+      paidCraftCost: 0,
+      isSellable: false,
+      damage: dmg
+    };
+  }
+  return null;
+}
+
 function serializeWeaponSpec(w) {
   if (!w) return null;
+  if (w.kind === "secret" || w.isSecretOneShot) {
+    return {
+      kind: "secret",
+      secretId: w.secretId || "binbag_cdcase",
+      maxTier: typeof w.maxTier === "number" ? w.maxTier : 10
+    };
+  }
   if (w.kind === "fused" && Array.isArray(w.parents) && w.parents.length === 2) {
     return {
       kind: "fused",
@@ -8559,7 +8718,10 @@ function serializeWeaponSpec(w) {
       parents: w.parents.slice(0, 2),
       mutationId: w.mutation ? w.mutation.id : null,
       mutationCharges: w.mutation ? (w.mutationCharges != null ? w.mutationCharges : 0) : 0,
-      veteranRank: w.veteranRank || 0,
+      veteranRank: 0,
+      isVeteran: !!w.isVeteran,
+      veteranTrait: w.veteranTrait || null,
+      isVeteranFusion: !!w.isVeteranFusion,
       paidCraftCost: typeof w.paidCraftCost === "number" ? w.paidCraftCost : undefined
     };
   }
@@ -8568,33 +8730,57 @@ function serializeWeaponSpec(w) {
     items: Array.isArray(w.items) ? w.items.slice(0, 2) : [],
     mutationId: w.mutation ? w.mutation.id : null,
     mutationCharges: w.mutation ? (w.mutationCharges != null ? w.mutationCharges : 0) : 0,
+    bonusTrait: w.bonusTrait || null,
+    isVeteran: !!w.isVeteran,
+    veteranTrait: w.veteranTrait || null,
     paidCraftCost: typeof w.paidCraftCost === "number" ? w.paidCraftCost : undefined
   };
 }
 
 function hydrateWeaponSpec(spec) {
   if (!spec || typeof spec !== "object") return null;
+  if (spec.kind === "secret") {
+    return createSecretWeapon(spec.secretId || "binbag_cdcase", { maxTier: spec.maxTier });
+  }
   if (spec.kind === "fused" && Array.isArray(spec.parents) && spec.parents.length === 2) {
     const pA = hydrateWeaponSpec(spec.parents[0]);
     const pB = hydrateWeaponSpec(spec.parents[1]);
     if (!pA || !pB) return null;
-    return fuseWeapons(pA, pB, spec.mutationId || null, {
+    const fw = fuseWeapons(pA, pB, spec.mutationId || null, {
       mutationCharges: spec.mutationCharges,
-      veteranRankOverride: spec.veteranRank,
+      isVeteranFusionOverride: spec.isVeteranFusion ? true : undefined,
       paidCraftCost: typeof spec.paidCraftCost === "number" ? spec.paidCraftCost : undefined
     });
+    if (fw) {
+      fw.isVeteran = !!spec.isVeteran;
+      fw.veteranTrait = spec.veteranTrait || null;
+      if (fw.veteranTrait && fw.traits.indexOf(fw.veteranTrait) === -1 && fw.traits.length < 4) {
+        fw.traits.push(fw.veteranTrait);
+      }
+    }
+    return fw;
   }
   if (Array.isArray(spec.items) && spec.items.length >= 2) {
-    return craftWeapon(spec.items[0], spec.items[1], spec.mutationId || null, {
+    const bw = craftWeapon(spec.items[0], spec.items[1], spec.mutationId || null, {
       mutationCharges: spec.mutationCharges,
+      bonusTrait: spec.bonusTrait || null,
       paidCraftCost: typeof spec.paidCraftCost === "number" ? spec.paidCraftCost : undefined
     });
+    if (bw) {
+      bw.isVeteran = !!spec.isVeteran;
+      bw.veteranTrait = spec.veteranTrait || null;
+      if (bw.veteranTrait && bw.traits.indexOf(bw.veteranTrait) === -1) {
+        bw.traits = bw.traits.concat([bw.veteranTrait]);
+      }
+    }
+    return bw;
   }
   return null;
 }
 
 function fuseWeapons(wA, wB, mutationId, opts) {
   if (!wA || !wB) return null;
+  if (wA.isSecretOneShot || wB.isSecretOneShot) return null;
   const gen = Math.max(wA.fusionDepth || 0, wB.fusionDepth || 0) + 1;
   if (gen > MAX_FUSION_GEN) return null;
 
@@ -8629,9 +8815,13 @@ function fuseWeapons(wA, wB, mutationId, opts) {
   const dB = typeof wB.defense === "number" ? wB.defense : 50;
   const defense = Math.max(10, Math.min(100, Math.round(0.62 * Math.max(dA, dB) + 0.38 * Math.min(dA, dB) + (gen >= 2 ? 6 : 4))));
 
-  const veteranRank = (opts && typeof opts.veteranRankOverride === "number")
-    ? opts.veteranRankOverride
-    : Math.min(4, Math.floor(((wA.wins || 0) + (wB.wins || 0)) / 2) + Math.max(wA.veteranRank || 0, wB.veteranRank || 0));
+  // Unified 10-Win Veteran Fusion replaces legacy veteranRank
+  const veteranRank = 0;
+  const isVetA = !!(wA.isVeteran || (wA.wins || 0) >= 10);
+  const isVetB = !!(wB.isVeteran || (wB.wins || 0) >= 10);
+  const isVeteranFusion = (opts && typeof opts.isVeteranFusionOverride === "boolean")
+    ? opts.isVeteranFusionOverride
+    : (isVetA && isVetB);
 
   const primaryType = (wA.battleType && wA.battleType !== "NEUTRAL") ? wA.battleType : (wB.battleType || "NEUTRAL");
   let secondaryType = null;
@@ -8639,10 +8829,27 @@ function fuseWeapons(wA, wB, mutationId, opts) {
   else if (wA.secondaryType && wA.secondaryType !== primaryType) secondaryType = wA.secondaryType;
   else if (wB.secondaryType && wB.secondaryType !== primaryType) secondaryType = wB.secondaryType;
 
-  // Hard 0-1 trait cap: Slot 1 weapon wins ties
-  const traits = (Array.isArray(wA.traits) && wA.traits[0])
-    ? [wA.traits[0]]
-    : ((Array.isArray(wB.traits) && wB.traits[0]) ? [wB.traits[0]] : []);
+  // Veteran Fusion merges up to 4 deduplicated traits across both parents; regular fusion keeps Slot 1 priority (up to 1)
+  const traits = [];
+  if (isVeteranFusion) {
+    const collectTraits = (w) => {
+      if (Array.isArray(w.traits)) {
+        w.traits.forEach(tid => {
+          if (tid && traits.indexOf(tid) === -1 && traits.length < 4) traits.push(tid);
+        });
+      }
+      if (w.veteranTrait && traits.indexOf(w.veteranTrait) === -1 && traits.length < 4) {
+        traits.push(w.veteranTrait);
+      }
+    };
+    collectTraits(wA);
+    collectTraits(wB);
+  } else {
+    const firstTrait = (Array.isArray(wA.traits) && wA.traits[0])
+      ? wA.traits[0]
+      : ((Array.isArray(wB.traits) && wB.traits[0]) ? wB.traits[0] : null);
+    if (firstTrait) traits.push(firstTrait);
+  }
 
   const flatItems = [];
   [(wA.items || []), (wB.items || [])].forEach(arr => {
@@ -8659,9 +8866,9 @@ function fuseWeapons(wA, wB, mutationId, opts) {
   const unmutatedBaseValue = Math.max(16, Math.round(0.72 * (valA + valB)));
   let baseValue = unmutatedBaseValue;
   let popup = (gen >= 2 ? "CHIMERA! " : "HYBRID! ") + (AUTO_POPUPS[effect] || "BONK!");
-  let desc = (gen >= 2 ? "Gen II Apex Chimera" : "Gen I Hybrid") + " fusing " + cleanA + " + " + cleanB +
+  let desc = (isVeteranFusion ? "Veteran Fusion " : "") + (gen >= 2 ? "Gen II Apex Chimera" : "Gen I Hybrid") + " fusing " + cleanA + " + " + cleanB +
     (secondaryType ? (" with dual " + primaryType + "/" + secondaryType + " offense!") : "!") +
-    (veteranRank > 0 ? (" Veteran Rank " + veteranRank + " (+" + (veteranRank * 4) + "% power).") : "");
+    (isVeteranFusion ? " 1.85x Super hits & Veteran armor active." : "");
 
   const maxCharges = mut ? (mut.maxCharges || 1) : 0;
   const charges = (mut && opts && typeof opts.mutationCharges === "number")
@@ -8721,6 +8928,9 @@ function fuseWeapons(wA, wB, mutationId, opts) {
     precision: precision,
     speed: speed,
     veteranRank: veteranRank,
+    isVeteran: false,
+    veteranTrait: null,
+    isVeteranFusion: isVeteranFusion,
     motion: motion,
     baseValue: baseValue,
     unmutatedBaseValue: unmutatedBaseValue,
@@ -8902,8 +9112,8 @@ const CUSTOMERS = [
   {
     id: "collector",
     name: "Collector Carl",
-    trait: "Pays top coin for Star Recipes, Secrets & Mutations.",
-    prefs: [{ kind: "like", label: "STARS" }, { kind: "like", label: "SECRETS" }, { kind: "like", label: "MUTATED" }],
+    trait: "Pays top coin for Iconic Weapons, Secrets & Mutations.",
+    prefs: [{ kind: "like", label: "ICONIC" }, { kind: "like", label: "SECRETS" }, { kind: "like", label: "MUTATED" }],
     calcMult: function (w) {
       let m = 0.82;
       if (w.isStar) m += 0.45;
@@ -8916,11 +9126,11 @@ const CUSTOMERS = [
     quote: function (w) {
       if (w.isEasterEgg) return "WAIT A SECOND! A genuine secret pop-culture icon! Take my vault key!";
       if (w.isAntiSynergy) return "A documented scientific blunder?! Incredibly rare! Mint failure!";
-      if (w.isStar && w.mutation) return "MINT CONDITION! Mutated Star Recipe?! Don't breathe on it, box it up!";
-      if (w.isStar) return "Aha! A genuine catalogued Star Recipe! Straight into the velvet display!";
+      if (w.isStar && w.mutation) return "MINT CONDITION! Mutated Iconic Weapon?! Don't breathe on it, box it up!";
+      if (w.isStar) return "Aha! A genuine catalogued Iconic Weapon! Straight into the velvet display!";
       if (w.key === "discoball+rainbowcrystal") return "Museum-grade sparkle! I'll put this right beside my signed potato chip!";
       if (w.mutation) return "Rare elemental sheen! My appraiser hat just popped off my head!";
-      return "Hmm, unsigned non-Star blend... still, I'm a completionist. Sold!";
+      return "Hmm, unsigned non-Iconic blend... still, I'm a completionist. Sold!";
     }
   },
   {
@@ -13137,342 +13347,344 @@ Object.assign(STAR_WEAPON_SPRITES, {
 
 
 /* ===== hd_weapons.js (external WebP map) ===== */
-const HD_WEAPON_ART = (function(){const p="./assets/webp/weapons/",q=".webp?v=85fd89b56703",o={},k=["acidflask+airhorn","acidflask+alienraygun","acidflask+banana","acidflask+bat","acidflask+battery","acidflask+bikehorn","acidflask+blackholejar","acidflask+boomerang","acidflask+bowlingball","acidflask+boxingglove","acidflask+bubblegum","acidflask+bubblewrap","acidflask+calipers","acidflask+carturbo","acidflask+cheesegrater","acidflask+chicken","acidflask+clawgrabber","acidflask+cloningjar","acidflask+confetticannon","acidflask+cushion","acidflask+discoball","acidflask+dogbone","acidflask+dragonchili","acidflask+drone","acidflask+ducttape","acidflask+duster","acidflask+firework","acidflask+freezegun","acidflask+frisbee","acidflask+gardenhose","acidflask+giantmagnet","acidflask+glue","acidflask+goldenduck","acidflask+gravityboots","acidflask+guitaramp","acidflask+hairbobble","acidflask+hammer","acidflask+hammock","acidflask+hauntedguitar","acidflask+hedgehog","acidflask+hotsauce","acidflask+hoverboard","acidflask+jetpack","acidflask+kazoo","acidflask+kazoozilla","acidflask+krakententacle","acidflask+laserpointer","acidflask+lavalamp","acidflask+leafblower","acidflask+lightninghammer","acidflask+magnet","acidflask+marbles","acidflask+megaphone","acidflask+meteorchunk","acidflask+mop","acidflask+ninjastarfish","acidflask+nitrocan","acidflask+nitrokit","acidflask+nunchucks","acidflask+paintroller","acidflask+pan","acidflask+paperplane","acidflask+pen","acidflask+phoenixfeather","acidflask+pinballbumper","acidflask+pixelsword","acidflask+plasmaglobe","acidflask+plasticfork","acidflask+plunger","acidflask+pogostick","acidflask+poolnoodle","acidflask+portalring","acidflask+rainbowcrystal","acidflask+robotarm","acidflask+rocks","acidflask+rollingpin","acidflask+rubberband","acidflask+ruler","acidflask+sabretooth","acidflask+screwdriver","acidflask+shrinkray","acidflask+skateboard","acidflask+slimevat","acidflask+slushie","acidflask+spaghettipot","acidflask+sponge","acidflask+spooncrown","acidflask+springboot","acidflask+springcoil","acidflask+stinkbomb","acidflask+stinkysock","acidflask+teslacoil","acidflask+timestopwatch","acidflask+toaster","acidflask+torch","acidflask+trafficcone","acidflask+trafficlight","acidflask+trashlid","acidflask+trextooth","acidflask+unicornhorn","acidflask+vacuum","acidflask+waffleiron","acidflask+waterballoon","acidflask+whisk","acidflask+whoopee","acidflask+wizardstaff","acidflask+woodenspoon","acidflask+xraygoggles","acidflask+yetisnowball","acidflask+yoyo","airhorn+alienraygun","airhorn+banana","airhorn+bat","airhorn+battery","airhorn+bikehorn","airhorn+blackholejar","airhorn+boomerang","airhorn+bowlingball","airhorn+boxingglove","airhorn+bubblegum","airhorn+bubblewrap","airhorn+calipers","airhorn+carturbo","airhorn+cheesegrater","airhorn+chicken","airhorn+clawgrabber","airhorn+cloningjar","airhorn+confetticannon","airhorn+cushion","airhorn+discoball","airhorn+dogbone","airhorn+dragonchili","airhorn+drone","airhorn+ducttape","airhorn+duster","airhorn+firework","airhorn+freezegun","airhorn+frisbee","airhorn+gardenhose","airhorn+giantmagnet","airhorn+glue","airhorn+goldenduck","airhorn+gravityboots","airhorn+guitaramp","airhorn+hairbobble","airhorn+hammer","airhorn+hammock","airhorn+hauntedguitar","airhorn+hedgehog","airhorn+hotsauce","airhorn+hoverboard","airhorn+jetpack","airhorn+kazoo","airhorn+kazoozilla","airhorn+krakententacle","airhorn+laserpointer","airhorn+lavalamp","airhorn+leafblower","airhorn+lightninghammer","airhorn+magnet","airhorn+marbles","airhorn+megaphone","airhorn+meteorchunk","airhorn+mop","airhorn+ninjastarfish","airhorn+nitrocan","airhorn+nitrokit","airhorn+nunchucks","airhorn+paintroller","airhorn+pan","airhorn+paperplane","airhorn+pen","airhorn+phoenixfeather","airhorn+pinballbumper","airhorn+pixelsword","airhorn+plasmaglobe","airhorn+plasticfork","airhorn+plunger","airhorn+pogostick","airhorn+poolnoodle","airhorn+portalring","airhorn+rainbowcrystal","airhorn+robotarm","airhorn+rocks","airhorn+rollingpin","airhorn+rubberband","airhorn+ruler","airhorn+sabretooth","airhorn+screwdriver","airhorn+shrinkray","airhorn+skateboard","airhorn+slimevat","airhorn+slushie","airhorn+spaghettipot","airhorn+sponge","airhorn+spooncrown","airhorn+springboot","airhorn+springcoil","airhorn+stinkbomb","airhorn+stinkysock","airhorn+teslacoil","airhorn+timestopwatch","airhorn+toaster","airhorn+torch","airhorn+trafficcone","airhorn+trafficlight","airhorn+trashlid","airhorn+trextooth","airhorn+unicornhorn","airhorn+vacuum","airhorn+waffleiron","airhorn+waterballoon","airhorn+whisk","airhorn+whoopee","airhorn+wizardstaff","airhorn+woodenspoon","airhorn+xraygoggles","airhorn+yetisnowball","airhorn+yoyo","alienraygun+banana","alienraygun+bat","alienraygun+battery","alienraygun+bikehorn","alienraygun+blackholejar","alienraygun+boomerang","alienraygun+bowlingball","alienraygun+boxingglove","alienraygun+bubblegum","alienraygun+bubblewrap","alienraygun+calipers","alienraygun+carturbo","alienraygun+cheesegrater","alienraygun+chicken","alienraygun+clawgrabber","alienraygun+cloningjar","alienraygun+confetticannon","alienraygun+cushion","alienraygun+discoball","alienraygun+dogbone","alienraygun+dragonchili","alienraygun+drone","alienraygun+ducttape","alienraygun+duster","alienraygun+firework","alienraygun+freezegun","alienraygun+frisbee","alienraygun+gardenhose","alienraygun+giantmagnet","alienraygun+glue","alienraygun+goldenduck","alienraygun+gravityboots","alienraygun+guitaramp","alienraygun+hairbobble","alienraygun+hammer","alienraygun+hammock","alienraygun+hauntedguitar","alienraygun+hedgehog","alienraygun+hotsauce","alienraygun+hoverboard","alienraygun+jetpack","alienraygun+kazoo","alienraygun+kazoozilla","alienraygun+krakententacle","alienraygun+laserpointer","alienraygun+lavalamp","alienraygun+leafblower","alienraygun+lightninghammer","alienraygun+magnet","alienraygun+marbles","alienraygun+megaphone","alienraygun+meteorchunk","alienraygun+mop","alienraygun+ninjastarfish","alienraygun+nitrocan","alienraygun+nitrokit","alienraygun+nunchucks","alienraygun+paintroller","alienraygun+pan","alienraygun+paperplane","alienraygun+pen","alienraygun+phoenixfeather","alienraygun+pinballbumper","alienraygun+pixelsword","alienraygun+plasmaglobe","alienraygun+plasticfork","alienraygun+plunger","alienraygun+pogostick","alienraygun+poolnoodle","alienraygun+portalring","alienraygun+rainbowcrystal","alienraygun+robotarm","alienraygun+rocks","alienraygun+rollingpin","alienraygun+rubberband","alienraygun+ruler","alienraygun+sabretooth","alienraygun+screwdriver","alienraygun+shrinkray","alienraygun+skateboard","alienraygun+slimevat","alienraygun+slushie","alienraygun+spaghettipot","alienraygun+sponge","alienraygun+spooncrown","alienraygun+springboot","alienraygun+springcoil","alienraygun+stinkbomb","alienraygun+stinkysock","alienraygun+teslacoil","alienraygun+timestopwatch","alienraygun+toaster","alienraygun+torch","alienraygun+trafficcone","alienraygun+trafficlight","alienraygun+trashlid","alienraygun+trextooth","alienraygun+unicornhorn","alienraygun+vacuum","alienraygun+waffleiron","alienraygun+waterballoon","alienraygun+whisk","alienraygun+whoopee","alienraygun+wizardstaff","alienraygun+woodenspoon","alienraygun+xraygoggles","alienraygun+yetisnowball","alienraygun+yoyo","banana+bat","banana+battery","banana+bikehorn","banana+blackholejar","banana+boomerang","banana+bowlingball","banana+boxingglove","banana+bubblegum","banana+bubblewrap","banana+calipers","banana+carturbo","banana+cheesegrater","banana+chicken","banana+clawgrabber","banana+cloningjar","banana+confetticannon","banana+cushion","banana+discoball","banana+dogbone","banana+dragonchili","banana+drone","banana+ducttape","banana+duster","banana+firework","banana+freezegun","banana+frisbee","banana+gardenhose","banana+giantmagnet","banana+glue","banana+goldenduck","banana+gravityboots","banana+guitaramp","banana+hairbobble","banana+hammer","banana+hammock","banana+hauntedguitar","banana+hedgehog","banana+hotsauce","banana+hoverboard","banana+jetpack","banana+kazoo","banana+kazoozilla","banana+krakententacle","banana+laserpointer","banana+lavalamp","banana+leafblower","banana+lightninghammer","banana+magnet","banana+marbles","banana+megaphone","banana+meteorchunk","banana+mop","banana+ninjastarfish","banana+nitrocan","banana+nitrokit","banana+nunchucks","banana+paintroller","banana+pan","banana+paperplane","banana+pen","banana+phoenixfeather","banana+pinballbumper","banana+pixelsword","banana+plasmaglobe","banana+plasticfork","banana+plunger","banana+pogostick","banana+poolnoodle","banana+portalring","banana+rainbowcrystal","banana+robotarm","banana+rocks","banana+rollingpin","banana+rubberband","banana+ruler","banana+sabretooth","banana+screwdriver","banana+shrinkray","banana+skateboard","banana+slimevat","banana+slushie","banana+spaghettipot","banana+sponge","banana+spooncrown","banana+springboot","banana+springcoil","banana+stinkbomb","banana+stinkysock","banana+teslacoil","banana+timestopwatch","banana+toaster","banana+torch","banana+trafficcone","banana+trafficlight","banana+trashlid","banana+trextooth","banana+unicornhorn","banana+vacuum","banana+waffleiron","banana+waterballoon","banana+whisk","banana+whoopee","banana+wizardstaff","banana+woodenspoon","banana+xraygoggles","banana+yetisnowball","banana+yoyo","bat+battery","bat+bikehorn","bat+blackholejar","bat+boomerang","bat+bowlingball","bat+boxingglove","bat+bubblegum","bat+bubblewrap","bat+calipers","bat+carturbo","bat+cheesegrater","bat+chicken","bat+clawgrabber","bat+cloningjar","bat+confetticannon","bat+cushion","bat+discoball","bat+dogbone","bat+dragonchili","bat+drone","bat+ducttape","bat+duster","bat+firework","bat+freezegun","bat+frisbee","bat+gardenhose","bat+giantmagnet","bat+glue","bat+goldenduck","bat+gravityboots","bat+guitaramp","bat+hairbobble","bat+hammer","bat+hammock","bat+hauntedguitar","bat+hedgehog","bat+hotsauce","bat+hoverboard","bat+jetpack","bat+kazoo","bat+kazoozilla","bat+krakententacle","bat+laserpointer","bat+lavalamp","bat+leafblower","bat+lightninghammer","bat+magnet","bat+marbles","bat+megaphone","bat+meteorchunk","bat+mop","bat+ninjastarfish","bat+nitrocan","bat+nitrokit","bat+nunchucks","bat+paintroller","bat+pan","bat+paperplane","bat+pen","bat+phoenixfeather","bat+pinballbumper","bat+pixelsword","bat+plasmaglobe","bat+plasticfork","bat+plunger","bat+pogostick","bat+poolnoodle","bat+portalring","bat+rainbowcrystal","bat+robotarm","bat+rocks","bat+rollingpin","bat+rubberband","bat+ruler","bat+sabretooth","bat+screwdriver","bat+shrinkray","bat+skateboard","bat+slimevat","bat+slushie","bat+spaghettipot","bat+sponge","bat+spooncrown","bat+springboot","bat+springcoil","bat+stinkbomb","bat+stinkysock","bat+teslacoil","bat+timestopwatch","bat+toaster","bat+torch","bat+trafficcone","bat+trafficlight","bat+trashlid","bat+trextooth","bat+unicornhorn","bat+vacuum","bat+waffleiron","bat+waterballoon","bat+whisk","bat+whoopee","bat+wizardstaff","bat+woodenspoon","bat+xraygoggles","bat+yetisnowball","bat+yoyo","battery+bikehorn","battery+blackholejar","battery+boomerang","battery+bowlingball","battery+boxingglove","battery+bubblegum","battery+bubblewrap","battery+calipers","battery+carturbo","battery+cheesegrater","battery+chicken","battery+clawgrabber","battery+cloningjar","battery+confetticannon","battery+cushion","battery+discoball","battery+dogbone","battery+dragonchili","battery+drone","battery+ducttape","battery+duster","battery+firework","battery+freezegun","battery+frisbee","battery+gardenhose","battery+giantmagnet","battery+glue","battery+goldenduck","battery+gravityboots","battery+guitaramp","battery+hairbobble","battery+hammer","battery+hammock","battery+hauntedguitar","battery+hedgehog","battery+hotsauce","battery+hoverboard","battery+jetpack","battery+kazoo","battery+kazoozilla","battery+krakententacle","battery+laserpointer","battery+lavalamp","battery+leafblower","battery+lightninghammer","battery+magnet","battery+marbles","battery+megaphone","battery+meteorchunk","battery+mop","battery+ninjastarfish","battery+nitrocan","battery+nitrokit","battery+nunchucks","battery+paintroller","battery+pan","battery+paperplane","battery+pen","battery+phoenixfeather","battery+pinballbumper","battery+pixelsword","battery+plasmaglobe","battery+plasticfork","battery+plunger","battery+pogostick","battery+poolnoodle","battery+portalring","battery+rainbowcrystal","battery+robotarm","battery+rocks","battery+rollingpin","battery+rubberband","battery+ruler","battery+sabretooth","battery+screwdriver","battery+shrinkray","battery+skateboard","battery+slimevat","battery+slushie","battery+spaghettipot","battery+sponge","battery+spooncrown","battery+springboot","battery+springcoil","battery+stinkbomb","battery+stinkysock","battery+teslacoil","battery+timestopwatch","battery+toaster","battery+torch","battery+trafficcone","battery+trafficlight","battery+trashlid","battery+trextooth","battery+unicornhorn","battery+vacuum","battery+waffleiron","battery+waterballoon","battery+whisk","battery+whoopee","battery+wizardstaff","battery+woodenspoon","battery+xraygoggles","battery+yetisnowball","battery+yoyo","bikehorn+blackholejar","bikehorn+boomerang","bikehorn+bowlingball","bikehorn+boxingglove","bikehorn+bubblegum","bikehorn+bubblewrap","bikehorn+calipers","bikehorn+carturbo","bikehorn+cheesegrater","bikehorn+chicken","bikehorn+clawgrabber","bikehorn+cloningjar","bikehorn+confetticannon","bikehorn+cushion","bikehorn+discoball","bikehorn+dogbone","bikehorn+dragonchili","bikehorn+drone","bikehorn+ducttape","bikehorn+duster","bikehorn+firework","bikehorn+freezegun","bikehorn+frisbee","bikehorn+gardenhose","bikehorn+giantmagnet","bikehorn+glue","bikehorn+goldenduck","bikehorn+gravityboots","bikehorn+guitaramp","bikehorn+hairbobble","bikehorn+hammer","bikehorn+hammock","bikehorn+hauntedguitar","bikehorn+hedgehog","bikehorn+hotsauce","bikehorn+hoverboard","bikehorn+jetpack","bikehorn+kazoo","bikehorn+kazoozilla","bikehorn+krakententacle","bikehorn+laserpointer","bikehorn+lavalamp","bikehorn+leafblower","bikehorn+lightninghammer","bikehorn+magnet","bikehorn+marbles","bikehorn+megaphone","bikehorn+meteorchunk","bikehorn+mop","bikehorn+ninjastarfish","bikehorn+nitrocan","bikehorn+nitrokit","bikehorn+nunchucks","bikehorn+paintroller","bikehorn+pan","bikehorn+paperplane","bikehorn+pen","bikehorn+phoenixfeather","bikehorn+pinballbumper","bikehorn+pixelsword","bikehorn+plasmaglobe","bikehorn+plasticfork","bikehorn+plunger","bikehorn+pogostick","bikehorn+poolnoodle","bikehorn+portalring","bikehorn+rainbowcrystal","bikehorn+robotarm","bikehorn+rocks","bikehorn+rollingpin","bikehorn+rubberband","bikehorn+ruler","bikehorn+sabretooth","bikehorn+screwdriver","bikehorn+shrinkray","bikehorn+skateboard","bikehorn+slimevat","bikehorn+slushie","bikehorn+spaghettipot","bikehorn+sponge","bikehorn+spooncrown","bikehorn+springboot","bikehorn+springcoil","bikehorn+stinkbomb","bikehorn+stinkysock","bikehorn+teslacoil","bikehorn+timestopwatch","bikehorn+toaster","bikehorn+torch","bikehorn+trafficcone","bikehorn+trafficlight","bikehorn+trashlid","bikehorn+trextooth","bikehorn+unicornhorn","bikehorn+vacuum","bikehorn+waffleiron","bikehorn+waterballoon","bikehorn+whisk","bikehorn+whoopee","bikehorn+wizardstaff","bikehorn+woodenspoon","bikehorn+xraygoggles","bikehorn+yetisnowball","bikehorn+yoyo","blackholejar+boomerang","blackholejar+bowlingball","blackholejar+boxingglove","blackholejar+bubblegum","blackholejar+bubblewrap","blackholejar+calipers","blackholejar+carturbo","blackholejar+cheesegrater","blackholejar+chicken","blackholejar+clawgrabber","blackholejar+cloningjar","blackholejar+confetticannon","blackholejar+cushion","blackholejar+discoball","blackholejar+dogbone","blackholejar+dragonchili","blackholejar+drone","blackholejar+ducttape","blackholejar+duster","blackholejar+firework","blackholejar+freezegun","blackholejar+frisbee","blackholejar+gardenhose","blackholejar+giantmagnet","blackholejar+glue","blackholejar+goldenduck","blackholejar+gravityboots","blackholejar+guitaramp","blackholejar+hairbobble","blackholejar+hammer","blackholejar+hammock","blackholejar+hauntedguitar","blackholejar+hedgehog","blackholejar+hotsauce","blackholejar+hoverboard","blackholejar+jetpack","blackholejar+kazoo","blackholejar+kazoozilla","blackholejar+krakententacle","blackholejar+laserpointer","blackholejar+lavalamp","blackholejar+leafblower","blackholejar+lightninghammer","blackholejar+magnet","blackholejar+marbles","blackholejar+megaphone","blackholejar+meteorchunk","blackholejar+mop","blackholejar+ninjastarfish","blackholejar+nitrocan","blackholejar+nitrokit","blackholejar+nunchucks","blackholejar+paintroller","blackholejar+pan","blackholejar+paperplane","blackholejar+pen","blackholejar+phoenixfeather","blackholejar+pinballbumper","blackholejar+pixelsword","blackholejar+plasmaglobe","blackholejar+plasticfork","blackholejar+plunger","blackholejar+pogostick","blackholejar+poolnoodle","blackholejar+portalring","blackholejar+rainbowcrystal","blackholejar+robotarm","blackholejar+rocks","blackholejar+rollingpin","blackholejar+rubberband","blackholejar+ruler","blackholejar+sabretooth","blackholejar+screwdriver","blackholejar+shrinkray","blackholejar+skateboard","blackholejar+slimevat","blackholejar+slushie","blackholejar+spaghettipot","blackholejar+sponge","blackholejar+spooncrown","blackholejar+springboot","blackholejar+springcoil","blackholejar+stinkbomb","blackholejar+stinkysock","blackholejar+teslacoil","blackholejar+timestopwatch","blackholejar+toaster","blackholejar+torch","blackholejar+trafficcone","blackholejar+trafficlight","blackholejar+trashlid","blackholejar+trextooth","blackholejar+unicornhorn","blackholejar+vacuum","blackholejar+waffleiron","blackholejar+waterballoon","blackholejar+whisk","blackholejar+whoopee","blackholejar+wizardstaff","blackholejar+woodenspoon","blackholejar+xraygoggles","blackholejar+yetisnowball","blackholejar+yoyo","boomerang+bowlingball","boomerang+boxingglove","boomerang+bubblegum","boomerang+bubblewrap","boomerang+calipers","boomerang+carturbo","boomerang+cheesegrater","boomerang+chicken","boomerang+clawgrabber","boomerang+cloningjar","boomerang+confetticannon","boomerang+cushion","boomerang+discoball","boomerang+dogbone","boomerang+dragonchili","boomerang+drone","boomerang+ducttape","boomerang+duster","boomerang+firework","boomerang+freezegun","boomerang+frisbee","boomerang+gardenhose","boomerang+giantmagnet","boomerang+glue","boomerang+goldenduck","boomerang+gravityboots","boomerang+guitaramp","boomerang+hairbobble","boomerang+hammer","boomerang+hammock","boomerang+hauntedguitar","boomerang+hedgehog","boomerang+hotsauce","boomerang+hoverboard","boomerang+jetpack","boomerang+kazoo","boomerang+kazoozilla","boomerang+krakententacle","boomerang+laserpointer","boomerang+lavalamp","boomerang+leafblower","boomerang+lightninghammer","boomerang+magnet","boomerang+marbles","boomerang+megaphone","boomerang+meteorchunk","boomerang+mop","boomerang+ninjastarfish","boomerang+nitrocan","boomerang+nitrokit","boomerang+nunchucks","boomerang+paintroller","boomerang+pan","boomerang+paperplane","boomerang+pen","boomerang+phoenixfeather","boomerang+pinballbumper","boomerang+pixelsword","boomerang+plasmaglobe","boomerang+plasticfork","boomerang+plunger","boomerang+pogostick","boomerang+poolnoodle","boomerang+portalring","boomerang+rainbowcrystal","boomerang+robotarm","boomerang+rocks","boomerang+rollingpin","boomerang+rubberband","boomerang+ruler","boomerang+sabretooth","boomerang+screwdriver","boomerang+shrinkray","boomerang+skateboard","boomerang+slimevat","boomerang+slushie","boomerang+spaghettipot","boomerang+sponge","boomerang+spooncrown","boomerang+springboot","boomerang+springcoil","boomerang+stinkbomb","boomerang+stinkysock","boomerang+teslacoil","boomerang+timestopwatch","boomerang+toaster","boomerang+torch","boomerang+trafficcone","boomerang+trafficlight","boomerang+trashlid","boomerang+trextooth","boomerang+unicornhorn","boomerang+vacuum","boomerang+waffleiron","boomerang+waterballoon","boomerang+whisk","boomerang+whoopee","boomerang+wizardstaff","boomerang+woodenspoon","boomerang+xraygoggles","boomerang+yetisnowball","boomerang+yoyo","bowlingball+boxingglove","bowlingball+bubblegum","bowlingball+bubblewrap","bowlingball+calipers","bowlingball+carturbo","bowlingball+cheesegrater","bowlingball+chicken","bowlingball+clawgrabber","bowlingball+cloningjar","bowlingball+confetticannon","bowlingball+cushion","bowlingball+discoball","bowlingball+dogbone","bowlingball+dragonchili","bowlingball+drone","bowlingball+ducttape","bowlingball+duster","bowlingball+firework","bowlingball+freezegun","bowlingball+frisbee","bowlingball+gardenhose","bowlingball+giantmagnet","bowlingball+glue","bowlingball+goldenduck","bowlingball+gravityboots","bowlingball+guitaramp","bowlingball+hairbobble","bowlingball+hammer","bowlingball+hammock","bowlingball+hauntedguitar","bowlingball+hedgehog","bowlingball+hotsauce","bowlingball+hoverboard","bowlingball+jetpack","bowlingball+kazoo","bowlingball+kazoozilla","bowlingball+krakententacle","bowlingball+laserpointer","bowlingball+lavalamp","bowlingball+leafblower","bowlingball+lightninghammer","bowlingball+magnet","bowlingball+marbles","bowlingball+megaphone","bowlingball+meteorchunk","bowlingball+mop","bowlingball+ninjastarfish","bowlingball+nitrocan","bowlingball+nitrokit","bowlingball+nunchucks","bowlingball+paintroller","bowlingball+pan","bowlingball+paperplane","bowlingball+pen","bowlingball+phoenixfeather","bowlingball+pinballbumper","bowlingball+pixelsword","bowlingball+plasmaglobe","bowlingball+plasticfork","bowlingball+plunger","bowlingball+pogostick","bowlingball+poolnoodle","bowlingball+portalring","bowlingball+rainbowcrystal","bowlingball+robotarm","bowlingball+rocks","bowlingball+rollingpin","bowlingball+rubberband","bowlingball+ruler","bowlingball+sabretooth","bowlingball+screwdriver","bowlingball+shrinkray","bowlingball+skateboard","bowlingball+slimevat","bowlingball+slushie","bowlingball+spaghettipot","bowlingball+sponge","bowlingball+spooncrown","bowlingball+springboot","bowlingball+springcoil","bowlingball+stinkbomb","bowlingball+stinkysock","bowlingball+teslacoil","bowlingball+timestopwatch","bowlingball+toaster","bowlingball+torch","bowlingball+trafficcone","bowlingball+trafficlight","bowlingball+trashlid","bowlingball+trextooth","bowlingball+unicornhorn","bowlingball+vacuum","bowlingball+waffleiron","bowlingball+waterballoon","bowlingball+whisk","bowlingball+whoopee","bowlingball+wizardstaff","bowlingball+woodenspoon","bowlingball+xraygoggles","bowlingball+yetisnowball","bowlingball+yoyo","boxingglove+bubblegum","boxingglove+bubblewrap","boxingglove+calipers","boxingglove+carturbo","boxingglove+cheesegrater","boxingglove+chicken","boxingglove+clawgrabber","boxingglove+cloningjar","boxingglove+confetticannon","boxingglove+cushion","boxingglove+discoball","boxingglove+dogbone","boxingglove+dragonchili","boxingglove+drone","boxingglove+ducttape","boxingglove+duster","boxingglove+firework","boxingglove+freezegun","boxingglove+frisbee","boxingglove+gardenhose","boxingglove+giantmagnet","boxingglove+glue","boxingglove+goldenduck","boxingglove+gravityboots","boxingglove+guitaramp","boxingglove+hairbobble","boxingglove+hammer","boxingglove+hammock","boxingglove+hauntedguitar","boxingglove+hedgehog","boxingglove+hotsauce","boxingglove+hoverboard","boxingglove+jetpack","boxingglove+kazoo","boxingglove+kazoozilla","boxingglove+krakententacle","boxingglove+laserpointer","boxingglove+lavalamp","boxingglove+leafblower","boxingglove+lightninghammer","boxingglove+magnet","boxingglove+marbles","boxingglove+megaphone","boxingglove+meteorchunk","boxingglove+mop","boxingglove+ninjastarfish","boxingglove+nitrocan","boxingglove+nitrokit","boxingglove+nunchucks","boxingglove+paintroller","boxingglove+pan","boxingglove+paperplane","boxingglove+pen","boxingglove+phoenixfeather","boxingglove+pinballbumper","boxingglove+pixelsword","boxingglove+plasmaglobe","boxingglove+plasticfork","boxingglove+plunger","boxingglove+pogostick","boxingglove+poolnoodle","boxingglove+portalring","boxingglove+rainbowcrystal","boxingglove+robotarm","boxingglove+rocks","boxingglove+rollingpin","boxingglove+rubberband","boxingglove+ruler","boxingglove+sabretooth","boxingglove+screwdriver","boxingglove+shrinkray","boxingglove+skateboard","boxingglove+slimevat","boxingglove+slushie","boxingglove+spaghettipot","boxingglove+sponge","boxingglove+spooncrown","boxingglove+springboot","boxingglove+springcoil","boxingglove+stinkbomb","boxingglove+stinkysock","boxingglove+teslacoil","boxingglove+timestopwatch","boxingglove+toaster","boxingglove+torch","boxingglove+trafficcone","boxingglove+trafficlight","boxingglove+trashlid","boxingglove+trextooth","boxingglove+unicornhorn","boxingglove+vacuum","boxingglove+waffleiron","boxingglove+waterballoon","boxingglove+whisk","boxingglove+whoopee","boxingglove+wizardstaff","boxingglove+woodenspoon","boxingglove+xraygoggles","boxingglove+yetisnowball","boxingglove+yoyo","bubblegum+bubblewrap","bubblegum+calipers","bubblegum+carturbo","bubblegum+cheesegrater","bubblegum+chicken","bubblegum+clawgrabber","bubblegum+cloningjar","bubblegum+confetticannon","bubblegum+cushion","bubblegum+discoball","bubblegum+dogbone","bubblegum+dragonchili","bubblegum+drone","bubblegum+ducttape","bubblegum+duster","bubblegum+firework","bubblegum+freezegun","bubblegum+frisbee","bubblegum+gardenhose","bubblegum+giantmagnet","bubblegum+glue","bubblegum+goldenduck","bubblegum+gravityboots","bubblegum+guitaramp","bubblegum+hairbobble","bubblegum+hammer","bubblegum+hammock","bubblegum+hauntedguitar","bubblegum+hedgehog","bubblegum+hotsauce","bubblegum+hoverboard","bubblegum+jetpack","bubblegum+kazoo","bubblegum+kazoozilla","bubblegum+krakententacle","bubblegum+laserpointer","bubblegum+lavalamp","bubblegum+leafblower","bubblegum+lightninghammer","bubblegum+magnet","bubblegum+marbles","bubblegum+megaphone","bubblegum+meteorchunk","bubblegum+mop","bubblegum+ninjastarfish","bubblegum+nitrocan","bubblegum+nitrokit","bubblegum+nunchucks","bubblegum+paintroller","bubblegum+pan","bubblegum+paperplane","bubblegum+pen","bubblegum+phoenixfeather","bubblegum+pinballbumper","bubblegum+pixelsword","bubblegum+plasmaglobe","bubblegum+plasticfork","bubblegum+plunger","bubblegum+pogostick","bubblegum+poolnoodle","bubblegum+portalring","bubblegum+rainbowcrystal","bubblegum+robotarm","bubblegum+rocks","bubblegum+rollingpin","bubblegum+rubberband","bubblegum+ruler","bubblegum+sabretooth","bubblegum+screwdriver","bubblegum+shrinkray","bubblegum+skateboard","bubblegum+slimevat","bubblegum+slushie","bubblegum+spaghettipot","bubblegum+sponge","bubblegum+spooncrown","bubblegum+springboot","bubblegum+springcoil","bubblegum+stinkbomb","bubblegum+stinkysock","bubblegum+teslacoil","bubblegum+timestopwatch","bubblegum+toaster","bubblegum+torch","bubblegum+trafficcone","bubblegum+trafficlight","bubblegum+trashlid","bubblegum+trextooth","bubblegum+unicornhorn","bubblegum+vacuum","bubblegum+waffleiron","bubblegum+waterballoon","bubblegum+whisk","bubblegum+whoopee","bubblegum+wizardstaff","bubblegum+woodenspoon","bubblegum+xraygoggles","bubblegum+yetisnowball","bubblegum+yoyo","bubblewrap+calipers","bubblewrap+carturbo","bubblewrap+cheesegrater","bubblewrap+chicken","bubblewrap+clawgrabber","bubblewrap+cloningjar","bubblewrap+confetticannon","bubblewrap+cushion","bubblewrap+discoball","bubblewrap+dogbone","bubblewrap+dragonchili","bubblewrap+drone","bubblewrap+ducttape","bubblewrap+duster","bubblewrap+firework","bubblewrap+freezegun","bubblewrap+frisbee","bubblewrap+gardenhose","bubblewrap+giantmagnet","bubblewrap+glue","bubblewrap+goldenduck","bubblewrap+gravityboots","bubblewrap+guitaramp","bubblewrap+hairbobble","bubblewrap+hammer","bubblewrap+hammock","bubblewrap+hauntedguitar","bubblewrap+hedgehog","bubblewrap+hotsauce","bubblewrap+hoverboard","bubblewrap+jetpack","bubblewrap+kazoo","bubblewrap+kazoozilla","bubblewrap+krakententacle","bubblewrap+laserpointer","bubblewrap+lavalamp","bubblewrap+leafblower","bubblewrap+lightninghammer","bubblewrap+magnet","bubblewrap+marbles","bubblewrap+megaphone","bubblewrap+meteorchunk","bubblewrap+mop","bubblewrap+ninjastarfish","bubblewrap+nitrocan","bubblewrap+nitrokit","bubblewrap+nunchucks","bubblewrap+paintroller","bubblewrap+pan","bubblewrap+paperplane","bubblewrap+pen","bubblewrap+phoenixfeather","bubblewrap+pinballbumper","bubblewrap+pixelsword","bubblewrap+plasmaglobe","bubblewrap+plasticfork","bubblewrap+plunger","bubblewrap+pogostick","bubblewrap+poolnoodle","bubblewrap+portalring","bubblewrap+rainbowcrystal","bubblewrap+robotarm","bubblewrap+rocks","bubblewrap+rollingpin","bubblewrap+rubberband","bubblewrap+ruler","bubblewrap+sabretooth","bubblewrap+screwdriver","bubblewrap+shrinkray","bubblewrap+skateboard","bubblewrap+slimevat","bubblewrap+slushie","bubblewrap+spaghettipot","bubblewrap+sponge","bubblewrap+spooncrown","bubblewrap+springboot","bubblewrap+springcoil","bubblewrap+stinkbomb","bubblewrap+stinkysock","bubblewrap+teslacoil","bubblewrap+timestopwatch","bubblewrap+toaster","bubblewrap+torch","bubblewrap+trafficcone","bubblewrap+trafficlight","bubblewrap+trashlid","bubblewrap+trextooth","bubblewrap+unicornhorn","bubblewrap+vacuum","bubblewrap+waffleiron","bubblewrap+waterballoon","bubblewrap+whisk","bubblewrap+whoopee","bubblewrap+wizardstaff","bubblewrap+woodenspoon","bubblewrap+xraygoggles","bubblewrap+yetisnowball","bubblewrap+yoyo","calipers+carturbo","calipers+cheesegrater","calipers+chicken","calipers+clawgrabber","calipers+cloningjar","calipers+confetticannon","calipers+cushion","calipers+discoball","calipers+dogbone","calipers+dragonchili","calipers+drone","calipers+ducttape","calipers+duster","calipers+firework","calipers+freezegun","calipers+frisbee","calipers+gardenhose","calipers+giantmagnet","calipers+glue","calipers+goldenduck","calipers+gravityboots","calipers+guitaramp","calipers+hairbobble","calipers+hammer","calipers+hammock","calipers+hauntedguitar","calipers+hedgehog","calipers+hotsauce","calipers+hoverboard","calipers+jetpack","calipers+kazoo","calipers+kazoozilla","calipers+krakententacle","calipers+laserpointer","calipers+lavalamp","calipers+leafblower","calipers+lightninghammer","calipers+magnet","calipers+marbles","calipers+megaphone","calipers+meteorchunk","calipers+mop","calipers+ninjastarfish","calipers+nitrocan","calipers+nitrokit","calipers+nunchucks","calipers+paintroller","calipers+pan","calipers+paperplane","calipers+pen","calipers+phoenixfeather","calipers+pinballbumper","calipers+pixelsword","calipers+plasmaglobe","calipers+plasticfork","calipers+plunger","calipers+pogostick","calipers+poolnoodle","calipers+portalring","calipers+rainbowcrystal","calipers+robotarm","calipers+rocks","calipers+rollingpin","calipers+rubberband","calipers+ruler","calipers+sabretooth","calipers+screwdriver","calipers+shrinkray","calipers+skateboard","calipers+slimevat","calipers+slushie","calipers+spaghettipot","calipers+sponge","calipers+spooncrown","calipers+springboot","calipers+springcoil","calipers+stinkbomb","calipers+stinkysock","calipers+teslacoil","calipers+timestopwatch","calipers+toaster","calipers+torch","calipers+trafficcone","calipers+trafficlight","calipers+trashlid","calipers+trextooth","calipers+unicornhorn","calipers+vacuum","calipers+waffleiron","calipers+waterballoon","calipers+whisk","calipers+whoopee","calipers+wizardstaff","calipers+woodenspoon","calipers+xraygoggles","calipers+yetisnowball","calipers+yoyo","carturbo+cheesegrater","carturbo+chicken","carturbo+clawgrabber","carturbo+cloningjar","carturbo+confetticannon","carturbo+cushion","carturbo+discoball","carturbo+dogbone","carturbo+dragonchili","carturbo+drone","carturbo+ducttape","carturbo+duster","carturbo+firework","carturbo+freezegun","carturbo+frisbee","carturbo+gardenhose","carturbo+giantmagnet","carturbo+glue","carturbo+goldenduck","carturbo+gravityboots","carturbo+guitaramp","carturbo+hairbobble","carturbo+hammer","carturbo+hammock","carturbo+hauntedguitar","carturbo+hedgehog","carturbo+hotsauce","carturbo+hoverboard","carturbo+jetpack","carturbo+kazoo","carturbo+kazoozilla","carturbo+krakententacle","carturbo+laserpointer","carturbo+lavalamp","carturbo+leafblower","carturbo+lightninghammer","carturbo+magnet","carturbo+marbles","carturbo+megaphone","carturbo+meteorchunk","carturbo+mop","carturbo+ninjastarfish","carturbo+nitrocan","carturbo+nitrokit","carturbo+nunchucks","carturbo+paintroller","carturbo+pan","carturbo+paperplane","carturbo+pen","carturbo+phoenixfeather","carturbo+pinballbumper","carturbo+pixelsword","carturbo+plasmaglobe","carturbo+plasticfork","carturbo+plunger","carturbo+pogostick","carturbo+poolnoodle","carturbo+portalring","carturbo+rainbowcrystal","carturbo+robotarm","carturbo+rocks","carturbo+rollingpin","carturbo+rubberband","carturbo+ruler","carturbo+sabretooth","carturbo+screwdriver","carturbo+shrinkray","carturbo+skateboard","carturbo+slimevat","carturbo+slushie","carturbo+spaghettipot","carturbo+sponge","carturbo+spooncrown","carturbo+springboot","carturbo+springcoil","carturbo+stinkbomb","carturbo+stinkysock","carturbo+teslacoil","carturbo+timestopwatch","carturbo+toaster","carturbo+torch","carturbo+trafficcone","carturbo+trafficlight","carturbo+trashlid","carturbo+trextooth","carturbo+unicornhorn","carturbo+vacuum","carturbo+waffleiron","carturbo+waterballoon","carturbo+whisk","carturbo+whoopee","carturbo+wizardstaff","carturbo+woodenspoon","carturbo+xraygoggles","carturbo+yetisnowball","carturbo+yoyo","cheesegrater+chicken","cheesegrater+clawgrabber","cheesegrater+cloningjar","cheesegrater+confetticannon","cheesegrater+cushion","cheesegrater+discoball","cheesegrater+dogbone","cheesegrater+dragonchili","cheesegrater+drone","cheesegrater+ducttape","cheesegrater+duster","cheesegrater+firework","cheesegrater+freezegun","cheesegrater+frisbee","cheesegrater+gardenhose","cheesegrater+giantmagnet","cheesegrater+glue","cheesegrater+goldenduck","cheesegrater+gravityboots","cheesegrater+guitaramp","cheesegrater+hairbobble","cheesegrater+hammer","cheesegrater+hammock","cheesegrater+hauntedguitar","cheesegrater+hedgehog","cheesegrater+hotsauce","cheesegrater+hoverboard","cheesegrater+jetpack","cheesegrater+kazoo","cheesegrater+kazoozilla","cheesegrater+krakententacle","cheesegrater+laserpointer","cheesegrater+lavalamp","cheesegrater+leafblower","cheesegrater+lightninghammer","cheesegrater+magnet","cheesegrater+marbles","cheesegrater+megaphone","cheesegrater+meteorchunk","cheesegrater+mop","cheesegrater+ninjastarfish","cheesegrater+nitrocan","cheesegrater+nitrokit","cheesegrater+nunchucks","cheesegrater+paintroller","cheesegrater+pan","cheesegrater+paperplane","cheesegrater+pen","cheesegrater+phoenixfeather","cheesegrater+pinballbumper","cheesegrater+pixelsword","cheesegrater+plasmaglobe","cheesegrater+plasticfork","cheesegrater+plunger","cheesegrater+pogostick","cheesegrater+poolnoodle","cheesegrater+portalring","cheesegrater+rainbowcrystal","cheesegrater+robotarm","cheesegrater+rocks","cheesegrater+rollingpin","cheesegrater+rubberband","cheesegrater+ruler","cheesegrater+sabretooth","cheesegrater+screwdriver","cheesegrater+shrinkray","cheesegrater+skateboard","cheesegrater+slimevat","cheesegrater+slushie","cheesegrater+spaghettipot","cheesegrater+sponge","cheesegrater+spooncrown","cheesegrater+springboot","cheesegrater+springcoil","cheesegrater+stinkbomb","cheesegrater+stinkysock","cheesegrater+teslacoil","cheesegrater+timestopwatch","cheesegrater+toaster","cheesegrater+torch","cheesegrater+trafficcone","cheesegrater+trafficlight","cheesegrater+trashlid","cheesegrater+trextooth","cheesegrater+unicornhorn","cheesegrater+vacuum","cheesegrater+waffleiron","cheesegrater+waterballoon","cheesegrater+whisk","cheesegrater+whoopee","cheesegrater+wizardstaff","cheesegrater+woodenspoon","cheesegrater+xraygoggles","cheesegrater+yetisnowball","cheesegrater+yoyo","chicken+clawgrabber","chicken+cloningjar","chicken+confetticannon","chicken+cushion","chicken+discoball","chicken+dogbone","chicken+dragonchili","chicken+drone","chicken+ducttape","chicken+duster","chicken+firework","chicken+freezegun","chicken+frisbee","chicken+gardenhose","chicken+giantmagnet","chicken+glue","chicken+goldenduck","chicken+gravityboots","chicken+guitaramp","chicken+hairbobble","chicken+hammer","chicken+hammock","chicken+hauntedguitar","chicken+hedgehog","chicken+hotsauce","chicken+hoverboard","chicken+jetpack","chicken+kazoo","chicken+kazoozilla","chicken+krakententacle","chicken+laserpointer","chicken+lavalamp","chicken+leafblower","chicken+lightninghammer","chicken+magnet","chicken+marbles","chicken+megaphone","chicken+meteorchunk","chicken+mop","chicken+ninjastarfish","chicken+nitrocan","chicken+nitrokit","chicken+nunchucks","chicken+paintroller","chicken+pan","chicken+paperplane","chicken+pen","chicken+phoenixfeather","chicken+pinballbumper","chicken+pixelsword","chicken+plasmaglobe","chicken+plasticfork","chicken+plunger","chicken+pogostick","chicken+poolnoodle","chicken+portalring","chicken+rainbowcrystal","chicken+robotarm","chicken+rocks","chicken+rollingpin","chicken+rubberband","chicken+ruler","chicken+sabretooth","chicken+screwdriver","chicken+shrinkray","chicken+skateboard","chicken+slimevat","chicken+slushie","chicken+spaghettipot","chicken+sponge","chicken+spooncrown","chicken+springboot","chicken+springcoil","chicken+stinkbomb","chicken+stinkysock","chicken+teslacoil","chicken+timestopwatch","chicken+toaster","chicken+torch","chicken+trafficcone","chicken+trafficlight","chicken+trashlid","chicken+trextooth","chicken+unicornhorn","chicken+vacuum","chicken+waffleiron","chicken+waterballoon","chicken+whisk","chicken+whoopee","chicken+wizardstaff","chicken+woodenspoon","chicken+xraygoggles","chicken+yetisnowball","chicken+yoyo","clawgrabber+cloningjar","clawgrabber+confetticannon","clawgrabber+cushion","clawgrabber+discoball","clawgrabber+dogbone","clawgrabber+dragonchili","clawgrabber+drone","clawgrabber+ducttape","clawgrabber+duster","clawgrabber+firework","clawgrabber+freezegun","clawgrabber+frisbee","clawgrabber+gardenhose","clawgrabber+giantmagnet","clawgrabber+glue","clawgrabber+goldenduck","clawgrabber+gravityboots","clawgrabber+guitaramp","clawgrabber+hairbobble","clawgrabber+hammer","clawgrabber+hammock","clawgrabber+hauntedguitar","clawgrabber+hedgehog","clawgrabber+hotsauce","clawgrabber+hoverboard","clawgrabber+jetpack","clawgrabber+kazoo","clawgrabber+kazoozilla","clawgrabber+krakententacle","clawgrabber+laserpointer","clawgrabber+lavalamp","clawgrabber+leafblower","clawgrabber+lightninghammer","clawgrabber+magnet","clawgrabber+marbles","clawgrabber+megaphone","clawgrabber+meteorchunk","clawgrabber+mop","clawgrabber+ninjastarfish","clawgrabber+nitrocan","clawgrabber+nitrokit","clawgrabber+nunchucks","clawgrabber+paintroller","clawgrabber+pan","clawgrabber+paperplane","clawgrabber+pen","clawgrabber+phoenixfeather","clawgrabber+pinballbumper","clawgrabber+pixelsword","clawgrabber+plasmaglobe","clawgrabber+plasticfork","clawgrabber+plunger","clawgrabber+pogostick","clawgrabber+poolnoodle","clawgrabber+portalring","clawgrabber+rainbowcrystal","clawgrabber+robotarm","clawgrabber+rocks","clawgrabber+rollingpin","clawgrabber+rubberband","clawgrabber+ruler","clawgrabber+sabretooth","clawgrabber+screwdriver","clawgrabber+shrinkray","clawgrabber+skateboard","clawgrabber+slimevat","clawgrabber+slushie","clawgrabber+spaghettipot","clawgrabber+sponge","clawgrabber+spooncrown","clawgrabber+springboot","clawgrabber+springcoil","clawgrabber+stinkbomb","clawgrabber+stinkysock","clawgrabber+teslacoil","clawgrabber+timestopwatch","clawgrabber+toaster","clawgrabber+torch","clawgrabber+trafficcone","clawgrabber+trafficlight","clawgrabber+trashlid","clawgrabber+trextooth","clawgrabber+unicornhorn","clawgrabber+vacuum","clawgrabber+waffleiron","clawgrabber+waterballoon","clawgrabber+whisk","clawgrabber+whoopee","clawgrabber+wizardstaff","clawgrabber+woodenspoon","clawgrabber+xraygoggles","clawgrabber+yetisnowball","clawgrabber+yoyo","cloningjar+confetticannon","cloningjar+cushion","cloningjar+discoball","cloningjar+dogbone","cloningjar+dragonchili","cloningjar+drone","cloningjar+ducttape","cloningjar+duster","cloningjar+firework","cloningjar+freezegun","cloningjar+frisbee","cloningjar+gardenhose","cloningjar+giantmagnet","cloningjar+glue","cloningjar+goldenduck","cloningjar+gravityboots","cloningjar+guitaramp","cloningjar+hairbobble","cloningjar+hammer","cloningjar+hammock","cloningjar+hauntedguitar","cloningjar+hedgehog","cloningjar+hotsauce","cloningjar+hoverboard","cloningjar+jetpack","cloningjar+kazoo","cloningjar+kazoozilla","cloningjar+krakententacle","cloningjar+laserpointer","cloningjar+lavalamp","cloningjar+leafblower","cloningjar+lightninghammer","cloningjar+magnet","cloningjar+marbles","cloningjar+megaphone","cloningjar+meteorchunk","cloningjar+mop","cloningjar+ninjastarfish","cloningjar+nitrocan","cloningjar+nitrokit","cloningjar+nunchucks","cloningjar+paintroller","cloningjar+pan","cloningjar+paperplane","cloningjar+pen","cloningjar+phoenixfeather","cloningjar+pinballbumper","cloningjar+pixelsword","cloningjar+plasmaglobe","cloningjar+plasticfork","cloningjar+plunger","cloningjar+pogostick","cloningjar+poolnoodle","cloningjar+portalring","cloningjar+rainbowcrystal","cloningjar+robotarm","cloningjar+rocks","cloningjar+rollingpin","cloningjar+rubberband","cloningjar+ruler","cloningjar+sabretooth","cloningjar+screwdriver","cloningjar+shrinkray","cloningjar+skateboard","cloningjar+slimevat","cloningjar+slushie","cloningjar+spaghettipot","cloningjar+sponge","cloningjar+spooncrown","cloningjar+springboot","cloningjar+springcoil","cloningjar+stinkbomb","cloningjar+stinkysock","cloningjar+teslacoil","cloningjar+timestopwatch","cloningjar+toaster","cloningjar+torch","cloningjar+trafficcone","cloningjar+trafficlight","cloningjar+trashlid","cloningjar+trextooth","cloningjar+unicornhorn","cloningjar+vacuum","cloningjar+waffleiron","cloningjar+waterballoon","cloningjar+whisk","cloningjar+whoopee","cloningjar+wizardstaff","cloningjar+woodenspoon","cloningjar+xraygoggles","cloningjar+yetisnowball","cloningjar+yoyo","confetticannon+cushion","confetticannon+discoball","confetticannon+dogbone","confetticannon+dragonchili","confetticannon+drone","confetticannon+ducttape","confetticannon+duster","confetticannon+firework","confetticannon+freezegun","confetticannon+frisbee","confetticannon+gardenhose","confetticannon+giantmagnet","confetticannon+glue","confetticannon+goldenduck","confetticannon+gravityboots","confetticannon+guitaramp","confetticannon+hairbobble","confetticannon+hammer","confetticannon+hammock","confetticannon+hauntedguitar","confetticannon+hedgehog","confetticannon+hotsauce","confetticannon+hoverboard","confetticannon+jetpack","confetticannon+kazoo","confetticannon+kazoozilla","confetticannon+krakententacle","confetticannon+laserpointer","confetticannon+lavalamp","confetticannon+leafblower","confetticannon+lightninghammer","confetticannon+magnet","confetticannon+marbles","confetticannon+megaphone","confetticannon+meteorchunk","confetticannon+mop","confetticannon+ninjastarfish","confetticannon+nitrocan","confetticannon+nitrokit","confetticannon+nunchucks","confetticannon+paintroller","confetticannon+pan","confetticannon+paperplane","confetticannon+pen","confetticannon+phoenixfeather","confetticannon+pinballbumper","confetticannon+pixelsword","confetticannon+plasmaglobe","confetticannon+plasticfork","confetticannon+plunger","confetticannon+pogostick","confetticannon+poolnoodle","confetticannon+portalring","confetticannon+rainbowcrystal","confetticannon+robotarm","confetticannon+rocks","confetticannon+rollingpin","confetticannon+rubberband","confetticannon+ruler","confetticannon+sabretooth","confetticannon+screwdriver","confetticannon+shrinkray","confetticannon+skateboard","confetticannon+slimevat","confetticannon+slushie","confetticannon+spaghettipot","confetticannon+sponge","confetticannon+spooncrown","confetticannon+springboot","confetticannon+springcoil","confetticannon+stinkbomb","confetticannon+stinkysock","confetticannon+teslacoil","confetticannon+timestopwatch","confetticannon+toaster","confetticannon+torch","confetticannon+trafficcone","confetticannon+trafficlight","confetticannon+trashlid","confetticannon+trextooth","confetticannon+unicornhorn","confetticannon+vacuum","confetticannon+waffleiron","confetticannon+waterballoon","confetticannon+whisk","confetticannon+whoopee","confetticannon+wizardstaff","confetticannon+woodenspoon","confetticannon+xraygoggles","confetticannon+yetisnowball","confetticannon+yoyo","cushion+discoball","cushion+dogbone","cushion+dragonchili","cushion+drone","cushion+ducttape","cushion+duster","cushion+firework","cushion+freezegun","cushion+frisbee","cushion+gardenhose","cushion+giantmagnet","cushion+glue","cushion+goldenduck","cushion+gravityboots","cushion+guitaramp","cushion+hairbobble","cushion+hammer","cushion+hammock","cushion+hauntedguitar","cushion+hedgehog","cushion+hotsauce","cushion+hoverboard","cushion+jetpack","cushion+kazoo","cushion+kazoozilla","cushion+krakententacle","cushion+laserpointer","cushion+lavalamp","cushion+leafblower","cushion+lightninghammer","cushion+magnet","cushion+marbles","cushion+megaphone","cushion+meteorchunk","cushion+mop","cushion+ninjastarfish","cushion+nitrocan","cushion+nitrokit","cushion+nunchucks","cushion+paintroller","cushion+pan","cushion+paperplane","cushion+pen","cushion+phoenixfeather","cushion+pinballbumper","cushion+pixelsword","cushion+plasmaglobe","cushion+plasticfork","cushion+plunger","cushion+pogostick","cushion+poolnoodle","cushion+portalring","cushion+rainbowcrystal","cushion+robotarm","cushion+rocks","cushion+rollingpin","cushion+rubberband","cushion+ruler","cushion+sabretooth","cushion+screwdriver","cushion+shrinkray","cushion+skateboard","cushion+slimevat","cushion+slushie","cushion+spaghettipot","cushion+sponge","cushion+spooncrown","cushion+springboot","cushion+springcoil","cushion+stinkbomb","cushion+stinkysock","cushion+teslacoil","cushion+timestopwatch","cushion+toaster","cushion+torch","cushion+trafficcone","cushion+trafficlight","cushion+trashlid","cushion+trextooth","cushion+unicornhorn","cushion+vacuum","cushion+waffleiron","cushion+waterballoon","cushion+whisk","cushion+whoopee","cushion+wizardstaff","cushion+woodenspoon","cushion+xraygoggles","cushion+yetisnowball","cushion+yoyo","discoball+dogbone","discoball+dragonchili","discoball+drone","discoball+ducttape","discoball+duster","discoball+firework","discoball+freezegun","discoball+frisbee","discoball+gardenhose","discoball+giantmagnet","discoball+glue","discoball+goldenduck","discoball+gravityboots","discoball+guitaramp","discoball+hairbobble","discoball+hammer","discoball+hammock","discoball+hauntedguitar","discoball+hedgehog","discoball+hotsauce","discoball+hoverboard","discoball+jetpack","discoball+kazoo","discoball+kazoozilla","discoball+krakententacle","discoball+laserpointer","discoball+lavalamp","discoball+leafblower","discoball+lightninghammer","discoball+magnet","discoball+marbles","discoball+megaphone","discoball+meteorchunk","discoball+mop","discoball+ninjastarfish","discoball+nitrocan","discoball+nitrokit","discoball+nunchucks","discoball+paintroller","discoball+pan","discoball+paperplane","discoball+pen","discoball+phoenixfeather","discoball+pinballbumper","discoball+pixelsword","discoball+plasmaglobe","discoball+plasticfork","discoball+plunger","discoball+pogostick","discoball+poolnoodle","discoball+portalring","discoball+rainbowcrystal","discoball+robotarm","discoball+rocks","discoball+rollingpin","discoball+rubberband","discoball+ruler","discoball+sabretooth","discoball+screwdriver","discoball+shrinkray","discoball+skateboard","discoball+slimevat","discoball+slushie","discoball+spaghettipot","discoball+sponge","discoball+spooncrown","discoball+springboot","discoball+springcoil","discoball+stinkbomb","discoball+stinkysock","discoball+teslacoil","discoball+timestopwatch","discoball+toaster","discoball+torch","discoball+trafficcone","discoball+trafficlight","discoball+trashlid","discoball+trextooth","discoball+unicornhorn","discoball+vacuum","discoball+waffleiron","discoball+waterballoon","discoball+whisk","discoball+whoopee","discoball+wizardstaff","discoball+woodenspoon","discoball+xraygoggles","discoball+yetisnowball","discoball+yoyo","dogbone+dragonchili","dogbone+drone","dogbone+ducttape","dogbone+duster","dogbone+firework","dogbone+freezegun","dogbone+frisbee","dogbone+gardenhose","dogbone+giantmagnet","dogbone+glue","dogbone+goldenduck","dogbone+gravityboots","dogbone+guitaramp","dogbone+hairbobble","dogbone+hammer","dogbone+hammock","dogbone+hauntedguitar","dogbone+hedgehog","dogbone+hotsauce","dogbone+hoverboard","dogbone+jetpack","dogbone+kazoo","dogbone+kazoozilla","dogbone+krakententacle","dogbone+laserpointer","dogbone+lavalamp","dogbone+leafblower","dogbone+lightninghammer","dogbone+magnet","dogbone+marbles","dogbone+megaphone","dogbone+meteorchunk","dogbone+mop","dogbone+ninjastarfish","dogbone+nitrocan","dogbone+nitrokit","dogbone+nunchucks","dogbone+paintroller","dogbone+pan","dogbone+paperplane","dogbone+pen","dogbone+phoenixfeather","dogbone+pinballbumper","dogbone+pixelsword","dogbone+plasmaglobe","dogbone+plasticfork","dogbone+plunger","dogbone+pogostick","dogbone+poolnoodle","dogbone+portalring","dogbone+rainbowcrystal","dogbone+robotarm","dogbone+rocks","dogbone+rollingpin","dogbone+rubberband","dogbone+ruler","dogbone+sabretooth","dogbone+screwdriver","dogbone+shrinkray","dogbone+skateboard","dogbone+slimevat","dogbone+slushie","dogbone+spaghettipot","dogbone+sponge","dogbone+spooncrown","dogbone+springboot","dogbone+springcoil","dogbone+stinkbomb","dogbone+stinkysock","dogbone+teslacoil","dogbone+timestopwatch","dogbone+toaster","dogbone+torch","dogbone+trafficcone","dogbone+trafficlight","dogbone+trashlid","dogbone+trextooth","dogbone+unicornhorn","dogbone+vacuum","dogbone+waffleiron","dogbone+waterballoon","dogbone+whisk","dogbone+whoopee","dogbone+wizardstaff","dogbone+woodenspoon","dogbone+xraygoggles","dogbone+yetisnowball","dogbone+yoyo","dragonchili+drone","dragonchili+ducttape","dragonchili+duster","dragonchili+firework","dragonchili+freezegun","dragonchili+frisbee","dragonchili+gardenhose","dragonchili+giantmagnet","dragonchili+glue","dragonchili+goldenduck","dragonchili+gravityboots","dragonchili+guitaramp","dragonchili+hairbobble","dragonchili+hammer","dragonchili+hammock","dragonchili+hauntedguitar","dragonchili+hedgehog","dragonchili+hotsauce","dragonchili+hoverboard","dragonchili+jetpack","dragonchili+kazoo","dragonchili+kazoozilla","dragonchili+krakententacle","dragonchili+laserpointer","dragonchili+lavalamp","dragonchili+leafblower","dragonchili+lightninghammer","dragonchili+magnet","dragonchili+marbles","dragonchili+megaphone","dragonchili+meteorchunk","dragonchili+mop","dragonchili+ninjastarfish","dragonchili+nitrocan","dragonchili+nitrokit","dragonchili+nunchucks","dragonchili+paintroller","dragonchili+pan","dragonchili+paperplane","dragonchili+pen","dragonchili+phoenixfeather","dragonchili+pinballbumper","dragonchili+pixelsword","dragonchili+plasmaglobe","dragonchili+plasticfork","dragonchili+plunger","dragonchili+pogostick","dragonchili+poolnoodle","dragonchili+portalring","dragonchili+rainbowcrystal","dragonchili+robotarm","dragonchili+rocks","dragonchili+rollingpin","dragonchili+rubberband","dragonchili+ruler","dragonchili+sabretooth","dragonchili+screwdriver","dragonchili+shrinkray","dragonchili+skateboard","dragonchili+slimevat","dragonchili+slushie","dragonchili+spaghettipot","dragonchili+sponge","dragonchili+spooncrown","dragonchili+springboot","dragonchili+springcoil","dragonchili+stinkbomb","dragonchili+stinkysock","dragonchili+teslacoil","dragonchili+timestopwatch","dragonchili+toaster","dragonchili+torch","dragonchili+trafficcone","dragonchili+trafficlight","dragonchili+trashlid","dragonchili+trextooth","dragonchili+unicornhorn","dragonchili+vacuum","dragonchili+waffleiron","dragonchili+waterballoon","dragonchili+whisk","dragonchili+whoopee","dragonchili+wizardstaff","dragonchili+woodenspoon","dragonchili+xraygoggles","dragonchili+yetisnowball","dragonchili+yoyo","drone+ducttape","drone+duster","drone+firework","drone+freezegun","drone+frisbee","drone+gardenhose","drone+giantmagnet","drone+glue","drone+goldenduck","drone+gravityboots","drone+guitaramp","drone+hairbobble","drone+hammer","drone+hammock","drone+hauntedguitar","drone+hedgehog","drone+hotsauce","drone+hoverboard","drone+jetpack","drone+kazoo","drone+kazoozilla","drone+krakententacle","drone+laserpointer","drone+lavalamp","drone+leafblower","drone+lightninghammer","drone+magnet","drone+marbles","drone+megaphone","drone+meteorchunk","drone+mop","drone+ninjastarfish","drone+nitrocan","drone+nitrokit","drone+nunchucks","drone+paintroller","drone+pan","drone+paperplane","drone+pen","drone+phoenixfeather","drone+pinballbumper","drone+pixelsword","drone+plasmaglobe","drone+plasticfork","drone+plunger","drone+pogostick","drone+poolnoodle","drone+portalring","drone+rainbowcrystal","drone+robotarm","drone+rocks","drone+rollingpin","drone+rubberband","drone+ruler","drone+sabretooth","drone+screwdriver","drone+shrinkray","drone+skateboard","drone+slimevat","drone+slushie","drone+spaghettipot","drone+sponge","drone+spooncrown","drone+springboot","drone+springcoil","drone+stinkbomb","drone+stinkysock","drone+teslacoil","drone+timestopwatch","drone+toaster","drone+torch","drone+trafficcone","drone+trafficlight","drone+trashlid","drone+trextooth","drone+unicornhorn","drone+vacuum","drone+waffleiron","drone+waterballoon","drone+whisk","drone+whoopee","drone+wizardstaff","drone+woodenspoon","drone+xraygoggles","drone+yetisnowball","drone+yoyo","ducttape+duster","ducttape+firework","ducttape+freezegun","ducttape+frisbee","ducttape+gardenhose","ducttape+giantmagnet","ducttape+glue","ducttape+goldenduck","ducttape+gravityboots","ducttape+guitaramp","ducttape+hairbobble","ducttape+hammer","ducttape+hammock","ducttape+hauntedguitar","ducttape+hedgehog","ducttape+hotsauce","ducttape+hoverboard","ducttape+jetpack","ducttape+kazoo","ducttape+kazoozilla","ducttape+krakententacle","ducttape+laserpointer","ducttape+lavalamp","ducttape+leafblower","ducttape+lightninghammer","ducttape+magnet","ducttape+marbles","ducttape+megaphone","ducttape+meteorchunk","ducttape+mop","ducttape+ninjastarfish","ducttape+nitrocan","ducttape+nitrokit","ducttape+nunchucks","ducttape+paintroller","ducttape+pan","ducttape+paperplane","ducttape+pen","ducttape+phoenixfeather","ducttape+pinballbumper","ducttape+pixelsword","ducttape+plasmaglobe","ducttape+plasticfork","ducttape+plunger","ducttape+pogostick","ducttape+poolnoodle","ducttape+portalring","ducttape+rainbowcrystal","ducttape+robotarm","ducttape+rocks","ducttape+rollingpin","ducttape+rubberband","ducttape+ruler","ducttape+sabretooth","ducttape+screwdriver","ducttape+shrinkray","ducttape+skateboard","ducttape+slimevat","ducttape+slushie","ducttape+spaghettipot","ducttape+sponge","ducttape+spooncrown","ducttape+springboot","ducttape+springcoil","ducttape+stinkbomb","ducttape+stinkysock","ducttape+teslacoil","ducttape+timestopwatch","ducttape+toaster","ducttape+torch","ducttape+trafficcone","ducttape+trafficlight","ducttape+trashlid","ducttape+trextooth","ducttape+unicornhorn","ducttape+vacuum","ducttape+waffleiron","ducttape+waterballoon","ducttape+whisk","ducttape+whoopee","ducttape+wizardstaff","ducttape+woodenspoon","ducttape+xraygoggles","ducttape+yetisnowball","ducttape+yoyo","duster+firework","duster+freezegun","duster+frisbee","duster+gardenhose","duster+giantmagnet","duster+glue","duster+goldenduck","duster+gravityboots","duster+guitaramp","duster+hairbobble","duster+hammer","duster+hammock","duster+hauntedguitar","duster+hedgehog","duster+hotsauce","duster+hoverboard","duster+jetpack","duster+kazoo","duster+kazoozilla","duster+krakententacle","duster+laserpointer","duster+lavalamp","duster+leafblower","duster+lightninghammer","duster+magnet","duster+marbles","duster+megaphone","duster+meteorchunk","duster+mop","duster+ninjastarfish","duster+nitrocan","duster+nitrokit","duster+nunchucks","duster+paintroller","duster+pan","duster+paperplane","duster+pen","duster+phoenixfeather","duster+pinballbumper","duster+pixelsword","duster+plasmaglobe","duster+plasticfork","duster+plunger","duster+pogostick","duster+poolnoodle","duster+portalring","duster+rainbowcrystal","duster+robotarm","duster+rocks","duster+rollingpin","duster+rubberband","duster+ruler","duster+sabretooth","duster+screwdriver","duster+shrinkray","duster+skateboard","duster+slimevat","duster+slushie","duster+spaghettipot","duster+sponge","duster+spooncrown","duster+springboot","duster+springcoil","duster+stinkbomb","duster+stinkysock","duster+teslacoil","duster+timestopwatch","duster+toaster","duster+torch","duster+trafficcone","duster+trafficlight","duster+trashlid","duster+trextooth","duster+unicornhorn","duster+vacuum","duster+waffleiron","duster+waterballoon","duster+whisk","duster+whoopee","duster+wizardstaff","duster+woodenspoon","duster+xraygoggles","duster+yetisnowball","duster+yoyo","firework+freezegun","firework+frisbee","firework+gardenhose","firework+giantmagnet","firework+glue","firework+goldenduck","firework+gravityboots","firework+guitaramp","firework+hairbobble","firework+hammer","firework+hammock","firework+hauntedguitar","firework+hedgehog","firework+hotsauce","firework+hoverboard","firework+jetpack","firework+kazoo","firework+kazoozilla","firework+krakententacle","firework+laserpointer","firework+lavalamp","firework+leafblower","firework+lightninghammer","firework+magnet","firework+marbles","firework+megaphone","firework+meteorchunk","firework+mop","firework+ninjastarfish","firework+nitrocan","firework+nitrokit","firework+nunchucks","firework+paintroller","firework+pan","firework+paperplane","firework+pen","firework+phoenixfeather","firework+pinballbumper","firework+pixelsword","firework+plasmaglobe","firework+plasticfork","firework+plunger","firework+pogostick","firework+poolnoodle","firework+portalring","firework+rainbowcrystal","firework+robotarm","firework+rocks","firework+rollingpin","firework+rubberband","firework+ruler","firework+sabretooth","firework+screwdriver","firework+shrinkray","firework+skateboard","firework+slimevat","firework+slushie","firework+spaghettipot","firework+sponge","firework+spooncrown","firework+springboot","firework+springcoil","firework+stinkbomb","firework+stinkysock","firework+teslacoil","firework+timestopwatch","firework+toaster","firework+torch","firework+trafficcone","firework+trafficlight","firework+trashlid","firework+trextooth","firework+unicornhorn","firework+vacuum","firework+waffleiron","firework+waterballoon","firework+whisk","firework+whoopee","firework+wizardstaff","firework+woodenspoon","firework+xraygoggles","firework+yetisnowball","firework+yoyo","freezegun+frisbee","freezegun+gardenhose","freezegun+giantmagnet","freezegun+glue","freezegun+goldenduck","freezegun+gravityboots","freezegun+guitaramp","freezegun+hairbobble","freezegun+hammer","freezegun+hammock","freezegun+hauntedguitar","freezegun+hedgehog","freezegun+hotsauce","freezegun+hoverboard","freezegun+jetpack","freezegun+kazoo","freezegun+kazoozilla","freezegun+krakententacle","freezegun+laserpointer","freezegun+lavalamp","freezegun+leafblower","freezegun+lightninghammer","freezegun+magnet","freezegun+marbles","freezegun+megaphone","freezegun+meteorchunk","freezegun+mop","freezegun+ninjastarfish","freezegun+nitrocan","freezegun+nitrokit","freezegun+nunchucks","freezegun+paintroller","freezegun+pan","freezegun+paperplane","freezegun+pen","freezegun+phoenixfeather","freezegun+pinballbumper","freezegun+pixelsword","freezegun+plasmaglobe","freezegun+plasticfork","freezegun+plunger","freezegun+pogostick","freezegun+poolnoodle","freezegun+portalring","freezegun+rainbowcrystal","freezegun+robotarm","freezegun+rocks","freezegun+rollingpin","freezegun+rubberband","freezegun+ruler","freezegun+sabretooth","freezegun+screwdriver","freezegun+shrinkray","freezegun+skateboard","freezegun+slimevat","freezegun+slushie","freezegun+spaghettipot","freezegun+sponge","freezegun+spooncrown","freezegun+springboot","freezegun+springcoil","freezegun+stinkbomb","freezegun+stinkysock","freezegun+teslacoil","freezegun+timestopwatch","freezegun+toaster","freezegun+torch","freezegun+trafficcone","freezegun+trafficlight","freezegun+trashlid","freezegun+trextooth","freezegun+unicornhorn","freezegun+vacuum","freezegun+waffleiron","freezegun+waterballoon","freezegun+whisk","freezegun+whoopee","freezegun+wizardstaff","freezegun+woodenspoon","freezegun+xraygoggles","freezegun+yetisnowball","freezegun+yoyo","frisbee+gardenhose","frisbee+giantmagnet","frisbee+glue","frisbee+goldenduck","frisbee+gravityboots","frisbee+guitaramp","frisbee+hairbobble","frisbee+hammer","frisbee+hammock","frisbee+hauntedguitar","frisbee+hedgehog","frisbee+hotsauce","frisbee+hoverboard","frisbee+jetpack","frisbee+kazoo","frisbee+kazoozilla","frisbee+krakententacle","frisbee+laserpointer","frisbee+lavalamp","frisbee+leafblower","frisbee+lightninghammer","frisbee+magnet","frisbee+marbles","frisbee+megaphone","frisbee+meteorchunk","frisbee+mop","frisbee+ninjastarfish","frisbee+nitrocan","frisbee+nitrokit","frisbee+nunchucks","frisbee+paintroller","frisbee+pan","frisbee+paperplane","frisbee+pen","frisbee+phoenixfeather","frisbee+pinballbumper","frisbee+pixelsword","frisbee+plasmaglobe","frisbee+plasticfork","frisbee+plunger","frisbee+pogostick","frisbee+poolnoodle","frisbee+portalring","frisbee+rainbowcrystal","frisbee+robotarm","frisbee+rocks","frisbee+rollingpin","frisbee+rubberband","frisbee+ruler","frisbee+sabretooth","frisbee+screwdriver","frisbee+shrinkray","frisbee+skateboard","frisbee+slimevat","frisbee+slushie","frisbee+spaghettipot","frisbee+sponge","frisbee+spooncrown","frisbee+springboot","frisbee+springcoil","frisbee+stinkbomb","frisbee+stinkysock","frisbee+teslacoil","frisbee+timestopwatch","frisbee+toaster","frisbee+torch","frisbee+trafficcone","frisbee+trafficlight","frisbee+trashlid","frisbee+trextooth","frisbee+unicornhorn","frisbee+vacuum","frisbee+waffleiron","frisbee+waterballoon","frisbee+whisk","frisbee+whoopee","frisbee+wizardstaff","frisbee+woodenspoon","frisbee+xraygoggles","frisbee+yetisnowball","frisbee+yoyo","gardenhose+giantmagnet","gardenhose+glue","gardenhose+goldenduck","gardenhose+gravityboots","gardenhose+guitaramp","gardenhose+hairbobble","gardenhose+hammer","gardenhose+hammock","gardenhose+hauntedguitar","gardenhose+hedgehog","gardenhose+hotsauce","gardenhose+hoverboard","gardenhose+jetpack","gardenhose+kazoo","gardenhose+kazoozilla","gardenhose+krakententacle","gardenhose+laserpointer","gardenhose+lavalamp","gardenhose+leafblower","gardenhose+lightninghammer","gardenhose+magnet","gardenhose+marbles","gardenhose+megaphone","gardenhose+meteorchunk","gardenhose+mop","gardenhose+ninjastarfish","gardenhose+nitrocan","gardenhose+nitrokit","gardenhose+nunchucks","gardenhose+paintroller","gardenhose+pan","gardenhose+paperplane","gardenhose+pen","gardenhose+phoenixfeather","gardenhose+pinballbumper","gardenhose+pixelsword","gardenhose+plasmaglobe","gardenhose+plasticfork","gardenhose+plunger","gardenhose+pogostick","gardenhose+poolnoodle","gardenhose+portalring","gardenhose+rainbowcrystal","gardenhose+robotarm","gardenhose+rocks","gardenhose+rollingpin","gardenhose+rubberband","gardenhose+ruler","gardenhose+sabretooth","gardenhose+screwdriver","gardenhose+shrinkray","gardenhose+skateboard","gardenhose+slimevat","gardenhose+slushie","gardenhose+spaghettipot","gardenhose+sponge","gardenhose+spooncrown","gardenhose+springboot","gardenhose+springcoil","gardenhose+stinkbomb","gardenhose+stinkysock","gardenhose+teslacoil","gardenhose+timestopwatch","gardenhose+toaster","gardenhose+torch","gardenhose+trafficcone","gardenhose+trafficlight","gardenhose+trashlid","gardenhose+trextooth","gardenhose+unicornhorn","gardenhose+vacuum","gardenhose+waffleiron","gardenhose+waterballoon","gardenhose+whisk","gardenhose+whoopee","gardenhose+wizardstaff","gardenhose+woodenspoon","gardenhose+xraygoggles","gardenhose+yetisnowball","gardenhose+yoyo","giantmagnet+glue","giantmagnet+goldenduck","giantmagnet+gravityboots","giantmagnet+guitaramp","giantmagnet+hairbobble","giantmagnet+hammer","giantmagnet+hammock","giantmagnet+hauntedguitar","giantmagnet+hedgehog","giantmagnet+hotsauce","giantmagnet+hoverboard","giantmagnet+jetpack","giantmagnet+kazoo","giantmagnet+kazoozilla","giantmagnet+krakententacle","giantmagnet+laserpointer","giantmagnet+lavalamp","giantmagnet+leafblower","giantmagnet+lightninghammer","giantmagnet+magnet","giantmagnet+marbles","giantmagnet+megaphone","giantmagnet+meteorchunk","giantmagnet+mop","giantmagnet+ninjastarfish","giantmagnet+nitrocan","giantmagnet+nitrokit","giantmagnet+nunchucks","giantmagnet+paintroller","giantmagnet+pan","giantmagnet+paperplane","giantmagnet+pen","giantmagnet+phoenixfeather","giantmagnet+pinballbumper","giantmagnet+pixelsword","giantmagnet+plasmaglobe","giantmagnet+plasticfork","giantmagnet+plunger","giantmagnet+pogostick","giantmagnet+poolnoodle","giantmagnet+portalring","giantmagnet+rainbowcrystal","giantmagnet+robotarm","giantmagnet+rocks","giantmagnet+rollingpin","giantmagnet+rubberband","giantmagnet+ruler","giantmagnet+sabretooth","giantmagnet+screwdriver","giantmagnet+shrinkray","giantmagnet+skateboard","giantmagnet+slimevat","giantmagnet+slushie","giantmagnet+spaghettipot","giantmagnet+sponge","giantmagnet+spooncrown","giantmagnet+springboot","giantmagnet+springcoil","giantmagnet+stinkbomb","giantmagnet+stinkysock","giantmagnet+teslacoil","giantmagnet+timestopwatch","giantmagnet+toaster","giantmagnet+torch","giantmagnet+trafficcone","giantmagnet+trafficlight","giantmagnet+trashlid","giantmagnet+trextooth","giantmagnet+unicornhorn","giantmagnet+vacuum","giantmagnet+waffleiron","giantmagnet+waterballoon","giantmagnet+whisk","giantmagnet+whoopee","giantmagnet+wizardstaff","giantmagnet+woodenspoon","giantmagnet+xraygoggles","giantmagnet+yetisnowball","giantmagnet+yoyo","glue+goldenduck","glue+gravityboots","glue+guitaramp","glue+hairbobble","glue+hammer","glue+hammock","glue+hauntedguitar","glue+hedgehog","glue+hotsauce","glue+hoverboard","glue+jetpack","glue+kazoo","glue+kazoozilla","glue+krakententacle","glue+laserpointer","glue+lavalamp","glue+leafblower","glue+lightninghammer","glue+magnet","glue+marbles","glue+megaphone","glue+meteorchunk","glue+mop","glue+ninjastarfish","glue+nitrocan","glue+nitrokit","glue+nunchucks","glue+paintroller","glue+pan","glue+paperplane","glue+pen","glue+phoenixfeather","glue+pinballbumper","glue+pixelsword","glue+plasmaglobe","glue+plasticfork","glue+plunger","glue+pogostick","glue+poolnoodle","glue+portalring","glue+rainbowcrystal","glue+robotarm","glue+rocks","glue+rollingpin","glue+rubberband","glue+ruler","glue+sabretooth","glue+screwdriver","glue+shrinkray","glue+skateboard","glue+slimevat","glue+slushie","glue+spaghettipot","glue+sponge","glue+spooncrown","glue+springboot","glue+springcoil","glue+stinkbomb","glue+stinkysock","glue+teslacoil","glue+timestopwatch","glue+toaster","glue+torch","glue+trafficcone","glue+trafficlight","glue+trashlid","glue+trextooth","glue+unicornhorn","glue+vacuum","glue+waffleiron","glue+waterballoon","glue+whisk","glue+whoopee","glue+wizardstaff","glue+woodenspoon","glue+xraygoggles","glue+yetisnowball","glue+yoyo","goldenduck+gravityboots","goldenduck+guitaramp","goldenduck+hairbobble","goldenduck+hammer","goldenduck+hammock","goldenduck+hauntedguitar","goldenduck+hedgehog","goldenduck+hotsauce","goldenduck+hoverboard","goldenduck+jetpack","goldenduck+kazoo","goldenduck+kazoozilla","goldenduck+krakententacle","goldenduck+laserpointer","goldenduck+lavalamp","goldenduck+leafblower","goldenduck+lightninghammer","goldenduck+magnet","goldenduck+marbles","goldenduck+megaphone","goldenduck+meteorchunk","goldenduck+mop","goldenduck+ninjastarfish","goldenduck+nitrocan","goldenduck+nitrokit","goldenduck+nunchucks","goldenduck+paintroller","goldenduck+pan","goldenduck+paperplane","goldenduck+pen","goldenduck+phoenixfeather","goldenduck+pinballbumper","goldenduck+pixelsword","goldenduck+plasmaglobe","goldenduck+plasticfork","goldenduck+plunger","goldenduck+pogostick","goldenduck+poolnoodle","goldenduck+portalring","goldenduck+rainbowcrystal","goldenduck+robotarm","goldenduck+rocks","goldenduck+rollingpin","goldenduck+rubberband","goldenduck+ruler","goldenduck+sabretooth","goldenduck+screwdriver","goldenduck+shrinkray","goldenduck+skateboard","goldenduck+slimevat","goldenduck+slushie","goldenduck+spaghettipot","goldenduck+sponge","goldenduck+spooncrown","goldenduck+springboot","goldenduck+springcoil","goldenduck+stinkbomb","goldenduck+stinkysock","goldenduck+teslacoil","goldenduck+timestopwatch","goldenduck+toaster","goldenduck+torch","goldenduck+trafficcone","goldenduck+trafficlight","goldenduck+trashlid","goldenduck+trextooth","goldenduck+unicornhorn","goldenduck+vacuum","goldenduck+waffleiron","goldenduck+waterballoon","goldenduck+whisk","goldenduck+whoopee","goldenduck+wizardstaff","goldenduck+woodenspoon","goldenduck+xraygoggles","goldenduck+yetisnowball","goldenduck+yoyo","gravityboots+guitaramp","gravityboots+hairbobble","gravityboots+hammer","gravityboots+hammock","gravityboots+hauntedguitar","gravityboots+hedgehog","gravityboots+hotsauce","gravityboots+hoverboard","gravityboots+jetpack","gravityboots+kazoo","gravityboots+kazoozilla","gravityboots+krakententacle","gravityboots+laserpointer","gravityboots+lavalamp","gravityboots+leafblower","gravityboots+lightninghammer","gravityboots+magnet","gravityboots+marbles","gravityboots+megaphone","gravityboots+meteorchunk","gravityboots+mop","gravityboots+ninjastarfish","gravityboots+nitrocan","gravityboots+nitrokit","gravityboots+nunchucks","gravityboots+paintroller","gravityboots+pan","gravityboots+paperplane","gravityboots+pen","gravityboots+phoenixfeather","gravityboots+pinballbumper","gravityboots+pixelsword","gravityboots+plasmaglobe","gravityboots+plasticfork","gravityboots+plunger","gravityboots+pogostick","gravityboots+poolnoodle","gravityboots+portalring","gravityboots+rainbowcrystal","gravityboots+robotarm","gravityboots+rocks","gravityboots+rollingpin","gravityboots+rubberband","gravityboots+ruler","gravityboots+sabretooth","gravityboots+screwdriver","gravityboots+shrinkray","gravityboots+skateboard","gravityboots+slimevat","gravityboots+slushie","gravityboots+spaghettipot","gravityboots+sponge","gravityboots+spooncrown","gravityboots+springboot","gravityboots+springcoil","gravityboots+stinkbomb","gravityboots+stinkysock","gravityboots+teslacoil","gravityboots+timestopwatch","gravityboots+toaster","gravityboots+torch","gravityboots+trafficcone","gravityboots+trafficlight","gravityboots+trashlid","gravityboots+trextooth","gravityboots+unicornhorn","gravityboots+vacuum","gravityboots+waffleiron","gravityboots+waterballoon","gravityboots+whisk","gravityboots+whoopee","gravityboots+wizardstaff","gravityboots+woodenspoon","gravityboots+xraygoggles","gravityboots+yetisnowball","gravityboots+yoyo","guitaramp+hairbobble","guitaramp+hammer","guitaramp+hammock","guitaramp+hauntedguitar","guitaramp+hedgehog","guitaramp+hotsauce","guitaramp+hoverboard","guitaramp+jetpack","guitaramp+kazoo","guitaramp+kazoozilla","guitaramp+krakententacle","guitaramp+laserpointer","guitaramp+lavalamp","guitaramp+leafblower","guitaramp+lightninghammer","guitaramp+magnet","guitaramp+marbles","guitaramp+megaphone","guitaramp+meteorchunk","guitaramp+mop","guitaramp+ninjastarfish","guitaramp+nitrocan","guitaramp+nitrokit","guitaramp+nunchucks","guitaramp+paintroller","guitaramp+pan","guitaramp+paperplane","guitaramp+pen","guitaramp+phoenixfeather","guitaramp+pinballbumper","guitaramp+pixelsword","guitaramp+plasmaglobe","guitaramp+plasticfork","guitaramp+plunger","guitaramp+pogostick","guitaramp+poolnoodle","guitaramp+portalring","guitaramp+rainbowcrystal","guitaramp+robotarm","guitaramp+rocks","guitaramp+rollingpin","guitaramp+rubberband","guitaramp+ruler","guitaramp+sabretooth","guitaramp+screwdriver","guitaramp+shrinkray","guitaramp+skateboard","guitaramp+slimevat","guitaramp+slushie","guitaramp+spaghettipot","guitaramp+sponge","guitaramp+spooncrown","guitaramp+springboot","guitaramp+springcoil","guitaramp+stinkbomb","guitaramp+stinkysock","guitaramp+teslacoil","guitaramp+timestopwatch","guitaramp+toaster","guitaramp+torch","guitaramp+trafficcone","guitaramp+trafficlight","guitaramp+trashlid","guitaramp+trextooth","guitaramp+unicornhorn","guitaramp+vacuum","guitaramp+waffleiron","guitaramp+waterballoon","guitaramp+whisk","guitaramp+whoopee","guitaramp+wizardstaff","guitaramp+woodenspoon","guitaramp+xraygoggles","guitaramp+yetisnowball","guitaramp+yoyo","hairbobble+hammer","hairbobble+hammock","hairbobble+hauntedguitar","hairbobble+hedgehog","hairbobble+hotsauce","hairbobble+hoverboard","hairbobble+jetpack","hairbobble+kazoo","hairbobble+kazoozilla","hairbobble+krakententacle","hairbobble+laserpointer","hairbobble+lavalamp","hairbobble+leafblower","hairbobble+lightninghammer","hairbobble+magnet","hairbobble+marbles","hairbobble+megaphone","hairbobble+meteorchunk","hairbobble+mop","hairbobble+ninjastarfish","hairbobble+nitrocan","hairbobble+nitrokit","hairbobble+nunchucks","hairbobble+paintroller","hairbobble+pan","hairbobble+paperplane","hairbobble+pen","hairbobble+phoenixfeather","hairbobble+pinballbumper","hairbobble+pixelsword","hairbobble+plasmaglobe","hairbobble+plasticfork","hairbobble+plunger","hairbobble+pogostick","hairbobble+poolnoodle","hairbobble+portalring","hairbobble+rainbowcrystal","hairbobble+robotarm","hairbobble+rocks","hairbobble+rollingpin","hairbobble+rubberband","hairbobble+ruler","hairbobble+sabretooth","hairbobble+screwdriver","hairbobble+shrinkray","hairbobble+skateboard","hairbobble+slimevat","hairbobble+slushie","hairbobble+spaghettipot","hairbobble+sponge","hairbobble+spooncrown","hairbobble+springboot","hairbobble+springcoil","hairbobble+stinkbomb","hairbobble+stinkysock","hairbobble+teslacoil","hairbobble+timestopwatch","hairbobble+toaster","hairbobble+torch","hairbobble+trafficcone","hairbobble+trafficlight","hairbobble+trashlid","hairbobble+trextooth","hairbobble+unicornhorn","hairbobble+vacuum","hairbobble+waffleiron","hairbobble+waterballoon","hairbobble+whisk","hairbobble+whoopee","hairbobble+wizardstaff","hairbobble+woodenspoon","hairbobble+xraygoggles","hairbobble+yetisnowball","hairbobble+yoyo","hammer+hammock","hammer+hauntedguitar","hammer+hedgehog","hammer+hotsauce","hammer+hoverboard","hammer+jetpack","hammer+kazoo","hammer+kazoozilla","hammer+krakententacle","hammer+laserpointer","hammer+lavalamp","hammer+leafblower","hammer+lightninghammer","hammer+magnet","hammer+marbles","hammer+megaphone","hammer+meteorchunk","hammer+mop","hammer+ninjastarfish","hammer+nitrocan","hammer+nitrokit","hammer+nunchucks","hammer+paintroller","hammer+pan","hammer+paperplane","hammer+pen","hammer+phoenixfeather","hammer+pinballbumper","hammer+pixelsword","hammer+plasmaglobe","hammer+plasticfork","hammer+plunger","hammer+pogostick","hammer+poolnoodle","hammer+portalring","hammer+rainbowcrystal","hammer+robotarm","hammer+rocks","hammer+rollingpin","hammer+rubberband","hammer+ruler","hammer+sabretooth","hammer+screwdriver","hammer+shrinkray","hammer+skateboard","hammer+slimevat","hammer+slushie","hammer+spaghettipot","hammer+sponge","hammer+spooncrown","hammer+springboot","hammer+springcoil","hammer+stinkbomb","hammer+stinkysock","hammer+teslacoil","hammer+timestopwatch","hammer+toaster","hammer+torch","hammer+trafficcone","hammer+trafficlight","hammer+trashlid","hammer+trextooth","hammer+unicornhorn","hammer+vacuum","hammer+waffleiron","hammer+waterballoon","hammer+whisk","hammer+whoopee","hammer+wizardstaff","hammer+woodenspoon","hammer+xraygoggles","hammer+yetisnowball","hammer+yoyo","hammock+hauntedguitar","hammock+hedgehog","hammock+hotsauce","hammock+hoverboard","hammock+jetpack","hammock+kazoo","hammock+kazoozilla","hammock+krakententacle","hammock+laserpointer","hammock+lavalamp","hammock+leafblower","hammock+lightninghammer","hammock+magnet","hammock+marbles","hammock+megaphone","hammock+meteorchunk","hammock+mop","hammock+ninjastarfish","hammock+nitrocan","hammock+nitrokit","hammock+nunchucks","hammock+paintroller","hammock+pan","hammock+paperplane","hammock+pen","hammock+phoenixfeather","hammock+pinballbumper","hammock+pixelsword","hammock+plasmaglobe","hammock+plasticfork","hammock+plunger","hammock+pogostick","hammock+poolnoodle","hammock+portalring","hammock+rainbowcrystal","hammock+robotarm","hammock+rocks","hammock+rollingpin","hammock+rubberband","hammock+ruler","hammock+sabretooth","hammock+screwdriver","hammock+shrinkray","hammock+skateboard","hammock+slimevat","hammock+slushie","hammock+spaghettipot","hammock+sponge","hammock+spooncrown","hammock+springboot","hammock+springcoil","hammock+stinkbomb","hammock+stinkysock","hammock+teslacoil","hammock+timestopwatch","hammock+toaster","hammock+torch","hammock+trafficcone","hammock+trafficlight","hammock+trashlid","hammock+trextooth","hammock+unicornhorn","hammock+vacuum","hammock+waffleiron","hammock+waterballoon","hammock+whisk","hammock+whoopee","hammock+wizardstaff","hammock+woodenspoon","hammock+xraygoggles","hammock+yetisnowball","hammock+yoyo","hauntedguitar+hedgehog","hauntedguitar+hotsauce","hauntedguitar+hoverboard","hauntedguitar+jetpack","hauntedguitar+kazoo","hauntedguitar+kazoozilla","hauntedguitar+krakententacle","hauntedguitar+laserpointer","hauntedguitar+lavalamp","hauntedguitar+leafblower","hauntedguitar+lightninghammer","hauntedguitar+magnet","hauntedguitar+marbles","hauntedguitar+megaphone","hauntedguitar+meteorchunk","hauntedguitar+mop","hauntedguitar+ninjastarfish","hauntedguitar+nitrocan","hauntedguitar+nitrokit","hauntedguitar+nunchucks","hauntedguitar+paintroller","hauntedguitar+pan","hauntedguitar+paperplane","hauntedguitar+pen","hauntedguitar+phoenixfeather","hauntedguitar+pinballbumper","hauntedguitar+pixelsword","hauntedguitar+plasmaglobe","hauntedguitar+plasticfork","hauntedguitar+plunger","hauntedguitar+pogostick","hauntedguitar+poolnoodle","hauntedguitar+portalring","hauntedguitar+rainbowcrystal","hauntedguitar+robotarm","hauntedguitar+rocks","hauntedguitar+rollingpin","hauntedguitar+rubberband","hauntedguitar+ruler","hauntedguitar+sabretooth","hauntedguitar+screwdriver","hauntedguitar+shrinkray","hauntedguitar+skateboard","hauntedguitar+slimevat","hauntedguitar+slushie","hauntedguitar+spaghettipot","hauntedguitar+sponge","hauntedguitar+spooncrown","hauntedguitar+springboot","hauntedguitar+springcoil","hauntedguitar+stinkbomb","hauntedguitar+stinkysock","hauntedguitar+teslacoil","hauntedguitar+timestopwatch","hauntedguitar+toaster","hauntedguitar+torch","hauntedguitar+trafficcone","hauntedguitar+trafficlight","hauntedguitar+trashlid","hauntedguitar+trextooth","hauntedguitar+unicornhorn","hauntedguitar+vacuum","hauntedguitar+waffleiron","hauntedguitar+waterballoon","hauntedguitar+whisk","hauntedguitar+whoopee","hauntedguitar+wizardstaff","hauntedguitar+woodenspoon","hauntedguitar+xraygoggles","hauntedguitar+yetisnowball","hauntedguitar+yoyo","hedgehog+hotsauce","hedgehog+hoverboard","hedgehog+jetpack","hedgehog+kazoo","hedgehog+kazoozilla","hedgehog+krakententacle","hedgehog+laserpointer","hedgehog+lavalamp","hedgehog+leafblower","hedgehog+lightninghammer","hedgehog+magnet","hedgehog+marbles","hedgehog+megaphone","hedgehog+meteorchunk","hedgehog+mop","hedgehog+ninjastarfish","hedgehog+nitrocan","hedgehog+nitrokit","hedgehog+nunchucks","hedgehog+paintroller","hedgehog+pan","hedgehog+paperplane","hedgehog+pen","hedgehog+phoenixfeather","hedgehog+pinballbumper","hedgehog+pixelsword","hedgehog+plasmaglobe","hedgehog+plasticfork","hedgehog+plunger","hedgehog+pogostick","hedgehog+poolnoodle","hedgehog+portalring","hedgehog+rainbowcrystal","hedgehog+robotarm","hedgehog+rocks","hedgehog+rollingpin","hedgehog+rubberband","hedgehog+ruler","hedgehog+sabretooth","hedgehog+screwdriver","hedgehog+shrinkray","hedgehog+skateboard","hedgehog+slimevat","hedgehog+slushie","hedgehog+spaghettipot","hedgehog+sponge","hedgehog+spooncrown","hedgehog+springboot","hedgehog+springcoil","hedgehog+stinkbomb","hedgehog+stinkysock","hedgehog+teslacoil","hedgehog+timestopwatch","hedgehog+toaster","hedgehog+torch","hedgehog+trafficcone","hedgehog+trafficlight","hedgehog+trashlid","hedgehog+trextooth","hedgehog+unicornhorn","hedgehog+vacuum","hedgehog+waffleiron","hedgehog+waterballoon","hedgehog+whisk","hedgehog+whoopee","hedgehog+wizardstaff","hedgehog+woodenspoon","hedgehog+xraygoggles","hedgehog+yetisnowball","hedgehog+yoyo","hotsauce+hoverboard","hotsauce+jetpack","hotsauce+kazoo","hotsauce+kazoozilla","hotsauce+krakententacle","hotsauce+laserpointer","hotsauce+lavalamp","hotsauce+leafblower","hotsauce+lightninghammer","hotsauce+magnet","hotsauce+marbles","hotsauce+megaphone","hotsauce+meteorchunk","hotsauce+mop","hotsauce+ninjastarfish","hotsauce+nitrocan","hotsauce+nitrokit","hotsauce+nunchucks","hotsauce+paintroller","hotsauce+pan","hotsauce+paperplane","hotsauce+pen","hotsauce+phoenixfeather","hotsauce+pinballbumper","hotsauce+pixelsword","hotsauce+plasmaglobe","hotsauce+plasticfork","hotsauce+plunger","hotsauce+pogostick","hotsauce+poolnoodle","hotsauce+portalring","hotsauce+rainbowcrystal","hotsauce+robotarm","hotsauce+rocks","hotsauce+rollingpin","hotsauce+rubberband","hotsauce+ruler","hotsauce+sabretooth","hotsauce+screwdriver","hotsauce+shrinkray","hotsauce+skateboard","hotsauce+slimevat","hotsauce+slushie","hotsauce+spaghettipot","hotsauce+sponge","hotsauce+spooncrown","hotsauce+springboot","hotsauce+springcoil","hotsauce+stinkbomb","hotsauce+stinkysock","hotsauce+teslacoil","hotsauce+timestopwatch","hotsauce+toaster","hotsauce+torch","hotsauce+trafficcone","hotsauce+trafficlight","hotsauce+trashlid","hotsauce+trextooth","hotsauce+unicornhorn","hotsauce+vacuum","hotsauce+waffleiron","hotsauce+waterballoon","hotsauce+whisk","hotsauce+whoopee","hotsauce+wizardstaff","hotsauce+woodenspoon","hotsauce+xraygoggles","hotsauce+yetisnowball","hotsauce+yoyo","hoverboard+jetpack","hoverboard+kazoo","hoverboard+kazoozilla","hoverboard+krakententacle","hoverboard+laserpointer","hoverboard+lavalamp","hoverboard+leafblower","hoverboard+lightninghammer","hoverboard+magnet","hoverboard+marbles","hoverboard+megaphone","hoverboard+meteorchunk","hoverboard+mop","hoverboard+ninjastarfish","hoverboard+nitrocan","hoverboard+nitrokit","hoverboard+nunchucks","hoverboard+paintroller","hoverboard+pan","hoverboard+paperplane","hoverboard+pen","hoverboard+phoenixfeather","hoverboard+pinballbumper","hoverboard+pixelsword","hoverboard+plasmaglobe","hoverboard+plasticfork","hoverboard+plunger","hoverboard+pogostick","hoverboard+poolnoodle","hoverboard+portalring","hoverboard+rainbowcrystal","hoverboard+robotarm","hoverboard+rocks","hoverboard+rollingpin","hoverboard+rubberband","hoverboard+ruler","hoverboard+sabretooth","hoverboard+screwdriver","hoverboard+shrinkray","hoverboard+skateboard","hoverboard+slimevat","hoverboard+slushie","hoverboard+spaghettipot","hoverboard+sponge","hoverboard+spooncrown","hoverboard+springboot","hoverboard+springcoil","hoverboard+stinkbomb","hoverboard+stinkysock","hoverboard+teslacoil","hoverboard+timestopwatch","hoverboard+toaster","hoverboard+torch","hoverboard+trafficcone","hoverboard+trafficlight","hoverboard+trashlid","hoverboard+trextooth","hoverboard+unicornhorn","hoverboard+vacuum","hoverboard+waffleiron","hoverboard+waterballoon","hoverboard+whisk","hoverboard+whoopee","hoverboard+wizardstaff","hoverboard+woodenspoon","hoverboard+xraygoggles","hoverboard+yetisnowball","hoverboard+yoyo","jetpack+kazoo","jetpack+kazoozilla","jetpack+krakententacle","jetpack+laserpointer","jetpack+lavalamp","jetpack+leafblower","jetpack+lightninghammer","jetpack+magnet","jetpack+marbles","jetpack+megaphone","jetpack+meteorchunk","jetpack+mop","jetpack+ninjastarfish","jetpack+nitrocan","jetpack+nitrokit","jetpack+nunchucks","jetpack+paintroller","jetpack+pan","jetpack+paperplane","jetpack+pen","jetpack+phoenixfeather","jetpack+pinballbumper","jetpack+pixelsword","jetpack+plasmaglobe","jetpack+plasticfork","jetpack+plunger","jetpack+pogostick","jetpack+poolnoodle","jetpack+portalring","jetpack+rainbowcrystal","jetpack+robotarm","jetpack+rocks","jetpack+rollingpin","jetpack+rubberband","jetpack+ruler","jetpack+sabretooth","jetpack+screwdriver","jetpack+shrinkray","jetpack+skateboard","jetpack+slimevat","jetpack+slushie","jetpack+spaghettipot","jetpack+sponge","jetpack+spooncrown","jetpack+springboot","jetpack+springcoil","jetpack+stinkbomb","jetpack+stinkysock","jetpack+teslacoil","jetpack+timestopwatch","jetpack+toaster","jetpack+torch","jetpack+trafficcone","jetpack+trafficlight","jetpack+trashlid","jetpack+trextooth","jetpack+unicornhorn","jetpack+vacuum","jetpack+waffleiron","jetpack+waterballoon","jetpack+whisk","jetpack+whoopee","jetpack+wizardstaff","jetpack+woodenspoon","jetpack+xraygoggles","jetpack+yetisnowball","jetpack+yoyo","kazoo+kazoozilla","kazoo+krakententacle","kazoo+laserpointer","kazoo+lavalamp","kazoo+leafblower","kazoo+lightninghammer","kazoo+magnet","kazoo+marbles","kazoo+megaphone","kazoo+meteorchunk","kazoo+mop","kazoo+ninjastarfish","kazoo+nitrocan","kazoo+nitrokit","kazoo+nunchucks","kazoo+paintroller","kazoo+pan","kazoo+paperplane","kazoo+pen","kazoo+phoenixfeather","kazoo+pinballbumper","kazoo+pixelsword","kazoo+plasmaglobe","kazoo+plasticfork","kazoo+plunger","kazoo+pogostick","kazoo+poolnoodle","kazoo+portalring","kazoo+rainbowcrystal","kazoo+robotarm","kazoo+rocks","kazoo+rollingpin","kazoo+rubberband","kazoo+ruler","kazoo+sabretooth","kazoo+screwdriver","kazoo+shrinkray","kazoo+skateboard","kazoo+slimevat","kazoo+slushie","kazoo+spaghettipot","kazoo+sponge","kazoo+spooncrown","kazoo+springboot","kazoo+springcoil","kazoo+stinkbomb","kazoo+stinkysock","kazoo+teslacoil","kazoo+timestopwatch","kazoo+toaster","kazoo+torch","kazoo+trafficcone","kazoo+trafficlight","kazoo+trashlid","kazoo+trextooth","kazoo+unicornhorn","kazoo+vacuum","kazoo+waffleiron","kazoo+waterballoon","kazoo+whisk","kazoo+whoopee","kazoo+wizardstaff","kazoo+woodenspoon","kazoo+xraygoggles","kazoo+yetisnowball","kazoo+yoyo","kazoozilla+krakententacle","kazoozilla+laserpointer","kazoozilla+lavalamp","kazoozilla+leafblower","kazoozilla+lightninghammer","kazoozilla+magnet","kazoozilla+marbles","kazoozilla+megaphone","kazoozilla+meteorchunk","kazoozilla+mop","kazoozilla+ninjastarfish","kazoozilla+nitrocan","kazoozilla+nitrokit","kazoozilla+nunchucks","kazoozilla+paintroller","kazoozilla+pan","kazoozilla+paperplane","kazoozilla+pen","kazoozilla+phoenixfeather","kazoozilla+pinballbumper","kazoozilla+pixelsword","kazoozilla+plasmaglobe","kazoozilla+plasticfork","kazoozilla+plunger","kazoozilla+pogostick","kazoozilla+poolnoodle","kazoozilla+portalring","kazoozilla+rainbowcrystal","kazoozilla+robotarm","kazoozilla+rocks","kazoozilla+rollingpin","kazoozilla+rubberband","kazoozilla+ruler","kazoozilla+sabretooth","kazoozilla+screwdriver","kazoozilla+shrinkray","kazoozilla+skateboard","kazoozilla+slimevat","kazoozilla+slushie","kazoozilla+spaghettipot","kazoozilla+sponge","kazoozilla+spooncrown","kazoozilla+springboot","kazoozilla+springcoil","kazoozilla+stinkbomb","kazoozilla+stinkysock","kazoozilla+teslacoil","kazoozilla+timestopwatch","kazoozilla+toaster","kazoozilla+torch","kazoozilla+trafficcone","kazoozilla+trafficlight","kazoozilla+trashlid","kazoozilla+trextooth","kazoozilla+unicornhorn","kazoozilla+vacuum","kazoozilla+waffleiron","kazoozilla+waterballoon","kazoozilla+whisk","kazoozilla+whoopee","kazoozilla+wizardstaff","kazoozilla+woodenspoon","kazoozilla+xraygoggles","kazoozilla+yetisnowball","kazoozilla+yoyo","krakententacle+laserpointer","krakententacle+lavalamp","krakententacle+leafblower","krakententacle+lightninghammer","krakententacle+magnet","krakententacle+marbles","krakententacle+megaphone","krakententacle+meteorchunk","krakententacle+mop","krakententacle+ninjastarfish","krakententacle+nitrocan","krakententacle+nitrokit","krakententacle+nunchucks","krakententacle+paintroller","krakententacle+pan","krakententacle+paperplane","krakententacle+pen","krakententacle+phoenixfeather","krakententacle+pinballbumper","krakententacle+pixelsword","krakententacle+plasmaglobe","krakententacle+plasticfork","krakententacle+plunger","krakententacle+pogostick","krakententacle+poolnoodle","krakententacle+portalring","krakententacle+rainbowcrystal","krakententacle+robotarm","krakententacle+rocks","krakententacle+rollingpin","krakententacle+rubberband","krakententacle+ruler","krakententacle+sabretooth","krakententacle+screwdriver","krakententacle+shrinkray","krakententacle+skateboard","krakententacle+slimevat","krakententacle+slushie","krakententacle+spaghettipot","krakententacle+sponge","krakententacle+spooncrown","krakententacle+springboot","krakententacle+springcoil","krakententacle+stinkbomb","krakententacle+stinkysock","krakententacle+teslacoil","krakententacle+timestopwatch","krakententacle+toaster","krakententacle+torch","krakententacle+trafficcone","krakententacle+trafficlight","krakententacle+trashlid","krakententacle+trextooth","krakententacle+unicornhorn","krakententacle+vacuum","krakententacle+waffleiron","krakententacle+waterballoon","krakententacle+whisk","krakententacle+whoopee","krakententacle+wizardstaff","krakententacle+woodenspoon","krakententacle+xraygoggles","krakententacle+yetisnowball","krakententacle+yoyo","laserpointer+lavalamp","laserpointer+leafblower","laserpointer+lightninghammer","laserpointer+magnet","laserpointer+marbles","laserpointer+megaphone","laserpointer+meteorchunk","laserpointer+mop","laserpointer+ninjastarfish","laserpointer+nitrocan","laserpointer+nitrokit","laserpointer+nunchucks","laserpointer+paintroller","laserpointer+pan","laserpointer+paperplane","laserpointer+pen","laserpointer+phoenixfeather","laserpointer+pinballbumper","laserpointer+pixelsword","laserpointer+plasmaglobe","laserpointer+plasticfork","laserpointer+plunger","laserpointer+pogostick","laserpointer+poolnoodle","laserpointer+portalring","laserpointer+rainbowcrystal","laserpointer+robotarm","laserpointer+rocks","laserpointer+rollingpin","laserpointer+rubberband","laserpointer+ruler","laserpointer+sabretooth","laserpointer+screwdriver","laserpointer+shrinkray","laserpointer+skateboard","laserpointer+slimevat","laserpointer+slushie","laserpointer+spaghettipot","laserpointer+sponge","laserpointer+spooncrown","laserpointer+springboot","laserpointer+springcoil","laserpointer+stinkbomb","laserpointer+stinkysock","laserpointer+teslacoil","laserpointer+timestopwatch","laserpointer+toaster","laserpointer+torch","laserpointer+trafficcone","laserpointer+trafficlight","laserpointer+trashlid","laserpointer+trextooth","laserpointer+unicornhorn","laserpointer+vacuum","laserpointer+waffleiron","laserpointer+waterballoon","laserpointer+whisk","laserpointer+whoopee","laserpointer+wizardstaff","laserpointer+woodenspoon","laserpointer+xraygoggles","laserpointer+yetisnowball","laserpointer+yoyo","lavalamp+leafblower","lavalamp+lightninghammer","lavalamp+magnet","lavalamp+marbles","lavalamp+megaphone","lavalamp+meteorchunk","lavalamp+mop","lavalamp+ninjastarfish","lavalamp+nitrocan","lavalamp+nitrokit","lavalamp+nunchucks","lavalamp+paintroller","lavalamp+pan","lavalamp+paperplane","lavalamp+pen","lavalamp+phoenixfeather","lavalamp+pinballbumper","lavalamp+pixelsword","lavalamp+plasmaglobe","lavalamp+plasticfork","lavalamp+plunger","lavalamp+pogostick","lavalamp+poolnoodle","lavalamp+portalring","lavalamp+rainbowcrystal","lavalamp+robotarm","lavalamp+rocks","lavalamp+rollingpin","lavalamp+rubberband","lavalamp+ruler","lavalamp+sabretooth","lavalamp+screwdriver","lavalamp+shrinkray","lavalamp+skateboard","lavalamp+slimevat","lavalamp+slushie","lavalamp+spaghettipot","lavalamp+sponge","lavalamp+spooncrown","lavalamp+springboot","lavalamp+springcoil","lavalamp+stinkbomb","lavalamp+stinkysock","lavalamp+teslacoil","lavalamp+timestopwatch","lavalamp+toaster","lavalamp+torch","lavalamp+trafficcone","lavalamp+trafficlight","lavalamp+trashlid","lavalamp+trextooth","lavalamp+unicornhorn","lavalamp+vacuum","lavalamp+waffleiron","lavalamp+waterballoon","lavalamp+whisk","lavalamp+whoopee","lavalamp+wizardstaff","lavalamp+woodenspoon","lavalamp+xraygoggles","lavalamp+yetisnowball","lavalamp+yoyo","leafblower+lightninghammer","leafblower+magnet","leafblower+marbles","leafblower+megaphone","leafblower+meteorchunk","leafblower+mop","leafblower+ninjastarfish","leafblower+nitrocan","leafblower+nitrokit","leafblower+nunchucks","leafblower+paintroller","leafblower+pan","leafblower+paperplane","leafblower+pen","leafblower+phoenixfeather","leafblower+pinballbumper","leafblower+pixelsword","leafblower+plasmaglobe","leafblower+plasticfork","leafblower+plunger","leafblower+pogostick","leafblower+poolnoodle","leafblower+portalring","leafblower+rainbowcrystal","leafblower+robotarm","leafblower+rocks","leafblower+rollingpin","leafblower+rubberband","leafblower+ruler","leafblower+sabretooth","leafblower+screwdriver","leafblower+shrinkray","leafblower+skateboard","leafblower+slimevat","leafblower+slushie","leafblower+spaghettipot","leafblower+sponge","leafblower+spooncrown","leafblower+springboot","leafblower+springcoil","leafblower+stinkbomb","leafblower+stinkysock","leafblower+teslacoil","leafblower+timestopwatch","leafblower+toaster","leafblower+torch","leafblower+trafficcone","leafblower+trafficlight","leafblower+trashlid","leafblower+trextooth","leafblower+unicornhorn","leafblower+vacuum","leafblower+waffleiron","leafblower+waterballoon","leafblower+whisk","leafblower+whoopee","leafblower+wizardstaff","leafblower+woodenspoon","leafblower+xraygoggles","leafblower+yetisnowball","leafblower+yoyo","lightninghammer+magnet","lightninghammer+marbles","lightninghammer+megaphone","lightninghammer+meteorchunk","lightninghammer+mop","lightninghammer+ninjastarfish","lightninghammer+nitrocan","lightninghammer+nitrokit","lightninghammer+nunchucks","lightninghammer+paintroller","lightninghammer+pan","lightninghammer+paperplane","lightninghammer+pen","lightninghammer+phoenixfeather","lightninghammer+pinballbumper","lightninghammer+pixelsword","lightninghammer+plasmaglobe","lightninghammer+plasticfork","lightninghammer+plunger","lightninghammer+pogostick","lightninghammer+poolnoodle","lightninghammer+portalring","lightninghammer+rainbowcrystal","lightninghammer+robotarm","lightninghammer+rocks","lightninghammer+rollingpin","lightninghammer+rubberband","lightninghammer+ruler","lightninghammer+sabretooth","lightninghammer+screwdriver","lightninghammer+shrinkray","lightninghammer+skateboard","lightninghammer+slimevat","lightninghammer+slushie","lightninghammer+spaghettipot","lightninghammer+sponge","lightninghammer+spooncrown","lightninghammer+springboot","lightninghammer+springcoil","lightninghammer+stinkbomb","lightninghammer+stinkysock","lightninghammer+teslacoil","lightninghammer+timestopwatch","lightninghammer+toaster","lightninghammer+torch","lightninghammer+trafficcone","lightninghammer+trafficlight","lightninghammer+trashlid","lightninghammer+trextooth","lightninghammer+unicornhorn","lightninghammer+vacuum","lightninghammer+waffleiron","lightninghammer+waterballoon","lightninghammer+whisk","lightninghammer+whoopee","lightninghammer+wizardstaff","lightninghammer+woodenspoon","lightninghammer+xraygoggles","lightninghammer+yetisnowball","lightninghammer+yoyo","magnet+marbles","magnet+megaphone","magnet+meteorchunk","magnet+mop","magnet+ninjastarfish","magnet+nitrocan","magnet+nitrokit","magnet+nunchucks","magnet+paintroller","magnet+pan","magnet+paperplane","magnet+pen","magnet+phoenixfeather","magnet+pinballbumper","magnet+pixelsword","magnet+plasmaglobe","magnet+plasticfork","magnet+plunger","magnet+pogostick","magnet+poolnoodle","magnet+portalring","magnet+rainbowcrystal","magnet+robotarm","magnet+rocks","magnet+rollingpin","magnet+rubberband","magnet+ruler","magnet+sabretooth","magnet+screwdriver","magnet+shrinkray","magnet+skateboard","magnet+slimevat","magnet+slushie","magnet+spaghettipot","magnet+sponge","magnet+spooncrown","magnet+springboot","magnet+springcoil","magnet+stinkbomb","magnet+stinkysock","magnet+teslacoil","magnet+timestopwatch","magnet+toaster","magnet+torch","magnet+trafficcone","magnet+trafficlight","magnet+trashlid","magnet+trextooth","magnet+unicornhorn","magnet+vacuum","magnet+waffleiron","magnet+waterballoon","magnet+whisk","magnet+whoopee","magnet+wizardstaff","magnet+woodenspoon","magnet+xraygoggles","magnet+yetisnowball","magnet+yoyo","marbles+megaphone","marbles+meteorchunk","marbles+mop","marbles+ninjastarfish","marbles+nitrocan","marbles+nitrokit","marbles+nunchucks","marbles+paintroller","marbles+pan","marbles+paperplane","marbles+pen","marbles+phoenixfeather","marbles+pinballbumper","marbles+pixelsword","marbles+plasmaglobe","marbles+plasticfork","marbles+plunger","marbles+pogostick","marbles+poolnoodle","marbles+portalring","marbles+rainbowcrystal","marbles+robotarm","marbles+rocks","marbles+rollingpin","marbles+rubberband","marbles+ruler","marbles+sabretooth","marbles+screwdriver","marbles+shrinkray","marbles+skateboard","marbles+slimevat","marbles+slushie","marbles+spaghettipot","marbles+sponge","marbles+spooncrown","marbles+springboot","marbles+springcoil","marbles+stinkbomb","marbles+stinkysock","marbles+teslacoil","marbles+timestopwatch","marbles+toaster","marbles+torch","marbles+trafficcone","marbles+trafficlight","marbles+trashlid","marbles+trextooth","marbles+unicornhorn","marbles+vacuum","marbles+waffleiron","marbles+waterballoon","marbles+whisk","marbles+whoopee","marbles+wizardstaff","marbles+woodenspoon","marbles+xraygoggles","marbles+yetisnowball","marbles+yoyo","megaphone+meteorchunk","megaphone+mop","megaphone+ninjastarfish","megaphone+nitrocan","megaphone+nitrokit","megaphone+nunchucks","megaphone+paintroller","megaphone+pan","megaphone+paperplane","megaphone+pen","megaphone+phoenixfeather","megaphone+pinballbumper","megaphone+pixelsword","megaphone+plasmaglobe","megaphone+plasticfork","megaphone+plunger","megaphone+pogostick","megaphone+poolnoodle","megaphone+portalring","megaphone+rainbowcrystal","megaphone+robotarm","megaphone+rocks","megaphone+rollingpin","megaphone+rubberband","megaphone+ruler","megaphone+sabretooth","megaphone+screwdriver","megaphone+shrinkray","megaphone+skateboard","megaphone+slimevat","megaphone+slushie","megaphone+spaghettipot","megaphone+sponge","megaphone+spooncrown","megaphone+springboot","megaphone+springcoil","megaphone+stinkbomb","megaphone+stinkysock","megaphone+teslacoil","megaphone+timestopwatch","megaphone+toaster","megaphone+torch","megaphone+trafficcone","megaphone+trafficlight","megaphone+trashlid","megaphone+trextooth","megaphone+unicornhorn","megaphone+vacuum","megaphone+waffleiron","megaphone+waterballoon","megaphone+whisk","megaphone+whoopee","megaphone+wizardstaff","megaphone+woodenspoon","megaphone+xraygoggles","megaphone+yetisnowball","megaphone+yoyo","meteorchunk+mop","meteorchunk+ninjastarfish","meteorchunk+nitrocan","meteorchunk+nitrokit","meteorchunk+nunchucks","meteorchunk+paintroller","meteorchunk+pan","meteorchunk+paperplane","meteorchunk+pen","meteorchunk+phoenixfeather","meteorchunk+pinballbumper","meteorchunk+pixelsword","meteorchunk+plasmaglobe","meteorchunk+plasticfork","meteorchunk+plunger","meteorchunk+pogostick","meteorchunk+poolnoodle","meteorchunk+portalring","meteorchunk+rainbowcrystal","meteorchunk+robotarm","meteorchunk+rocks","meteorchunk+rollingpin","meteorchunk+rubberband","meteorchunk+ruler","meteorchunk+sabretooth","meteorchunk+screwdriver","meteorchunk+shrinkray","meteorchunk+skateboard","meteorchunk+slimevat","meteorchunk+slushie","meteorchunk+spaghettipot","meteorchunk+sponge","meteorchunk+spooncrown","meteorchunk+springboot","meteorchunk+springcoil","meteorchunk+stinkbomb","meteorchunk+stinkysock","meteorchunk+teslacoil","meteorchunk+timestopwatch","meteorchunk+toaster","meteorchunk+torch","meteorchunk+trafficcone","meteorchunk+trafficlight","meteorchunk+trashlid","meteorchunk+trextooth","meteorchunk+unicornhorn","meteorchunk+vacuum","meteorchunk+waffleiron","meteorchunk+waterballoon","meteorchunk+whisk","meteorchunk+whoopee","meteorchunk+wizardstaff","meteorchunk+woodenspoon","meteorchunk+xraygoggles","meteorchunk+yetisnowball","meteorchunk+yoyo","mop+ninjastarfish","mop+nitrocan","mop+nitrokit","mop+nunchucks","mop+paintroller","mop+pan","mop+paperplane","mop+pen","mop+phoenixfeather","mop+pinballbumper","mop+pixelsword","mop+plasmaglobe","mop+plasticfork","mop+plunger","mop+pogostick","mop+poolnoodle","mop+portalring","mop+rainbowcrystal","mop+robotarm","mop+rocks","mop+rollingpin","mop+rubberband","mop+ruler","mop+sabretooth","mop+screwdriver","mop+shrinkray","mop+skateboard","mop+slimevat","mop+slushie","mop+spaghettipot","mop+sponge","mop+spooncrown","mop+springboot","mop+springcoil","mop+stinkbomb","mop+stinkysock","mop+teslacoil","mop+timestopwatch","mop+toaster","mop+torch","mop+trafficcone","mop+trafficlight","mop+trashlid","mop+trextooth","mop+unicornhorn","mop+vacuum","mop+waffleiron","mop+waterballoon","mop+whisk","mop+whoopee","mop+wizardstaff","mop+woodenspoon","mop+xraygoggles","mop+yetisnowball","mop+yoyo","ninjastarfish+nitrocan","ninjastarfish+nitrokit","ninjastarfish+nunchucks","ninjastarfish+paintroller","ninjastarfish+pan","ninjastarfish+paperplane","ninjastarfish+pen","ninjastarfish+phoenixfeather","ninjastarfish+pinballbumper","ninjastarfish+pixelsword","ninjastarfish+plasmaglobe","ninjastarfish+plasticfork","ninjastarfish+plunger","ninjastarfish+pogostick","ninjastarfish+poolnoodle","ninjastarfish+portalring","ninjastarfish+rainbowcrystal","ninjastarfish+robotarm","ninjastarfish+rocks","ninjastarfish+rollingpin","ninjastarfish+rubberband","ninjastarfish+ruler","ninjastarfish+sabretooth","ninjastarfish+screwdriver","ninjastarfish+shrinkray","ninjastarfish+skateboard","ninjastarfish+slimevat","ninjastarfish+slushie","ninjastarfish+spaghettipot","ninjastarfish+sponge","ninjastarfish+spooncrown","ninjastarfish+springboot","ninjastarfish+springcoil","ninjastarfish+stinkbomb","ninjastarfish+stinkysock","ninjastarfish+teslacoil","ninjastarfish+timestopwatch","ninjastarfish+toaster","ninjastarfish+torch","ninjastarfish+trafficcone","ninjastarfish+trafficlight","ninjastarfish+trashlid","ninjastarfish+trextooth","ninjastarfish+unicornhorn","ninjastarfish+vacuum","ninjastarfish+waffleiron","ninjastarfish+waterballoon","ninjastarfish+whisk","ninjastarfish+whoopee","ninjastarfish+wizardstaff","ninjastarfish+woodenspoon","ninjastarfish+xraygoggles","ninjastarfish+yetisnowball","ninjastarfish+yoyo","nitrocan+nitrokit","nitrocan+nunchucks","nitrocan+paintroller","nitrocan+pan","nitrocan+paperplane","nitrocan+pen","nitrocan+phoenixfeather","nitrocan+pinballbumper","nitrocan+pixelsword","nitrocan+plasmaglobe","nitrocan+plasticfork","nitrocan+plunger","nitrocan+pogostick","nitrocan+poolnoodle","nitrocan+portalring","nitrocan+rainbowcrystal","nitrocan+robotarm","nitrocan+rocks","nitrocan+rollingpin","nitrocan+rubberband","nitrocan+ruler","nitrocan+sabretooth","nitrocan+screwdriver","nitrocan+shrinkray","nitrocan+skateboard","nitrocan+slimevat","nitrocan+slushie","nitrocan+spaghettipot","nitrocan+sponge","nitrocan+spooncrown","nitrocan+springboot","nitrocan+springcoil","nitrocan+stinkbomb","nitrocan+stinkysock","nitrocan+teslacoil","nitrocan+timestopwatch","nitrocan+toaster","nitrocan+torch","nitrocan+trafficcone","nitrocan+trafficlight","nitrocan+trashlid","nitrocan+trextooth","nitrocan+unicornhorn","nitrocan+vacuum","nitrocan+waffleiron","nitrocan+waterballoon","nitrocan+whisk","nitrocan+whoopee","nitrocan+wizardstaff","nitrocan+woodenspoon","nitrocan+xraygoggles","nitrocan+yetisnowball","nitrocan+yoyo","nitrokit+nunchucks","nitrokit+paintroller","nitrokit+pan","nitrokit+paperplane","nitrokit+pen","nitrokit+phoenixfeather","nitrokit+pinballbumper","nitrokit+pixelsword","nitrokit+plasmaglobe","nitrokit+plasticfork","nitrokit+plunger","nitrokit+pogostick","nitrokit+poolnoodle","nitrokit+portalring","nitrokit+rainbowcrystal","nitrokit+robotarm","nitrokit+rocks","nitrokit+rollingpin","nitrokit+rubberband","nitrokit+ruler","nitrokit+sabretooth","nitrokit+screwdriver","nitrokit+shrinkray","nitrokit+skateboard","nitrokit+slimevat","nitrokit+slushie","nitrokit+spaghettipot","nitrokit+sponge","nitrokit+spooncrown","nitrokit+springboot","nitrokit+springcoil","nitrokit+stinkbomb","nitrokit+stinkysock","nitrokit+teslacoil","nitrokit+timestopwatch","nitrokit+toaster","nitrokit+torch","nitrokit+trafficcone","nitrokit+trafficlight","nitrokit+trashlid","nitrokit+trextooth","nitrokit+unicornhorn","nitrokit+vacuum","nitrokit+waffleiron","nitrokit+waterballoon","nitrokit+whisk","nitrokit+whoopee","nitrokit+wizardstaff","nitrokit+woodenspoon","nitrokit+xraygoggles","nitrokit+yetisnowball","nitrokit+yoyo","nunchucks+paintroller","nunchucks+pan","nunchucks+paperplane","nunchucks+pen","nunchucks+phoenixfeather","nunchucks+pinballbumper","nunchucks+pixelsword","nunchucks+plasmaglobe","nunchucks+plasticfork","nunchucks+plunger","nunchucks+pogostick","nunchucks+poolnoodle","nunchucks+portalring","nunchucks+rainbowcrystal","nunchucks+robotarm","nunchucks+rocks","nunchucks+rollingpin","nunchucks+rubberband","nunchucks+ruler","nunchucks+sabretooth","nunchucks+screwdriver","nunchucks+shrinkray","nunchucks+skateboard","nunchucks+slimevat","nunchucks+slushie","nunchucks+spaghettipot","nunchucks+sponge","nunchucks+spooncrown","nunchucks+springboot","nunchucks+springcoil","nunchucks+stinkbomb","nunchucks+stinkysock","nunchucks+teslacoil","nunchucks+timestopwatch","nunchucks+toaster","nunchucks+torch","nunchucks+trafficcone","nunchucks+trafficlight","nunchucks+trashlid","nunchucks+trextooth","nunchucks+unicornhorn","nunchucks+vacuum","nunchucks+waffleiron","nunchucks+waterballoon","nunchucks+whisk","nunchucks+whoopee","nunchucks+wizardstaff","nunchucks+woodenspoon","nunchucks+xraygoggles","nunchucks+yetisnowball","nunchucks+yoyo","paintroller+pan","paintroller+paperplane","paintroller+pen","paintroller+phoenixfeather","paintroller+pinballbumper","paintroller+pixelsword","paintroller+plasmaglobe","paintroller+plasticfork","paintroller+plunger","paintroller+pogostick","paintroller+poolnoodle","paintroller+portalring","paintroller+rainbowcrystal","paintroller+robotarm","paintroller+rocks","paintroller+rollingpin","paintroller+rubberband","paintroller+ruler","paintroller+sabretooth","paintroller+screwdriver","paintroller+shrinkray","paintroller+skateboard","paintroller+slimevat","paintroller+slushie","paintroller+spaghettipot","paintroller+sponge","paintroller+spooncrown","paintroller+springboot","paintroller+springcoil","paintroller+stinkbomb","paintroller+stinkysock","paintroller+teslacoil","paintroller+timestopwatch","paintroller+toaster","paintroller+torch","paintroller+trafficcone","paintroller+trafficlight","paintroller+trashlid","paintroller+trextooth","paintroller+unicornhorn","paintroller+vacuum","paintroller+waffleiron","paintroller+waterballoon","paintroller+whisk","paintroller+whoopee","paintroller+wizardstaff","paintroller+woodenspoon","paintroller+xraygoggles","paintroller+yetisnowball","paintroller+yoyo","pan+paperplane","pan+pen","pan+phoenixfeather","pan+pinballbumper","pan+pixelsword","pan+plasmaglobe","pan+plasticfork","pan+plunger","pan+pogostick","pan+poolnoodle","pan+portalring","pan+rainbowcrystal","pan+robotarm","pan+rocks","pan+rollingpin","pan+rubberband","pan+ruler","pan+sabretooth","pan+screwdriver","pan+shrinkray","pan+skateboard","pan+slimevat","pan+slushie","pan+spaghettipot","pan+sponge","pan+spooncrown","pan+springboot","pan+springcoil","pan+stinkbomb","pan+stinkysock","pan+teslacoil","pan+timestopwatch","pan+toaster","pan+torch","pan+trafficcone","pan+trafficlight","pan+trashlid","pan+trextooth","pan+unicornhorn","pan+vacuum","pan+waffleiron","pan+waterballoon","pan+whisk","pan+whoopee","pan+wizardstaff","pan+woodenspoon","pan+xraygoggles","pan+yetisnowball","pan+yoyo","paperplane+pen","paperplane+phoenixfeather","paperplane+pinballbumper","paperplane+pixelsword","paperplane+plasmaglobe","paperplane+plasticfork","paperplane+plunger","paperplane+pogostick","paperplane+poolnoodle","paperplane+portalring","paperplane+rainbowcrystal","paperplane+robotarm","paperplane+rocks","paperplane+rollingpin","paperplane+rubberband","paperplane+ruler","paperplane+sabretooth","paperplane+screwdriver","paperplane+shrinkray","paperplane+skateboard","paperplane+slimevat","paperplane+slushie","paperplane+spaghettipot","paperplane+sponge","paperplane+spooncrown","paperplane+springboot","paperplane+springcoil","paperplane+stinkbomb","paperplane+stinkysock","paperplane+teslacoil","paperplane+timestopwatch","paperplane+toaster","paperplane+torch","paperplane+trafficcone","paperplane+trafficlight","paperplane+trashlid","paperplane+trextooth","paperplane+unicornhorn","paperplane+vacuum","paperplane+waffleiron","paperplane+waterballoon","paperplane+whisk","paperplane+whoopee","paperplane+wizardstaff","paperplane+woodenspoon","paperplane+xraygoggles","paperplane+yetisnowball","paperplane+yoyo","pen+phoenixfeather","pen+pinballbumper","pen+pixelsword","pen+plasmaglobe","pen+plasticfork","pen+plunger","pen+pogostick","pen+poolnoodle","pen+portalring","pen+rainbowcrystal","pen+robotarm","pen+rocks","pen+rollingpin","pen+rubberband","pen+ruler","pen+sabretooth","pen+screwdriver","pen+shrinkray","pen+skateboard","pen+slimevat","pen+slushie","pen+spaghettipot","pen+sponge","pen+spooncrown","pen+springboot","pen+springcoil","pen+stinkbomb","pen+stinkysock","pen+teslacoil","pen+timestopwatch","pen+toaster","pen+torch","pen+trafficcone","pen+trafficlight","pen+trashlid","pen+trextooth","pen+unicornhorn","pen+vacuum","pen+waffleiron","pen+waterballoon","pen+whisk","pen+whoopee","pen+wizardstaff","pen+woodenspoon","pen+xraygoggles","pen+yetisnowball","pen+yoyo","phoenixfeather+pinballbumper","phoenixfeather+pixelsword","phoenixfeather+plasmaglobe","phoenixfeather+plasticfork","phoenixfeather+plunger","phoenixfeather+pogostick","phoenixfeather+poolnoodle","phoenixfeather+portalring","phoenixfeather+rainbowcrystal","phoenixfeather+robotarm","phoenixfeather+rocks","phoenixfeather+rollingpin","phoenixfeather+rubberband","phoenixfeather+ruler","phoenixfeather+sabretooth","phoenixfeather+screwdriver","phoenixfeather+shrinkray","phoenixfeather+skateboard","phoenixfeather+slimevat","phoenixfeather+slushie","phoenixfeather+spaghettipot","phoenixfeather+sponge","phoenixfeather+spooncrown","phoenixfeather+springboot","phoenixfeather+springcoil","phoenixfeather+stinkbomb","phoenixfeather+stinkysock","phoenixfeather+teslacoil","phoenixfeather+timestopwatch","phoenixfeather+toaster","phoenixfeather+torch","phoenixfeather+trafficcone","phoenixfeather+trafficlight","phoenixfeather+trashlid","phoenixfeather+trextooth","phoenixfeather+unicornhorn","phoenixfeather+vacuum","phoenixfeather+waffleiron","phoenixfeather+waterballoon","phoenixfeather+whisk","phoenixfeather+whoopee","phoenixfeather+wizardstaff","phoenixfeather+woodenspoon","phoenixfeather+xraygoggles","phoenixfeather+yetisnowball","phoenixfeather+yoyo","pinballbumper+pixelsword","pinballbumper+plasmaglobe","pinballbumper+plasticfork","pinballbumper+plunger","pinballbumper+pogostick","pinballbumper+poolnoodle","pinballbumper+portalring","pinballbumper+rainbowcrystal","pinballbumper+robotarm","pinballbumper+rocks","pinballbumper+rollingpin","pinballbumper+rubberband","pinballbumper+ruler","pinballbumper+sabretooth","pinballbumper+screwdriver","pinballbumper+shrinkray","pinballbumper+skateboard","pinballbumper+slimevat","pinballbumper+slushie","pinballbumper+spaghettipot","pinballbumper+sponge","pinballbumper+spooncrown","pinballbumper+springboot","pinballbumper+springcoil","pinballbumper+stinkbomb","pinballbumper+stinkysock","pinballbumper+teslacoil","pinballbumper+timestopwatch","pinballbumper+toaster","pinballbumper+torch","pinballbumper+trafficcone","pinballbumper+trafficlight","pinballbumper+trashlid","pinballbumper+trextooth","pinballbumper+unicornhorn","pinballbumper+vacuum","pinballbumper+waffleiron","pinballbumper+waterballoon","pinballbumper+whisk","pinballbumper+whoopee","pinballbumper+wizardstaff","pinballbumper+woodenspoon","pinballbumper+xraygoggles","pinballbumper+yetisnowball","pinballbumper+yoyo","pixelsword+plasmaglobe","pixelsword+plasticfork","pixelsword+plunger","pixelsword+pogostick","pixelsword+poolnoodle","pixelsword+portalring","pixelsword+rainbowcrystal","pixelsword+robotarm","pixelsword+rocks","pixelsword+rollingpin","pixelsword+rubberband","pixelsword+ruler","pixelsword+sabretooth","pixelsword+screwdriver","pixelsword+shrinkray","pixelsword+skateboard","pixelsword+slimevat","pixelsword+slushie","pixelsword+spaghettipot","pixelsword+sponge","pixelsword+spooncrown","pixelsword+springboot","pixelsword+springcoil","pixelsword+stinkbomb","pixelsword+stinkysock","pixelsword+teslacoil","pixelsword+timestopwatch","pixelsword+toaster","pixelsword+torch","pixelsword+trafficcone","pixelsword+trafficlight","pixelsword+trashlid","pixelsword+trextooth","pixelsword+unicornhorn","pixelsword+vacuum","pixelsword+waffleiron","pixelsword+waterballoon","pixelsword+whisk","pixelsword+whoopee","pixelsword+wizardstaff","pixelsword+woodenspoon","pixelsword+xraygoggles","pixelsword+yetisnowball","pixelsword+yoyo","plasmaglobe+plasticfork","plasmaglobe+plunger","plasmaglobe+pogostick","plasmaglobe+poolnoodle","plasmaglobe+portalring","plasmaglobe+rainbowcrystal","plasmaglobe+robotarm","plasmaglobe+rocks","plasmaglobe+rollingpin","plasmaglobe+rubberband","plasmaglobe+ruler","plasmaglobe+sabretooth","plasmaglobe+screwdriver","plasmaglobe+shrinkray","plasmaglobe+skateboard","plasmaglobe+slimevat","plasmaglobe+slushie","plasmaglobe+spaghettipot","plasmaglobe+sponge","plasmaglobe+spooncrown","plasmaglobe+springboot","plasmaglobe+springcoil","plasmaglobe+stinkbomb","plasmaglobe+stinkysock","plasmaglobe+teslacoil","plasmaglobe+timestopwatch","plasmaglobe+toaster","plasmaglobe+torch","plasmaglobe+trafficcone","plasmaglobe+trafficlight","plasmaglobe+trashlid","plasmaglobe+trextooth","plasmaglobe+unicornhorn","plasmaglobe+vacuum","plasmaglobe+waffleiron","plasmaglobe+waterballoon","plasmaglobe+whisk","plasmaglobe+whoopee","plasmaglobe+wizardstaff","plasmaglobe+woodenspoon","plasmaglobe+xraygoggles","plasmaglobe+yetisnowball","plasmaglobe+yoyo","plasticfork+plunger","plasticfork+pogostick","plasticfork+poolnoodle","plasticfork+portalring","plasticfork+rainbowcrystal","plasticfork+robotarm","plasticfork+rocks","plasticfork+rollingpin","plasticfork+rubberband","plasticfork+ruler","plasticfork+sabretooth","plasticfork+screwdriver","plasticfork+shrinkray","plasticfork+skateboard","plasticfork+slimevat","plasticfork+slushie","plasticfork+spaghettipot","plasticfork+sponge","plasticfork+spooncrown","plasticfork+springboot","plasticfork+springcoil","plasticfork+stinkbomb","plasticfork+stinkysock","plasticfork+teslacoil","plasticfork+timestopwatch","plasticfork+toaster","plasticfork+torch","plasticfork+trafficcone","plasticfork+trafficlight","plasticfork+trashlid","plasticfork+trextooth","plasticfork+unicornhorn","plasticfork+vacuum","plasticfork+waffleiron","plasticfork+waterballoon","plasticfork+whisk","plasticfork+whoopee","plasticfork+wizardstaff","plasticfork+woodenspoon","plasticfork+xraygoggles","plasticfork+yetisnowball","plasticfork+yoyo","plunger+pogostick","plunger+poolnoodle","plunger+portalring","plunger+rainbowcrystal","plunger+robotarm","plunger+rocks","plunger+rollingpin","plunger+rubberband","plunger+ruler","plunger+sabretooth","plunger+screwdriver","plunger+shrinkray","plunger+skateboard","plunger+slimevat","plunger+slushie","plunger+spaghettipot","plunger+sponge","plunger+spooncrown","plunger+springboot","plunger+springcoil","plunger+stinkbomb","plunger+stinkysock","plunger+teslacoil","plunger+timestopwatch","plunger+toaster","plunger+torch","plunger+trafficcone","plunger+trafficlight","plunger+trashlid","plunger+trextooth","plunger+unicornhorn","plunger+vacuum","plunger+waffleiron","plunger+waterballoon","plunger+whisk","plunger+whoopee","plunger+wizardstaff","plunger+woodenspoon","plunger+xraygoggles","plunger+yetisnowball","plunger+yoyo","pogostick+poolnoodle","pogostick+portalring","pogostick+rainbowcrystal","pogostick+robotarm","pogostick+rocks","pogostick+rollingpin","pogostick+rubberband","pogostick+ruler","pogostick+sabretooth","pogostick+screwdriver","pogostick+shrinkray","pogostick+skateboard","pogostick+slimevat","pogostick+slushie","pogostick+spaghettipot","pogostick+sponge","pogostick+spooncrown","pogostick+springboot","pogostick+springcoil","pogostick+stinkbomb","pogostick+stinkysock","pogostick+teslacoil","pogostick+timestopwatch","pogostick+toaster","pogostick+torch","pogostick+trafficcone","pogostick+trafficlight","pogostick+trashlid","pogostick+trextooth","pogostick+unicornhorn","pogostick+vacuum","pogostick+waffleiron","pogostick+waterballoon","pogostick+whisk","pogostick+whoopee","pogostick+wizardstaff","pogostick+woodenspoon","pogostick+xraygoggles","pogostick+yetisnowball","pogostick+yoyo","poolnoodle+portalring","poolnoodle+rainbowcrystal","poolnoodle+robotarm","poolnoodle+rocks","poolnoodle+rollingpin","poolnoodle+rubberband","poolnoodle+ruler","poolnoodle+sabretooth","poolnoodle+screwdriver","poolnoodle+shrinkray","poolnoodle+skateboard","poolnoodle+slimevat","poolnoodle+slushie","poolnoodle+spaghettipot","poolnoodle+sponge","poolnoodle+spooncrown","poolnoodle+springboot","poolnoodle+springcoil","poolnoodle+stinkbomb","poolnoodle+stinkysock","poolnoodle+teslacoil","poolnoodle+timestopwatch","poolnoodle+toaster","poolnoodle+torch","poolnoodle+trafficcone","poolnoodle+trafficlight","poolnoodle+trashlid","poolnoodle+trextooth","poolnoodle+unicornhorn","poolnoodle+vacuum","poolnoodle+waffleiron","poolnoodle+waterballoon","poolnoodle+whisk","poolnoodle+whoopee","poolnoodle+wizardstaff","poolnoodle+woodenspoon","poolnoodle+xraygoggles","poolnoodle+yetisnowball","poolnoodle+yoyo","portalring+rainbowcrystal","portalring+robotarm","portalring+rocks","portalring+rollingpin","portalring+rubberband","portalring+ruler","portalring+sabretooth","portalring+screwdriver","portalring+shrinkray","portalring+skateboard","portalring+slimevat","portalring+slushie","portalring+spaghettipot","portalring+sponge","portalring+spooncrown","portalring+springboot","portalring+springcoil","portalring+stinkbomb","portalring+stinkysock","portalring+teslacoil","portalring+timestopwatch","portalring+toaster","portalring+torch","portalring+trafficcone","portalring+trafficlight","portalring+trashlid","portalring+trextooth","portalring+unicornhorn","portalring+vacuum","portalring+waffleiron","portalring+waterballoon","portalring+whisk","portalring+whoopee","portalring+wizardstaff","portalring+woodenspoon","portalring+xraygoggles","portalring+yetisnowball","portalring+yoyo","rainbowcrystal+robotarm","rainbowcrystal+rocks","rainbowcrystal+rollingpin","rainbowcrystal+rubberband","rainbowcrystal+ruler","rainbowcrystal+sabretooth","rainbowcrystal+screwdriver","rainbowcrystal+shrinkray","rainbowcrystal+skateboard","rainbowcrystal+slimevat","rainbowcrystal+slushie","rainbowcrystal+spaghettipot","rainbowcrystal+sponge","rainbowcrystal+spooncrown","rainbowcrystal+springboot","rainbowcrystal+springcoil","rainbowcrystal+stinkbomb","rainbowcrystal+stinkysock","rainbowcrystal+teslacoil","rainbowcrystal+timestopwatch","rainbowcrystal+toaster","rainbowcrystal+torch","rainbowcrystal+trafficcone","rainbowcrystal+trafficlight","rainbowcrystal+trashlid","rainbowcrystal+trextooth","rainbowcrystal+unicornhorn","rainbowcrystal+vacuum","rainbowcrystal+waffleiron","rainbowcrystal+waterballoon","rainbowcrystal+whisk","rainbowcrystal+whoopee","rainbowcrystal+wizardstaff","rainbowcrystal+woodenspoon","rainbowcrystal+xraygoggles","rainbowcrystal+yetisnowball","rainbowcrystal+yoyo","robotarm+rocks","robotarm+rollingpin","robotarm+rubberband","robotarm+ruler","robotarm+sabretooth","robotarm+screwdriver","robotarm+shrinkray","robotarm+skateboard","robotarm+slimevat","robotarm+slushie","robotarm+spaghettipot","robotarm+sponge","robotarm+spooncrown","robotarm+springboot","robotarm+springcoil","robotarm+stinkbomb","robotarm+stinkysock","robotarm+teslacoil","robotarm+timestopwatch","robotarm+toaster","robotarm+torch","robotarm+trafficcone","robotarm+trafficlight","robotarm+trashlid","robotarm+trextooth","robotarm+unicornhorn","robotarm+vacuum","robotarm+waffleiron","robotarm+waterballoon","robotarm+whisk","robotarm+whoopee","robotarm+wizardstaff","robotarm+woodenspoon","robotarm+xraygoggles","robotarm+yetisnowball","robotarm+yoyo","rocks+rollingpin","rocks+rubberband","rocks+ruler","rocks+sabretooth","rocks+screwdriver","rocks+shrinkray","rocks+skateboard","rocks+slimevat","rocks+slushie","rocks+spaghettipot","rocks+sponge","rocks+spooncrown","rocks+springboot","rocks+springcoil","rocks+stinkbomb","rocks+stinkysock","rocks+teslacoil","rocks+timestopwatch","rocks+toaster","rocks+torch","rocks+trafficcone","rocks+trafficlight","rocks+trashlid","rocks+trextooth","rocks+unicornhorn","rocks+vacuum","rocks+waffleiron","rocks+waterballoon","rocks+whisk","rocks+whoopee","rocks+wizardstaff","rocks+woodenspoon","rocks+xraygoggles","rocks+yetisnowball","rocks+yoyo","rollingpin+rubberband","rollingpin+ruler","rollingpin+sabretooth","rollingpin+screwdriver","rollingpin+shrinkray","rollingpin+skateboard","rollingpin+slimevat","rollingpin+slushie","rollingpin+spaghettipot","rollingpin+sponge","rollingpin+spooncrown","rollingpin+springboot","rollingpin+springcoil","rollingpin+stinkbomb","rollingpin+stinkysock","rollingpin+teslacoil","rollingpin+timestopwatch","rollingpin+toaster","rollingpin+torch","rollingpin+trafficcone","rollingpin+trafficlight","rollingpin+trashlid","rollingpin+trextooth","rollingpin+unicornhorn","rollingpin+vacuum","rollingpin+waffleiron","rollingpin+waterballoon","rollingpin+whisk","rollingpin+whoopee","rollingpin+wizardstaff","rollingpin+woodenspoon","rollingpin+xraygoggles","rollingpin+yetisnowball","rollingpin+yoyo","rubberband+ruler","rubberband+sabretooth","rubberband+screwdriver","rubberband+shrinkray","rubberband+skateboard","rubberband+slimevat","rubberband+slushie","rubberband+spaghettipot","rubberband+sponge","rubberband+spooncrown","rubberband+springboot","rubberband+springcoil","rubberband+stinkbomb","rubberband+stinkysock","rubberband+teslacoil","rubberband+timestopwatch","rubberband+toaster","rubberband+torch","rubberband+trafficcone","rubberband+trafficlight","rubberband+trashlid","rubberband+trextooth","rubberband+unicornhorn","rubberband+vacuum","rubberband+waffleiron","rubberband+waterballoon","rubberband+whisk","rubberband+whoopee","rubberband+wizardstaff","rubberband+woodenspoon","rubberband+xraygoggles","rubberband+yetisnowball","rubberband+yoyo","ruler+sabretooth","ruler+screwdriver","ruler+shrinkray","ruler+skateboard","ruler+slimevat","ruler+slushie","ruler+spaghettipot","ruler+sponge","ruler+spooncrown","ruler+springboot","ruler+springcoil","ruler+stinkbomb","ruler+stinkysock","ruler+teslacoil","ruler+timestopwatch","ruler+toaster","ruler+torch","ruler+trafficcone","ruler+trafficlight","ruler+trashlid","ruler+trextooth","ruler+unicornhorn","ruler+vacuum","ruler+waffleiron","ruler+waterballoon","ruler+whisk","ruler+whoopee","ruler+wizardstaff","ruler+woodenspoon","ruler+xraygoggles","ruler+yetisnowball","ruler+yoyo","sabretooth+screwdriver","sabretooth+shrinkray","sabretooth+skateboard","sabretooth+slimevat","sabretooth+slushie","sabretooth+spaghettipot","sabretooth+sponge","sabretooth+spooncrown","sabretooth+springboot","sabretooth+springcoil","sabretooth+stinkbomb","sabretooth+stinkysock","sabretooth+teslacoil","sabretooth+timestopwatch","sabretooth+toaster","sabretooth+torch","sabretooth+trafficcone","sabretooth+trafficlight","sabretooth+trashlid","sabretooth+trextooth","sabretooth+unicornhorn","sabretooth+vacuum","sabretooth+waffleiron","sabretooth+waterballoon","sabretooth+whisk","sabretooth+whoopee","sabretooth+wizardstaff","sabretooth+woodenspoon","sabretooth+xraygoggles","sabretooth+yetisnowball","sabretooth+yoyo","screwdriver+shrinkray","screwdriver+skateboard","screwdriver+slimevat","screwdriver+slushie","screwdriver+spaghettipot","screwdriver+sponge","screwdriver+spooncrown","screwdriver+springboot","screwdriver+springcoil","screwdriver+stinkbomb","screwdriver+stinkysock","screwdriver+teslacoil","screwdriver+timestopwatch","screwdriver+toaster","screwdriver+torch","screwdriver+trafficcone","screwdriver+trafficlight","screwdriver+trashlid","screwdriver+trextooth","screwdriver+unicornhorn","screwdriver+vacuum","screwdriver+waffleiron","screwdriver+waterballoon","screwdriver+whisk","screwdriver+whoopee","screwdriver+wizardstaff","screwdriver+woodenspoon","screwdriver+xraygoggles","screwdriver+yetisnowball","screwdriver+yoyo","shrinkray+skateboard","shrinkray+slimevat","shrinkray+slushie","shrinkray+spaghettipot","shrinkray+sponge","shrinkray+spooncrown","shrinkray+springboot","shrinkray+springcoil","shrinkray+stinkbomb","shrinkray+stinkysock","shrinkray+teslacoil","shrinkray+timestopwatch","shrinkray+toaster","shrinkray+torch","shrinkray+trafficcone","shrinkray+trafficlight","shrinkray+trashlid","shrinkray+trextooth","shrinkray+unicornhorn","shrinkray+vacuum","shrinkray+waffleiron","shrinkray+waterballoon","shrinkray+whisk","shrinkray+whoopee","shrinkray+wizardstaff","shrinkray+woodenspoon","shrinkray+xraygoggles","shrinkray+yetisnowball","shrinkray+yoyo","skateboard+slimevat","skateboard+slushie","skateboard+spaghettipot","skateboard+sponge","skateboard+spooncrown","skateboard+springboot","skateboard+springcoil","skateboard+stinkbomb","skateboard+stinkysock","skateboard+teslacoil","skateboard+timestopwatch","skateboard+toaster","skateboard+torch","skateboard+trafficcone","skateboard+trafficlight","skateboard+trashlid","skateboard+trextooth","skateboard+unicornhorn","skateboard+vacuum","skateboard+waffleiron","skateboard+waterballoon","skateboard+whisk","skateboard+whoopee","skateboard+wizardstaff","skateboard+woodenspoon","skateboard+xraygoggles","skateboard+yetisnowball","skateboard+yoyo","slimevat+slushie","slimevat+spaghettipot","slimevat+sponge","slimevat+spooncrown","slimevat+springboot","slimevat+springcoil","slimevat+stinkbomb","slimevat+stinkysock","slimevat+teslacoil","slimevat+timestopwatch","slimevat+toaster","slimevat+torch","slimevat+trafficcone","slimevat+trafficlight","slimevat+trashlid","slimevat+trextooth","slimevat+unicornhorn","slimevat+vacuum","slimevat+waffleiron","slimevat+waterballoon","slimevat+whisk","slimevat+whoopee","slimevat+wizardstaff","slimevat+woodenspoon","slimevat+xraygoggles","slimevat+yetisnowball","slimevat+yoyo","slushie+spaghettipot","slushie+sponge","slushie+spooncrown","slushie+springboot","slushie+springcoil","slushie+stinkbomb","slushie+stinkysock","slushie+teslacoil","slushie+timestopwatch","slushie+toaster","slushie+torch","slushie+trafficcone","slushie+trafficlight","slushie+trashlid","slushie+trextooth","slushie+unicornhorn","slushie+vacuum","slushie+waffleiron","slushie+waterballoon","slushie+whisk","slushie+whoopee","slushie+wizardstaff","slushie+woodenspoon","slushie+xraygoggles","slushie+yetisnowball","slushie+yoyo","spaghettipot+sponge","spaghettipot+spooncrown","spaghettipot+springboot","spaghettipot+springcoil","spaghettipot+stinkbomb","spaghettipot+stinkysock","spaghettipot+teslacoil","spaghettipot+timestopwatch","spaghettipot+toaster","spaghettipot+torch","spaghettipot+trafficcone","spaghettipot+trafficlight","spaghettipot+trashlid","spaghettipot+trextooth","spaghettipot+unicornhorn","spaghettipot+vacuum","spaghettipot+waffleiron","spaghettipot+waterballoon","spaghettipot+whisk","spaghettipot+whoopee","spaghettipot+wizardstaff","spaghettipot+woodenspoon","spaghettipot+xraygoggles","spaghettipot+yetisnowball","spaghettipot+yoyo","sponge+spooncrown","sponge+springboot","sponge+springcoil","sponge+stinkbomb","sponge+stinkysock","sponge+teslacoil","sponge+timestopwatch","sponge+toaster","sponge+torch","sponge+trafficcone","sponge+trafficlight","sponge+trashlid","sponge+trextooth","sponge+unicornhorn","sponge+vacuum","sponge+waffleiron","sponge+waterballoon","sponge+whisk","sponge+whoopee","sponge+wizardstaff","sponge+woodenspoon","sponge+xraygoggles","sponge+yetisnowball","sponge+yoyo","spooncrown+springboot","spooncrown+springcoil","spooncrown+stinkbomb","spooncrown+stinkysock","spooncrown+teslacoil","spooncrown+timestopwatch","spooncrown+toaster","spooncrown+torch","spooncrown+trafficcone","spooncrown+trafficlight","spooncrown+trashlid","spooncrown+trextooth","spooncrown+unicornhorn","spooncrown+vacuum","spooncrown+waffleiron","spooncrown+waterballoon","spooncrown+whisk","spooncrown+whoopee","spooncrown+wizardstaff","spooncrown+woodenspoon","spooncrown+xraygoggles","spooncrown+yetisnowball","spooncrown+yoyo","springboot+springcoil","springboot+stinkbomb","springboot+stinkysock","springboot+teslacoil","springboot+timestopwatch","springboot+toaster","springboot+torch","springboot+trafficcone","springboot+trafficlight","springboot+trashlid","springboot+trextooth","springboot+unicornhorn","springboot+vacuum","springboot+waffleiron","springboot+waterballoon","springboot+whisk","springboot+whoopee","springboot+wizardstaff","springboot+woodenspoon","springboot+xraygoggles","springboot+yetisnowball","springboot+yoyo","springcoil+stinkbomb","springcoil+stinkysock","springcoil+teslacoil","springcoil+timestopwatch","springcoil+toaster","springcoil+torch","springcoil+trafficcone","springcoil+trafficlight","springcoil+trashlid","springcoil+trextooth","springcoil+unicornhorn","springcoil+vacuum","springcoil+waffleiron","springcoil+waterballoon","springcoil+whisk","springcoil+whoopee","springcoil+wizardstaff","springcoil+woodenspoon","springcoil+xraygoggles","springcoil+yetisnowball","springcoil+yoyo","stinkbomb+stinkysock","stinkbomb+teslacoil","stinkbomb+timestopwatch","stinkbomb+toaster","stinkbomb+torch","stinkbomb+trafficcone","stinkbomb+trafficlight","stinkbomb+trashlid","stinkbomb+trextooth","stinkbomb+unicornhorn","stinkbomb+vacuum","stinkbomb+waffleiron","stinkbomb+waterballoon","stinkbomb+whisk","stinkbomb+whoopee","stinkbomb+wizardstaff","stinkbomb+woodenspoon","stinkbomb+xraygoggles","stinkbomb+yetisnowball","stinkbomb+yoyo","stinkysock+teslacoil","stinkysock+timestopwatch","stinkysock+toaster","stinkysock+torch","stinkysock+trafficcone","stinkysock+trafficlight","stinkysock+trashlid","stinkysock+trextooth","stinkysock+unicornhorn","stinkysock+vacuum","stinkysock+waffleiron","stinkysock+waterballoon","stinkysock+whisk","stinkysock+whoopee","stinkysock+wizardstaff","stinkysock+woodenspoon","stinkysock+xraygoggles","stinkysock+yetisnowball","stinkysock+yoyo","teslacoil+timestopwatch","teslacoil+toaster","teslacoil+torch","teslacoil+trafficcone","teslacoil+trafficlight","teslacoil+trashlid","teslacoil+trextooth","teslacoil+unicornhorn","teslacoil+vacuum","teslacoil+waffleiron","teslacoil+waterballoon","teslacoil+whisk","teslacoil+whoopee","teslacoil+wizardstaff","teslacoil+woodenspoon","teslacoil+xraygoggles","teslacoil+yetisnowball","teslacoil+yoyo","timestopwatch+toaster","timestopwatch+torch","timestopwatch+trafficcone","timestopwatch+trafficlight","timestopwatch+trashlid","timestopwatch+trextooth","timestopwatch+unicornhorn","timestopwatch+vacuum","timestopwatch+waffleiron","timestopwatch+waterballoon","timestopwatch+whisk","timestopwatch+whoopee","timestopwatch+wizardstaff","timestopwatch+woodenspoon","timestopwatch+xraygoggles","timestopwatch+yetisnowball","timestopwatch+yoyo","toaster+torch","toaster+trafficcone","toaster+trafficlight","toaster+trashlid","toaster+trextooth","toaster+unicornhorn","toaster+vacuum","toaster+waffleiron","toaster+waterballoon","toaster+whisk","toaster+whoopee","toaster+wizardstaff","toaster+woodenspoon","toaster+xraygoggles","toaster+yetisnowball","toaster+yoyo","torch+trafficcone","torch+trafficlight","torch+trashlid","torch+trextooth","torch+unicornhorn","torch+vacuum","torch+waffleiron","torch+waterballoon","torch+whisk","torch+whoopee","torch+wizardstaff","torch+woodenspoon","torch+xraygoggles","torch+yetisnowball","torch+yoyo","trafficcone+trafficlight","trafficcone+trashlid","trafficcone+trextooth","trafficcone+unicornhorn","trafficcone+vacuum","trafficcone+waffleiron","trafficcone+waterballoon","trafficcone+whisk","trafficcone+whoopee","trafficcone+wizardstaff","trafficcone+woodenspoon","trafficcone+xraygoggles","trafficcone+yetisnowball","trafficcone+yoyo","trafficlight+trashlid","trafficlight+trextooth","trafficlight+unicornhorn","trafficlight+vacuum","trafficlight+waffleiron","trafficlight+waterballoon","trafficlight+whisk","trafficlight+whoopee","trafficlight+wizardstaff","trafficlight+woodenspoon","trafficlight+xraygoggles","trafficlight+yetisnowball","trafficlight+yoyo","trashlid+trextooth","trashlid+unicornhorn","trashlid+vacuum","trashlid+waffleiron","trashlid+waterballoon","trashlid+whisk","trashlid+whoopee","trashlid+wizardstaff","trashlid+woodenspoon","trashlid+xraygoggles","trashlid+yetisnowball","trashlid+yoyo","trextooth+unicornhorn","trextooth+vacuum","trextooth+waffleiron","trextooth+waterballoon","trextooth+whisk","trextooth+whoopee","trextooth+wizardstaff","trextooth+woodenspoon","trextooth+xraygoggles","trextooth+yetisnowball","trextooth+yoyo","unicornhorn+vacuum","unicornhorn+waffleiron","unicornhorn+waterballoon","unicornhorn+whisk","unicornhorn+whoopee","unicornhorn+wizardstaff","unicornhorn+woodenspoon","unicornhorn+xraygoggles","unicornhorn+yetisnowball","unicornhorn+yoyo","vacuum+waffleiron","vacuum+waterballoon","vacuum+whisk","vacuum+whoopee","vacuum+wizardstaff","vacuum+woodenspoon","vacuum+xraygoggles","vacuum+yetisnowball","vacuum+yoyo","waffleiron+waterballoon","waffleiron+whisk","waffleiron+whoopee","waffleiron+wizardstaff","waffleiron+woodenspoon","waffleiron+xraygoggles","waffleiron+yetisnowball","waffleiron+yoyo","waterballoon+whisk","waterballoon+whoopee","waterballoon+wizardstaff","waterballoon+woodenspoon","waterballoon+xraygoggles","waterballoon+yetisnowball","waterballoon+yoyo","whisk+whoopee","whisk+wizardstaff","whisk+woodenspoon","whisk+xraygoggles","whisk+yetisnowball","whisk+yoyo","whoopee+wizardstaff","whoopee+woodenspoon","whoopee+xraygoggles","whoopee+yetisnowball","whoopee+yoyo","wizardstaff+woodenspoon","wizardstaff+xraygoggles","wizardstaff+yetisnowball","wizardstaff+yoyo","woodenspoon+xraygoggles","woodenspoon+yetisnowball","woodenspoon+yoyo","xraygoggles+yetisnowball","xraygoggles+yoyo","yetisnowball+yoyo"];for(let i=0;i<k.length;i++)o[k[i]]=p+k[i]+q;return o;})();
+const HD_WEAPON_ART = (function(){const p="./assets/webp/weapons/",q=".webp?v=92f3f6162e2e",o={},k=["acidflask+airhorn","acidflask+alienraygun","acidflask+banana","acidflask+bat","acidflask+battery","acidflask+bikehorn","acidflask+blackholejar","acidflask+boomerang","acidflask+bowlingball","acidflask+boxingglove","acidflask+bubblegum","acidflask+bubblewrap","acidflask+calipers","acidflask+carturbo","acidflask+cheesegrater","acidflask+chicken","acidflask+clawgrabber","acidflask+cloningjar","acidflask+confetticannon","acidflask+cushion","acidflask+discoball","acidflask+dogbone","acidflask+dragonchili","acidflask+drone","acidflask+ducttape","acidflask+duster","acidflask+firework","acidflask+freezegun","acidflask+frisbee","acidflask+gardenhose","acidflask+giantmagnet","acidflask+glue","acidflask+goldenduck","acidflask+gravityboots","acidflask+guitaramp","acidflask+hairbobble","acidflask+hammer","acidflask+hammock","acidflask+hauntedguitar","acidflask+hedgehog","acidflask+hotsauce","acidflask+hoverboard","acidflask+jetpack","acidflask+kazoo","acidflask+kazoozilla","acidflask+krakententacle","acidflask+laserpointer","acidflask+lavalamp","acidflask+leafblower","acidflask+lightninghammer","acidflask+magnet","acidflask+marbles","acidflask+megaphone","acidflask+meteorchunk","acidflask+mop","acidflask+ninjastarfish","acidflask+nitrocan","acidflask+nitrokit","acidflask+nunchucks","acidflask+paintroller","acidflask+pan","acidflask+paperplane","acidflask+pen","acidflask+phoenixfeather","acidflask+pinballbumper","acidflask+pixelsword","acidflask+plasmaglobe","acidflask+plasticfork","acidflask+plunger","acidflask+pogostick","acidflask+poolnoodle","acidflask+portalring","acidflask+rainbowcrystal","acidflask+robotarm","acidflask+rocks","acidflask+rollingpin","acidflask+rubberband","acidflask+ruler","acidflask+sabretooth","acidflask+screwdriver","acidflask+shrinkray","acidflask+skateboard","acidflask+slimevat","acidflask+slushie","acidflask+spaghettipot","acidflask+sponge","acidflask+spooncrown","acidflask+springboot","acidflask+springcoil","acidflask+stinkbomb","acidflask+stinkysock","acidflask+teslacoil","acidflask+timestopwatch","acidflask+toaster","acidflask+torch","acidflask+trafficcone","acidflask+trafficlight","acidflask+trashlid","acidflask+trextooth","acidflask+unicornhorn","acidflask+vacuum","acidflask+waffleiron","acidflask+waterballoon","acidflask+whisk","acidflask+whoopee","acidflask+wizardstaff","acidflask+woodenspoon","acidflask+xraygoggles","acidflask+yetisnowball","acidflask+yoyo","airhorn+alienraygun","airhorn+banana","airhorn+bat","airhorn+battery","airhorn+bikehorn","airhorn+blackholejar","airhorn+boomerang","airhorn+bowlingball","airhorn+boxingglove","airhorn+bubblegum","airhorn+bubblewrap","airhorn+calipers","airhorn+carturbo","airhorn+cheesegrater","airhorn+chicken","airhorn+clawgrabber","airhorn+cloningjar","airhorn+confetticannon","airhorn+cushion","airhorn+discoball","airhorn+dogbone","airhorn+dragonchili","airhorn+drone","airhorn+ducttape","airhorn+duster","airhorn+firework","airhorn+freezegun","airhorn+frisbee","airhorn+gardenhose","airhorn+giantmagnet","airhorn+glue","airhorn+goldenduck","airhorn+gravityboots","airhorn+guitaramp","airhorn+hairbobble","airhorn+hammer","airhorn+hammock","airhorn+hauntedguitar","airhorn+hedgehog","airhorn+hotsauce","airhorn+hoverboard","airhorn+jetpack","airhorn+kazoo","airhorn+kazoozilla","airhorn+krakententacle","airhorn+laserpointer","airhorn+lavalamp","airhorn+leafblower","airhorn+lightninghammer","airhorn+magnet","airhorn+marbles","airhorn+megaphone","airhorn+meteorchunk","airhorn+mop","airhorn+ninjastarfish","airhorn+nitrocan","airhorn+nitrokit","airhorn+nunchucks","airhorn+paintroller","airhorn+pan","airhorn+paperplane","airhorn+pen","airhorn+phoenixfeather","airhorn+pinballbumper","airhorn+pixelsword","airhorn+plasmaglobe","airhorn+plasticfork","airhorn+plunger","airhorn+pogostick","airhorn+poolnoodle","airhorn+portalring","airhorn+rainbowcrystal","airhorn+robotarm","airhorn+rocks","airhorn+rollingpin","airhorn+rubberband","airhorn+ruler","airhorn+sabretooth","airhorn+screwdriver","airhorn+shrinkray","airhorn+skateboard","airhorn+slimevat","airhorn+slushie","airhorn+spaghettipot","airhorn+sponge","airhorn+spooncrown","airhorn+springboot","airhorn+springcoil","airhorn+stinkbomb","airhorn+stinkysock","airhorn+teslacoil","airhorn+timestopwatch","airhorn+toaster","airhorn+torch","airhorn+trafficcone","airhorn+trafficlight","airhorn+trashlid","airhorn+trextooth","airhorn+unicornhorn","airhorn+vacuum","airhorn+waffleiron","airhorn+waterballoon","airhorn+whisk","airhorn+whoopee","airhorn+wizardstaff","airhorn+woodenspoon","airhorn+xraygoggles","airhorn+yetisnowball","airhorn+yoyo","alienraygun+banana","alienraygun+bat","alienraygun+battery","alienraygun+bikehorn","alienraygun+blackholejar","alienraygun+boomerang","alienraygun+bowlingball","alienraygun+boxingglove","alienraygun+bubblegum","alienraygun+bubblewrap","alienraygun+calipers","alienraygun+carturbo","alienraygun+cheesegrater","alienraygun+chicken","alienraygun+clawgrabber","alienraygun+cloningjar","alienraygun+confetticannon","alienraygun+cushion","alienraygun+discoball","alienraygun+dogbone","alienraygun+dragonchili","alienraygun+drone","alienraygun+ducttape","alienraygun+duster","alienraygun+firework","alienraygun+freezegun","alienraygun+frisbee","alienraygun+gardenhose","alienraygun+giantmagnet","alienraygun+glue","alienraygun+goldenduck","alienraygun+gravityboots","alienraygun+guitaramp","alienraygun+hairbobble","alienraygun+hammer","alienraygun+hammock","alienraygun+hauntedguitar","alienraygun+hedgehog","alienraygun+hotsauce","alienraygun+hoverboard","alienraygun+jetpack","alienraygun+kazoo","alienraygun+kazoozilla","alienraygun+krakententacle","alienraygun+laserpointer","alienraygun+lavalamp","alienraygun+leafblower","alienraygun+lightninghammer","alienraygun+magnet","alienraygun+marbles","alienraygun+megaphone","alienraygun+meteorchunk","alienraygun+mop","alienraygun+ninjastarfish","alienraygun+nitrocan","alienraygun+nitrokit","alienraygun+nunchucks","alienraygun+paintroller","alienraygun+pan","alienraygun+paperplane","alienraygun+pen","alienraygun+phoenixfeather","alienraygun+pinballbumper","alienraygun+pixelsword","alienraygun+plasmaglobe","alienraygun+plasticfork","alienraygun+plunger","alienraygun+pogostick","alienraygun+poolnoodle","alienraygun+portalring","alienraygun+rainbowcrystal","alienraygun+robotarm","alienraygun+rocks","alienraygun+rollingpin","alienraygun+rubberband","alienraygun+ruler","alienraygun+sabretooth","alienraygun+screwdriver","alienraygun+shrinkray","alienraygun+skateboard","alienraygun+slimevat","alienraygun+slushie","alienraygun+spaghettipot","alienraygun+sponge","alienraygun+spooncrown","alienraygun+springboot","alienraygun+springcoil","alienraygun+stinkbomb","alienraygun+stinkysock","alienraygun+teslacoil","alienraygun+timestopwatch","alienraygun+toaster","alienraygun+torch","alienraygun+trafficcone","alienraygun+trafficlight","alienraygun+trashlid","alienraygun+trextooth","alienraygun+unicornhorn","alienraygun+vacuum","alienraygun+waffleiron","alienraygun+waterballoon","alienraygun+whisk","alienraygun+whoopee","alienraygun+wizardstaff","alienraygun+woodenspoon","alienraygun+xraygoggles","alienraygun+yetisnowball","alienraygun+yoyo","banana+bat","banana+battery","banana+bikehorn","banana+blackholejar","banana+boomerang","banana+bowlingball","banana+boxingglove","banana+bubblegum","banana+bubblewrap","banana+calipers","banana+carturbo","banana+cheesegrater","banana+chicken","banana+clawgrabber","banana+cloningjar","banana+confetticannon","banana+cushion","banana+discoball","banana+dogbone","banana+dragonchili","banana+drone","banana+ducttape","banana+duster","banana+firework","banana+freezegun","banana+frisbee","banana+gardenhose","banana+giantmagnet","banana+glue","banana+goldenduck","banana+gravityboots","banana+guitaramp","banana+hairbobble","banana+hammer","banana+hammock","banana+hauntedguitar","banana+hedgehog","banana+hotsauce","banana+hoverboard","banana+jetpack","banana+kazoo","banana+kazoozilla","banana+krakententacle","banana+laserpointer","banana+lavalamp","banana+leafblower","banana+lightninghammer","banana+magnet","banana+marbles","banana+megaphone","banana+meteorchunk","banana+mop","banana+ninjastarfish","banana+nitrocan","banana+nitrokit","banana+nunchucks","banana+paintroller","banana+pan","banana+paperplane","banana+pen","banana+phoenixfeather","banana+pinballbumper","banana+pixelsword","banana+plasmaglobe","banana+plasticfork","banana+plunger","banana+pogostick","banana+poolnoodle","banana+portalring","banana+rainbowcrystal","banana+robotarm","banana+rocks","banana+rollingpin","banana+rubberband","banana+ruler","banana+sabretooth","banana+screwdriver","banana+shrinkray","banana+skateboard","banana+slimevat","banana+slushie","banana+spaghettipot","banana+sponge","banana+spooncrown","banana+springboot","banana+springcoil","banana+stinkbomb","banana+stinkysock","banana+teslacoil","banana+timestopwatch","banana+toaster","banana+torch","banana+trafficcone","banana+trafficlight","banana+trashlid","banana+trextooth","banana+unicornhorn","banana+vacuum","banana+waffleiron","banana+waterballoon","banana+whisk","banana+whoopee","banana+wizardstaff","banana+woodenspoon","banana+xraygoggles","banana+yetisnowball","banana+yoyo","bat+battery","bat+bikehorn","bat+blackholejar","bat+boomerang","bat+bowlingball","bat+boxingglove","bat+bubblegum","bat+bubblewrap","bat+calipers","bat+carturbo","bat+cheesegrater","bat+chicken","bat+clawgrabber","bat+cloningjar","bat+confetticannon","bat+cushion","bat+discoball","bat+dogbone","bat+dragonchili","bat+drone","bat+ducttape","bat+duster","bat+firework","bat+freezegun","bat+frisbee","bat+gardenhose","bat+giantmagnet","bat+glue","bat+goldenduck","bat+gravityboots","bat+guitaramp","bat+hairbobble","bat+hammer","bat+hammock","bat+hauntedguitar","bat+hedgehog","bat+hotsauce","bat+hoverboard","bat+jetpack","bat+kazoo","bat+kazoozilla","bat+krakententacle","bat+laserpointer","bat+lavalamp","bat+leafblower","bat+lightninghammer","bat+magnet","bat+marbles","bat+megaphone","bat+meteorchunk","bat+mop","bat+ninjastarfish","bat+nitrocan","bat+nitrokit","bat+nunchucks","bat+paintroller","bat+pan","bat+paperplane","bat+pen","bat+phoenixfeather","bat+pinballbumper","bat+pixelsword","bat+plasmaglobe","bat+plasticfork","bat+plunger","bat+pogostick","bat+poolnoodle","bat+portalring","bat+rainbowcrystal","bat+robotarm","bat+rocks","bat+rollingpin","bat+rubberband","bat+ruler","bat+sabretooth","bat+screwdriver","bat+shrinkray","bat+skateboard","bat+slimevat","bat+slushie","bat+spaghettipot","bat+sponge","bat+spooncrown","bat+springboot","bat+springcoil","bat+stinkbomb","bat+stinkysock","bat+teslacoil","bat+timestopwatch","bat+toaster","bat+torch","bat+trafficcone","bat+trafficlight","bat+trashlid","bat+trextooth","bat+unicornhorn","bat+vacuum","bat+waffleiron","bat+waterballoon","bat+whisk","bat+whoopee","bat+wizardstaff","bat+woodenspoon","bat+xraygoggles","bat+yetisnowball","bat+yoyo","battery+bikehorn","battery+blackholejar","battery+boomerang","battery+bowlingball","battery+boxingglove","battery+bubblegum","battery+bubblewrap","battery+calipers","battery+carturbo","battery+cheesegrater","battery+chicken","battery+clawgrabber","battery+cloningjar","battery+confetticannon","battery+cushion","battery+discoball","battery+dogbone","battery+dragonchili","battery+drone","battery+ducttape","battery+duster","battery+firework","battery+freezegun","battery+frisbee","battery+gardenhose","battery+giantmagnet","battery+glue","battery+goldenduck","battery+gravityboots","battery+guitaramp","battery+hairbobble","battery+hammer","battery+hammock","battery+hauntedguitar","battery+hedgehog","battery+hotsauce","battery+hoverboard","battery+jetpack","battery+kazoo","battery+kazoozilla","battery+krakententacle","battery+laserpointer","battery+lavalamp","battery+leafblower","battery+lightninghammer","battery+magnet","battery+marbles","battery+megaphone","battery+meteorchunk","battery+mop","battery+ninjastarfish","battery+nitrocan","battery+nitrokit","battery+nunchucks","battery+paintroller","battery+pan","battery+paperplane","battery+pen","battery+phoenixfeather","battery+pinballbumper","battery+pixelsword","battery+plasmaglobe","battery+plasticfork","battery+plunger","battery+pogostick","battery+poolnoodle","battery+portalring","battery+rainbowcrystal","battery+robotarm","battery+rocks","battery+rollingpin","battery+rubberband","battery+ruler","battery+sabretooth","battery+screwdriver","battery+shrinkray","battery+skateboard","battery+slimevat","battery+slushie","battery+spaghettipot","battery+sponge","battery+spooncrown","battery+springboot","battery+springcoil","battery+stinkbomb","battery+stinkysock","battery+teslacoil","battery+timestopwatch","battery+toaster","battery+torch","battery+trafficcone","battery+trafficlight","battery+trashlid","battery+trextooth","battery+unicornhorn","battery+vacuum","battery+waffleiron","battery+waterballoon","battery+whisk","battery+whoopee","battery+wizardstaff","battery+woodenspoon","battery+xraygoggles","battery+yetisnowball","battery+yoyo","bikehorn+blackholejar","bikehorn+boomerang","bikehorn+bowlingball","bikehorn+boxingglove","bikehorn+bubblegum","bikehorn+bubblewrap","bikehorn+calipers","bikehorn+carturbo","bikehorn+cheesegrater","bikehorn+chicken","bikehorn+clawgrabber","bikehorn+cloningjar","bikehorn+confetticannon","bikehorn+cushion","bikehorn+discoball","bikehorn+dogbone","bikehorn+dragonchili","bikehorn+drone","bikehorn+ducttape","bikehorn+duster","bikehorn+firework","bikehorn+freezegun","bikehorn+frisbee","bikehorn+gardenhose","bikehorn+giantmagnet","bikehorn+glue","bikehorn+goldenduck","bikehorn+gravityboots","bikehorn+guitaramp","bikehorn+hairbobble","bikehorn+hammer","bikehorn+hammock","bikehorn+hauntedguitar","bikehorn+hedgehog","bikehorn+hotsauce","bikehorn+hoverboard","bikehorn+jetpack","bikehorn+kazoo","bikehorn+kazoozilla","bikehorn+krakententacle","bikehorn+laserpointer","bikehorn+lavalamp","bikehorn+leafblower","bikehorn+lightninghammer","bikehorn+magnet","bikehorn+marbles","bikehorn+megaphone","bikehorn+meteorchunk","bikehorn+mop","bikehorn+ninjastarfish","bikehorn+nitrocan","bikehorn+nitrokit","bikehorn+nunchucks","bikehorn+paintroller","bikehorn+pan","bikehorn+paperplane","bikehorn+pen","bikehorn+phoenixfeather","bikehorn+pinballbumper","bikehorn+pixelsword","bikehorn+plasmaglobe","bikehorn+plasticfork","bikehorn+plunger","bikehorn+pogostick","bikehorn+poolnoodle","bikehorn+portalring","bikehorn+rainbowcrystal","bikehorn+robotarm","bikehorn+rocks","bikehorn+rollingpin","bikehorn+rubberband","bikehorn+ruler","bikehorn+sabretooth","bikehorn+screwdriver","bikehorn+shrinkray","bikehorn+skateboard","bikehorn+slimevat","bikehorn+slushie","bikehorn+spaghettipot","bikehorn+sponge","bikehorn+spooncrown","bikehorn+springboot","bikehorn+springcoil","bikehorn+stinkbomb","bikehorn+stinkysock","bikehorn+teslacoil","bikehorn+timestopwatch","bikehorn+toaster","bikehorn+torch","bikehorn+trafficcone","bikehorn+trafficlight","bikehorn+trashlid","bikehorn+trextooth","bikehorn+unicornhorn","bikehorn+vacuum","bikehorn+waffleiron","bikehorn+waterballoon","bikehorn+whisk","bikehorn+whoopee","bikehorn+wizardstaff","bikehorn+woodenspoon","bikehorn+xraygoggles","bikehorn+yetisnowball","bikehorn+yoyo","blackholejar+boomerang","blackholejar+bowlingball","blackholejar+boxingglove","blackholejar+bubblegum","blackholejar+bubblewrap","blackholejar+calipers","blackholejar+carturbo","blackholejar+cheesegrater","blackholejar+chicken","blackholejar+clawgrabber","blackholejar+cloningjar","blackholejar+confetticannon","blackholejar+cushion","blackholejar+discoball","blackholejar+dogbone","blackholejar+dragonchili","blackholejar+drone","blackholejar+ducttape","blackholejar+duster","blackholejar+firework","blackholejar+freezegun","blackholejar+frisbee","blackholejar+gardenhose","blackholejar+giantmagnet","blackholejar+glue","blackholejar+goldenduck","blackholejar+gravityboots","blackholejar+guitaramp","blackholejar+hairbobble","blackholejar+hammer","blackholejar+hammock","blackholejar+hauntedguitar","blackholejar+hedgehog","blackholejar+hotsauce","blackholejar+hoverboard","blackholejar+jetpack","blackholejar+kazoo","blackholejar+kazoozilla","blackholejar+krakententacle","blackholejar+laserpointer","blackholejar+lavalamp","blackholejar+leafblower","blackholejar+lightninghammer","blackholejar+magnet","blackholejar+marbles","blackholejar+megaphone","blackholejar+meteorchunk","blackholejar+mop","blackholejar+ninjastarfish","blackholejar+nitrocan","blackholejar+nitrokit","blackholejar+nunchucks","blackholejar+paintroller","blackholejar+pan","blackholejar+paperplane","blackholejar+pen","blackholejar+phoenixfeather","blackholejar+pinballbumper","blackholejar+pixelsword","blackholejar+plasmaglobe","blackholejar+plasticfork","blackholejar+plunger","blackholejar+pogostick","blackholejar+poolnoodle","blackholejar+portalring","blackholejar+rainbowcrystal","blackholejar+robotarm","blackholejar+rocks","blackholejar+rollingpin","blackholejar+rubberband","blackholejar+ruler","blackholejar+sabretooth","blackholejar+screwdriver","blackholejar+shrinkray","blackholejar+skateboard","blackholejar+slimevat","blackholejar+slushie","blackholejar+spaghettipot","blackholejar+sponge","blackholejar+spooncrown","blackholejar+springboot","blackholejar+springcoil","blackholejar+stinkbomb","blackholejar+stinkysock","blackholejar+teslacoil","blackholejar+timestopwatch","blackholejar+toaster","blackholejar+torch","blackholejar+trafficcone","blackholejar+trafficlight","blackholejar+trashlid","blackholejar+trextooth","blackholejar+unicornhorn","blackholejar+vacuum","blackholejar+waffleiron","blackholejar+waterballoon","blackholejar+whisk","blackholejar+whoopee","blackholejar+wizardstaff","blackholejar+woodenspoon","blackholejar+xraygoggles","blackholejar+yetisnowball","blackholejar+yoyo","boomerang+bowlingball","boomerang+boxingglove","boomerang+bubblegum","boomerang+bubblewrap","boomerang+calipers","boomerang+carturbo","boomerang+cheesegrater","boomerang+chicken","boomerang+clawgrabber","boomerang+cloningjar","boomerang+confetticannon","boomerang+cushion","boomerang+discoball","boomerang+dogbone","boomerang+dragonchili","boomerang+drone","boomerang+ducttape","boomerang+duster","boomerang+firework","boomerang+freezegun","boomerang+frisbee","boomerang+gardenhose","boomerang+giantmagnet","boomerang+glue","boomerang+goldenduck","boomerang+gravityboots","boomerang+guitaramp","boomerang+hairbobble","boomerang+hammer","boomerang+hammock","boomerang+hauntedguitar","boomerang+hedgehog","boomerang+hotsauce","boomerang+hoverboard","boomerang+jetpack","boomerang+kazoo","boomerang+kazoozilla","boomerang+krakententacle","boomerang+laserpointer","boomerang+lavalamp","boomerang+leafblower","boomerang+lightninghammer","boomerang+magnet","boomerang+marbles","boomerang+megaphone","boomerang+meteorchunk","boomerang+mop","boomerang+ninjastarfish","boomerang+nitrocan","boomerang+nitrokit","boomerang+nunchucks","boomerang+paintroller","boomerang+pan","boomerang+paperplane","boomerang+pen","boomerang+phoenixfeather","boomerang+pinballbumper","boomerang+pixelsword","boomerang+plasmaglobe","boomerang+plasticfork","boomerang+plunger","boomerang+pogostick","boomerang+poolnoodle","boomerang+portalring","boomerang+rainbowcrystal","boomerang+robotarm","boomerang+rocks","boomerang+rollingpin","boomerang+rubberband","boomerang+ruler","boomerang+sabretooth","boomerang+screwdriver","boomerang+shrinkray","boomerang+skateboard","boomerang+slimevat","boomerang+slushie","boomerang+spaghettipot","boomerang+sponge","boomerang+spooncrown","boomerang+springboot","boomerang+springcoil","boomerang+stinkbomb","boomerang+stinkysock","boomerang+teslacoil","boomerang+timestopwatch","boomerang+toaster","boomerang+torch","boomerang+trafficcone","boomerang+trafficlight","boomerang+trashlid","boomerang+trextooth","boomerang+unicornhorn","boomerang+vacuum","boomerang+waffleiron","boomerang+waterballoon","boomerang+whisk","boomerang+whoopee","boomerang+wizardstaff","boomerang+woodenspoon","boomerang+xraygoggles","boomerang+yetisnowball","boomerang+yoyo","bowlingball+boxingglove","bowlingball+bubblegum","bowlingball+bubblewrap","bowlingball+calipers","bowlingball+carturbo","bowlingball+cheesegrater","bowlingball+chicken","bowlingball+clawgrabber","bowlingball+cloningjar","bowlingball+confetticannon","bowlingball+cushion","bowlingball+discoball","bowlingball+dogbone","bowlingball+dragonchili","bowlingball+drone","bowlingball+ducttape","bowlingball+duster","bowlingball+firework","bowlingball+freezegun","bowlingball+frisbee","bowlingball+gardenhose","bowlingball+giantmagnet","bowlingball+glue","bowlingball+goldenduck","bowlingball+gravityboots","bowlingball+guitaramp","bowlingball+hairbobble","bowlingball+hammer","bowlingball+hammock","bowlingball+hauntedguitar","bowlingball+hedgehog","bowlingball+hotsauce","bowlingball+hoverboard","bowlingball+jetpack","bowlingball+kazoo","bowlingball+kazoozilla","bowlingball+krakententacle","bowlingball+laserpointer","bowlingball+lavalamp","bowlingball+leafblower","bowlingball+lightninghammer","bowlingball+magnet","bowlingball+marbles","bowlingball+megaphone","bowlingball+meteorchunk","bowlingball+mop","bowlingball+ninjastarfish","bowlingball+nitrocan","bowlingball+nitrokit","bowlingball+nunchucks","bowlingball+paintroller","bowlingball+pan","bowlingball+paperplane","bowlingball+pen","bowlingball+phoenixfeather","bowlingball+pinballbumper","bowlingball+pixelsword","bowlingball+plasmaglobe","bowlingball+plasticfork","bowlingball+plunger","bowlingball+pogostick","bowlingball+poolnoodle","bowlingball+portalring","bowlingball+rainbowcrystal","bowlingball+robotarm","bowlingball+rocks","bowlingball+rollingpin","bowlingball+rubberband","bowlingball+ruler","bowlingball+sabretooth","bowlingball+screwdriver","bowlingball+shrinkray","bowlingball+skateboard","bowlingball+slimevat","bowlingball+slushie","bowlingball+spaghettipot","bowlingball+sponge","bowlingball+spooncrown","bowlingball+springboot","bowlingball+springcoil","bowlingball+stinkbomb","bowlingball+stinkysock","bowlingball+teslacoil","bowlingball+timestopwatch","bowlingball+toaster","bowlingball+torch","bowlingball+trafficcone","bowlingball+trafficlight","bowlingball+trashlid","bowlingball+trextooth","bowlingball+unicornhorn","bowlingball+vacuum","bowlingball+waffleiron","bowlingball+waterballoon","bowlingball+whisk","bowlingball+whoopee","bowlingball+wizardstaff","bowlingball+woodenspoon","bowlingball+xraygoggles","bowlingball+yetisnowball","bowlingball+yoyo","boxingglove+bubblegum","boxingglove+bubblewrap","boxingglove+calipers","boxingglove+carturbo","boxingglove+cheesegrater","boxingglove+chicken","boxingglove+clawgrabber","boxingglove+cloningjar","boxingglove+confetticannon","boxingglove+cushion","boxingglove+discoball","boxingglove+dogbone","boxingglove+dragonchili","boxingglove+drone","boxingglove+ducttape","boxingglove+duster","boxingglove+firework","boxingglove+freezegun","boxingglove+frisbee","boxingglove+gardenhose","boxingglove+giantmagnet","boxingglove+glue","boxingglove+goldenduck","boxingglove+gravityboots","boxingglove+guitaramp","boxingglove+hairbobble","boxingglove+hammer","boxingglove+hammock","boxingglove+hauntedguitar","boxingglove+hedgehog","boxingglove+hotsauce","boxingglove+hoverboard","boxingglove+jetpack","boxingglove+kazoo","boxingglove+kazoozilla","boxingglove+krakententacle","boxingglove+laserpointer","boxingglove+lavalamp","boxingglove+leafblower","boxingglove+lightninghammer","boxingglove+magnet","boxingglove+marbles","boxingglove+megaphone","boxingglove+meteorchunk","boxingglove+mop","boxingglove+ninjastarfish","boxingglove+nitrocan","boxingglove+nitrokit","boxingglove+nunchucks","boxingglove+paintroller","boxingglove+pan","boxingglove+paperplane","boxingglove+pen","boxingglove+phoenixfeather","boxingglove+pinballbumper","boxingglove+pixelsword","boxingglove+plasmaglobe","boxingglove+plasticfork","boxingglove+plunger","boxingglove+pogostick","boxingglove+poolnoodle","boxingglove+portalring","boxingglove+rainbowcrystal","boxingglove+robotarm","boxingglove+rocks","boxingglove+rollingpin","boxingglove+rubberband","boxingglove+ruler","boxingglove+sabretooth","boxingglove+screwdriver","boxingglove+shrinkray","boxingglove+skateboard","boxingglove+slimevat","boxingglove+slushie","boxingglove+spaghettipot","boxingglove+sponge","boxingglove+spooncrown","boxingglove+springboot","boxingglove+springcoil","boxingglove+stinkbomb","boxingglove+stinkysock","boxingglove+teslacoil","boxingglove+timestopwatch","boxingglove+toaster","boxingglove+torch","boxingglove+trafficcone","boxingglove+trafficlight","boxingglove+trashlid","boxingglove+trextooth","boxingglove+unicornhorn","boxingglove+vacuum","boxingglove+waffleiron","boxingglove+waterballoon","boxingglove+whisk","boxingglove+whoopee","boxingglove+wizardstaff","boxingglove+woodenspoon","boxingglove+xraygoggles","boxingglove+yetisnowball","boxingglove+yoyo","bubblegum+bubblewrap","bubblegum+calipers","bubblegum+carturbo","bubblegum+cheesegrater","bubblegum+chicken","bubblegum+clawgrabber","bubblegum+cloningjar","bubblegum+confetticannon","bubblegum+cushion","bubblegum+discoball","bubblegum+dogbone","bubblegum+dragonchili","bubblegum+drone","bubblegum+ducttape","bubblegum+duster","bubblegum+firework","bubblegum+freezegun","bubblegum+frisbee","bubblegum+gardenhose","bubblegum+giantmagnet","bubblegum+glue","bubblegum+goldenduck","bubblegum+gravityboots","bubblegum+guitaramp","bubblegum+hairbobble","bubblegum+hammer","bubblegum+hammock","bubblegum+hauntedguitar","bubblegum+hedgehog","bubblegum+hotsauce","bubblegum+hoverboard","bubblegum+jetpack","bubblegum+kazoo","bubblegum+kazoozilla","bubblegum+krakententacle","bubblegum+laserpointer","bubblegum+lavalamp","bubblegum+leafblower","bubblegum+lightninghammer","bubblegum+magnet","bubblegum+marbles","bubblegum+megaphone","bubblegum+meteorchunk","bubblegum+mop","bubblegum+ninjastarfish","bubblegum+nitrocan","bubblegum+nitrokit","bubblegum+nunchucks","bubblegum+paintroller","bubblegum+pan","bubblegum+paperplane","bubblegum+pen","bubblegum+phoenixfeather","bubblegum+pinballbumper","bubblegum+pixelsword","bubblegum+plasmaglobe","bubblegum+plasticfork","bubblegum+plunger","bubblegum+pogostick","bubblegum+poolnoodle","bubblegum+portalring","bubblegum+rainbowcrystal","bubblegum+robotarm","bubblegum+rocks","bubblegum+rollingpin","bubblegum+rubberband","bubblegum+ruler","bubblegum+sabretooth","bubblegum+screwdriver","bubblegum+shrinkray","bubblegum+skateboard","bubblegum+slimevat","bubblegum+slushie","bubblegum+spaghettipot","bubblegum+sponge","bubblegum+spooncrown","bubblegum+springboot","bubblegum+springcoil","bubblegum+stinkbomb","bubblegum+stinkysock","bubblegum+teslacoil","bubblegum+timestopwatch","bubblegum+toaster","bubblegum+torch","bubblegum+trafficcone","bubblegum+trafficlight","bubblegum+trashlid","bubblegum+trextooth","bubblegum+unicornhorn","bubblegum+vacuum","bubblegum+waffleiron","bubblegum+waterballoon","bubblegum+whisk","bubblegum+whoopee","bubblegum+wizardstaff","bubblegum+woodenspoon","bubblegum+xraygoggles","bubblegum+yetisnowball","bubblegum+yoyo","bubblewrap+calipers","bubblewrap+carturbo","bubblewrap+cheesegrater","bubblewrap+chicken","bubblewrap+clawgrabber","bubblewrap+cloningjar","bubblewrap+confetticannon","bubblewrap+cushion","bubblewrap+discoball","bubblewrap+dogbone","bubblewrap+dragonchili","bubblewrap+drone","bubblewrap+ducttape","bubblewrap+duster","bubblewrap+firework","bubblewrap+freezegun","bubblewrap+frisbee","bubblewrap+gardenhose","bubblewrap+giantmagnet","bubblewrap+glue","bubblewrap+goldenduck","bubblewrap+gravityboots","bubblewrap+guitaramp","bubblewrap+hairbobble","bubblewrap+hammer","bubblewrap+hammock","bubblewrap+hauntedguitar","bubblewrap+hedgehog","bubblewrap+hotsauce","bubblewrap+hoverboard","bubblewrap+jetpack","bubblewrap+kazoo","bubblewrap+kazoozilla","bubblewrap+krakententacle","bubblewrap+laserpointer","bubblewrap+lavalamp","bubblewrap+leafblower","bubblewrap+lightninghammer","bubblewrap+magnet","bubblewrap+marbles","bubblewrap+megaphone","bubblewrap+meteorchunk","bubblewrap+mop","bubblewrap+ninjastarfish","bubblewrap+nitrocan","bubblewrap+nitrokit","bubblewrap+nunchucks","bubblewrap+paintroller","bubblewrap+pan","bubblewrap+paperplane","bubblewrap+pen","bubblewrap+phoenixfeather","bubblewrap+pinballbumper","bubblewrap+pixelsword","bubblewrap+plasmaglobe","bubblewrap+plasticfork","bubblewrap+plunger","bubblewrap+pogostick","bubblewrap+poolnoodle","bubblewrap+portalring","bubblewrap+rainbowcrystal","bubblewrap+robotarm","bubblewrap+rocks","bubblewrap+rollingpin","bubblewrap+rubberband","bubblewrap+ruler","bubblewrap+sabretooth","bubblewrap+screwdriver","bubblewrap+shrinkray","bubblewrap+skateboard","bubblewrap+slimevat","bubblewrap+slushie","bubblewrap+spaghettipot","bubblewrap+sponge","bubblewrap+spooncrown","bubblewrap+springboot","bubblewrap+springcoil","bubblewrap+stinkbomb","bubblewrap+stinkysock","bubblewrap+teslacoil","bubblewrap+timestopwatch","bubblewrap+toaster","bubblewrap+torch","bubblewrap+trafficcone","bubblewrap+trafficlight","bubblewrap+trashlid","bubblewrap+trextooth","bubblewrap+unicornhorn","bubblewrap+vacuum","bubblewrap+waffleiron","bubblewrap+waterballoon","bubblewrap+whisk","bubblewrap+whoopee","bubblewrap+wizardstaff","bubblewrap+woodenspoon","bubblewrap+xraygoggles","bubblewrap+yetisnowball","bubblewrap+yoyo","calipers+carturbo","calipers+cheesegrater","calipers+chicken","calipers+clawgrabber","calipers+cloningjar","calipers+confetticannon","calipers+cushion","calipers+discoball","calipers+dogbone","calipers+dragonchili","calipers+drone","calipers+ducttape","calipers+duster","calipers+firework","calipers+freezegun","calipers+frisbee","calipers+gardenhose","calipers+giantmagnet","calipers+glue","calipers+goldenduck","calipers+gravityboots","calipers+guitaramp","calipers+hairbobble","calipers+hammer","calipers+hammock","calipers+hauntedguitar","calipers+hedgehog","calipers+hotsauce","calipers+hoverboard","calipers+jetpack","calipers+kazoo","calipers+kazoozilla","calipers+krakententacle","calipers+laserpointer","calipers+lavalamp","calipers+leafblower","calipers+lightninghammer","calipers+magnet","calipers+marbles","calipers+megaphone","calipers+meteorchunk","calipers+mop","calipers+ninjastarfish","calipers+nitrocan","calipers+nitrokit","calipers+nunchucks","calipers+paintroller","calipers+pan","calipers+paperplane","calipers+pen","calipers+phoenixfeather","calipers+pinballbumper","calipers+pixelsword","calipers+plasmaglobe","calipers+plasticfork","calipers+plunger","calipers+pogostick","calipers+poolnoodle","calipers+portalring","calipers+rainbowcrystal","calipers+robotarm","calipers+rocks","calipers+rollingpin","calipers+rubberband","calipers+ruler","calipers+sabretooth","calipers+screwdriver","calipers+shrinkray","calipers+skateboard","calipers+slimevat","calipers+slushie","calipers+spaghettipot","calipers+sponge","calipers+spooncrown","calipers+springboot","calipers+springcoil","calipers+stinkbomb","calipers+stinkysock","calipers+teslacoil","calipers+timestopwatch","calipers+toaster","calipers+torch","calipers+trafficcone","calipers+trafficlight","calipers+trashlid","calipers+trextooth","calipers+unicornhorn","calipers+vacuum","calipers+waffleiron","calipers+waterballoon","calipers+whisk","calipers+whoopee","calipers+wizardstaff","calipers+woodenspoon","calipers+xraygoggles","calipers+yetisnowball","calipers+yoyo","carturbo+cheesegrater","carturbo+chicken","carturbo+clawgrabber","carturbo+cloningjar","carturbo+confetticannon","carturbo+cushion","carturbo+discoball","carturbo+dogbone","carturbo+dragonchili","carturbo+drone","carturbo+ducttape","carturbo+duster","carturbo+firework","carturbo+freezegun","carturbo+frisbee","carturbo+gardenhose","carturbo+giantmagnet","carturbo+glue","carturbo+goldenduck","carturbo+gravityboots","carturbo+guitaramp","carturbo+hairbobble","carturbo+hammer","carturbo+hammock","carturbo+hauntedguitar","carturbo+hedgehog","carturbo+hotsauce","carturbo+hoverboard","carturbo+jetpack","carturbo+kazoo","carturbo+kazoozilla","carturbo+krakententacle","carturbo+laserpointer","carturbo+lavalamp","carturbo+leafblower","carturbo+lightninghammer","carturbo+magnet","carturbo+marbles","carturbo+megaphone","carturbo+meteorchunk","carturbo+mop","carturbo+ninjastarfish","carturbo+nitrocan","carturbo+nitrokit","carturbo+nunchucks","carturbo+paintroller","carturbo+pan","carturbo+paperplane","carturbo+pen","carturbo+phoenixfeather","carturbo+pinballbumper","carturbo+pixelsword","carturbo+plasmaglobe","carturbo+plasticfork","carturbo+plunger","carturbo+pogostick","carturbo+poolnoodle","carturbo+portalring","carturbo+rainbowcrystal","carturbo+robotarm","carturbo+rocks","carturbo+rollingpin","carturbo+rubberband","carturbo+ruler","carturbo+sabretooth","carturbo+screwdriver","carturbo+shrinkray","carturbo+skateboard","carturbo+slimevat","carturbo+slushie","carturbo+spaghettipot","carturbo+sponge","carturbo+spooncrown","carturbo+springboot","carturbo+springcoil","carturbo+stinkbomb","carturbo+stinkysock","carturbo+teslacoil","carturbo+timestopwatch","carturbo+toaster","carturbo+torch","carturbo+trafficcone","carturbo+trafficlight","carturbo+trashlid","carturbo+trextooth","carturbo+unicornhorn","carturbo+vacuum","carturbo+waffleiron","carturbo+waterballoon","carturbo+whisk","carturbo+whoopee","carturbo+wizardstaff","carturbo+woodenspoon","carturbo+xraygoggles","carturbo+yetisnowball","carturbo+yoyo","cheesegrater+chicken","cheesegrater+clawgrabber","cheesegrater+cloningjar","cheesegrater+confetticannon","cheesegrater+cushion","cheesegrater+discoball","cheesegrater+dogbone","cheesegrater+dragonchili","cheesegrater+drone","cheesegrater+ducttape","cheesegrater+duster","cheesegrater+firework","cheesegrater+freezegun","cheesegrater+frisbee","cheesegrater+gardenhose","cheesegrater+giantmagnet","cheesegrater+glue","cheesegrater+goldenduck","cheesegrater+gravityboots","cheesegrater+guitaramp","cheesegrater+hairbobble","cheesegrater+hammer","cheesegrater+hammock","cheesegrater+hauntedguitar","cheesegrater+hedgehog","cheesegrater+hotsauce","cheesegrater+hoverboard","cheesegrater+jetpack","cheesegrater+kazoo","cheesegrater+kazoozilla","cheesegrater+krakententacle","cheesegrater+laserpointer","cheesegrater+lavalamp","cheesegrater+leafblower","cheesegrater+lightninghammer","cheesegrater+magnet","cheesegrater+marbles","cheesegrater+megaphone","cheesegrater+meteorchunk","cheesegrater+mop","cheesegrater+ninjastarfish","cheesegrater+nitrocan","cheesegrater+nitrokit","cheesegrater+nunchucks","cheesegrater+paintroller","cheesegrater+pan","cheesegrater+paperplane","cheesegrater+pen","cheesegrater+phoenixfeather","cheesegrater+pinballbumper","cheesegrater+pixelsword","cheesegrater+plasmaglobe","cheesegrater+plasticfork","cheesegrater+plunger","cheesegrater+pogostick","cheesegrater+poolnoodle","cheesegrater+portalring","cheesegrater+rainbowcrystal","cheesegrater+robotarm","cheesegrater+rocks","cheesegrater+rollingpin","cheesegrater+rubberband","cheesegrater+ruler","cheesegrater+sabretooth","cheesegrater+screwdriver","cheesegrater+shrinkray","cheesegrater+skateboard","cheesegrater+slimevat","cheesegrater+slushie","cheesegrater+spaghettipot","cheesegrater+sponge","cheesegrater+spooncrown","cheesegrater+springboot","cheesegrater+springcoil","cheesegrater+stinkbomb","cheesegrater+stinkysock","cheesegrater+teslacoil","cheesegrater+timestopwatch","cheesegrater+toaster","cheesegrater+torch","cheesegrater+trafficcone","cheesegrater+trafficlight","cheesegrater+trashlid","cheesegrater+trextooth","cheesegrater+unicornhorn","cheesegrater+vacuum","cheesegrater+waffleiron","cheesegrater+waterballoon","cheesegrater+whisk","cheesegrater+whoopee","cheesegrater+wizardstaff","cheesegrater+woodenspoon","cheesegrater+xraygoggles","cheesegrater+yetisnowball","cheesegrater+yoyo","chicken+clawgrabber","chicken+cloningjar","chicken+confetticannon","chicken+cushion","chicken+discoball","chicken+dogbone","chicken+dragonchili","chicken+drone","chicken+ducttape","chicken+duster","chicken+firework","chicken+freezegun","chicken+frisbee","chicken+gardenhose","chicken+giantmagnet","chicken+glue","chicken+goldenduck","chicken+gravityboots","chicken+guitaramp","chicken+hairbobble","chicken+hammer","chicken+hammock","chicken+hauntedguitar","chicken+hedgehog","chicken+hotsauce","chicken+hoverboard","chicken+jetpack","chicken+kazoo","chicken+kazoozilla","chicken+krakententacle","chicken+laserpointer","chicken+lavalamp","chicken+leafblower","chicken+lightninghammer","chicken+magnet","chicken+marbles","chicken+megaphone","chicken+meteorchunk","chicken+mop","chicken+ninjastarfish","chicken+nitrocan","chicken+nitrokit","chicken+nunchucks","chicken+paintroller","chicken+pan","chicken+paperplane","chicken+pen","chicken+phoenixfeather","chicken+pinballbumper","chicken+pixelsword","chicken+plasmaglobe","chicken+plasticfork","chicken+plunger","chicken+pogostick","chicken+poolnoodle","chicken+portalring","chicken+rainbowcrystal","chicken+robotarm","chicken+rocks","chicken+rollingpin","chicken+rubberband","chicken+ruler","chicken+sabretooth","chicken+screwdriver","chicken+shrinkray","chicken+skateboard","chicken+slimevat","chicken+slushie","chicken+spaghettipot","chicken+sponge","chicken+spooncrown","chicken+springboot","chicken+springcoil","chicken+stinkbomb","chicken+stinkysock","chicken+teslacoil","chicken+timestopwatch","chicken+toaster","chicken+torch","chicken+trafficcone","chicken+trafficlight","chicken+trashlid","chicken+trextooth","chicken+unicornhorn","chicken+vacuum","chicken+waffleiron","chicken+waterballoon","chicken+whisk","chicken+whoopee","chicken+wizardstaff","chicken+woodenspoon","chicken+xraygoggles","chicken+yetisnowball","chicken+yoyo","clawgrabber+cloningjar","clawgrabber+confetticannon","clawgrabber+cushion","clawgrabber+discoball","clawgrabber+dogbone","clawgrabber+dragonchili","clawgrabber+drone","clawgrabber+ducttape","clawgrabber+duster","clawgrabber+firework","clawgrabber+freezegun","clawgrabber+frisbee","clawgrabber+gardenhose","clawgrabber+giantmagnet","clawgrabber+glue","clawgrabber+goldenduck","clawgrabber+gravityboots","clawgrabber+guitaramp","clawgrabber+hairbobble","clawgrabber+hammer","clawgrabber+hammock","clawgrabber+hauntedguitar","clawgrabber+hedgehog","clawgrabber+hotsauce","clawgrabber+hoverboard","clawgrabber+jetpack","clawgrabber+kazoo","clawgrabber+kazoozilla","clawgrabber+krakententacle","clawgrabber+laserpointer","clawgrabber+lavalamp","clawgrabber+leafblower","clawgrabber+lightninghammer","clawgrabber+magnet","clawgrabber+marbles","clawgrabber+megaphone","clawgrabber+meteorchunk","clawgrabber+mop","clawgrabber+ninjastarfish","clawgrabber+nitrocan","clawgrabber+nitrokit","clawgrabber+nunchucks","clawgrabber+paintroller","clawgrabber+pan","clawgrabber+paperplane","clawgrabber+pen","clawgrabber+phoenixfeather","clawgrabber+pinballbumper","clawgrabber+pixelsword","clawgrabber+plasmaglobe","clawgrabber+plasticfork","clawgrabber+plunger","clawgrabber+pogostick","clawgrabber+poolnoodle","clawgrabber+portalring","clawgrabber+rainbowcrystal","clawgrabber+robotarm","clawgrabber+rocks","clawgrabber+rollingpin","clawgrabber+rubberband","clawgrabber+ruler","clawgrabber+sabretooth","clawgrabber+screwdriver","clawgrabber+shrinkray","clawgrabber+skateboard","clawgrabber+slimevat","clawgrabber+slushie","clawgrabber+spaghettipot","clawgrabber+sponge","clawgrabber+spooncrown","clawgrabber+springboot","clawgrabber+springcoil","clawgrabber+stinkbomb","clawgrabber+stinkysock","clawgrabber+teslacoil","clawgrabber+timestopwatch","clawgrabber+toaster","clawgrabber+torch","clawgrabber+trafficcone","clawgrabber+trafficlight","clawgrabber+trashlid","clawgrabber+trextooth","clawgrabber+unicornhorn","clawgrabber+vacuum","clawgrabber+waffleiron","clawgrabber+waterballoon","clawgrabber+whisk","clawgrabber+whoopee","clawgrabber+wizardstaff","clawgrabber+woodenspoon","clawgrabber+xraygoggles","clawgrabber+yetisnowball","clawgrabber+yoyo","cloningjar+confetticannon","cloningjar+cushion","cloningjar+discoball","cloningjar+dogbone","cloningjar+dragonchili","cloningjar+drone","cloningjar+ducttape","cloningjar+duster","cloningjar+firework","cloningjar+freezegun","cloningjar+frisbee","cloningjar+gardenhose","cloningjar+giantmagnet","cloningjar+glue","cloningjar+goldenduck","cloningjar+gravityboots","cloningjar+guitaramp","cloningjar+hairbobble","cloningjar+hammer","cloningjar+hammock","cloningjar+hauntedguitar","cloningjar+hedgehog","cloningjar+hotsauce","cloningjar+hoverboard","cloningjar+jetpack","cloningjar+kazoo","cloningjar+kazoozilla","cloningjar+krakententacle","cloningjar+laserpointer","cloningjar+lavalamp","cloningjar+leafblower","cloningjar+lightninghammer","cloningjar+magnet","cloningjar+marbles","cloningjar+megaphone","cloningjar+meteorchunk","cloningjar+mop","cloningjar+ninjastarfish","cloningjar+nitrocan","cloningjar+nitrokit","cloningjar+nunchucks","cloningjar+paintroller","cloningjar+pan","cloningjar+paperplane","cloningjar+pen","cloningjar+phoenixfeather","cloningjar+pinballbumper","cloningjar+pixelsword","cloningjar+plasmaglobe","cloningjar+plasticfork","cloningjar+plunger","cloningjar+pogostick","cloningjar+poolnoodle","cloningjar+portalring","cloningjar+rainbowcrystal","cloningjar+robotarm","cloningjar+rocks","cloningjar+rollingpin","cloningjar+rubberband","cloningjar+ruler","cloningjar+sabretooth","cloningjar+screwdriver","cloningjar+shrinkray","cloningjar+skateboard","cloningjar+slimevat","cloningjar+slushie","cloningjar+spaghettipot","cloningjar+sponge","cloningjar+spooncrown","cloningjar+springboot","cloningjar+springcoil","cloningjar+stinkbomb","cloningjar+stinkysock","cloningjar+teslacoil","cloningjar+timestopwatch","cloningjar+toaster","cloningjar+torch","cloningjar+trafficcone","cloningjar+trafficlight","cloningjar+trashlid","cloningjar+trextooth","cloningjar+unicornhorn","cloningjar+vacuum","cloningjar+waffleiron","cloningjar+waterballoon","cloningjar+whisk","cloningjar+whoopee","cloningjar+wizardstaff","cloningjar+woodenspoon","cloningjar+xraygoggles","cloningjar+yetisnowball","cloningjar+yoyo","confetticannon+cushion","confetticannon+discoball","confetticannon+dogbone","confetticannon+dragonchili","confetticannon+drone","confetticannon+ducttape","confetticannon+duster","confetticannon+firework","confetticannon+freezegun","confetticannon+frisbee","confetticannon+gardenhose","confetticannon+giantmagnet","confetticannon+glue","confetticannon+goldenduck","confetticannon+gravityboots","confetticannon+guitaramp","confetticannon+hairbobble","confetticannon+hammer","confetticannon+hammock","confetticannon+hauntedguitar","confetticannon+hedgehog","confetticannon+hotsauce","confetticannon+hoverboard","confetticannon+jetpack","confetticannon+kazoo","confetticannon+kazoozilla","confetticannon+krakententacle","confetticannon+laserpointer","confetticannon+lavalamp","confetticannon+leafblower","confetticannon+lightninghammer","confetticannon+magnet","confetticannon+marbles","confetticannon+megaphone","confetticannon+meteorchunk","confetticannon+mop","confetticannon+ninjastarfish","confetticannon+nitrocan","confetticannon+nitrokit","confetticannon+nunchucks","confetticannon+paintroller","confetticannon+pan","confetticannon+paperplane","confetticannon+pen","confetticannon+phoenixfeather","confetticannon+pinballbumper","confetticannon+pixelsword","confetticannon+plasmaglobe","confetticannon+plasticfork","confetticannon+plunger","confetticannon+pogostick","confetticannon+poolnoodle","confetticannon+portalring","confetticannon+rainbowcrystal","confetticannon+robotarm","confetticannon+rocks","confetticannon+rollingpin","confetticannon+rubberband","confetticannon+ruler","confetticannon+sabretooth","confetticannon+screwdriver","confetticannon+shrinkray","confetticannon+skateboard","confetticannon+slimevat","confetticannon+slushie","confetticannon+spaghettipot","confetticannon+sponge","confetticannon+spooncrown","confetticannon+springboot","confetticannon+springcoil","confetticannon+stinkbomb","confetticannon+stinkysock","confetticannon+teslacoil","confetticannon+timestopwatch","confetticannon+toaster","confetticannon+torch","confetticannon+trafficcone","confetticannon+trafficlight","confetticannon+trashlid","confetticannon+trextooth","confetticannon+unicornhorn","confetticannon+vacuum","confetticannon+waffleiron","confetticannon+waterballoon","confetticannon+whisk","confetticannon+whoopee","confetticannon+wizardstaff","confetticannon+woodenspoon","confetticannon+xraygoggles","confetticannon+yetisnowball","confetticannon+yoyo","cushion+discoball","cushion+dogbone","cushion+dragonchili","cushion+drone","cushion+ducttape","cushion+duster","cushion+firework","cushion+freezegun","cushion+frisbee","cushion+gardenhose","cushion+giantmagnet","cushion+glue","cushion+goldenduck","cushion+gravityboots","cushion+guitaramp","cushion+hairbobble","cushion+hammer","cushion+hammock","cushion+hauntedguitar","cushion+hedgehog","cushion+hotsauce","cushion+hoverboard","cushion+jetpack","cushion+kazoo","cushion+kazoozilla","cushion+krakententacle","cushion+laserpointer","cushion+lavalamp","cushion+leafblower","cushion+lightninghammer","cushion+magnet","cushion+marbles","cushion+megaphone","cushion+meteorchunk","cushion+mop","cushion+ninjastarfish","cushion+nitrocan","cushion+nitrokit","cushion+nunchucks","cushion+paintroller","cushion+pan","cushion+paperplane","cushion+pen","cushion+phoenixfeather","cushion+pinballbumper","cushion+pixelsword","cushion+plasmaglobe","cushion+plasticfork","cushion+plunger","cushion+pogostick","cushion+poolnoodle","cushion+portalring","cushion+rainbowcrystal","cushion+robotarm","cushion+rocks","cushion+rollingpin","cushion+rubberband","cushion+ruler","cushion+sabretooth","cushion+screwdriver","cushion+shrinkray","cushion+skateboard","cushion+slimevat","cushion+slushie","cushion+spaghettipot","cushion+sponge","cushion+spooncrown","cushion+springboot","cushion+springcoil","cushion+stinkbomb","cushion+stinkysock","cushion+teslacoil","cushion+timestopwatch","cushion+toaster","cushion+torch","cushion+trafficcone","cushion+trafficlight","cushion+trashlid","cushion+trextooth","cushion+unicornhorn","cushion+vacuum","cushion+waffleiron","cushion+waterballoon","cushion+whisk","cushion+whoopee","cushion+wizardstaff","cushion+woodenspoon","cushion+xraygoggles","cushion+yetisnowball","cushion+yoyo","discoball+dogbone","discoball+dragonchili","discoball+drone","discoball+ducttape","discoball+duster","discoball+firework","discoball+freezegun","discoball+frisbee","discoball+gardenhose","discoball+giantmagnet","discoball+glue","discoball+goldenduck","discoball+gravityboots","discoball+guitaramp","discoball+hairbobble","discoball+hammer","discoball+hammock","discoball+hauntedguitar","discoball+hedgehog","discoball+hotsauce","discoball+hoverboard","discoball+jetpack","discoball+kazoo","discoball+kazoozilla","discoball+krakententacle","discoball+laserpointer","discoball+lavalamp","discoball+leafblower","discoball+lightninghammer","discoball+magnet","discoball+marbles","discoball+megaphone","discoball+meteorchunk","discoball+mop","discoball+ninjastarfish","discoball+nitrocan","discoball+nitrokit","discoball+nunchucks","discoball+paintroller","discoball+pan","discoball+paperplane","discoball+pen","discoball+phoenixfeather","discoball+pinballbumper","discoball+pixelsword","discoball+plasmaglobe","discoball+plasticfork","discoball+plunger","discoball+pogostick","discoball+poolnoodle","discoball+portalring","discoball+rainbowcrystal","discoball+robotarm","discoball+rocks","discoball+rollingpin","discoball+rubberband","discoball+ruler","discoball+sabretooth","discoball+screwdriver","discoball+shrinkray","discoball+skateboard","discoball+slimevat","discoball+slushie","discoball+spaghettipot","discoball+sponge","discoball+spooncrown","discoball+springboot","discoball+springcoil","discoball+stinkbomb","discoball+stinkysock","discoball+teslacoil","discoball+timestopwatch","discoball+toaster","discoball+torch","discoball+trafficcone","discoball+trafficlight","discoball+trashlid","discoball+trextooth","discoball+unicornhorn","discoball+vacuum","discoball+waffleiron","discoball+waterballoon","discoball+whisk","discoball+whoopee","discoball+wizardstaff","discoball+woodenspoon","discoball+xraygoggles","discoball+yetisnowball","discoball+yoyo","dogbone+dragonchili","dogbone+drone","dogbone+ducttape","dogbone+duster","dogbone+firework","dogbone+freezegun","dogbone+frisbee","dogbone+gardenhose","dogbone+giantmagnet","dogbone+glue","dogbone+goldenduck","dogbone+gravityboots","dogbone+guitaramp","dogbone+hairbobble","dogbone+hammer","dogbone+hammock","dogbone+hauntedguitar","dogbone+hedgehog","dogbone+hotsauce","dogbone+hoverboard","dogbone+jetpack","dogbone+kazoo","dogbone+kazoozilla","dogbone+krakententacle","dogbone+laserpointer","dogbone+lavalamp","dogbone+leafblower","dogbone+lightninghammer","dogbone+magnet","dogbone+marbles","dogbone+megaphone","dogbone+meteorchunk","dogbone+mop","dogbone+ninjastarfish","dogbone+nitrocan","dogbone+nitrokit","dogbone+nunchucks","dogbone+paintroller","dogbone+pan","dogbone+paperplane","dogbone+pen","dogbone+phoenixfeather","dogbone+pinballbumper","dogbone+pixelsword","dogbone+plasmaglobe","dogbone+plasticfork","dogbone+plunger","dogbone+pogostick","dogbone+poolnoodle","dogbone+portalring","dogbone+rainbowcrystal","dogbone+robotarm","dogbone+rocks","dogbone+rollingpin","dogbone+rubberband","dogbone+ruler","dogbone+sabretooth","dogbone+screwdriver","dogbone+shrinkray","dogbone+skateboard","dogbone+slimevat","dogbone+slushie","dogbone+spaghettipot","dogbone+sponge","dogbone+spooncrown","dogbone+springboot","dogbone+springcoil","dogbone+stinkbomb","dogbone+stinkysock","dogbone+teslacoil","dogbone+timestopwatch","dogbone+toaster","dogbone+torch","dogbone+trafficcone","dogbone+trafficlight","dogbone+trashlid","dogbone+trextooth","dogbone+unicornhorn","dogbone+vacuum","dogbone+waffleiron","dogbone+waterballoon","dogbone+whisk","dogbone+whoopee","dogbone+wizardstaff","dogbone+woodenspoon","dogbone+xraygoggles","dogbone+yetisnowball","dogbone+yoyo","dragonchili+drone","dragonchili+ducttape","dragonchili+duster","dragonchili+firework","dragonchili+freezegun","dragonchili+frisbee","dragonchili+gardenhose","dragonchili+giantmagnet","dragonchili+glue","dragonchili+goldenduck","dragonchili+gravityboots","dragonchili+guitaramp","dragonchili+hairbobble","dragonchili+hammer","dragonchili+hammock","dragonchili+hauntedguitar","dragonchili+hedgehog","dragonchili+hotsauce","dragonchili+hoverboard","dragonchili+jetpack","dragonchili+kazoo","dragonchili+kazoozilla","dragonchili+krakententacle","dragonchili+laserpointer","dragonchili+lavalamp","dragonchili+leafblower","dragonchili+lightninghammer","dragonchili+magnet","dragonchili+marbles","dragonchili+megaphone","dragonchili+meteorchunk","dragonchili+mop","dragonchili+ninjastarfish","dragonchili+nitrocan","dragonchili+nitrokit","dragonchili+nunchucks","dragonchili+paintroller","dragonchili+pan","dragonchili+paperplane","dragonchili+pen","dragonchili+phoenixfeather","dragonchili+pinballbumper","dragonchili+pixelsword","dragonchili+plasmaglobe","dragonchili+plasticfork","dragonchili+plunger","dragonchili+pogostick","dragonchili+poolnoodle","dragonchili+portalring","dragonchili+rainbowcrystal","dragonchili+robotarm","dragonchili+rocks","dragonchili+rollingpin","dragonchili+rubberband","dragonchili+ruler","dragonchili+sabretooth","dragonchili+screwdriver","dragonchili+shrinkray","dragonchili+skateboard","dragonchili+slimevat","dragonchili+slushie","dragonchili+spaghettipot","dragonchili+sponge","dragonchili+spooncrown","dragonchili+springboot","dragonchili+springcoil","dragonchili+stinkbomb","dragonchili+stinkysock","dragonchili+teslacoil","dragonchili+timestopwatch","dragonchili+toaster","dragonchili+torch","dragonchili+trafficcone","dragonchili+trafficlight","dragonchili+trashlid","dragonchili+trextooth","dragonchili+unicornhorn","dragonchili+vacuum","dragonchili+waffleiron","dragonchili+waterballoon","dragonchili+whisk","dragonchili+whoopee","dragonchili+wizardstaff","dragonchili+woodenspoon","dragonchili+xraygoggles","dragonchili+yetisnowball","dragonchili+yoyo","drone+ducttape","drone+duster","drone+firework","drone+freezegun","drone+frisbee","drone+gardenhose","drone+giantmagnet","drone+glue","drone+goldenduck","drone+gravityboots","drone+guitaramp","drone+hairbobble","drone+hammer","drone+hammock","drone+hauntedguitar","drone+hedgehog","drone+hotsauce","drone+hoverboard","drone+jetpack","drone+kazoo","drone+kazoozilla","drone+krakententacle","drone+laserpointer","drone+lavalamp","drone+leafblower","drone+lightninghammer","drone+magnet","drone+marbles","drone+megaphone","drone+meteorchunk","drone+mop","drone+ninjastarfish","drone+nitrocan","drone+nitrokit","drone+nunchucks","drone+paintroller","drone+pan","drone+paperplane","drone+pen","drone+phoenixfeather","drone+pinballbumper","drone+pixelsword","drone+plasmaglobe","drone+plasticfork","drone+plunger","drone+pogostick","drone+poolnoodle","drone+portalring","drone+rainbowcrystal","drone+robotarm","drone+rocks","drone+rollingpin","drone+rubberband","drone+ruler","drone+sabretooth","drone+screwdriver","drone+shrinkray","drone+skateboard","drone+slimevat","drone+slushie","drone+spaghettipot","drone+sponge","drone+spooncrown","drone+springboot","drone+springcoil","drone+stinkbomb","drone+stinkysock","drone+teslacoil","drone+timestopwatch","drone+toaster","drone+torch","drone+trafficcone","drone+trafficlight","drone+trashlid","drone+trextooth","drone+unicornhorn","drone+vacuum","drone+waffleiron","drone+waterballoon","drone+whisk","drone+whoopee","drone+wizardstaff","drone+woodenspoon","drone+xraygoggles","drone+yetisnowball","drone+yoyo","ducttape+duster","ducttape+firework","ducttape+freezegun","ducttape+frisbee","ducttape+gardenhose","ducttape+giantmagnet","ducttape+glue","ducttape+goldenduck","ducttape+gravityboots","ducttape+guitaramp","ducttape+hairbobble","ducttape+hammer","ducttape+hammock","ducttape+hauntedguitar","ducttape+hedgehog","ducttape+hotsauce","ducttape+hoverboard","ducttape+jetpack","ducttape+kazoo","ducttape+kazoozilla","ducttape+krakententacle","ducttape+laserpointer","ducttape+lavalamp","ducttape+leafblower","ducttape+lightninghammer","ducttape+magnet","ducttape+marbles","ducttape+megaphone","ducttape+meteorchunk","ducttape+mop","ducttape+ninjastarfish","ducttape+nitrocan","ducttape+nitrokit","ducttape+nunchucks","ducttape+paintroller","ducttape+pan","ducttape+paperplane","ducttape+pen","ducttape+phoenixfeather","ducttape+pinballbumper","ducttape+pixelsword","ducttape+plasmaglobe","ducttape+plasticfork","ducttape+plunger","ducttape+pogostick","ducttape+poolnoodle","ducttape+portalring","ducttape+rainbowcrystal","ducttape+robotarm","ducttape+rocks","ducttape+rollingpin","ducttape+rubberband","ducttape+ruler","ducttape+sabretooth","ducttape+screwdriver","ducttape+shrinkray","ducttape+skateboard","ducttape+slimevat","ducttape+slushie","ducttape+spaghettipot","ducttape+sponge","ducttape+spooncrown","ducttape+springboot","ducttape+springcoil","ducttape+stinkbomb","ducttape+stinkysock","ducttape+teslacoil","ducttape+timestopwatch","ducttape+toaster","ducttape+torch","ducttape+trafficcone","ducttape+trafficlight","ducttape+trashlid","ducttape+trextooth","ducttape+unicornhorn","ducttape+vacuum","ducttape+waffleiron","ducttape+waterballoon","ducttape+whisk","ducttape+whoopee","ducttape+wizardstaff","ducttape+woodenspoon","ducttape+xraygoggles","ducttape+yetisnowball","ducttape+yoyo","duster+firework","duster+freezegun","duster+frisbee","duster+gardenhose","duster+giantmagnet","duster+glue","duster+goldenduck","duster+gravityboots","duster+guitaramp","duster+hairbobble","duster+hammer","duster+hammock","duster+hauntedguitar","duster+hedgehog","duster+hotsauce","duster+hoverboard","duster+jetpack","duster+kazoo","duster+kazoozilla","duster+krakententacle","duster+laserpointer","duster+lavalamp","duster+leafblower","duster+lightninghammer","duster+magnet","duster+marbles","duster+megaphone","duster+meteorchunk","duster+mop","duster+ninjastarfish","duster+nitrocan","duster+nitrokit","duster+nunchucks","duster+paintroller","duster+pan","duster+paperplane","duster+pen","duster+phoenixfeather","duster+pinballbumper","duster+pixelsword","duster+plasmaglobe","duster+plasticfork","duster+plunger","duster+pogostick","duster+poolnoodle","duster+portalring","duster+rainbowcrystal","duster+robotarm","duster+rocks","duster+rollingpin","duster+rubberband","duster+ruler","duster+sabretooth","duster+screwdriver","duster+shrinkray","duster+skateboard","duster+slimevat","duster+slushie","duster+spaghettipot","duster+sponge","duster+spooncrown","duster+springboot","duster+springcoil","duster+stinkbomb","duster+stinkysock","duster+teslacoil","duster+timestopwatch","duster+toaster","duster+torch","duster+trafficcone","duster+trafficlight","duster+trashlid","duster+trextooth","duster+unicornhorn","duster+vacuum","duster+waffleiron","duster+waterballoon","duster+whisk","duster+whoopee","duster+wizardstaff","duster+woodenspoon","duster+xraygoggles","duster+yetisnowball","duster+yoyo","firework+freezegun","firework+frisbee","firework+gardenhose","firework+giantmagnet","firework+glue","firework+goldenduck","firework+gravityboots","firework+guitaramp","firework+hairbobble","firework+hammer","firework+hammock","firework+hauntedguitar","firework+hedgehog","firework+hotsauce","firework+hoverboard","firework+jetpack","firework+kazoo","firework+kazoozilla","firework+krakententacle","firework+laserpointer","firework+lavalamp","firework+leafblower","firework+lightninghammer","firework+magnet","firework+marbles","firework+megaphone","firework+meteorchunk","firework+mop","firework+ninjastarfish","firework+nitrocan","firework+nitrokit","firework+nunchucks","firework+paintroller","firework+pan","firework+paperplane","firework+pen","firework+phoenixfeather","firework+pinballbumper","firework+pixelsword","firework+plasmaglobe","firework+plasticfork","firework+plunger","firework+pogostick","firework+poolnoodle","firework+portalring","firework+rainbowcrystal","firework+robotarm","firework+rocks","firework+rollingpin","firework+rubberband","firework+ruler","firework+sabretooth","firework+screwdriver","firework+shrinkray","firework+skateboard","firework+slimevat","firework+slushie","firework+spaghettipot","firework+sponge","firework+spooncrown","firework+springboot","firework+springcoil","firework+stinkbomb","firework+stinkysock","firework+teslacoil","firework+timestopwatch","firework+toaster","firework+torch","firework+trafficcone","firework+trafficlight","firework+trashlid","firework+trextooth","firework+unicornhorn","firework+vacuum","firework+waffleiron","firework+waterballoon","firework+whisk","firework+whoopee","firework+wizardstaff","firework+woodenspoon","firework+xraygoggles","firework+yetisnowball","firework+yoyo","freezegun+frisbee","freezegun+gardenhose","freezegun+giantmagnet","freezegun+glue","freezegun+goldenduck","freezegun+gravityboots","freezegun+guitaramp","freezegun+hairbobble","freezegun+hammer","freezegun+hammock","freezegun+hauntedguitar","freezegun+hedgehog","freezegun+hotsauce","freezegun+hoverboard","freezegun+jetpack","freezegun+kazoo","freezegun+kazoozilla","freezegun+krakententacle","freezegun+laserpointer","freezegun+lavalamp","freezegun+leafblower","freezegun+lightninghammer","freezegun+magnet","freezegun+marbles","freezegun+megaphone","freezegun+meteorchunk","freezegun+mop","freezegun+ninjastarfish","freezegun+nitrocan","freezegun+nitrokit","freezegun+nunchucks","freezegun+paintroller","freezegun+pan","freezegun+paperplane","freezegun+pen","freezegun+phoenixfeather","freezegun+pinballbumper","freezegun+pixelsword","freezegun+plasmaglobe","freezegun+plasticfork","freezegun+plunger","freezegun+pogostick","freezegun+poolnoodle","freezegun+portalring","freezegun+rainbowcrystal","freezegun+robotarm","freezegun+rocks","freezegun+rollingpin","freezegun+rubberband","freezegun+ruler","freezegun+sabretooth","freezegun+screwdriver","freezegun+shrinkray","freezegun+skateboard","freezegun+slimevat","freezegun+slushie","freezegun+spaghettipot","freezegun+sponge","freezegun+spooncrown","freezegun+springboot","freezegun+springcoil","freezegun+stinkbomb","freezegun+stinkysock","freezegun+teslacoil","freezegun+timestopwatch","freezegun+toaster","freezegun+torch","freezegun+trafficcone","freezegun+trafficlight","freezegun+trashlid","freezegun+trextooth","freezegun+unicornhorn","freezegun+vacuum","freezegun+waffleiron","freezegun+waterballoon","freezegun+whisk","freezegun+whoopee","freezegun+wizardstaff","freezegun+woodenspoon","freezegun+xraygoggles","freezegun+yetisnowball","freezegun+yoyo","frisbee+gardenhose","frisbee+giantmagnet","frisbee+glue","frisbee+goldenduck","frisbee+gravityboots","frisbee+guitaramp","frisbee+hairbobble","frisbee+hammer","frisbee+hammock","frisbee+hauntedguitar","frisbee+hedgehog","frisbee+hotsauce","frisbee+hoverboard","frisbee+jetpack","frisbee+kazoo","frisbee+kazoozilla","frisbee+krakententacle","frisbee+laserpointer","frisbee+lavalamp","frisbee+leafblower","frisbee+lightninghammer","frisbee+magnet","frisbee+marbles","frisbee+megaphone","frisbee+meteorchunk","frisbee+mop","frisbee+ninjastarfish","frisbee+nitrocan","frisbee+nitrokit","frisbee+nunchucks","frisbee+paintroller","frisbee+pan","frisbee+paperplane","frisbee+pen","frisbee+phoenixfeather","frisbee+pinballbumper","frisbee+pixelsword","frisbee+plasmaglobe","frisbee+plasticfork","frisbee+plunger","frisbee+pogostick","frisbee+poolnoodle","frisbee+portalring","frisbee+rainbowcrystal","frisbee+robotarm","frisbee+rocks","frisbee+rollingpin","frisbee+rubberband","frisbee+ruler","frisbee+sabretooth","frisbee+screwdriver","frisbee+shrinkray","frisbee+skateboard","frisbee+slimevat","frisbee+slushie","frisbee+spaghettipot","frisbee+sponge","frisbee+spooncrown","frisbee+springboot","frisbee+springcoil","frisbee+stinkbomb","frisbee+stinkysock","frisbee+teslacoil","frisbee+timestopwatch","frisbee+toaster","frisbee+torch","frisbee+trafficcone","frisbee+trafficlight","frisbee+trashlid","frisbee+trextooth","frisbee+unicornhorn","frisbee+vacuum","frisbee+waffleiron","frisbee+waterballoon","frisbee+whisk","frisbee+whoopee","frisbee+wizardstaff","frisbee+woodenspoon","frisbee+xraygoggles","frisbee+yetisnowball","frisbee+yoyo","gardenhose+giantmagnet","gardenhose+glue","gardenhose+goldenduck","gardenhose+gravityboots","gardenhose+guitaramp","gardenhose+hairbobble","gardenhose+hammer","gardenhose+hammock","gardenhose+hauntedguitar","gardenhose+hedgehog","gardenhose+hotsauce","gardenhose+hoverboard","gardenhose+jetpack","gardenhose+kazoo","gardenhose+kazoozilla","gardenhose+krakententacle","gardenhose+laserpointer","gardenhose+lavalamp","gardenhose+leafblower","gardenhose+lightninghammer","gardenhose+magnet","gardenhose+marbles","gardenhose+megaphone","gardenhose+meteorchunk","gardenhose+mop","gardenhose+ninjastarfish","gardenhose+nitrocan","gardenhose+nitrokit","gardenhose+nunchucks","gardenhose+paintroller","gardenhose+pan","gardenhose+paperplane","gardenhose+pen","gardenhose+phoenixfeather","gardenhose+pinballbumper","gardenhose+pixelsword","gardenhose+plasmaglobe","gardenhose+plasticfork","gardenhose+plunger","gardenhose+pogostick","gardenhose+poolnoodle","gardenhose+portalring","gardenhose+rainbowcrystal","gardenhose+robotarm","gardenhose+rocks","gardenhose+rollingpin","gardenhose+rubberband","gardenhose+ruler","gardenhose+sabretooth","gardenhose+screwdriver","gardenhose+shrinkray","gardenhose+skateboard","gardenhose+slimevat","gardenhose+slushie","gardenhose+spaghettipot","gardenhose+sponge","gardenhose+spooncrown","gardenhose+springboot","gardenhose+springcoil","gardenhose+stinkbomb","gardenhose+stinkysock","gardenhose+teslacoil","gardenhose+timestopwatch","gardenhose+toaster","gardenhose+torch","gardenhose+trafficcone","gardenhose+trafficlight","gardenhose+trashlid","gardenhose+trextooth","gardenhose+unicornhorn","gardenhose+vacuum","gardenhose+waffleiron","gardenhose+waterballoon","gardenhose+whisk","gardenhose+whoopee","gardenhose+wizardstaff","gardenhose+woodenspoon","gardenhose+xraygoggles","gardenhose+yetisnowball","gardenhose+yoyo","giantmagnet+glue","giantmagnet+goldenduck","giantmagnet+gravityboots","giantmagnet+guitaramp","giantmagnet+hairbobble","giantmagnet+hammer","giantmagnet+hammock","giantmagnet+hauntedguitar","giantmagnet+hedgehog","giantmagnet+hotsauce","giantmagnet+hoverboard","giantmagnet+jetpack","giantmagnet+kazoo","giantmagnet+kazoozilla","giantmagnet+krakententacle","giantmagnet+laserpointer","giantmagnet+lavalamp","giantmagnet+leafblower","giantmagnet+lightninghammer","giantmagnet+magnet","giantmagnet+marbles","giantmagnet+megaphone","giantmagnet+meteorchunk","giantmagnet+mop","giantmagnet+ninjastarfish","giantmagnet+nitrocan","giantmagnet+nitrokit","giantmagnet+nunchucks","giantmagnet+paintroller","giantmagnet+pan","giantmagnet+paperplane","giantmagnet+pen","giantmagnet+phoenixfeather","giantmagnet+pinballbumper","giantmagnet+pixelsword","giantmagnet+plasmaglobe","giantmagnet+plasticfork","giantmagnet+plunger","giantmagnet+pogostick","giantmagnet+poolnoodle","giantmagnet+portalring","giantmagnet+rainbowcrystal","giantmagnet+robotarm","giantmagnet+rocks","giantmagnet+rollingpin","giantmagnet+rubberband","giantmagnet+ruler","giantmagnet+sabretooth","giantmagnet+screwdriver","giantmagnet+shrinkray","giantmagnet+skateboard","giantmagnet+slimevat","giantmagnet+slushie","giantmagnet+spaghettipot","giantmagnet+sponge","giantmagnet+spooncrown","giantmagnet+springboot","giantmagnet+springcoil","giantmagnet+stinkbomb","giantmagnet+stinkysock","giantmagnet+teslacoil","giantmagnet+timestopwatch","giantmagnet+toaster","giantmagnet+torch","giantmagnet+trafficcone","giantmagnet+trafficlight","giantmagnet+trashlid","giantmagnet+trextooth","giantmagnet+unicornhorn","giantmagnet+vacuum","giantmagnet+waffleiron","giantmagnet+waterballoon","giantmagnet+whisk","giantmagnet+whoopee","giantmagnet+wizardstaff","giantmagnet+woodenspoon","giantmagnet+xraygoggles","giantmagnet+yetisnowball","giantmagnet+yoyo","glue+goldenduck","glue+gravityboots","glue+guitaramp","glue+hairbobble","glue+hammer","glue+hammock","glue+hauntedguitar","glue+hedgehog","glue+hotsauce","glue+hoverboard","glue+jetpack","glue+kazoo","glue+kazoozilla","glue+krakententacle","glue+laserpointer","glue+lavalamp","glue+leafblower","glue+lightninghammer","glue+magnet","glue+marbles","glue+megaphone","glue+meteorchunk","glue+mop","glue+ninjastarfish","glue+nitrocan","glue+nitrokit","glue+nunchucks","glue+paintroller","glue+pan","glue+paperplane","glue+pen","glue+phoenixfeather","glue+pinballbumper","glue+pixelsword","glue+plasmaglobe","glue+plasticfork","glue+plunger","glue+pogostick","glue+poolnoodle","glue+portalring","glue+rainbowcrystal","glue+robotarm","glue+rocks","glue+rollingpin","glue+rubberband","glue+ruler","glue+sabretooth","glue+screwdriver","glue+shrinkray","glue+skateboard","glue+slimevat","glue+slushie","glue+spaghettipot","glue+sponge","glue+spooncrown","glue+springboot","glue+springcoil","glue+stinkbomb","glue+stinkysock","glue+teslacoil","glue+timestopwatch","glue+toaster","glue+torch","glue+trafficcone","glue+trafficlight","glue+trashlid","glue+trextooth","glue+unicornhorn","glue+vacuum","glue+waffleiron","glue+waterballoon","glue+whisk","glue+whoopee","glue+wizardstaff","glue+woodenspoon","glue+xraygoggles","glue+yetisnowball","glue+yoyo","goldenduck+gravityboots","goldenduck+guitaramp","goldenduck+hairbobble","goldenduck+hammer","goldenduck+hammock","goldenduck+hauntedguitar","goldenduck+hedgehog","goldenduck+hotsauce","goldenduck+hoverboard","goldenduck+jetpack","goldenduck+kazoo","goldenduck+kazoozilla","goldenduck+krakententacle","goldenduck+laserpointer","goldenduck+lavalamp","goldenduck+leafblower","goldenduck+lightninghammer","goldenduck+magnet","goldenduck+marbles","goldenduck+megaphone","goldenduck+meteorchunk","goldenduck+mop","goldenduck+ninjastarfish","goldenduck+nitrocan","goldenduck+nitrokit","goldenduck+nunchucks","goldenduck+paintroller","goldenduck+pan","goldenduck+paperplane","goldenduck+pen","goldenduck+phoenixfeather","goldenduck+pinballbumper","goldenduck+pixelsword","goldenduck+plasmaglobe","goldenduck+plasticfork","goldenduck+plunger","goldenduck+pogostick","goldenduck+poolnoodle","goldenduck+portalring","goldenduck+rainbowcrystal","goldenduck+robotarm","goldenduck+rocks","goldenduck+rollingpin","goldenduck+rubberband","goldenduck+ruler","goldenduck+sabretooth","goldenduck+screwdriver","goldenduck+shrinkray","goldenduck+skateboard","goldenduck+slimevat","goldenduck+slushie","goldenduck+spaghettipot","goldenduck+sponge","goldenduck+spooncrown","goldenduck+springboot","goldenduck+springcoil","goldenduck+stinkbomb","goldenduck+stinkysock","goldenduck+teslacoil","goldenduck+timestopwatch","goldenduck+toaster","goldenduck+torch","goldenduck+trafficcone","goldenduck+trafficlight","goldenduck+trashlid","goldenduck+trextooth","goldenduck+unicornhorn","goldenduck+vacuum","goldenduck+waffleiron","goldenduck+waterballoon","goldenduck+whisk","goldenduck+whoopee","goldenduck+wizardstaff","goldenduck+woodenspoon","goldenduck+xraygoggles","goldenduck+yetisnowball","goldenduck+yoyo","gravityboots+guitaramp","gravityboots+hairbobble","gravityboots+hammer","gravityboots+hammock","gravityboots+hauntedguitar","gravityboots+hedgehog","gravityboots+hotsauce","gravityboots+hoverboard","gravityboots+jetpack","gravityboots+kazoo","gravityboots+kazoozilla","gravityboots+krakententacle","gravityboots+laserpointer","gravityboots+lavalamp","gravityboots+leafblower","gravityboots+lightninghammer","gravityboots+magnet","gravityboots+marbles","gravityboots+megaphone","gravityboots+meteorchunk","gravityboots+mop","gravityboots+ninjastarfish","gravityboots+nitrocan","gravityboots+nitrokit","gravityboots+nunchucks","gravityboots+paintroller","gravityboots+pan","gravityboots+paperplane","gravityboots+pen","gravityboots+phoenixfeather","gravityboots+pinballbumper","gravityboots+pixelsword","gravityboots+plasmaglobe","gravityboots+plasticfork","gravityboots+plunger","gravityboots+pogostick","gravityboots+poolnoodle","gravityboots+portalring","gravityboots+rainbowcrystal","gravityboots+robotarm","gravityboots+rocks","gravityboots+rollingpin","gravityboots+rubberband","gravityboots+ruler","gravityboots+sabretooth","gravityboots+screwdriver","gravityboots+shrinkray","gravityboots+skateboard","gravityboots+slimevat","gravityboots+slushie","gravityboots+spaghettipot","gravityboots+sponge","gravityboots+spooncrown","gravityboots+springboot","gravityboots+springcoil","gravityboots+stinkbomb","gravityboots+stinkysock","gravityboots+teslacoil","gravityboots+timestopwatch","gravityboots+toaster","gravityboots+torch","gravityboots+trafficcone","gravityboots+trafficlight","gravityboots+trashlid","gravityboots+trextooth","gravityboots+unicornhorn","gravityboots+vacuum","gravityboots+waffleiron","gravityboots+waterballoon","gravityboots+whisk","gravityboots+whoopee","gravityboots+wizardstaff","gravityboots+woodenspoon","gravityboots+xraygoggles","gravityboots+yetisnowball","gravityboots+yoyo","guitaramp+hairbobble","guitaramp+hammer","guitaramp+hammock","guitaramp+hauntedguitar","guitaramp+hedgehog","guitaramp+hotsauce","guitaramp+hoverboard","guitaramp+jetpack","guitaramp+kazoo","guitaramp+kazoozilla","guitaramp+krakententacle","guitaramp+laserpointer","guitaramp+lavalamp","guitaramp+leafblower","guitaramp+lightninghammer","guitaramp+magnet","guitaramp+marbles","guitaramp+megaphone","guitaramp+meteorchunk","guitaramp+mop","guitaramp+ninjastarfish","guitaramp+nitrocan","guitaramp+nitrokit","guitaramp+nunchucks","guitaramp+paintroller","guitaramp+pan","guitaramp+paperplane","guitaramp+pen","guitaramp+phoenixfeather","guitaramp+pinballbumper","guitaramp+pixelsword","guitaramp+plasmaglobe","guitaramp+plasticfork","guitaramp+plunger","guitaramp+pogostick","guitaramp+poolnoodle","guitaramp+portalring","guitaramp+rainbowcrystal","guitaramp+robotarm","guitaramp+rocks","guitaramp+rollingpin","guitaramp+rubberband","guitaramp+ruler","guitaramp+sabretooth","guitaramp+screwdriver","guitaramp+shrinkray","guitaramp+skateboard","guitaramp+slimevat","guitaramp+slushie","guitaramp+spaghettipot","guitaramp+sponge","guitaramp+spooncrown","guitaramp+springboot","guitaramp+springcoil","guitaramp+stinkbomb","guitaramp+stinkysock","guitaramp+teslacoil","guitaramp+timestopwatch","guitaramp+toaster","guitaramp+torch","guitaramp+trafficcone","guitaramp+trafficlight","guitaramp+trashlid","guitaramp+trextooth","guitaramp+unicornhorn","guitaramp+vacuum","guitaramp+waffleiron","guitaramp+waterballoon","guitaramp+whisk","guitaramp+whoopee","guitaramp+wizardstaff","guitaramp+woodenspoon","guitaramp+xraygoggles","guitaramp+yetisnowball","guitaramp+yoyo","hairbobble+hammer","hairbobble+hammock","hairbobble+hauntedguitar","hairbobble+hedgehog","hairbobble+hotsauce","hairbobble+hoverboard","hairbobble+jetpack","hairbobble+kazoo","hairbobble+kazoozilla","hairbobble+krakententacle","hairbobble+laserpointer","hairbobble+lavalamp","hairbobble+leafblower","hairbobble+lightninghammer","hairbobble+magnet","hairbobble+marbles","hairbobble+megaphone","hairbobble+meteorchunk","hairbobble+mop","hairbobble+ninjastarfish","hairbobble+nitrocan","hairbobble+nitrokit","hairbobble+nunchucks","hairbobble+paintroller","hairbobble+pan","hairbobble+paperplane","hairbobble+pen","hairbobble+phoenixfeather","hairbobble+pinballbumper","hairbobble+pixelsword","hairbobble+plasmaglobe","hairbobble+plasticfork","hairbobble+plunger","hairbobble+pogostick","hairbobble+poolnoodle","hairbobble+portalring","hairbobble+rainbowcrystal","hairbobble+robotarm","hairbobble+rocks","hairbobble+rollingpin","hairbobble+rubberband","hairbobble+ruler","hairbobble+sabretooth","hairbobble+screwdriver","hairbobble+shrinkray","hairbobble+skateboard","hairbobble+slimevat","hairbobble+slushie","hairbobble+spaghettipot","hairbobble+sponge","hairbobble+spooncrown","hairbobble+springboot","hairbobble+springcoil","hairbobble+stinkbomb","hairbobble+stinkysock","hairbobble+teslacoil","hairbobble+timestopwatch","hairbobble+toaster","hairbobble+torch","hairbobble+trafficcone","hairbobble+trafficlight","hairbobble+trashlid","hairbobble+trextooth","hairbobble+unicornhorn","hairbobble+vacuum","hairbobble+waffleiron","hairbobble+waterballoon","hairbobble+whisk","hairbobble+whoopee","hairbobble+wizardstaff","hairbobble+woodenspoon","hairbobble+xraygoggles","hairbobble+yetisnowball","hairbobble+yoyo","hammer+hammock","hammer+hauntedguitar","hammer+hedgehog","hammer+hotsauce","hammer+hoverboard","hammer+jetpack","hammer+kazoo","hammer+kazoozilla","hammer+krakententacle","hammer+laserpointer","hammer+lavalamp","hammer+leafblower","hammer+lightninghammer","hammer+magnet","hammer+marbles","hammer+megaphone","hammer+meteorchunk","hammer+mop","hammer+ninjastarfish","hammer+nitrocan","hammer+nitrokit","hammer+nunchucks","hammer+paintroller","hammer+pan","hammer+paperplane","hammer+pen","hammer+phoenixfeather","hammer+pinballbumper","hammer+pixelsword","hammer+plasmaglobe","hammer+plasticfork","hammer+plunger","hammer+pogostick","hammer+poolnoodle","hammer+portalring","hammer+rainbowcrystal","hammer+robotarm","hammer+rocks","hammer+rollingpin","hammer+rubberband","hammer+ruler","hammer+sabretooth","hammer+screwdriver","hammer+shrinkray","hammer+skateboard","hammer+slimevat","hammer+slushie","hammer+spaghettipot","hammer+sponge","hammer+spooncrown","hammer+springboot","hammer+springcoil","hammer+stinkbomb","hammer+stinkysock","hammer+teslacoil","hammer+timestopwatch","hammer+toaster","hammer+torch","hammer+trafficcone","hammer+trafficlight","hammer+trashlid","hammer+trextooth","hammer+unicornhorn","hammer+vacuum","hammer+waffleiron","hammer+waterballoon","hammer+whisk","hammer+whoopee","hammer+wizardstaff","hammer+woodenspoon","hammer+xraygoggles","hammer+yetisnowball","hammer+yoyo","hammock+hauntedguitar","hammock+hedgehog","hammock+hotsauce","hammock+hoverboard","hammock+jetpack","hammock+kazoo","hammock+kazoozilla","hammock+krakententacle","hammock+laserpointer","hammock+lavalamp","hammock+leafblower","hammock+lightninghammer","hammock+magnet","hammock+marbles","hammock+megaphone","hammock+meteorchunk","hammock+mop","hammock+ninjastarfish","hammock+nitrocan","hammock+nitrokit","hammock+nunchucks","hammock+paintroller","hammock+pan","hammock+paperplane","hammock+pen","hammock+phoenixfeather","hammock+pinballbumper","hammock+pixelsword","hammock+plasmaglobe","hammock+plasticfork","hammock+plunger","hammock+pogostick","hammock+poolnoodle","hammock+portalring","hammock+rainbowcrystal","hammock+robotarm","hammock+rocks","hammock+rollingpin","hammock+rubberband","hammock+ruler","hammock+sabretooth","hammock+screwdriver","hammock+shrinkray","hammock+skateboard","hammock+slimevat","hammock+slushie","hammock+spaghettipot","hammock+sponge","hammock+spooncrown","hammock+springboot","hammock+springcoil","hammock+stinkbomb","hammock+stinkysock","hammock+teslacoil","hammock+timestopwatch","hammock+toaster","hammock+torch","hammock+trafficcone","hammock+trafficlight","hammock+trashlid","hammock+trextooth","hammock+unicornhorn","hammock+vacuum","hammock+waffleiron","hammock+waterballoon","hammock+whisk","hammock+whoopee","hammock+wizardstaff","hammock+woodenspoon","hammock+xraygoggles","hammock+yetisnowball","hammock+yoyo","hauntedguitar+hedgehog","hauntedguitar+hotsauce","hauntedguitar+hoverboard","hauntedguitar+jetpack","hauntedguitar+kazoo","hauntedguitar+kazoozilla","hauntedguitar+krakententacle","hauntedguitar+laserpointer","hauntedguitar+lavalamp","hauntedguitar+leafblower","hauntedguitar+lightninghammer","hauntedguitar+magnet","hauntedguitar+marbles","hauntedguitar+megaphone","hauntedguitar+meteorchunk","hauntedguitar+mop","hauntedguitar+ninjastarfish","hauntedguitar+nitrocan","hauntedguitar+nitrokit","hauntedguitar+nunchucks","hauntedguitar+paintroller","hauntedguitar+pan","hauntedguitar+paperplane","hauntedguitar+pen","hauntedguitar+phoenixfeather","hauntedguitar+pinballbumper","hauntedguitar+pixelsword","hauntedguitar+plasmaglobe","hauntedguitar+plasticfork","hauntedguitar+plunger","hauntedguitar+pogostick","hauntedguitar+poolnoodle","hauntedguitar+portalring","hauntedguitar+rainbowcrystal","hauntedguitar+robotarm","hauntedguitar+rocks","hauntedguitar+rollingpin","hauntedguitar+rubberband","hauntedguitar+ruler","hauntedguitar+sabretooth","hauntedguitar+screwdriver","hauntedguitar+shrinkray","hauntedguitar+skateboard","hauntedguitar+slimevat","hauntedguitar+slushie","hauntedguitar+spaghettipot","hauntedguitar+sponge","hauntedguitar+spooncrown","hauntedguitar+springboot","hauntedguitar+springcoil","hauntedguitar+stinkbomb","hauntedguitar+stinkysock","hauntedguitar+teslacoil","hauntedguitar+timestopwatch","hauntedguitar+toaster","hauntedguitar+torch","hauntedguitar+trafficcone","hauntedguitar+trafficlight","hauntedguitar+trashlid","hauntedguitar+trextooth","hauntedguitar+unicornhorn","hauntedguitar+vacuum","hauntedguitar+waffleiron","hauntedguitar+waterballoon","hauntedguitar+whisk","hauntedguitar+whoopee","hauntedguitar+wizardstaff","hauntedguitar+woodenspoon","hauntedguitar+xraygoggles","hauntedguitar+yetisnowball","hauntedguitar+yoyo","hedgehog+hotsauce","hedgehog+hoverboard","hedgehog+jetpack","hedgehog+kazoo","hedgehog+kazoozilla","hedgehog+krakententacle","hedgehog+laserpointer","hedgehog+lavalamp","hedgehog+leafblower","hedgehog+lightninghammer","hedgehog+magnet","hedgehog+marbles","hedgehog+megaphone","hedgehog+meteorchunk","hedgehog+mop","hedgehog+ninjastarfish","hedgehog+nitrocan","hedgehog+nitrokit","hedgehog+nunchucks","hedgehog+paintroller","hedgehog+pan","hedgehog+paperplane","hedgehog+pen","hedgehog+phoenixfeather","hedgehog+pinballbumper","hedgehog+pixelsword","hedgehog+plasmaglobe","hedgehog+plasticfork","hedgehog+plunger","hedgehog+pogostick","hedgehog+poolnoodle","hedgehog+portalring","hedgehog+rainbowcrystal","hedgehog+robotarm","hedgehog+rocks","hedgehog+rollingpin","hedgehog+rubberband","hedgehog+ruler","hedgehog+sabretooth","hedgehog+screwdriver","hedgehog+shrinkray","hedgehog+skateboard","hedgehog+slimevat","hedgehog+slushie","hedgehog+spaghettipot","hedgehog+sponge","hedgehog+spooncrown","hedgehog+springboot","hedgehog+springcoil","hedgehog+stinkbomb","hedgehog+stinkysock","hedgehog+teslacoil","hedgehog+timestopwatch","hedgehog+toaster","hedgehog+torch","hedgehog+trafficcone","hedgehog+trafficlight","hedgehog+trashlid","hedgehog+trextooth","hedgehog+unicornhorn","hedgehog+vacuum","hedgehog+waffleiron","hedgehog+waterballoon","hedgehog+whisk","hedgehog+whoopee","hedgehog+wizardstaff","hedgehog+woodenspoon","hedgehog+xraygoggles","hedgehog+yetisnowball","hedgehog+yoyo","hotsauce+hoverboard","hotsauce+jetpack","hotsauce+kazoo","hotsauce+kazoozilla","hotsauce+krakententacle","hotsauce+laserpointer","hotsauce+lavalamp","hotsauce+leafblower","hotsauce+lightninghammer","hotsauce+magnet","hotsauce+marbles","hotsauce+megaphone","hotsauce+meteorchunk","hotsauce+mop","hotsauce+ninjastarfish","hotsauce+nitrocan","hotsauce+nitrokit","hotsauce+nunchucks","hotsauce+paintroller","hotsauce+pan","hotsauce+paperplane","hotsauce+pen","hotsauce+phoenixfeather","hotsauce+pinballbumper","hotsauce+pixelsword","hotsauce+plasmaglobe","hotsauce+plasticfork","hotsauce+plunger","hotsauce+pogostick","hotsauce+poolnoodle","hotsauce+portalring","hotsauce+rainbowcrystal","hotsauce+robotarm","hotsauce+rocks","hotsauce+rollingpin","hotsauce+rubberband","hotsauce+ruler","hotsauce+sabretooth","hotsauce+screwdriver","hotsauce+shrinkray","hotsauce+skateboard","hotsauce+slimevat","hotsauce+slushie","hotsauce+spaghettipot","hotsauce+sponge","hotsauce+spooncrown","hotsauce+springboot","hotsauce+springcoil","hotsauce+stinkbomb","hotsauce+stinkysock","hotsauce+teslacoil","hotsauce+timestopwatch","hotsauce+toaster","hotsauce+torch","hotsauce+trafficcone","hotsauce+trafficlight","hotsauce+trashlid","hotsauce+trextooth","hotsauce+unicornhorn","hotsauce+vacuum","hotsauce+waffleiron","hotsauce+waterballoon","hotsauce+whisk","hotsauce+whoopee","hotsauce+wizardstaff","hotsauce+woodenspoon","hotsauce+xraygoggles","hotsauce+yetisnowball","hotsauce+yoyo","hoverboard+jetpack","hoverboard+kazoo","hoverboard+kazoozilla","hoverboard+krakententacle","hoverboard+laserpointer","hoverboard+lavalamp","hoverboard+leafblower","hoverboard+lightninghammer","hoverboard+magnet","hoverboard+marbles","hoverboard+megaphone","hoverboard+meteorchunk","hoverboard+mop","hoverboard+ninjastarfish","hoverboard+nitrocan","hoverboard+nitrokit","hoverboard+nunchucks","hoverboard+paintroller","hoverboard+pan","hoverboard+paperplane","hoverboard+pen","hoverboard+phoenixfeather","hoverboard+pinballbumper","hoverboard+pixelsword","hoverboard+plasmaglobe","hoverboard+plasticfork","hoverboard+plunger","hoverboard+pogostick","hoverboard+poolnoodle","hoverboard+portalring","hoverboard+rainbowcrystal","hoverboard+robotarm","hoverboard+rocks","hoverboard+rollingpin","hoverboard+rubberband","hoverboard+ruler","hoverboard+sabretooth","hoverboard+screwdriver","hoverboard+shrinkray","hoverboard+skateboard","hoverboard+slimevat","hoverboard+slushie","hoverboard+spaghettipot","hoverboard+sponge","hoverboard+spooncrown","hoverboard+springboot","hoverboard+springcoil","hoverboard+stinkbomb","hoverboard+stinkysock","hoverboard+teslacoil","hoverboard+timestopwatch","hoverboard+toaster","hoverboard+torch","hoverboard+trafficcone","hoverboard+trafficlight","hoverboard+trashlid","hoverboard+trextooth","hoverboard+unicornhorn","hoverboard+vacuum","hoverboard+waffleiron","hoverboard+waterballoon","hoverboard+whisk","hoverboard+whoopee","hoverboard+wizardstaff","hoverboard+woodenspoon","hoverboard+xraygoggles","hoverboard+yetisnowball","hoverboard+yoyo","jetpack+kazoo","jetpack+kazoozilla","jetpack+krakententacle","jetpack+laserpointer","jetpack+lavalamp","jetpack+leafblower","jetpack+lightninghammer","jetpack+magnet","jetpack+marbles","jetpack+megaphone","jetpack+meteorchunk","jetpack+mop","jetpack+ninjastarfish","jetpack+nitrocan","jetpack+nitrokit","jetpack+nunchucks","jetpack+paintroller","jetpack+pan","jetpack+paperplane","jetpack+pen","jetpack+phoenixfeather","jetpack+pinballbumper","jetpack+pixelsword","jetpack+plasmaglobe","jetpack+plasticfork","jetpack+plunger","jetpack+pogostick","jetpack+poolnoodle","jetpack+portalring","jetpack+rainbowcrystal","jetpack+robotarm","jetpack+rocks","jetpack+rollingpin","jetpack+rubberband","jetpack+ruler","jetpack+sabretooth","jetpack+screwdriver","jetpack+shrinkray","jetpack+skateboard","jetpack+slimevat","jetpack+slushie","jetpack+spaghettipot","jetpack+sponge","jetpack+spooncrown","jetpack+springboot","jetpack+springcoil","jetpack+stinkbomb","jetpack+stinkysock","jetpack+teslacoil","jetpack+timestopwatch","jetpack+toaster","jetpack+torch","jetpack+trafficcone","jetpack+trafficlight","jetpack+trashlid","jetpack+trextooth","jetpack+unicornhorn","jetpack+vacuum","jetpack+waffleiron","jetpack+waterballoon","jetpack+whisk","jetpack+whoopee","jetpack+wizardstaff","jetpack+woodenspoon","jetpack+xraygoggles","jetpack+yetisnowball","jetpack+yoyo","kazoo+kazoozilla","kazoo+krakententacle","kazoo+laserpointer","kazoo+lavalamp","kazoo+leafblower","kazoo+lightninghammer","kazoo+magnet","kazoo+marbles","kazoo+megaphone","kazoo+meteorchunk","kazoo+mop","kazoo+ninjastarfish","kazoo+nitrocan","kazoo+nitrokit","kazoo+nunchucks","kazoo+paintroller","kazoo+pan","kazoo+paperplane","kazoo+pen","kazoo+phoenixfeather","kazoo+pinballbumper","kazoo+pixelsword","kazoo+plasmaglobe","kazoo+plasticfork","kazoo+plunger","kazoo+pogostick","kazoo+poolnoodle","kazoo+portalring","kazoo+rainbowcrystal","kazoo+robotarm","kazoo+rocks","kazoo+rollingpin","kazoo+rubberband","kazoo+ruler","kazoo+sabretooth","kazoo+screwdriver","kazoo+shrinkray","kazoo+skateboard","kazoo+slimevat","kazoo+slushie","kazoo+spaghettipot","kazoo+sponge","kazoo+spooncrown","kazoo+springboot","kazoo+springcoil","kazoo+stinkbomb","kazoo+stinkysock","kazoo+teslacoil","kazoo+timestopwatch","kazoo+toaster","kazoo+torch","kazoo+trafficcone","kazoo+trafficlight","kazoo+trashlid","kazoo+trextooth","kazoo+unicornhorn","kazoo+vacuum","kazoo+waffleiron","kazoo+waterballoon","kazoo+whisk","kazoo+whoopee","kazoo+wizardstaff","kazoo+woodenspoon","kazoo+xraygoggles","kazoo+yetisnowball","kazoo+yoyo","kazoozilla+krakententacle","kazoozilla+laserpointer","kazoozilla+lavalamp","kazoozilla+leafblower","kazoozilla+lightninghammer","kazoozilla+magnet","kazoozilla+marbles","kazoozilla+megaphone","kazoozilla+meteorchunk","kazoozilla+mop","kazoozilla+ninjastarfish","kazoozilla+nitrocan","kazoozilla+nitrokit","kazoozilla+nunchucks","kazoozilla+paintroller","kazoozilla+pan","kazoozilla+paperplane","kazoozilla+pen","kazoozilla+phoenixfeather","kazoozilla+pinballbumper","kazoozilla+pixelsword","kazoozilla+plasmaglobe","kazoozilla+plasticfork","kazoozilla+plunger","kazoozilla+pogostick","kazoozilla+poolnoodle","kazoozilla+portalring","kazoozilla+rainbowcrystal","kazoozilla+robotarm","kazoozilla+rocks","kazoozilla+rollingpin","kazoozilla+rubberband","kazoozilla+ruler","kazoozilla+sabretooth","kazoozilla+screwdriver","kazoozilla+shrinkray","kazoozilla+skateboard","kazoozilla+slimevat","kazoozilla+slushie","kazoozilla+spaghettipot","kazoozilla+sponge","kazoozilla+spooncrown","kazoozilla+springboot","kazoozilla+springcoil","kazoozilla+stinkbomb","kazoozilla+stinkysock","kazoozilla+teslacoil","kazoozilla+timestopwatch","kazoozilla+toaster","kazoozilla+torch","kazoozilla+trafficcone","kazoozilla+trafficlight","kazoozilla+trashlid","kazoozilla+trextooth","kazoozilla+unicornhorn","kazoozilla+vacuum","kazoozilla+waffleiron","kazoozilla+waterballoon","kazoozilla+whisk","kazoozilla+whoopee","kazoozilla+wizardstaff","kazoozilla+woodenspoon","kazoozilla+xraygoggles","kazoozilla+yetisnowball","kazoozilla+yoyo","krakententacle+laserpointer","krakententacle+lavalamp","krakententacle+leafblower","krakententacle+lightninghammer","krakententacle+magnet","krakententacle+marbles","krakententacle+megaphone","krakententacle+meteorchunk","krakententacle+mop","krakententacle+ninjastarfish","krakententacle+nitrocan","krakententacle+nitrokit","krakententacle+nunchucks","krakententacle+paintroller","krakententacle+pan","krakententacle+paperplane","krakententacle+pen","krakententacle+phoenixfeather","krakententacle+pinballbumper","krakententacle+pixelsword","krakententacle+plasmaglobe","krakententacle+plasticfork","krakententacle+plunger","krakententacle+pogostick","krakententacle+poolnoodle","krakententacle+portalring","krakententacle+rainbowcrystal","krakententacle+robotarm","krakententacle+rocks","krakententacle+rollingpin","krakententacle+rubberband","krakententacle+ruler","krakententacle+sabretooth","krakententacle+screwdriver","krakententacle+shrinkray","krakententacle+skateboard","krakententacle+slimevat","krakententacle+slushie","krakententacle+spaghettipot","krakententacle+sponge","krakententacle+spooncrown","krakententacle+springboot","krakententacle+springcoil","krakententacle+stinkbomb","krakententacle+stinkysock","krakententacle+teslacoil","krakententacle+timestopwatch","krakententacle+toaster","krakententacle+torch","krakententacle+trafficcone","krakententacle+trafficlight","krakententacle+trashlid","krakententacle+trextooth","krakententacle+unicornhorn","krakententacle+vacuum","krakententacle+waffleiron","krakententacle+waterballoon","krakententacle+whisk","krakententacle+whoopee","krakententacle+wizardstaff","krakententacle+woodenspoon","krakententacle+xraygoggles","krakententacle+yetisnowball","krakententacle+yoyo","laserpointer+lavalamp","laserpointer+leafblower","laserpointer+lightninghammer","laserpointer+magnet","laserpointer+marbles","laserpointer+megaphone","laserpointer+meteorchunk","laserpointer+mop","laserpointer+ninjastarfish","laserpointer+nitrocan","laserpointer+nitrokit","laserpointer+nunchucks","laserpointer+paintroller","laserpointer+pan","laserpointer+paperplane","laserpointer+pen","laserpointer+phoenixfeather","laserpointer+pinballbumper","laserpointer+pixelsword","laserpointer+plasmaglobe","laserpointer+plasticfork","laserpointer+plunger","laserpointer+pogostick","laserpointer+poolnoodle","laserpointer+portalring","laserpointer+rainbowcrystal","laserpointer+robotarm","laserpointer+rocks","laserpointer+rollingpin","laserpointer+rubberband","laserpointer+ruler","laserpointer+sabretooth","laserpointer+screwdriver","laserpointer+shrinkray","laserpointer+skateboard","laserpointer+slimevat","laserpointer+slushie","laserpointer+spaghettipot","laserpointer+sponge","laserpointer+spooncrown","laserpointer+springboot","laserpointer+springcoil","laserpointer+stinkbomb","laserpointer+stinkysock","laserpointer+teslacoil","laserpointer+timestopwatch","laserpointer+toaster","laserpointer+torch","laserpointer+trafficcone","laserpointer+trafficlight","laserpointer+trashlid","laserpointer+trextooth","laserpointer+unicornhorn","laserpointer+vacuum","laserpointer+waffleiron","laserpointer+waterballoon","laserpointer+whisk","laserpointer+whoopee","laserpointer+wizardstaff","laserpointer+woodenspoon","laserpointer+xraygoggles","laserpointer+yetisnowball","laserpointer+yoyo","lavalamp+leafblower","lavalamp+lightninghammer","lavalamp+magnet","lavalamp+marbles","lavalamp+megaphone","lavalamp+meteorchunk","lavalamp+mop","lavalamp+ninjastarfish","lavalamp+nitrocan","lavalamp+nitrokit","lavalamp+nunchucks","lavalamp+paintroller","lavalamp+pan","lavalamp+paperplane","lavalamp+pen","lavalamp+phoenixfeather","lavalamp+pinballbumper","lavalamp+pixelsword","lavalamp+plasmaglobe","lavalamp+plasticfork","lavalamp+plunger","lavalamp+pogostick","lavalamp+poolnoodle","lavalamp+portalring","lavalamp+rainbowcrystal","lavalamp+robotarm","lavalamp+rocks","lavalamp+rollingpin","lavalamp+rubberband","lavalamp+ruler","lavalamp+sabretooth","lavalamp+screwdriver","lavalamp+shrinkray","lavalamp+skateboard","lavalamp+slimevat","lavalamp+slushie","lavalamp+spaghettipot","lavalamp+sponge","lavalamp+spooncrown","lavalamp+springboot","lavalamp+springcoil","lavalamp+stinkbomb","lavalamp+stinkysock","lavalamp+teslacoil","lavalamp+timestopwatch","lavalamp+toaster","lavalamp+torch","lavalamp+trafficcone","lavalamp+trafficlight","lavalamp+trashlid","lavalamp+trextooth","lavalamp+unicornhorn","lavalamp+vacuum","lavalamp+waffleiron","lavalamp+waterballoon","lavalamp+whisk","lavalamp+whoopee","lavalamp+wizardstaff","lavalamp+woodenspoon","lavalamp+xraygoggles","lavalamp+yetisnowball","lavalamp+yoyo","leafblower+lightninghammer","leafblower+magnet","leafblower+marbles","leafblower+megaphone","leafblower+meteorchunk","leafblower+mop","leafblower+ninjastarfish","leafblower+nitrocan","leafblower+nitrokit","leafblower+nunchucks","leafblower+paintroller","leafblower+pan","leafblower+paperplane","leafblower+pen","leafblower+phoenixfeather","leafblower+pinballbumper","leafblower+pixelsword","leafblower+plasmaglobe","leafblower+plasticfork","leafblower+plunger","leafblower+pogostick","leafblower+poolnoodle","leafblower+portalring","leafblower+rainbowcrystal","leafblower+robotarm","leafblower+rocks","leafblower+rollingpin","leafblower+rubberband","leafblower+ruler","leafblower+sabretooth","leafblower+screwdriver","leafblower+shrinkray","leafblower+skateboard","leafblower+slimevat","leafblower+slushie","leafblower+spaghettipot","leafblower+sponge","leafblower+spooncrown","leafblower+springboot","leafblower+springcoil","leafblower+stinkbomb","leafblower+stinkysock","leafblower+teslacoil","leafblower+timestopwatch","leafblower+toaster","leafblower+torch","leafblower+trafficcone","leafblower+trafficlight","leafblower+trashlid","leafblower+trextooth","leafblower+unicornhorn","leafblower+vacuum","leafblower+waffleiron","leafblower+waterballoon","leafblower+whisk","leafblower+whoopee","leafblower+wizardstaff","leafblower+woodenspoon","leafblower+xraygoggles","leafblower+yetisnowball","leafblower+yoyo","lightninghammer+magnet","lightninghammer+marbles","lightninghammer+megaphone","lightninghammer+meteorchunk","lightninghammer+mop","lightninghammer+ninjastarfish","lightninghammer+nitrocan","lightninghammer+nitrokit","lightninghammer+nunchucks","lightninghammer+paintroller","lightninghammer+pan","lightninghammer+paperplane","lightninghammer+pen","lightninghammer+phoenixfeather","lightninghammer+pinballbumper","lightninghammer+pixelsword","lightninghammer+plasmaglobe","lightninghammer+plasticfork","lightninghammer+plunger","lightninghammer+pogostick","lightninghammer+poolnoodle","lightninghammer+portalring","lightninghammer+rainbowcrystal","lightninghammer+robotarm","lightninghammer+rocks","lightninghammer+rollingpin","lightninghammer+rubberband","lightninghammer+ruler","lightninghammer+sabretooth","lightninghammer+screwdriver","lightninghammer+shrinkray","lightninghammer+skateboard","lightninghammer+slimevat","lightninghammer+slushie","lightninghammer+spaghettipot","lightninghammer+sponge","lightninghammer+spooncrown","lightninghammer+springboot","lightninghammer+springcoil","lightninghammer+stinkbomb","lightninghammer+stinkysock","lightninghammer+teslacoil","lightninghammer+timestopwatch","lightninghammer+toaster","lightninghammer+torch","lightninghammer+trafficcone","lightninghammer+trafficlight","lightninghammer+trashlid","lightninghammer+trextooth","lightninghammer+unicornhorn","lightninghammer+vacuum","lightninghammer+waffleiron","lightninghammer+waterballoon","lightninghammer+whisk","lightninghammer+whoopee","lightninghammer+wizardstaff","lightninghammer+woodenspoon","lightninghammer+xraygoggles","lightninghammer+yetisnowball","lightninghammer+yoyo","magnet+marbles","magnet+megaphone","magnet+meteorchunk","magnet+mop","magnet+ninjastarfish","magnet+nitrocan","magnet+nitrokit","magnet+nunchucks","magnet+paintroller","magnet+pan","magnet+paperplane","magnet+pen","magnet+phoenixfeather","magnet+pinballbumper","magnet+pixelsword","magnet+plasmaglobe","magnet+plasticfork","magnet+plunger","magnet+pogostick","magnet+poolnoodle","magnet+portalring","magnet+rainbowcrystal","magnet+robotarm","magnet+rocks","magnet+rollingpin","magnet+rubberband","magnet+ruler","magnet+sabretooth","magnet+screwdriver","magnet+shrinkray","magnet+skateboard","magnet+slimevat","magnet+slushie","magnet+spaghettipot","magnet+sponge","magnet+spooncrown","magnet+springboot","magnet+springcoil","magnet+stinkbomb","magnet+stinkysock","magnet+teslacoil","magnet+timestopwatch","magnet+toaster","magnet+torch","magnet+trafficcone","magnet+trafficlight","magnet+trashlid","magnet+trextooth","magnet+unicornhorn","magnet+vacuum","magnet+waffleiron","magnet+waterballoon","magnet+whisk","magnet+whoopee","magnet+wizardstaff","magnet+woodenspoon","magnet+xraygoggles","magnet+yetisnowball","magnet+yoyo","marbles+megaphone","marbles+meteorchunk","marbles+mop","marbles+ninjastarfish","marbles+nitrocan","marbles+nitrokit","marbles+nunchucks","marbles+paintroller","marbles+pan","marbles+paperplane","marbles+pen","marbles+phoenixfeather","marbles+pinballbumper","marbles+pixelsword","marbles+plasmaglobe","marbles+plasticfork","marbles+plunger","marbles+pogostick","marbles+poolnoodle","marbles+portalring","marbles+rainbowcrystal","marbles+robotarm","marbles+rocks","marbles+rollingpin","marbles+rubberband","marbles+ruler","marbles+sabretooth","marbles+screwdriver","marbles+shrinkray","marbles+skateboard","marbles+slimevat","marbles+slushie","marbles+spaghettipot","marbles+sponge","marbles+spooncrown","marbles+springboot","marbles+springcoil","marbles+stinkbomb","marbles+stinkysock","marbles+teslacoil","marbles+timestopwatch","marbles+toaster","marbles+torch","marbles+trafficcone","marbles+trafficlight","marbles+trashlid","marbles+trextooth","marbles+unicornhorn","marbles+vacuum","marbles+waffleiron","marbles+waterballoon","marbles+whisk","marbles+whoopee","marbles+wizardstaff","marbles+woodenspoon","marbles+xraygoggles","marbles+yetisnowball","marbles+yoyo","megaphone+meteorchunk","megaphone+mop","megaphone+ninjastarfish","megaphone+nitrocan","megaphone+nitrokit","megaphone+nunchucks","megaphone+paintroller","megaphone+pan","megaphone+paperplane","megaphone+pen","megaphone+phoenixfeather","megaphone+pinballbumper","megaphone+pixelsword","megaphone+plasmaglobe","megaphone+plasticfork","megaphone+plunger","megaphone+pogostick","megaphone+poolnoodle","megaphone+portalring","megaphone+rainbowcrystal","megaphone+robotarm","megaphone+rocks","megaphone+rollingpin","megaphone+rubberband","megaphone+ruler","megaphone+sabretooth","megaphone+screwdriver","megaphone+shrinkray","megaphone+skateboard","megaphone+slimevat","megaphone+slushie","megaphone+spaghettipot","megaphone+sponge","megaphone+spooncrown","megaphone+springboot","megaphone+springcoil","megaphone+stinkbomb","megaphone+stinkysock","megaphone+teslacoil","megaphone+timestopwatch","megaphone+toaster","megaphone+torch","megaphone+trafficcone","megaphone+trafficlight","megaphone+trashlid","megaphone+trextooth","megaphone+unicornhorn","megaphone+vacuum","megaphone+waffleiron","megaphone+waterballoon","megaphone+whisk","megaphone+whoopee","megaphone+wizardstaff","megaphone+woodenspoon","megaphone+xraygoggles","megaphone+yetisnowball","megaphone+yoyo","meteorchunk+mop","meteorchunk+ninjastarfish","meteorchunk+nitrocan","meteorchunk+nitrokit","meteorchunk+nunchucks","meteorchunk+paintroller","meteorchunk+pan","meteorchunk+paperplane","meteorchunk+pen","meteorchunk+phoenixfeather","meteorchunk+pinballbumper","meteorchunk+pixelsword","meteorchunk+plasmaglobe","meteorchunk+plasticfork","meteorchunk+plunger","meteorchunk+pogostick","meteorchunk+poolnoodle","meteorchunk+portalring","meteorchunk+rainbowcrystal","meteorchunk+robotarm","meteorchunk+rocks","meteorchunk+rollingpin","meteorchunk+rubberband","meteorchunk+ruler","meteorchunk+sabretooth","meteorchunk+screwdriver","meteorchunk+shrinkray","meteorchunk+skateboard","meteorchunk+slimevat","meteorchunk+slushie","meteorchunk+spaghettipot","meteorchunk+sponge","meteorchunk+spooncrown","meteorchunk+springboot","meteorchunk+springcoil","meteorchunk+stinkbomb","meteorchunk+stinkysock","meteorchunk+teslacoil","meteorchunk+timestopwatch","meteorchunk+toaster","meteorchunk+torch","meteorchunk+trafficcone","meteorchunk+trafficlight","meteorchunk+trashlid","meteorchunk+trextooth","meteorchunk+unicornhorn","meteorchunk+vacuum","meteorchunk+waffleiron","meteorchunk+waterballoon","meteorchunk+whisk","meteorchunk+whoopee","meteorchunk+wizardstaff","meteorchunk+woodenspoon","meteorchunk+xraygoggles","meteorchunk+yetisnowball","meteorchunk+yoyo","mop+ninjastarfish","mop+nitrocan","mop+nitrokit","mop+nunchucks","mop+paintroller","mop+pan","mop+paperplane","mop+pen","mop+phoenixfeather","mop+pinballbumper","mop+pixelsword","mop+plasmaglobe","mop+plasticfork","mop+plunger","mop+pogostick","mop+poolnoodle","mop+portalring","mop+rainbowcrystal","mop+robotarm","mop+rocks","mop+rollingpin","mop+rubberband","mop+ruler","mop+sabretooth","mop+screwdriver","mop+shrinkray","mop+skateboard","mop+slimevat","mop+slushie","mop+spaghettipot","mop+sponge","mop+spooncrown","mop+springboot","mop+springcoil","mop+stinkbomb","mop+stinkysock","mop+teslacoil","mop+timestopwatch","mop+toaster","mop+torch","mop+trafficcone","mop+trafficlight","mop+trashlid","mop+trextooth","mop+unicornhorn","mop+vacuum","mop+waffleiron","mop+waterballoon","mop+whisk","mop+whoopee","mop+wizardstaff","mop+woodenspoon","mop+xraygoggles","mop+yetisnowball","mop+yoyo","ninjastarfish+nitrocan","ninjastarfish+nitrokit","ninjastarfish+nunchucks","ninjastarfish+paintroller","ninjastarfish+pan","ninjastarfish+paperplane","ninjastarfish+pen","ninjastarfish+phoenixfeather","ninjastarfish+pinballbumper","ninjastarfish+pixelsword","ninjastarfish+plasmaglobe","ninjastarfish+plasticfork","ninjastarfish+plunger","ninjastarfish+pogostick","ninjastarfish+poolnoodle","ninjastarfish+portalring","ninjastarfish+rainbowcrystal","ninjastarfish+robotarm","ninjastarfish+rocks","ninjastarfish+rollingpin","ninjastarfish+rubberband","ninjastarfish+ruler","ninjastarfish+sabretooth","ninjastarfish+screwdriver","ninjastarfish+shrinkray","ninjastarfish+skateboard","ninjastarfish+slimevat","ninjastarfish+slushie","ninjastarfish+spaghettipot","ninjastarfish+sponge","ninjastarfish+spooncrown","ninjastarfish+springboot","ninjastarfish+springcoil","ninjastarfish+stinkbomb","ninjastarfish+stinkysock","ninjastarfish+teslacoil","ninjastarfish+timestopwatch","ninjastarfish+toaster","ninjastarfish+torch","ninjastarfish+trafficcone","ninjastarfish+trafficlight","ninjastarfish+trashlid","ninjastarfish+trextooth","ninjastarfish+unicornhorn","ninjastarfish+vacuum","ninjastarfish+waffleiron","ninjastarfish+waterballoon","ninjastarfish+whisk","ninjastarfish+whoopee","ninjastarfish+wizardstaff","ninjastarfish+woodenspoon","ninjastarfish+xraygoggles","ninjastarfish+yetisnowball","ninjastarfish+yoyo","nitrocan+nitrokit","nitrocan+nunchucks","nitrocan+paintroller","nitrocan+pan","nitrocan+paperplane","nitrocan+pen","nitrocan+phoenixfeather","nitrocan+pinballbumper","nitrocan+pixelsword","nitrocan+plasmaglobe","nitrocan+plasticfork","nitrocan+plunger","nitrocan+pogostick","nitrocan+poolnoodle","nitrocan+portalring","nitrocan+rainbowcrystal","nitrocan+robotarm","nitrocan+rocks","nitrocan+rollingpin","nitrocan+rubberband","nitrocan+ruler","nitrocan+sabretooth","nitrocan+screwdriver","nitrocan+shrinkray","nitrocan+skateboard","nitrocan+slimevat","nitrocan+slushie","nitrocan+spaghettipot","nitrocan+sponge","nitrocan+spooncrown","nitrocan+springboot","nitrocan+springcoil","nitrocan+stinkbomb","nitrocan+stinkysock","nitrocan+teslacoil","nitrocan+timestopwatch","nitrocan+toaster","nitrocan+torch","nitrocan+trafficcone","nitrocan+trafficlight","nitrocan+trashlid","nitrocan+trextooth","nitrocan+unicornhorn","nitrocan+vacuum","nitrocan+waffleiron","nitrocan+waterballoon","nitrocan+whisk","nitrocan+whoopee","nitrocan+wizardstaff","nitrocan+woodenspoon","nitrocan+xraygoggles","nitrocan+yetisnowball","nitrocan+yoyo","nitrokit+nunchucks","nitrokit+paintroller","nitrokit+pan","nitrokit+paperplane","nitrokit+pen","nitrokit+phoenixfeather","nitrokit+pinballbumper","nitrokit+pixelsword","nitrokit+plasmaglobe","nitrokit+plasticfork","nitrokit+plunger","nitrokit+pogostick","nitrokit+poolnoodle","nitrokit+portalring","nitrokit+rainbowcrystal","nitrokit+robotarm","nitrokit+rocks","nitrokit+rollingpin","nitrokit+rubberband","nitrokit+ruler","nitrokit+sabretooth","nitrokit+screwdriver","nitrokit+shrinkray","nitrokit+skateboard","nitrokit+slimevat","nitrokit+slushie","nitrokit+spaghettipot","nitrokit+sponge","nitrokit+spooncrown","nitrokit+springboot","nitrokit+springcoil","nitrokit+stinkbomb","nitrokit+stinkysock","nitrokit+teslacoil","nitrokit+timestopwatch","nitrokit+toaster","nitrokit+torch","nitrokit+trafficcone","nitrokit+trafficlight","nitrokit+trashlid","nitrokit+trextooth","nitrokit+unicornhorn","nitrokit+vacuum","nitrokit+waffleiron","nitrokit+waterballoon","nitrokit+whisk","nitrokit+whoopee","nitrokit+wizardstaff","nitrokit+woodenspoon","nitrokit+xraygoggles","nitrokit+yetisnowball","nitrokit+yoyo","nunchucks+paintroller","nunchucks+pan","nunchucks+paperplane","nunchucks+pen","nunchucks+phoenixfeather","nunchucks+pinballbumper","nunchucks+pixelsword","nunchucks+plasmaglobe","nunchucks+plasticfork","nunchucks+plunger","nunchucks+pogostick","nunchucks+poolnoodle","nunchucks+portalring","nunchucks+rainbowcrystal","nunchucks+robotarm","nunchucks+rocks","nunchucks+rollingpin","nunchucks+rubberband","nunchucks+ruler","nunchucks+sabretooth","nunchucks+screwdriver","nunchucks+shrinkray","nunchucks+skateboard","nunchucks+slimevat","nunchucks+slushie","nunchucks+spaghettipot","nunchucks+sponge","nunchucks+spooncrown","nunchucks+springboot","nunchucks+springcoil","nunchucks+stinkbomb","nunchucks+stinkysock","nunchucks+teslacoil","nunchucks+timestopwatch","nunchucks+toaster","nunchucks+torch","nunchucks+trafficcone","nunchucks+trafficlight","nunchucks+trashlid","nunchucks+trextooth","nunchucks+unicornhorn","nunchucks+vacuum","nunchucks+waffleiron","nunchucks+waterballoon","nunchucks+whisk","nunchucks+whoopee","nunchucks+wizardstaff","nunchucks+woodenspoon","nunchucks+xraygoggles","nunchucks+yetisnowball","nunchucks+yoyo","paintroller+pan","paintroller+paperplane","paintroller+pen","paintroller+phoenixfeather","paintroller+pinballbumper","paintroller+pixelsword","paintroller+plasmaglobe","paintroller+plasticfork","paintroller+plunger","paintroller+pogostick","paintroller+poolnoodle","paintroller+portalring","paintroller+rainbowcrystal","paintroller+robotarm","paintroller+rocks","paintroller+rollingpin","paintroller+rubberband","paintroller+ruler","paintroller+sabretooth","paintroller+screwdriver","paintroller+shrinkray","paintroller+skateboard","paintroller+slimevat","paintroller+slushie","paintroller+spaghettipot","paintroller+sponge","paintroller+spooncrown","paintroller+springboot","paintroller+springcoil","paintroller+stinkbomb","paintroller+stinkysock","paintroller+teslacoil","paintroller+timestopwatch","paintroller+toaster","paintroller+torch","paintroller+trafficcone","paintroller+trafficlight","paintroller+trashlid","paintroller+trextooth","paintroller+unicornhorn","paintroller+vacuum","paintroller+waffleiron","paintroller+waterballoon","paintroller+whisk","paintroller+whoopee","paintroller+wizardstaff","paintroller+woodenspoon","paintroller+xraygoggles","paintroller+yetisnowball","paintroller+yoyo","pan+paperplane","pan+pen","pan+phoenixfeather","pan+pinballbumper","pan+pixelsword","pan+plasmaglobe","pan+plasticfork","pan+plunger","pan+pogostick","pan+poolnoodle","pan+portalring","pan+rainbowcrystal","pan+robotarm","pan+rocks","pan+rollingpin","pan+rubberband","pan+ruler","pan+sabretooth","pan+screwdriver","pan+shrinkray","pan+skateboard","pan+slimevat","pan+slushie","pan+spaghettipot","pan+sponge","pan+spooncrown","pan+springboot","pan+springcoil","pan+stinkbomb","pan+stinkysock","pan+teslacoil","pan+timestopwatch","pan+toaster","pan+torch","pan+trafficcone","pan+trafficlight","pan+trashlid","pan+trextooth","pan+unicornhorn","pan+vacuum","pan+waffleiron","pan+waterballoon","pan+whisk","pan+whoopee","pan+wizardstaff","pan+woodenspoon","pan+xraygoggles","pan+yetisnowball","pan+yoyo","paperplane+pen","paperplane+phoenixfeather","paperplane+pinballbumper","paperplane+pixelsword","paperplane+plasmaglobe","paperplane+plasticfork","paperplane+plunger","paperplane+pogostick","paperplane+poolnoodle","paperplane+portalring","paperplane+rainbowcrystal","paperplane+robotarm","paperplane+rocks","paperplane+rollingpin","paperplane+rubberband","paperplane+ruler","paperplane+sabretooth","paperplane+screwdriver","paperplane+shrinkray","paperplane+skateboard","paperplane+slimevat","paperplane+slushie","paperplane+spaghettipot","paperplane+sponge","paperplane+spooncrown","paperplane+springboot","paperplane+springcoil","paperplane+stinkbomb","paperplane+stinkysock","paperplane+teslacoil","paperplane+timestopwatch","paperplane+toaster","paperplane+torch","paperplane+trafficcone","paperplane+trafficlight","paperplane+trashlid","paperplane+trextooth","paperplane+unicornhorn","paperplane+vacuum","paperplane+waffleiron","paperplane+waterballoon","paperplane+whisk","paperplane+whoopee","paperplane+wizardstaff","paperplane+woodenspoon","paperplane+xraygoggles","paperplane+yetisnowball","paperplane+yoyo","pen+phoenixfeather","pen+pinballbumper","pen+pixelsword","pen+plasmaglobe","pen+plasticfork","pen+plunger","pen+pogostick","pen+poolnoodle","pen+portalring","pen+rainbowcrystal","pen+robotarm","pen+rocks","pen+rollingpin","pen+rubberband","pen+ruler","pen+sabretooth","pen+screwdriver","pen+shrinkray","pen+skateboard","pen+slimevat","pen+slushie","pen+spaghettipot","pen+sponge","pen+spooncrown","pen+springboot","pen+springcoil","pen+stinkbomb","pen+stinkysock","pen+teslacoil","pen+timestopwatch","pen+toaster","pen+torch","pen+trafficcone","pen+trafficlight","pen+trashlid","pen+trextooth","pen+unicornhorn","pen+vacuum","pen+waffleiron","pen+waterballoon","pen+whisk","pen+whoopee","pen+wizardstaff","pen+woodenspoon","pen+xraygoggles","pen+yetisnowball","pen+yoyo","phoenixfeather+pinballbumper","phoenixfeather+pixelsword","phoenixfeather+plasmaglobe","phoenixfeather+plasticfork","phoenixfeather+plunger","phoenixfeather+pogostick","phoenixfeather+poolnoodle","phoenixfeather+portalring","phoenixfeather+rainbowcrystal","phoenixfeather+robotarm","phoenixfeather+rocks","phoenixfeather+rollingpin","phoenixfeather+rubberband","phoenixfeather+ruler","phoenixfeather+sabretooth","phoenixfeather+screwdriver","phoenixfeather+shrinkray","phoenixfeather+skateboard","phoenixfeather+slimevat","phoenixfeather+slushie","phoenixfeather+spaghettipot","phoenixfeather+sponge","phoenixfeather+spooncrown","phoenixfeather+springboot","phoenixfeather+springcoil","phoenixfeather+stinkbomb","phoenixfeather+stinkysock","phoenixfeather+teslacoil","phoenixfeather+timestopwatch","phoenixfeather+toaster","phoenixfeather+torch","phoenixfeather+trafficcone","phoenixfeather+trafficlight","phoenixfeather+trashlid","phoenixfeather+trextooth","phoenixfeather+unicornhorn","phoenixfeather+vacuum","phoenixfeather+waffleiron","phoenixfeather+waterballoon","phoenixfeather+whisk","phoenixfeather+whoopee","phoenixfeather+wizardstaff","phoenixfeather+woodenspoon","phoenixfeather+xraygoggles","phoenixfeather+yetisnowball","phoenixfeather+yoyo","pinballbumper+pixelsword","pinballbumper+plasmaglobe","pinballbumper+plasticfork","pinballbumper+plunger","pinballbumper+pogostick","pinballbumper+poolnoodle","pinballbumper+portalring","pinballbumper+rainbowcrystal","pinballbumper+robotarm","pinballbumper+rocks","pinballbumper+rollingpin","pinballbumper+rubberband","pinballbumper+ruler","pinballbumper+sabretooth","pinballbumper+screwdriver","pinballbumper+shrinkray","pinballbumper+skateboard","pinballbumper+slimevat","pinballbumper+slushie","pinballbumper+spaghettipot","pinballbumper+sponge","pinballbumper+spooncrown","pinballbumper+springboot","pinballbumper+springcoil","pinballbumper+stinkbomb","pinballbumper+stinkysock","pinballbumper+teslacoil","pinballbumper+timestopwatch","pinballbumper+toaster","pinballbumper+torch","pinballbumper+trafficcone","pinballbumper+trafficlight","pinballbumper+trashlid","pinballbumper+trextooth","pinballbumper+unicornhorn","pinballbumper+vacuum","pinballbumper+waffleiron","pinballbumper+waterballoon","pinballbumper+whisk","pinballbumper+whoopee","pinballbumper+wizardstaff","pinballbumper+woodenspoon","pinballbumper+xraygoggles","pinballbumper+yetisnowball","pinballbumper+yoyo","pixelsword+plasmaglobe","pixelsword+plasticfork","pixelsword+plunger","pixelsword+pogostick","pixelsword+poolnoodle","pixelsword+portalring","pixelsword+rainbowcrystal","pixelsword+robotarm","pixelsword+rocks","pixelsword+rollingpin","pixelsword+rubberband","pixelsword+ruler","pixelsword+sabretooth","pixelsword+screwdriver","pixelsword+shrinkray","pixelsword+skateboard","pixelsword+slimevat","pixelsword+slushie","pixelsword+spaghettipot","pixelsword+sponge","pixelsword+spooncrown","pixelsword+springboot","pixelsword+springcoil","pixelsword+stinkbomb","pixelsword+stinkysock","pixelsword+teslacoil","pixelsword+timestopwatch","pixelsword+toaster","pixelsword+torch","pixelsword+trafficcone","pixelsword+trafficlight","pixelsword+trashlid","pixelsword+trextooth","pixelsword+unicornhorn","pixelsword+vacuum","pixelsword+waffleiron","pixelsword+waterballoon","pixelsword+whisk","pixelsword+whoopee","pixelsword+wizardstaff","pixelsword+woodenspoon","pixelsword+xraygoggles","pixelsword+yetisnowball","pixelsword+yoyo","plasmaglobe+plasticfork","plasmaglobe+plunger","plasmaglobe+pogostick","plasmaglobe+poolnoodle","plasmaglobe+portalring","plasmaglobe+rainbowcrystal","plasmaglobe+robotarm","plasmaglobe+rocks","plasmaglobe+rollingpin","plasmaglobe+rubberband","plasmaglobe+ruler","plasmaglobe+sabretooth","plasmaglobe+screwdriver","plasmaglobe+shrinkray","plasmaglobe+skateboard","plasmaglobe+slimevat","plasmaglobe+slushie","plasmaglobe+spaghettipot","plasmaglobe+sponge","plasmaglobe+spooncrown","plasmaglobe+springboot","plasmaglobe+springcoil","plasmaglobe+stinkbomb","plasmaglobe+stinkysock","plasmaglobe+teslacoil","plasmaglobe+timestopwatch","plasmaglobe+toaster","plasmaglobe+torch","plasmaglobe+trafficcone","plasmaglobe+trafficlight","plasmaglobe+trashlid","plasmaglobe+trextooth","plasmaglobe+unicornhorn","plasmaglobe+vacuum","plasmaglobe+waffleiron","plasmaglobe+waterballoon","plasmaglobe+whisk","plasmaglobe+whoopee","plasmaglobe+wizardstaff","plasmaglobe+woodenspoon","plasmaglobe+xraygoggles","plasmaglobe+yetisnowball","plasmaglobe+yoyo","plasticfork+plunger","plasticfork+pogostick","plasticfork+poolnoodle","plasticfork+portalring","plasticfork+rainbowcrystal","plasticfork+robotarm","plasticfork+rocks","plasticfork+rollingpin","plasticfork+rubberband","plasticfork+ruler","plasticfork+sabretooth","plasticfork+screwdriver","plasticfork+shrinkray","plasticfork+skateboard","plasticfork+slimevat","plasticfork+slushie","plasticfork+spaghettipot","plasticfork+sponge","plasticfork+spooncrown","plasticfork+springboot","plasticfork+springcoil","plasticfork+stinkbomb","plasticfork+stinkysock","plasticfork+teslacoil","plasticfork+timestopwatch","plasticfork+toaster","plasticfork+torch","plasticfork+trafficcone","plasticfork+trafficlight","plasticfork+trashlid","plasticfork+trextooth","plasticfork+unicornhorn","plasticfork+vacuum","plasticfork+waffleiron","plasticfork+waterballoon","plasticfork+whisk","plasticfork+whoopee","plasticfork+wizardstaff","plasticfork+woodenspoon","plasticfork+xraygoggles","plasticfork+yetisnowball","plasticfork+yoyo","plunger+pogostick","plunger+poolnoodle","plunger+portalring","plunger+rainbowcrystal","plunger+robotarm","plunger+rocks","plunger+rollingpin","plunger+rubberband","plunger+ruler","plunger+sabretooth","plunger+screwdriver","plunger+shrinkray","plunger+skateboard","plunger+slimevat","plunger+slushie","plunger+spaghettipot","plunger+sponge","plunger+spooncrown","plunger+springboot","plunger+springcoil","plunger+stinkbomb","plunger+stinkysock","plunger+teslacoil","plunger+timestopwatch","plunger+toaster","plunger+torch","plunger+trafficcone","plunger+trafficlight","plunger+trashlid","plunger+trextooth","plunger+unicornhorn","plunger+vacuum","plunger+waffleiron","plunger+waterballoon","plunger+whisk","plunger+whoopee","plunger+wizardstaff","plunger+woodenspoon","plunger+xraygoggles","plunger+yetisnowball","plunger+yoyo","pogostick+poolnoodle","pogostick+portalring","pogostick+rainbowcrystal","pogostick+robotarm","pogostick+rocks","pogostick+rollingpin","pogostick+rubberband","pogostick+ruler","pogostick+sabretooth","pogostick+screwdriver","pogostick+shrinkray","pogostick+skateboard","pogostick+slimevat","pogostick+slushie","pogostick+spaghettipot","pogostick+sponge","pogostick+spooncrown","pogostick+springboot","pogostick+springcoil","pogostick+stinkbomb","pogostick+stinkysock","pogostick+teslacoil","pogostick+timestopwatch","pogostick+toaster","pogostick+torch","pogostick+trafficcone","pogostick+trafficlight","pogostick+trashlid","pogostick+trextooth","pogostick+unicornhorn","pogostick+vacuum","pogostick+waffleiron","pogostick+waterballoon","pogostick+whisk","pogostick+whoopee","pogostick+wizardstaff","pogostick+woodenspoon","pogostick+xraygoggles","pogostick+yetisnowball","pogostick+yoyo","poolnoodle+portalring","poolnoodle+rainbowcrystal","poolnoodle+robotarm","poolnoodle+rocks","poolnoodle+rollingpin","poolnoodle+rubberband","poolnoodle+ruler","poolnoodle+sabretooth","poolnoodle+screwdriver","poolnoodle+shrinkray","poolnoodle+skateboard","poolnoodle+slimevat","poolnoodle+slushie","poolnoodle+spaghettipot","poolnoodle+sponge","poolnoodle+spooncrown","poolnoodle+springboot","poolnoodle+springcoil","poolnoodle+stinkbomb","poolnoodle+stinkysock","poolnoodle+teslacoil","poolnoodle+timestopwatch","poolnoodle+toaster","poolnoodle+torch","poolnoodle+trafficcone","poolnoodle+trafficlight","poolnoodle+trashlid","poolnoodle+trextooth","poolnoodle+unicornhorn","poolnoodle+vacuum","poolnoodle+waffleiron","poolnoodle+waterballoon","poolnoodle+whisk","poolnoodle+whoopee","poolnoodle+wizardstaff","poolnoodle+woodenspoon","poolnoodle+xraygoggles","poolnoodle+yetisnowball","poolnoodle+yoyo","portalring+rainbowcrystal","portalring+robotarm","portalring+rocks","portalring+rollingpin","portalring+rubberband","portalring+ruler","portalring+sabretooth","portalring+screwdriver","portalring+shrinkray","portalring+skateboard","portalring+slimevat","portalring+slushie","portalring+spaghettipot","portalring+sponge","portalring+spooncrown","portalring+springboot","portalring+springcoil","portalring+stinkbomb","portalring+stinkysock","portalring+teslacoil","portalring+timestopwatch","portalring+toaster","portalring+torch","portalring+trafficcone","portalring+trafficlight","portalring+trashlid","portalring+trextooth","portalring+unicornhorn","portalring+vacuum","portalring+waffleiron","portalring+waterballoon","portalring+whisk","portalring+whoopee","portalring+wizardstaff","portalring+woodenspoon","portalring+xraygoggles","portalring+yetisnowball","portalring+yoyo","rainbowcrystal+robotarm","rainbowcrystal+rocks","rainbowcrystal+rollingpin","rainbowcrystal+rubberband","rainbowcrystal+ruler","rainbowcrystal+sabretooth","rainbowcrystal+screwdriver","rainbowcrystal+shrinkray","rainbowcrystal+skateboard","rainbowcrystal+slimevat","rainbowcrystal+slushie","rainbowcrystal+spaghettipot","rainbowcrystal+sponge","rainbowcrystal+spooncrown","rainbowcrystal+springboot","rainbowcrystal+springcoil","rainbowcrystal+stinkbomb","rainbowcrystal+stinkysock","rainbowcrystal+teslacoil","rainbowcrystal+timestopwatch","rainbowcrystal+toaster","rainbowcrystal+torch","rainbowcrystal+trafficcone","rainbowcrystal+trafficlight","rainbowcrystal+trashlid","rainbowcrystal+trextooth","rainbowcrystal+unicornhorn","rainbowcrystal+vacuum","rainbowcrystal+waffleiron","rainbowcrystal+waterballoon","rainbowcrystal+whisk","rainbowcrystal+whoopee","rainbowcrystal+wizardstaff","rainbowcrystal+woodenspoon","rainbowcrystal+xraygoggles","rainbowcrystal+yetisnowball","rainbowcrystal+yoyo","robotarm+rocks","robotarm+rollingpin","robotarm+rubberband","robotarm+ruler","robotarm+sabretooth","robotarm+screwdriver","robotarm+shrinkray","robotarm+skateboard","robotarm+slimevat","robotarm+slushie","robotarm+spaghettipot","robotarm+sponge","robotarm+spooncrown","robotarm+springboot","robotarm+springcoil","robotarm+stinkbomb","robotarm+stinkysock","robotarm+teslacoil","robotarm+timestopwatch","robotarm+toaster","robotarm+torch","robotarm+trafficcone","robotarm+trafficlight","robotarm+trashlid","robotarm+trextooth","robotarm+unicornhorn","robotarm+vacuum","robotarm+waffleiron","robotarm+waterballoon","robotarm+whisk","robotarm+whoopee","robotarm+wizardstaff","robotarm+woodenspoon","robotarm+xraygoggles","robotarm+yetisnowball","robotarm+yoyo","rocks+rollingpin","rocks+rubberband","rocks+ruler","rocks+sabretooth","rocks+screwdriver","rocks+shrinkray","rocks+skateboard","rocks+slimevat","rocks+slushie","rocks+spaghettipot","rocks+sponge","rocks+spooncrown","rocks+springboot","rocks+springcoil","rocks+stinkbomb","rocks+stinkysock","rocks+teslacoil","rocks+timestopwatch","rocks+toaster","rocks+torch","rocks+trafficcone","rocks+trafficlight","rocks+trashlid","rocks+trextooth","rocks+unicornhorn","rocks+vacuum","rocks+waffleiron","rocks+waterballoon","rocks+whisk","rocks+whoopee","rocks+wizardstaff","rocks+woodenspoon","rocks+xraygoggles","rocks+yetisnowball","rocks+yoyo","rollingpin+rubberband","rollingpin+ruler","rollingpin+sabretooth","rollingpin+screwdriver","rollingpin+shrinkray","rollingpin+skateboard","rollingpin+slimevat","rollingpin+slushie","rollingpin+spaghettipot","rollingpin+sponge","rollingpin+spooncrown","rollingpin+springboot","rollingpin+springcoil","rollingpin+stinkbomb","rollingpin+stinkysock","rollingpin+teslacoil","rollingpin+timestopwatch","rollingpin+toaster","rollingpin+torch","rollingpin+trafficcone","rollingpin+trafficlight","rollingpin+trashlid","rollingpin+trextooth","rollingpin+unicornhorn","rollingpin+vacuum","rollingpin+waffleiron","rollingpin+waterballoon","rollingpin+whisk","rollingpin+whoopee","rollingpin+wizardstaff","rollingpin+woodenspoon","rollingpin+xraygoggles","rollingpin+yetisnowball","rollingpin+yoyo","rubberband+ruler","rubberband+sabretooth","rubberband+screwdriver","rubberband+shrinkray","rubberband+skateboard","rubberband+slimevat","rubberband+slushie","rubberband+spaghettipot","rubberband+sponge","rubberband+spooncrown","rubberband+springboot","rubberband+springcoil","rubberband+stinkbomb","rubberband+stinkysock","rubberband+teslacoil","rubberband+timestopwatch","rubberband+toaster","rubberband+torch","rubberband+trafficcone","rubberband+trafficlight","rubberband+trashlid","rubberband+trextooth","rubberband+unicornhorn","rubberband+vacuum","rubberband+waffleiron","rubberband+waterballoon","rubberband+whisk","rubberband+whoopee","rubberband+wizardstaff","rubberband+woodenspoon","rubberband+xraygoggles","rubberband+yetisnowball","rubberband+yoyo","ruler+sabretooth","ruler+screwdriver","ruler+shrinkray","ruler+skateboard","ruler+slimevat","ruler+slushie","ruler+spaghettipot","ruler+sponge","ruler+spooncrown","ruler+springboot","ruler+springcoil","ruler+stinkbomb","ruler+stinkysock","ruler+teslacoil","ruler+timestopwatch","ruler+toaster","ruler+torch","ruler+trafficcone","ruler+trafficlight","ruler+trashlid","ruler+trextooth","ruler+unicornhorn","ruler+vacuum","ruler+waffleiron","ruler+waterballoon","ruler+whisk","ruler+whoopee","ruler+wizardstaff","ruler+woodenspoon","ruler+xraygoggles","ruler+yetisnowball","ruler+yoyo","sabretooth+screwdriver","sabretooth+shrinkray","sabretooth+skateboard","sabretooth+slimevat","sabretooth+slushie","sabretooth+spaghettipot","sabretooth+sponge","sabretooth+spooncrown","sabretooth+springboot","sabretooth+springcoil","sabretooth+stinkbomb","sabretooth+stinkysock","sabretooth+teslacoil","sabretooth+timestopwatch","sabretooth+toaster","sabretooth+torch","sabretooth+trafficcone","sabretooth+trafficlight","sabretooth+trashlid","sabretooth+trextooth","sabretooth+unicornhorn","sabretooth+vacuum","sabretooth+waffleiron","sabretooth+waterballoon","sabretooth+whisk","sabretooth+whoopee","sabretooth+wizardstaff","sabretooth+woodenspoon","sabretooth+xraygoggles","sabretooth+yetisnowball","sabretooth+yoyo","screwdriver+shrinkray","screwdriver+skateboard","screwdriver+slimevat","screwdriver+slushie","screwdriver+spaghettipot","screwdriver+sponge","screwdriver+spooncrown","screwdriver+springboot","screwdriver+springcoil","screwdriver+stinkbomb","screwdriver+stinkysock","screwdriver+teslacoil","screwdriver+timestopwatch","screwdriver+toaster","screwdriver+torch","screwdriver+trafficcone","screwdriver+trafficlight","screwdriver+trashlid","screwdriver+trextooth","screwdriver+unicornhorn","screwdriver+vacuum","screwdriver+waffleiron","screwdriver+waterballoon","screwdriver+whisk","screwdriver+whoopee","screwdriver+wizardstaff","screwdriver+woodenspoon","screwdriver+xraygoggles","screwdriver+yetisnowball","screwdriver+yoyo","secret_binbag_cdcase","shrinkray+skateboard","shrinkray+slimevat","shrinkray+slushie","shrinkray+spaghettipot","shrinkray+sponge","shrinkray+spooncrown","shrinkray+springboot","shrinkray+springcoil","shrinkray+stinkbomb","shrinkray+stinkysock","shrinkray+teslacoil","shrinkray+timestopwatch","shrinkray+toaster","shrinkray+torch","shrinkray+trafficcone","shrinkray+trafficlight","shrinkray+trashlid","shrinkray+trextooth","shrinkray+unicornhorn","shrinkray+vacuum","shrinkray+waffleiron","shrinkray+waterballoon","shrinkray+whisk","shrinkray+whoopee","shrinkray+wizardstaff","shrinkray+woodenspoon","shrinkray+xraygoggles","shrinkray+yetisnowball","shrinkray+yoyo","skateboard+slimevat","skateboard+slushie","skateboard+spaghettipot","skateboard+sponge","skateboard+spooncrown","skateboard+springboot","skateboard+springcoil","skateboard+stinkbomb","skateboard+stinkysock","skateboard+teslacoil","skateboard+timestopwatch","skateboard+toaster","skateboard+torch","skateboard+trafficcone","skateboard+trafficlight","skateboard+trashlid","skateboard+trextooth","skateboard+unicornhorn","skateboard+vacuum","skateboard+waffleiron","skateboard+waterballoon","skateboard+whisk","skateboard+whoopee","skateboard+wizardstaff","skateboard+woodenspoon","skateboard+xraygoggles","skateboard+yetisnowball","skateboard+yoyo","slimevat+slushie","slimevat+spaghettipot","slimevat+sponge","slimevat+spooncrown","slimevat+springboot","slimevat+springcoil","slimevat+stinkbomb","slimevat+stinkysock","slimevat+teslacoil","slimevat+timestopwatch","slimevat+toaster","slimevat+torch","slimevat+trafficcone","slimevat+trafficlight","slimevat+trashlid","slimevat+trextooth","slimevat+unicornhorn","slimevat+vacuum","slimevat+waffleiron","slimevat+waterballoon","slimevat+whisk","slimevat+whoopee","slimevat+wizardstaff","slimevat+woodenspoon","slimevat+xraygoggles","slimevat+yetisnowball","slimevat+yoyo","slushie+spaghettipot","slushie+sponge","slushie+spooncrown","slushie+springboot","slushie+springcoil","slushie+stinkbomb","slushie+stinkysock","slushie+teslacoil","slushie+timestopwatch","slushie+toaster","slushie+torch","slushie+trafficcone","slushie+trafficlight","slushie+trashlid","slushie+trextooth","slushie+unicornhorn","slushie+vacuum","slushie+waffleiron","slushie+waterballoon","slushie+whisk","slushie+whoopee","slushie+wizardstaff","slushie+woodenspoon","slushie+xraygoggles","slushie+yetisnowball","slushie+yoyo","spaghettipot+sponge","spaghettipot+spooncrown","spaghettipot+springboot","spaghettipot+springcoil","spaghettipot+stinkbomb","spaghettipot+stinkysock","spaghettipot+teslacoil","spaghettipot+timestopwatch","spaghettipot+toaster","spaghettipot+torch","spaghettipot+trafficcone","spaghettipot+trafficlight","spaghettipot+trashlid","spaghettipot+trextooth","spaghettipot+unicornhorn","spaghettipot+vacuum","spaghettipot+waffleiron","spaghettipot+waterballoon","spaghettipot+whisk","spaghettipot+whoopee","spaghettipot+wizardstaff","spaghettipot+woodenspoon","spaghettipot+xraygoggles","spaghettipot+yetisnowball","spaghettipot+yoyo","sponge+spooncrown","sponge+springboot","sponge+springcoil","sponge+stinkbomb","sponge+stinkysock","sponge+teslacoil","sponge+timestopwatch","sponge+toaster","sponge+torch","sponge+trafficcone","sponge+trafficlight","sponge+trashlid","sponge+trextooth","sponge+unicornhorn","sponge+vacuum","sponge+waffleiron","sponge+waterballoon","sponge+whisk","sponge+whoopee","sponge+wizardstaff","sponge+woodenspoon","sponge+xraygoggles","sponge+yetisnowball","sponge+yoyo","spooncrown+springboot","spooncrown+springcoil","spooncrown+stinkbomb","spooncrown+stinkysock","spooncrown+teslacoil","spooncrown+timestopwatch","spooncrown+toaster","spooncrown+torch","spooncrown+trafficcone","spooncrown+trafficlight","spooncrown+trashlid","spooncrown+trextooth","spooncrown+unicornhorn","spooncrown+vacuum","spooncrown+waffleiron","spooncrown+waterballoon","spooncrown+whisk","spooncrown+whoopee","spooncrown+wizardstaff","spooncrown+woodenspoon","spooncrown+xraygoggles","spooncrown+yetisnowball","spooncrown+yoyo","springboot+springcoil","springboot+stinkbomb","springboot+stinkysock","springboot+teslacoil","springboot+timestopwatch","springboot+toaster","springboot+torch","springboot+trafficcone","springboot+trafficlight","springboot+trashlid","springboot+trextooth","springboot+unicornhorn","springboot+vacuum","springboot+waffleiron","springboot+waterballoon","springboot+whisk","springboot+whoopee","springboot+wizardstaff","springboot+woodenspoon","springboot+xraygoggles","springboot+yetisnowball","springboot+yoyo","springcoil+stinkbomb","springcoil+stinkysock","springcoil+teslacoil","springcoil+timestopwatch","springcoil+toaster","springcoil+torch","springcoil+trafficcone","springcoil+trafficlight","springcoil+trashlid","springcoil+trextooth","springcoil+unicornhorn","springcoil+vacuum","springcoil+waffleiron","springcoil+waterballoon","springcoil+whisk","springcoil+whoopee","springcoil+wizardstaff","springcoil+woodenspoon","springcoil+xraygoggles","springcoil+yetisnowball","springcoil+yoyo","stinkbomb+stinkysock","stinkbomb+teslacoil","stinkbomb+timestopwatch","stinkbomb+toaster","stinkbomb+torch","stinkbomb+trafficcone","stinkbomb+trafficlight","stinkbomb+trashlid","stinkbomb+trextooth","stinkbomb+unicornhorn","stinkbomb+vacuum","stinkbomb+waffleiron","stinkbomb+waterballoon","stinkbomb+whisk","stinkbomb+whoopee","stinkbomb+wizardstaff","stinkbomb+woodenspoon","stinkbomb+xraygoggles","stinkbomb+yetisnowball","stinkbomb+yoyo","stinkysock+teslacoil","stinkysock+timestopwatch","stinkysock+toaster","stinkysock+torch","stinkysock+trafficcone","stinkysock+trafficlight","stinkysock+trashlid","stinkysock+trextooth","stinkysock+unicornhorn","stinkysock+vacuum","stinkysock+waffleiron","stinkysock+waterballoon","stinkysock+whisk","stinkysock+whoopee","stinkysock+wizardstaff","stinkysock+woodenspoon","stinkysock+xraygoggles","stinkysock+yetisnowball","stinkysock+yoyo","teslacoil+timestopwatch","teslacoil+toaster","teslacoil+torch","teslacoil+trafficcone","teslacoil+trafficlight","teslacoil+trashlid","teslacoil+trextooth","teslacoil+unicornhorn","teslacoil+vacuum","teslacoil+waffleiron","teslacoil+waterballoon","teslacoil+whisk","teslacoil+whoopee","teslacoil+wizardstaff","teslacoil+woodenspoon","teslacoil+xraygoggles","teslacoil+yetisnowball","teslacoil+yoyo","timestopwatch+toaster","timestopwatch+torch","timestopwatch+trafficcone","timestopwatch+trafficlight","timestopwatch+trashlid","timestopwatch+trextooth","timestopwatch+unicornhorn","timestopwatch+vacuum","timestopwatch+waffleiron","timestopwatch+waterballoon","timestopwatch+whisk","timestopwatch+whoopee","timestopwatch+wizardstaff","timestopwatch+woodenspoon","timestopwatch+xraygoggles","timestopwatch+yetisnowball","timestopwatch+yoyo","toaster+torch","toaster+trafficcone","toaster+trafficlight","toaster+trashlid","toaster+trextooth","toaster+unicornhorn","toaster+vacuum","toaster+waffleiron","toaster+waterballoon","toaster+whisk","toaster+whoopee","toaster+wizardstaff","toaster+woodenspoon","toaster+xraygoggles","toaster+yetisnowball","toaster+yoyo","torch+trafficcone","torch+trafficlight","torch+trashlid","torch+trextooth","torch+unicornhorn","torch+vacuum","torch+waffleiron","torch+waterballoon","torch+whisk","torch+whoopee","torch+wizardstaff","torch+woodenspoon","torch+xraygoggles","torch+yetisnowball","torch+yoyo","trafficcone+trafficlight","trafficcone+trashlid","trafficcone+trextooth","trafficcone+unicornhorn","trafficcone+vacuum","trafficcone+waffleiron","trafficcone+waterballoon","trafficcone+whisk","trafficcone+whoopee","trafficcone+wizardstaff","trafficcone+woodenspoon","trafficcone+xraygoggles","trafficcone+yetisnowball","trafficcone+yoyo","trafficlight+trashlid","trafficlight+trextooth","trafficlight+unicornhorn","trafficlight+vacuum","trafficlight+waffleiron","trafficlight+waterballoon","trafficlight+whisk","trafficlight+whoopee","trafficlight+wizardstaff","trafficlight+woodenspoon","trafficlight+xraygoggles","trafficlight+yetisnowball","trafficlight+yoyo","trashlid+trextooth","trashlid+unicornhorn","trashlid+vacuum","trashlid+waffleiron","trashlid+waterballoon","trashlid+whisk","trashlid+whoopee","trashlid+wizardstaff","trashlid+woodenspoon","trashlid+xraygoggles","trashlid+yetisnowball","trashlid+yoyo","trextooth+unicornhorn","trextooth+vacuum","trextooth+waffleiron","trextooth+waterballoon","trextooth+whisk","trextooth+whoopee","trextooth+wizardstaff","trextooth+woodenspoon","trextooth+xraygoggles","trextooth+yetisnowball","trextooth+yoyo","unicornhorn+vacuum","unicornhorn+waffleiron","unicornhorn+waterballoon","unicornhorn+whisk","unicornhorn+whoopee","unicornhorn+wizardstaff","unicornhorn+woodenspoon","unicornhorn+xraygoggles","unicornhorn+yetisnowball","unicornhorn+yoyo","vacuum+waffleiron","vacuum+waterballoon","vacuum+whisk","vacuum+whoopee","vacuum+wizardstaff","vacuum+woodenspoon","vacuum+xraygoggles","vacuum+yetisnowball","vacuum+yoyo","waffleiron+waterballoon","waffleiron+whisk","waffleiron+whoopee","waffleiron+wizardstaff","waffleiron+woodenspoon","waffleiron+xraygoggles","waffleiron+yetisnowball","waffleiron+yoyo","waterballoon+whisk","waterballoon+whoopee","waterballoon+wizardstaff","waterballoon+woodenspoon","waterballoon+xraygoggles","waterballoon+yetisnowball","waterballoon+yoyo","whisk+whoopee","whisk+wizardstaff","whisk+woodenspoon","whisk+xraygoggles","whisk+yetisnowball","whisk+yoyo","whoopee+wizardstaff","whoopee+woodenspoon","whoopee+xraygoggles","whoopee+yetisnowball","whoopee+yoyo","wizardstaff+woodenspoon","wizardstaff+xraygoggles","wizardstaff+yetisnowball","wizardstaff+yoyo","woodenspoon+xraygoggles","woodenspoon+yetisnowball","woodenspoon+yoyo","xraygoggles+yetisnowball","xraygoggles+yoyo","yetisnowball+yoyo"];for(let i=0;i<k.length;i++)o[k[i]]=p+k[i]+q;return o;})();
 
 
 /* ===== hd_items.js (external WebP map) ===== */
 const HD_ITEM_ART = {
-  "acidflask": "./assets/webp/items/acidflask.webp?v=85fd89b56703",
-  "airhorn": "./assets/webp/items/airhorn.webp?v=85fd89b56703",
-  "alienraygun": "./assets/webp/items/alienraygun.webp?v=85fd89b56703",
-  "banana": "./assets/webp/items/banana.webp?v=85fd89b56703",
-  "bat": "./assets/webp/items/bat.webp?v=85fd89b56703",
-  "battery": "./assets/webp/items/battery.webp?v=85fd89b56703",
-  "bikehorn": "./assets/webp/items/bikehorn.webp?v=85fd89b56703",
-  "blackholejar": "./assets/webp/items/blackholejar.webp?v=85fd89b56703",
-  "boomerang": "./assets/webp/items/boomerang.webp?v=85fd89b56703",
-  "bowlingball": "./assets/webp/items/bowlingball.webp?v=85fd89b56703",
-  "boxingglove": "./assets/webp/items/boxingglove.webp?v=85fd89b56703",
-  "bubblegum": "./assets/webp/items/bubblegum.webp?v=85fd89b56703",
-  "bubblewrap": "./assets/webp/items/bubblewrap.webp?v=85fd89b56703",
-  "calipers": "./assets/webp/items/calipers.webp?v=85fd89b56703",
-  "carturbo": "./assets/webp/items/carturbo.webp?v=85fd89b56703",
-  "cheesegrater": "./assets/webp/items/cheesegrater.webp?v=85fd89b56703",
-  "chicken": "./assets/webp/items/chicken.webp?v=85fd89b56703",
-  "clawgrabber": "./assets/webp/items/clawgrabber.webp?v=85fd89b56703",
-  "cloningjar": "./assets/webp/items/cloningjar.webp?v=85fd89b56703",
-  "confetticannon": "./assets/webp/items/confetticannon.webp?v=85fd89b56703",
-  "cushion": "./assets/webp/items/cushion.webp?v=85fd89b56703",
-  "discoball": "./assets/webp/items/discoball.webp?v=85fd89b56703",
-  "dogbone": "./assets/webp/items/dogbone.webp?v=85fd89b56703",
-  "dragonchili": "./assets/webp/items/dragonchili.webp?v=85fd89b56703",
-  "drone": "./assets/webp/items/drone.webp?v=85fd89b56703",
-  "ducttape": "./assets/webp/items/ducttape.webp?v=85fd89b56703",
-  "duster": "./assets/webp/items/duster.webp?v=85fd89b56703",
-  "firework": "./assets/webp/items/firework.webp?v=85fd89b56703",
-  "freezegun": "./assets/webp/items/freezegun.webp?v=85fd89b56703",
-  "frisbee": "./assets/webp/items/frisbee.webp?v=85fd89b56703",
-  "gardenhose": "./assets/webp/items/gardenhose.webp?v=85fd89b56703",
-  "giantmagnet": "./assets/webp/items/giantmagnet.webp?v=85fd89b56703",
-  "glue": "./assets/webp/items/glue.webp?v=85fd89b56703",
-  "goldenduck": "./assets/webp/items/goldenduck.webp?v=85fd89b56703",
-  "gravityboots": "./assets/webp/items/gravityboots.webp?v=85fd89b56703",
-  "guitaramp": "./assets/webp/items/guitaramp.webp?v=85fd89b56703",
-  "hairbobble": "./assets/webp/items/hairbobble.webp?v=85fd89b56703",
-  "hammer": "./assets/webp/items/hammer.webp?v=85fd89b56703",
-  "hammock": "./assets/webp/items/hammock.webp?v=85fd89b56703",
-  "hauntedguitar": "./assets/webp/items/hauntedguitar.webp?v=85fd89b56703",
-  "hedgehog": "./assets/webp/items/hedgehog.webp?v=85fd89b56703",
-  "hotsauce": "./assets/webp/items/hotsauce.webp?v=85fd89b56703",
-  "hoverboard": "./assets/webp/items/hoverboard.webp?v=85fd89b56703",
-  "jetpack": "./assets/webp/items/jetpack.webp?v=85fd89b56703",
-  "kazoo": "./assets/webp/items/kazoo.webp?v=85fd89b56703",
-  "kazoozilla": "./assets/webp/items/kazoozilla.webp?v=85fd89b56703",
-  "krakententacle": "./assets/webp/items/krakententacle.webp?v=85fd89b56703",
-  "laserpointer": "./assets/webp/items/laserpointer.webp?v=85fd89b56703",
-  "lavalamp": "./assets/webp/items/lavalamp.webp?v=85fd89b56703",
-  "leafblower": "./assets/webp/items/leafblower.webp?v=85fd89b56703",
-  "lightninghammer": "./assets/webp/items/lightninghammer.webp?v=85fd89b56703",
-  "magnet": "./assets/webp/items/magnet.webp?v=85fd89b56703",
-  "marbles": "./assets/webp/items/marbles.webp?v=85fd89b56703",
-  "megaphone": "./assets/webp/items/megaphone.webp?v=85fd89b56703",
-  "meteorchunk": "./assets/webp/items/meteorchunk.webp?v=85fd89b56703",
-  "mop": "./assets/webp/items/mop.webp?v=85fd89b56703",
-  "ninjastarfish": "./assets/webp/items/ninjastarfish.webp?v=85fd89b56703",
-  "nitrocan": "./assets/webp/items/nitrocan.webp?v=85fd89b56703",
-  "nitrokit": "./assets/webp/items/nitrokit.webp?v=85fd89b56703",
-  "nunchucks": "./assets/webp/items/nunchucks.webp?v=85fd89b56703",
-  "paintroller": "./assets/webp/items/paintroller.webp?v=85fd89b56703",
-  "pan": "./assets/webp/items/pan.webp?v=85fd89b56703",
-  "paperplane": "./assets/webp/items/paperplane.webp?v=85fd89b56703",
-  "pen": "./assets/webp/items/pen.webp?v=85fd89b56703",
-  "phoenixfeather": "./assets/webp/items/phoenixfeather.webp?v=85fd89b56703",
-  "pinballbumper": "./assets/webp/items/pinballbumper.webp?v=85fd89b56703",
-  "pixelsword": "./assets/webp/items/pixelsword.webp?v=85fd89b56703",
-  "plasmaglobe": "./assets/webp/items/plasmaglobe.webp?v=85fd89b56703",
-  "plasticfork": "./assets/webp/items/plasticfork.webp?v=85fd89b56703",
-  "plunger": "./assets/webp/items/plunger.webp?v=85fd89b56703",
-  "pogostick": "./assets/webp/items/pogostick.webp?v=85fd89b56703",
-  "poolnoodle": "./assets/webp/items/poolnoodle.webp?v=85fd89b56703",
-  "portalring": "./assets/webp/items/portalring.webp?v=85fd89b56703",
-  "rainbowcrystal": "./assets/webp/items/rainbowcrystal.webp?v=85fd89b56703",
-  "robotarm": "./assets/webp/items/robotarm.webp?v=85fd89b56703",
-  "rocks": "./assets/webp/items/rocks.webp?v=85fd89b56703",
-  "rollingpin": "./assets/webp/items/rollingpin.webp?v=85fd89b56703",
-  "rubberband": "./assets/webp/items/rubberband.webp?v=85fd89b56703",
-  "ruler": "./assets/webp/items/ruler.webp?v=85fd89b56703",
-  "sabretooth": "./assets/webp/items/sabretooth.webp?v=85fd89b56703",
-  "screwdriver": "./assets/webp/items/screwdriver.webp?v=85fd89b56703",
-  "shrinkray": "./assets/webp/items/shrinkray.webp?v=85fd89b56703",
-  "skateboard": "./assets/webp/items/skateboard.webp?v=85fd89b56703",
-  "slimevat": "./assets/webp/items/slimevat.webp?v=85fd89b56703",
-  "slushie": "./assets/webp/items/slushie.webp?v=85fd89b56703",
-  "spaghettipot": "./assets/webp/items/spaghettipot.webp?v=85fd89b56703",
-  "sponge": "./assets/webp/items/sponge.webp?v=85fd89b56703",
-  "spooncrown": "./assets/webp/items/spooncrown.webp?v=85fd89b56703",
-  "springboot": "./assets/webp/items/springboot.webp?v=85fd89b56703",
-  "springcoil": "./assets/webp/items/springcoil.webp?v=85fd89b56703",
-  "stinkbomb": "./assets/webp/items/stinkbomb.webp?v=85fd89b56703",
-  "stinkysock": "./assets/webp/items/stinkysock.webp?v=85fd89b56703",
-  "teslacoil": "./assets/webp/items/teslacoil.webp?v=85fd89b56703",
-  "timestopwatch": "./assets/webp/items/timestopwatch.webp?v=85fd89b56703",
-  "toaster": "./assets/webp/items/toaster.webp?v=85fd89b56703",
-  "torch": "./assets/webp/items/torch.webp?v=85fd89b56703",
-  "trafficcone": "./assets/webp/items/trafficcone.webp?v=85fd89b56703",
-  "trafficlight": "./assets/webp/items/trafficlight.webp?v=85fd89b56703",
-  "trashlid": "./assets/webp/items/trashlid.webp?v=85fd89b56703",
-  "trextooth": "./assets/webp/items/trextooth.webp?v=85fd89b56703",
-  "unicornhorn": "./assets/webp/items/unicornhorn.webp?v=85fd89b56703",
-  "vacuum": "./assets/webp/items/vacuum.webp?v=85fd89b56703",
-  "waffleiron": "./assets/webp/items/waffleiron.webp?v=85fd89b56703",
-  "waterballoon": "./assets/webp/items/waterballoon.webp?v=85fd89b56703",
-  "whisk": "./assets/webp/items/whisk.webp?v=85fd89b56703",
-  "whoopee": "./assets/webp/items/whoopee.webp?v=85fd89b56703",
-  "wizardstaff": "./assets/webp/items/wizardstaff.webp?v=85fd89b56703",
-  "woodenspoon": "./assets/webp/items/woodenspoon.webp?v=85fd89b56703",
-  "xraygoggles": "./assets/webp/items/xraygoggles.webp?v=85fd89b56703",
-  "yetisnowball": "./assets/webp/items/yetisnowball.webp?v=85fd89b56703",
-  "yoyo": "./assets/webp/items/yoyo.webp?v=85fd89b56703"
+  "acidflask": "./assets/webp/items/acidflask.webp?v=92f3f6162e2e",
+  "airhorn": "./assets/webp/items/airhorn.webp?v=92f3f6162e2e",
+  "alienraygun": "./assets/webp/items/alienraygun.webp?v=92f3f6162e2e",
+  "banana": "./assets/webp/items/banana.webp?v=92f3f6162e2e",
+  "bat": "./assets/webp/items/bat.webp?v=92f3f6162e2e",
+  "battery": "./assets/webp/items/battery.webp?v=92f3f6162e2e",
+  "bikehorn": "./assets/webp/items/bikehorn.webp?v=92f3f6162e2e",
+  "blackholejar": "./assets/webp/items/blackholejar.webp?v=92f3f6162e2e",
+  "boomerang": "./assets/webp/items/boomerang.webp?v=92f3f6162e2e",
+  "bowlingball": "./assets/webp/items/bowlingball.webp?v=92f3f6162e2e",
+  "boxingglove": "./assets/webp/items/boxingglove.webp?v=92f3f6162e2e",
+  "bubblegum": "./assets/webp/items/bubblegum.webp?v=92f3f6162e2e",
+  "bubblewrap": "./assets/webp/items/bubblewrap.webp?v=92f3f6162e2e",
+  "calipers": "./assets/webp/items/calipers.webp?v=92f3f6162e2e",
+  "carturbo": "./assets/webp/items/carturbo.webp?v=92f3f6162e2e",
+  "cheesegrater": "./assets/webp/items/cheesegrater.webp?v=92f3f6162e2e",
+  "chicken": "./assets/webp/items/chicken.webp?v=92f3f6162e2e",
+  "clawgrabber": "./assets/webp/items/clawgrabber.webp?v=92f3f6162e2e",
+  "cloningjar": "./assets/webp/items/cloningjar.webp?v=92f3f6162e2e",
+  "confetticannon": "./assets/webp/items/confetticannon.webp?v=92f3f6162e2e",
+  "cushion": "./assets/webp/items/cushion.webp?v=92f3f6162e2e",
+  "discoball": "./assets/webp/items/discoball.webp?v=92f3f6162e2e",
+  "dogbone": "./assets/webp/items/dogbone.webp?v=92f3f6162e2e",
+  "dragonchili": "./assets/webp/items/dragonchili.webp?v=92f3f6162e2e",
+  "drone": "./assets/webp/items/drone.webp?v=92f3f6162e2e",
+  "ducttape": "./assets/webp/items/ducttape.webp?v=92f3f6162e2e",
+  "duster": "./assets/webp/items/duster.webp?v=92f3f6162e2e",
+  "firework": "./assets/webp/items/firework.webp?v=92f3f6162e2e",
+  "freezegun": "./assets/webp/items/freezegun.webp?v=92f3f6162e2e",
+  "frisbee": "./assets/webp/items/frisbee.webp?v=92f3f6162e2e",
+  "gardenhose": "./assets/webp/items/gardenhose.webp?v=92f3f6162e2e",
+  "giantmagnet": "./assets/webp/items/giantmagnet.webp?v=92f3f6162e2e",
+  "glue": "./assets/webp/items/glue.webp?v=92f3f6162e2e",
+  "goldenduck": "./assets/webp/items/goldenduck.webp?v=92f3f6162e2e",
+  "gravityboots": "./assets/webp/items/gravityboots.webp?v=92f3f6162e2e",
+  "guitaramp": "./assets/webp/items/guitaramp.webp?v=92f3f6162e2e",
+  "hairbobble": "./assets/webp/items/hairbobble.webp?v=92f3f6162e2e",
+  "hammer": "./assets/webp/items/hammer.webp?v=92f3f6162e2e",
+  "hammock": "./assets/webp/items/hammock.webp?v=92f3f6162e2e",
+  "hauntedguitar": "./assets/webp/items/hauntedguitar.webp?v=92f3f6162e2e",
+  "hedgehog": "./assets/webp/items/hedgehog.webp?v=92f3f6162e2e",
+  "hotsauce": "./assets/webp/items/hotsauce.webp?v=92f3f6162e2e",
+  "hoverboard": "./assets/webp/items/hoverboard.webp?v=92f3f6162e2e",
+  "jetpack": "./assets/webp/items/jetpack.webp?v=92f3f6162e2e",
+  "kazoo": "./assets/webp/items/kazoo.webp?v=92f3f6162e2e",
+  "kazoozilla": "./assets/webp/items/kazoozilla.webp?v=92f3f6162e2e",
+  "krakententacle": "./assets/webp/items/krakententacle.webp?v=92f3f6162e2e",
+  "laserpointer": "./assets/webp/items/laserpointer.webp?v=92f3f6162e2e",
+  "lavalamp": "./assets/webp/items/lavalamp.webp?v=92f3f6162e2e",
+  "leafblower": "./assets/webp/items/leafblower.webp?v=92f3f6162e2e",
+  "lightninghammer": "./assets/webp/items/lightninghammer.webp?v=92f3f6162e2e",
+  "magnet": "./assets/webp/items/magnet.webp?v=92f3f6162e2e",
+  "marbles": "./assets/webp/items/marbles.webp?v=92f3f6162e2e",
+  "megaphone": "./assets/webp/items/megaphone.webp?v=92f3f6162e2e",
+  "meteorchunk": "./assets/webp/items/meteorchunk.webp?v=92f3f6162e2e",
+  "mop": "./assets/webp/items/mop.webp?v=92f3f6162e2e",
+  "ninjastarfish": "./assets/webp/items/ninjastarfish.webp?v=92f3f6162e2e",
+  "nitrocan": "./assets/webp/items/nitrocan.webp?v=92f3f6162e2e",
+  "nitrokit": "./assets/webp/items/nitrokit.webp?v=92f3f6162e2e",
+  "nunchucks": "./assets/webp/items/nunchucks.webp?v=92f3f6162e2e",
+  "paintroller": "./assets/webp/items/paintroller.webp?v=92f3f6162e2e",
+  "pan": "./assets/webp/items/pan.webp?v=92f3f6162e2e",
+  "paperplane": "./assets/webp/items/paperplane.webp?v=92f3f6162e2e",
+  "pen": "./assets/webp/items/pen.webp?v=92f3f6162e2e",
+  "phoenixfeather": "./assets/webp/items/phoenixfeather.webp?v=92f3f6162e2e",
+  "pinballbumper": "./assets/webp/items/pinballbumper.webp?v=92f3f6162e2e",
+  "pixelsword": "./assets/webp/items/pixelsword.webp?v=92f3f6162e2e",
+  "plasmaglobe": "./assets/webp/items/plasmaglobe.webp?v=92f3f6162e2e",
+  "plasticfork": "./assets/webp/items/plasticfork.webp?v=92f3f6162e2e",
+  "plunger": "./assets/webp/items/plunger.webp?v=92f3f6162e2e",
+  "pogostick": "./assets/webp/items/pogostick.webp?v=92f3f6162e2e",
+  "poolnoodle": "./assets/webp/items/poolnoodle.webp?v=92f3f6162e2e",
+  "portalring": "./assets/webp/items/portalring.webp?v=92f3f6162e2e",
+  "rainbowcrystal": "./assets/webp/items/rainbowcrystal.webp?v=92f3f6162e2e",
+  "robotarm": "./assets/webp/items/robotarm.webp?v=92f3f6162e2e",
+  "rocks": "./assets/webp/items/rocks.webp?v=92f3f6162e2e",
+  "rollingpin": "./assets/webp/items/rollingpin.webp?v=92f3f6162e2e",
+  "rubberband": "./assets/webp/items/rubberband.webp?v=92f3f6162e2e",
+  "ruler": "./assets/webp/items/ruler.webp?v=92f3f6162e2e",
+  "sabretooth": "./assets/webp/items/sabretooth.webp?v=92f3f6162e2e",
+  "screwdriver": "./assets/webp/items/screwdriver.webp?v=92f3f6162e2e",
+  "shrinkray": "./assets/webp/items/shrinkray.webp?v=92f3f6162e2e",
+  "skateboard": "./assets/webp/items/skateboard.webp?v=92f3f6162e2e",
+  "slimevat": "./assets/webp/items/slimevat.webp?v=92f3f6162e2e",
+  "slushie": "./assets/webp/items/slushie.webp?v=92f3f6162e2e",
+  "spaghettipot": "./assets/webp/items/spaghettipot.webp?v=92f3f6162e2e",
+  "sponge": "./assets/webp/items/sponge.webp?v=92f3f6162e2e",
+  "spooncrown": "./assets/webp/items/spooncrown.webp?v=92f3f6162e2e",
+  "springboot": "./assets/webp/items/springboot.webp?v=92f3f6162e2e",
+  "springcoil": "./assets/webp/items/springcoil.webp?v=92f3f6162e2e",
+  "stinkbomb": "./assets/webp/items/stinkbomb.webp?v=92f3f6162e2e",
+  "stinkysock": "./assets/webp/items/stinkysock.webp?v=92f3f6162e2e",
+  "teslacoil": "./assets/webp/items/teslacoil.webp?v=92f3f6162e2e",
+  "timestopwatch": "./assets/webp/items/timestopwatch.webp?v=92f3f6162e2e",
+  "toaster": "./assets/webp/items/toaster.webp?v=92f3f6162e2e",
+  "torch": "./assets/webp/items/torch.webp?v=92f3f6162e2e",
+  "trafficcone": "./assets/webp/items/trafficcone.webp?v=92f3f6162e2e",
+  "trafficlight": "./assets/webp/items/trafficlight.webp?v=92f3f6162e2e",
+  "trashlid": "./assets/webp/items/trashlid.webp?v=92f3f6162e2e",
+  "trextooth": "./assets/webp/items/trextooth.webp?v=92f3f6162e2e",
+  "unicornhorn": "./assets/webp/items/unicornhorn.webp?v=92f3f6162e2e",
+  "vacuum": "./assets/webp/items/vacuum.webp?v=92f3f6162e2e",
+  "waffleiron": "./assets/webp/items/waffleiron.webp?v=92f3f6162e2e",
+  "waterballoon": "./assets/webp/items/waterballoon.webp?v=92f3f6162e2e",
+  "whisk": "./assets/webp/items/whisk.webp?v=92f3f6162e2e",
+  "whoopee": "./assets/webp/items/whoopee.webp?v=92f3f6162e2e",
+  "wizardstaff": "./assets/webp/items/wizardstaff.webp?v=92f3f6162e2e",
+  "woodenspoon": "./assets/webp/items/woodenspoon.webp?v=92f3f6162e2e",
+  "xraygoggles": "./assets/webp/items/xraygoggles.webp?v=92f3f6162e2e",
+  "yetisnowball": "./assets/webp/items/yetisnowball.webp?v=92f3f6162e2e",
+  "yoyo": "./assets/webp/items/yoyo.webp?v=92f3f6162e2e"
 };
 
 
 /* ===== hd_customers.js (external WebP map) ===== */
 const HD_CUSTOMER_ART = {
-  "alien": "./assets/webp/customers/alien.webp?v=85fd89b56703",
-  "alien_defeat": "./assets/webp/customers/alien_defeat.webp?v=85fd89b56703",
-  "alien_duress": "./assets/webp/customers/alien_duress.webp?v=85fd89b56703",
-  "alien_winning": "./assets/webp/customers/alien_winning.webp?v=85fd89b56703",
-  "butterscotch": "./assets/webp/customers/butterscotch.webp?v=85fd89b56703",
-  "butterscotch_defeat": "./assets/webp/customers/butterscotch_defeat.webp?v=85fd89b56703",
-  "butterscotch_duress": "./assets/webp/customers/butterscotch_duress.webp?v=85fd89b56703",
-  "butterscotch_winning": "./assets/webp/customers/butterscotch_winning.webp?v=85fd89b56703",
-  "chef": "./assets/webp/customers/chef.webp?v=85fd89b56703",
-  "chef_defeat": "./assets/webp/customers/chef_defeat.webp?v=85fd89b56703",
-  "chef_duress": "./assets/webp/customers/chef_duress.webp?v=85fd89b56703",
-  "chef_winning": "./assets/webp/customers/chef_winning.webp?v=85fd89b56703",
-  "clown": "./assets/webp/customers/clown.webp?v=85fd89b56703",
-  "clown_defeat": "./assets/webp/customers/clown_defeat.webp?v=85fd89b56703",
-  "clown_duress": "./assets/webp/customers/clown_duress.webp?v=85fd89b56703",
-  "clown_winning": "./assets/webp/customers/clown_winning.webp?v=85fd89b56703",
-  "coach": "./assets/webp/customers/coach.webp?v=85fd89b56703",
-  "coach_defeat": "./assets/webp/customers/coach_defeat.webp?v=85fd89b56703",
-  "coach_duress": "./assets/webp/customers/coach_duress.webp?v=85fd89b56703",
-  "coach_winning": "./assets/webp/customers/coach_winning.webp?v=85fd89b56703",
-  "collector": "./assets/webp/customers/collector.webp?v=85fd89b56703",
-  "collector_defeat": "./assets/webp/customers/collector_defeat.webp?v=85fd89b56703",
-  "collector_duress": "./assets/webp/customers/collector_duress.webp?v=85fd89b56703",
-  "collector_winning": "./assets/webp/customers/collector_winning.webp?v=85fd89b56703",
-  "dj": "./assets/webp/customers/dj.webp?v=85fd89b56703",
-  "dj_defeat": "./assets/webp/customers/dj_defeat.webp?v=85fd89b56703",
-  "dj_duress": "./assets/webp/customers/dj_duress.webp?v=85fd89b56703",
-  "dj_winning": "./assets/webp/customers/dj_winning.webp?v=85fd89b56703",
-  "goop": "./assets/webp/customers/goop.webp?v=85fd89b56703",
-  "goop_defeat": "./assets/webp/customers/goop_defeat.webp?v=85fd89b56703",
-  "goop_duress": "./assets/webp/customers/goop_duress.webp?v=85fd89b56703",
-  "goop_winning": "./assets/webp/customers/goop_winning.webp?v=85fd89b56703",
-  "grandma": "./assets/webp/customers/grandma.webp?v=85fd89b56703",
-  "grandma_defeat": "./assets/webp/customers/grandma_defeat.webp?v=85fd89b56703",
-  "grandma_duress": "./assets/webp/customers/grandma_duress.webp?v=85fd89b56703",
-  "grandma_winning": "./assets/webp/customers/grandma_winning.webp?v=85fd89b56703",
-  "hank": "./assets/webp/customers/hank.webp?v=85fd89b56703",
-  "hank_defeat": "./assets/webp/customers/hank_defeat.webp?v=85fd89b56703",
-  "hank_duress": "./assets/webp/customers/hank_duress.webp?v=85fd89b56703",
-  "hank_winning": "./assets/webp/customers/hank_winning.webp?v=85fd89b56703",
-  "knight": "./assets/webp/customers/knight.webp?v=85fd89b56703",
-  "knight_defeat": "./assets/webp/customers/knight_defeat.webp?v=85fd89b56703",
-  "knight_duress": "./assets/webp/customers/knight_duress.webp?v=85fd89b56703",
-  "knight_winning": "./assets/webp/customers/knight_winning.webp?v=85fd89b56703",
-  "ninja": "./assets/webp/customers/ninja.webp?v=85fd89b56703",
-  "ninja_defeat": "./assets/webp/customers/ninja_defeat.webp?v=85fd89b56703",
-  "ninja_duress": "./assets/webp/customers/ninja_duress.webp?v=85fd89b56703",
-  "ninja_winning": "./assets/webp/customers/ninja_winning.webp?v=85fd89b56703",
-  "penny": "./assets/webp/customers/penny.webp?v=85fd89b56703",
-  "penny_defeat": "./assets/webp/customers/penny_defeat.webp?v=85fd89b56703",
-  "penny_duress": "./assets/webp/customers/penny_duress.webp?v=85fd89b56703",
-  "penny_winning": "./assets/webp/customers/penny_winning.webp?v=85fd89b56703",
-  "pirate": "./assets/webp/customers/pirate.webp?v=85fd89b56703",
-  "pirate_defeat": "./assets/webp/customers/pirate_defeat.webp?v=85fd89b56703",
-  "pirate_duress": "./assets/webp/customers/pirate_duress.webp?v=85fd89b56703",
-  "pirate_winning": "./assets/webp/customers/pirate_winning.webp?v=85fd89b56703",
-  "principal": "./assets/webp/customers/principal.webp?v=85fd89b56703",
-  "principal_defeat": "./assets/webp/customers/principal_defeat.webp?v=85fd89b56703",
-  "principal_duress": "./assets/webp/customers/principal_duress.webp?v=85fd89b56703",
-  "principal_winning": "./assets/webp/customers/principal_winning.webp?v=85fd89b56703",
-  "ronnie": "./assets/webp/customers/ronnie.webp?v=85fd89b56703",
-  "ronnie_defeat": "./assets/webp/customers/ronnie_defeat.webp?v=85fd89b56703",
-  "ronnie_duress": "./assets/webp/customers/ronnie_duress.webp?v=85fd89b56703",
-  "ronnie_winning": "./assets/webp/customers/ronnie_winning.webp?v=85fd89b56703",
-  "scientist": "./assets/webp/customers/scientist.webp?v=85fd89b56703",
-  "scientist_defeat": "./assets/webp/customers/scientist_defeat.webp?v=85fd89b56703",
-  "scientist_duress": "./assets/webp/customers/scientist_duress.webp?v=85fd89b56703",
-  "scientist_winning": "./assets/webp/customers/scientist_winning.webp?v=85fd89b56703",
-  "swimmer": "./assets/webp/customers/swimmer.webp?v=85fd89b56703",
-  "swimmer_defeat": "./assets/webp/customers/swimmer_defeat.webp?v=85fd89b56703",
-  "swimmer_duress": "./assets/webp/customers/swimmer_duress.webp?v=85fd89b56703",
-  "swimmer_winning": "./assets/webp/customers/swimmer_winning.webp?v=85fd89b56703",
-  "wobble": "./assets/webp/customers/wobble.webp?v=85fd89b56703",
-  "wobble_defeat": "./assets/webp/customers/wobble_defeat.webp?v=85fd89b56703",
-  "wobble_duress": "./assets/webp/customers/wobble_duress.webp?v=85fd89b56703",
-  "wobble_winning": "./assets/webp/customers/wobble_winning.webp?v=85fd89b56703",
-  "zeke": "./assets/webp/customers/zeke.webp?v=85fd89b56703",
-  "zeke_defeat": "./assets/webp/customers/zeke_defeat.webp?v=85fd89b56703",
-  "zeke_duress": "./assets/webp/customers/zeke_duress.webp?v=85fd89b56703",
-  "zeke_winning": "./assets/webp/customers/zeke_winning.webp?v=85fd89b56703"
+  "alien": "./assets/webp/customers/alien.webp?v=92f3f6162e2e",
+  "alien_defeat": "./assets/webp/customers/alien_defeat.webp?v=92f3f6162e2e",
+  "alien_duress": "./assets/webp/customers/alien_duress.webp?v=92f3f6162e2e",
+  "alien_winning": "./assets/webp/customers/alien_winning.webp?v=92f3f6162e2e",
+  "butterscotch": "./assets/webp/customers/butterscotch.webp?v=92f3f6162e2e",
+  "butterscotch_defeat": "./assets/webp/customers/butterscotch_defeat.webp?v=92f3f6162e2e",
+  "butterscotch_duress": "./assets/webp/customers/butterscotch_duress.webp?v=92f3f6162e2e",
+  "butterscotch_winning": "./assets/webp/customers/butterscotch_winning.webp?v=92f3f6162e2e",
+  "chef": "./assets/webp/customers/chef.webp?v=92f3f6162e2e",
+  "chef_defeat": "./assets/webp/customers/chef_defeat.webp?v=92f3f6162e2e",
+  "chef_duress": "./assets/webp/customers/chef_duress.webp?v=92f3f6162e2e",
+  "chef_winning": "./assets/webp/customers/chef_winning.webp?v=92f3f6162e2e",
+  "clown": "./assets/webp/customers/clown.webp?v=92f3f6162e2e",
+  "clown_defeat": "./assets/webp/customers/clown_defeat.webp?v=92f3f6162e2e",
+  "clown_duress": "./assets/webp/customers/clown_duress.webp?v=92f3f6162e2e",
+  "clown_winning": "./assets/webp/customers/clown_winning.webp?v=92f3f6162e2e",
+  "coach": "./assets/webp/customers/coach.webp?v=92f3f6162e2e",
+  "coach_defeat": "./assets/webp/customers/coach_defeat.webp?v=92f3f6162e2e",
+  "coach_duress": "./assets/webp/customers/coach_duress.webp?v=92f3f6162e2e",
+  "coach_winning": "./assets/webp/customers/coach_winning.webp?v=92f3f6162e2e",
+  "collector": "./assets/webp/customers/collector.webp?v=92f3f6162e2e",
+  "collector_defeat": "./assets/webp/customers/collector_defeat.webp?v=92f3f6162e2e",
+  "collector_duress": "./assets/webp/customers/collector_duress.webp?v=92f3f6162e2e",
+  "collector_winning": "./assets/webp/customers/collector_winning.webp?v=92f3f6162e2e",
+  "dj": "./assets/webp/customers/dj.webp?v=92f3f6162e2e",
+  "dj_defeat": "./assets/webp/customers/dj_defeat.webp?v=92f3f6162e2e",
+  "dj_duress": "./assets/webp/customers/dj_duress.webp?v=92f3f6162e2e",
+  "dj_winning": "./assets/webp/customers/dj_winning.webp?v=92f3f6162e2e",
+  "goop": "./assets/webp/customers/goop.webp?v=92f3f6162e2e",
+  "goop_defeat": "./assets/webp/customers/goop_defeat.webp?v=92f3f6162e2e",
+  "goop_duress": "./assets/webp/customers/goop_duress.webp?v=92f3f6162e2e",
+  "goop_winning": "./assets/webp/customers/goop_winning.webp?v=92f3f6162e2e",
+  "grandma": "./assets/webp/customers/grandma.webp?v=92f3f6162e2e",
+  "grandma_defeat": "./assets/webp/customers/grandma_defeat.webp?v=92f3f6162e2e",
+  "grandma_duress": "./assets/webp/customers/grandma_duress.webp?v=92f3f6162e2e",
+  "grandma_winning": "./assets/webp/customers/grandma_winning.webp?v=92f3f6162e2e",
+  "hank": "./assets/webp/customers/hank.webp?v=92f3f6162e2e",
+  "hank_defeat": "./assets/webp/customers/hank_defeat.webp?v=92f3f6162e2e",
+  "hank_duress": "./assets/webp/customers/hank_duress.webp?v=92f3f6162e2e",
+  "hank_winning": "./assets/webp/customers/hank_winning.webp?v=92f3f6162e2e",
+  "knight": "./assets/webp/customers/knight.webp?v=92f3f6162e2e",
+  "knight_defeat": "./assets/webp/customers/knight_defeat.webp?v=92f3f6162e2e",
+  "knight_duress": "./assets/webp/customers/knight_duress.webp?v=92f3f6162e2e",
+  "knight_winning": "./assets/webp/customers/knight_winning.webp?v=92f3f6162e2e",
+  "ninja": "./assets/webp/customers/ninja.webp?v=92f3f6162e2e",
+  "ninja_defeat": "./assets/webp/customers/ninja_defeat.webp?v=92f3f6162e2e",
+  "ninja_duress": "./assets/webp/customers/ninja_duress.webp?v=92f3f6162e2e",
+  "ninja_winning": "./assets/webp/customers/ninja_winning.webp?v=92f3f6162e2e",
+  "penny": "./assets/webp/customers/penny.webp?v=92f3f6162e2e",
+  "penny_defeat": "./assets/webp/customers/penny_defeat.webp?v=92f3f6162e2e",
+  "penny_duress": "./assets/webp/customers/penny_duress.webp?v=92f3f6162e2e",
+  "penny_winning": "./assets/webp/customers/penny_winning.webp?v=92f3f6162e2e",
+  "pirate": "./assets/webp/customers/pirate.webp?v=92f3f6162e2e",
+  "pirate_defeat": "./assets/webp/customers/pirate_defeat.webp?v=92f3f6162e2e",
+  "pirate_duress": "./assets/webp/customers/pirate_duress.webp?v=92f3f6162e2e",
+  "pirate_winning": "./assets/webp/customers/pirate_winning.webp?v=92f3f6162e2e",
+  "principal": "./assets/webp/customers/principal.webp?v=92f3f6162e2e",
+  "principal_defeat": "./assets/webp/customers/principal_defeat.webp?v=92f3f6162e2e",
+  "principal_duress": "./assets/webp/customers/principal_duress.webp?v=92f3f6162e2e",
+  "principal_winning": "./assets/webp/customers/principal_winning.webp?v=92f3f6162e2e",
+  "ronnie": "./assets/webp/customers/ronnie.webp?v=92f3f6162e2e",
+  "ronnie_defeat": "./assets/webp/customers/ronnie_defeat.webp?v=92f3f6162e2e",
+  "ronnie_duress": "./assets/webp/customers/ronnie_duress.webp?v=92f3f6162e2e",
+  "ronnie_winning": "./assets/webp/customers/ronnie_winning.webp?v=92f3f6162e2e",
+  "scientist": "./assets/webp/customers/scientist.webp?v=92f3f6162e2e",
+  "scientist_defeat": "./assets/webp/customers/scientist_defeat.webp?v=92f3f6162e2e",
+  "scientist_duress": "./assets/webp/customers/scientist_duress.webp?v=92f3f6162e2e",
+  "scientist_winning": "./assets/webp/customers/scientist_winning.webp?v=92f3f6162e2e",
+  "swimmer": "./assets/webp/customers/swimmer.webp?v=92f3f6162e2e",
+  "swimmer_defeat": "./assets/webp/customers/swimmer_defeat.webp?v=92f3f6162e2e",
+  "swimmer_duress": "./assets/webp/customers/swimmer_duress.webp?v=92f3f6162e2e",
+  "swimmer_winning": "./assets/webp/customers/swimmer_winning.webp?v=92f3f6162e2e",
+  "wobble": "./assets/webp/customers/wobble.webp?v=92f3f6162e2e",
+  "wobble_defeat": "./assets/webp/customers/wobble_defeat.webp?v=92f3f6162e2e",
+  "wobble_duress": "./assets/webp/customers/wobble_duress.webp?v=92f3f6162e2e",
+  "wobble_winning": "./assets/webp/customers/wobble_winning.webp?v=92f3f6162e2e",
+  "zeke": "./assets/webp/customers/zeke.webp?v=92f3f6162e2e",
+  "zeke_defeat": "./assets/webp/customers/zeke_defeat.webp?v=92f3f6162e2e",
+  "zeke_duress": "./assets/webp/customers/zeke_duress.webp?v=92f3f6162e2e",
+  "zeke_winning": "./assets/webp/customers/zeke_winning.webp?v=92f3f6162e2e"
 };
 
 
 /* ===== hd_ui.js (external WebP map) ===== */
 const HD_UI_ART = {
-  "avatar_player": "./assets/webp/ui/avatar_player.webp?v=85fd89b56703",
-  "avatar_player_defeat": "./assets/webp/ui/avatar_player_defeat.webp?v=85fd89b56703",
-  "avatar_swimmer": "./assets/webp/ui/avatar_swimmer.webp?v=85fd89b56703",
-  "avatar_swimmer_defeat": "./assets/webp/ui/avatar_swimmer_defeat.webp?v=85fd89b56703",
-  "brace_pip_gem": "./assets/webp/ui/brace_pip_gem.webp?v=85fd89b56703",
-  "counter_btn_cue": "./assets/webp/ui/counter_btn_cue.webp?v=85fd89b56703",
-  "counter_btn_done": "./assets/webp/ui/counter_btn_done.webp?v=85fd89b56703",
-  "counter_btn_idle": "./assets/webp/ui/counter_btn_idle.webp?v=85fd89b56703",
-  "counter_btn_pressed": "./assets/webp/ui/counter_btn_pressed.webp?v=85fd89b56703",
-  "counter_btn_wrong": "./assets/webp/ui/counter_btn_wrong.webp?v=85fd89b56703",
-  "crit_gauge_trim": "./assets/webp/ui/crit_gauge_trim.webp?v=85fd89b56703",
-  "crit_striker_diamond": "./assets/webp/ui/crit_striker_diamond.webp?v=85fd89b56703",
-  "dummy_bbq": "./assets/webp/ui/dummy_bbq.webp?v=85fd89b56703",
-  "dummy_bbq_battered": "./assets/webp/ui/dummy_bbq_battered.webp?v=85fd89b56703",
-  "dummy_bbq_obliterated": "./assets/webp/ui/dummy_bbq_obliterated.webp?v=85fd89b56703",
-  "dummy_bbq_scuffed": "./assets/webp/ui/dummy_bbq_scuffed.webp?v=85fd89b56703",
-  "dummy_bbq_thread": "./assets/webp/ui/dummy_bbq_thread.webp?v=85fd89b56703",
-  "dummy_goldtrophy": "./assets/webp/ui/dummy_goldtrophy.webp?v=85fd89b56703",
-  "dummy_goldtrophy_battered": "./assets/webp/ui/dummy_goldtrophy_battered.webp?v=85fd89b56703",
-  "dummy_goldtrophy_obliterated": "./assets/webp/ui/dummy_goldtrophy_obliterated.webp?v=85fd89b56703",
-  "dummy_goldtrophy_scuffed": "./assets/webp/ui/dummy_goldtrophy_scuffed.webp?v=85fd89b56703",
-  "dummy_goldtrophy_thread": "./assets/webp/ui/dummy_goldtrophy_thread.webp?v=85fd89b56703",
-  "dummy_splash": "./assets/webp/ui/dummy_splash.webp?v=85fd89b56703",
-  "dummy_splash_battered": "./assets/webp/ui/dummy_splash_battered.webp?v=85fd89b56703",
-  "dummy_splash_obliterated": "./assets/webp/ui/dummy_splash_obliterated.webp?v=85fd89b56703",
-  "dummy_splash_scuffed": "./assets/webp/ui/dummy_splash_scuffed.webp?v=85fd89b56703",
-  "dummy_splash_thread": "./assets/webp/ui/dummy_splash_thread.webp?v=85fd89b56703",
-  "dummy_straw": "./assets/webp/ui/dummy_straw.webp?v=85fd89b56703",
-  "dummy_straw_battered": "./assets/webp/ui/dummy_straw_battered.webp?v=85fd89b56703",
-  "dummy_straw_obliterated": "./assets/webp/ui/dummy_straw_obliterated.webp?v=85fd89b56703",
-  "dummy_straw_scuffed": "./assets/webp/ui/dummy_straw_scuffed.webp?v=85fd89b56703",
-  "dummy_straw_thread": "./assets/webp/ui/dummy_straw_thread.webp?v=85fd89b56703",
-  "dummy_tincan": "./assets/webp/ui/dummy_tincan.webp?v=85fd89b56703",
-  "dummy_tincan_battered": "./assets/webp/ui/dummy_tincan_battered.webp?v=85fd89b56703",
-  "dummy_tincan_obliterated": "./assets/webp/ui/dummy_tincan_obliterated.webp?v=85fd89b56703",
-  "dummy_tincan_scuffed": "./assets/webp/ui/dummy_tincan_scuffed.webp?v=85fd89b56703",
-  "dummy_tincan_thread": "./assets/webp/ui/dummy_tincan_thread.webp?v=85fd89b56703",
-  "dummy_toasterbot": "./assets/webp/ui/dummy_toasterbot.webp?v=85fd89b56703",
-  "dummy_toasterbot_battered": "./assets/webp/ui/dummy_toasterbot_battered.webp?v=85fd89b56703",
-  "dummy_toasterbot_obliterated": "./assets/webp/ui/dummy_toasterbot_obliterated.webp?v=85fd89b56703",
-  "dummy_toasterbot_scuffed": "./assets/webp/ui/dummy_toasterbot_scuffed.webp?v=85fd89b56703",
-  "dummy_toasterbot_thread": "./assets/webp/ui/dummy_toasterbot_thread.webp?v=85fd89b56703",
-  "dummy_wreckage": "./assets/webp/ui/dummy_wreckage.webp?v=85fd89b56703",
-  "el_electric": "./assets/webp/ui/el_electric.webp?v=85fd89b56703",
-  "el_fire": "./assets/webp/ui/el_fire.webp?v=85fd89b56703",
-  "el_metal": "./assets/webp/ui/el_metal.webp?v=85fd89b56703",
-  "el_neutral": "./assets/webp/ui/el_neutral.webp?v=85fd89b56703",
-  "el_water": "./assets/webp/ui/el_water.webp?v=85fd89b56703",
-  "el_wood": "./assets/webp/ui/el_wood.webp?v=85fd89b56703",
-  "forge_anvil_hot": "./assets/webp/ui/forge_anvil_hot.webp?v=85fd89b56703",
-  "forge_burst_1": "./assets/webp/ui/forge_burst_1.webp?v=85fd89b56703",
-  "forge_burst_2": "./assets/webp/ui/forge_burst_2.webp?v=85fd89b56703",
-  "forge_burst_3": "./assets/webp/ui/forge_burst_3.webp?v=85fd89b56703",
-  "forge_reveal_crest": "./assets/webp/ui/forge_reveal_crest.webp?v=85fd89b56703",
-  "gear_brace": "./assets/webp/ui/gear_brace.webp?v=85fd89b56703",
-  "gear_counter": "./assets/webp/ui/gear_counter.webp?v=85fd89b56703",
-  "gear_parry": "./assets/webp/ui/gear_parry.webp?v=85fd89b56703",
-  "gear_shield": "./assets/webp/ui/gear_shield.webp?v=85fd89b56703",
-  "gear_slot": "./assets/webp/ui/gear_slot.webp?v=85fd89b56703",
-  "mut_cosmic": "./assets/webp/ui/mut_cosmic.webp?v=85fd89b56703",
-  "mut_disco": "./assets/webp/ui/mut_disco.webp?v=85fd89b56703",
-  "mut_fizzy": "./assets/webp/ui/mut_fizzy.webp?v=85fd89b56703",
-  "mut_frost": "./assets/webp/ui/mut_frost.webp?v=85fd89b56703",
-  "mut_inferno": "./assets/webp/ui/mut_inferno.webp?v=85fd89b56703",
-  "mut_slime": "./assets/webp/ui/mut_slime.webp?v=85fd89b56703",
-  "mut_void": "./assets/webp/ui/mut_void.webp?v=85fd89b56703",
-  "mut_volt": "./assets/webp/ui/mut_volt.webp?v=85fd89b56703",
-  "nav_arena": "./assets/webp/ui/nav_arena.webp?v=85fd89b56703",
-  "nav_arsenal": "./assets/webp/ui/nav_arsenal.webp?v=85fd89b56703",
-  "nav_dex": "./assets/webp/ui/nav_dex.webp?v=85fd89b56703",
-  "nav_forge": "./assets/webp/ui/nav_forge.webp?v=85fd89b56703",
-  "nav_shop": "./assets/webp/ui/nav_shop.webp?v=85fd89b56703",
-  "parry_node_active": "./assets/webp/ui/parry_node_active.webp?v=85fd89b56703",
-  "parry_node_cue": "./assets/webp/ui/parry_node_cue.webp?v=85fd89b56703",
-  "parry_node_idle": "./assets/webp/ui/parry_node_idle.webp?v=85fd89b56703",
-  "ui_brace_frame": "./assets/webp/ui/ui_brace_frame.webp?v=85fd89b56703",
-  "ui_coin": "./assets/webp/ui/ui_coin.webp?v=85fd89b56703",
-  "ui_counter_frame": "./assets/webp/ui/ui_counter_frame.webp?v=85fd89b56703",
-  "ui_parry_frame": "./assets/webp/ui/ui_parry_frame.webp?v=85fd89b56703",
-  "ui_race_track_frame": "./assets/webp/ui/ui_race_track_frame.webp?v=85fd89b56703",
-  "ui_settings": "./assets/webp/ui/ui_settings.webp?v=85fd89b56703",
-  "victory_coin_burst": "./assets/webp/ui/victory_coin_burst.webp?v=85fd89b56703",
-  "weapon_shatter_overlay": "./assets/webp/ui/weapon_shatter_overlay.webp?v=85fd89b56703"
+  "avatar_player": "./assets/webp/ui/avatar_player.webp?v=92f3f6162e2e",
+  "avatar_player_defeat": "./assets/webp/ui/avatar_player_defeat.webp?v=92f3f6162e2e",
+  "avatar_swimmer": "./assets/webp/ui/avatar_swimmer.webp?v=92f3f6162e2e",
+  "avatar_swimmer_defeat": "./assets/webp/ui/avatar_swimmer_defeat.webp?v=92f3f6162e2e",
+  "brace_pip_gem": "./assets/webp/ui/brace_pip_gem.webp?v=92f3f6162e2e",
+  "counter_btn_cue": "./assets/webp/ui/counter_btn_cue.webp?v=92f3f6162e2e",
+  "counter_btn_done": "./assets/webp/ui/counter_btn_done.webp?v=92f3f6162e2e",
+  "counter_btn_idle": "./assets/webp/ui/counter_btn_idle.webp?v=92f3f6162e2e",
+  "counter_btn_pressed": "./assets/webp/ui/counter_btn_pressed.webp?v=92f3f6162e2e",
+  "counter_btn_wrong": "./assets/webp/ui/counter_btn_wrong.webp?v=92f3f6162e2e",
+  "crit_gauge_trim": "./assets/webp/ui/crit_gauge_trim.webp?v=92f3f6162e2e",
+  "crit_striker_diamond": "./assets/webp/ui/crit_striker_diamond.webp?v=92f3f6162e2e",
+  "dummy_bbq": "./assets/webp/ui/dummy_bbq.webp?v=92f3f6162e2e",
+  "dummy_bbq_battered": "./assets/webp/ui/dummy_bbq_battered.webp?v=92f3f6162e2e",
+  "dummy_bbq_obliterated": "./assets/webp/ui/dummy_bbq_obliterated.webp?v=92f3f6162e2e",
+  "dummy_bbq_scuffed": "./assets/webp/ui/dummy_bbq_scuffed.webp?v=92f3f6162e2e",
+  "dummy_bbq_thread": "./assets/webp/ui/dummy_bbq_thread.webp?v=92f3f6162e2e",
+  "dummy_goldtrophy": "./assets/webp/ui/dummy_goldtrophy.webp?v=92f3f6162e2e",
+  "dummy_goldtrophy_battered": "./assets/webp/ui/dummy_goldtrophy_battered.webp?v=92f3f6162e2e",
+  "dummy_goldtrophy_obliterated": "./assets/webp/ui/dummy_goldtrophy_obliterated.webp?v=92f3f6162e2e",
+  "dummy_goldtrophy_scuffed": "./assets/webp/ui/dummy_goldtrophy_scuffed.webp?v=92f3f6162e2e",
+  "dummy_goldtrophy_thread": "./assets/webp/ui/dummy_goldtrophy_thread.webp?v=92f3f6162e2e",
+  "dummy_splash": "./assets/webp/ui/dummy_splash.webp?v=92f3f6162e2e",
+  "dummy_splash_battered": "./assets/webp/ui/dummy_splash_battered.webp?v=92f3f6162e2e",
+  "dummy_splash_obliterated": "./assets/webp/ui/dummy_splash_obliterated.webp?v=92f3f6162e2e",
+  "dummy_splash_scuffed": "./assets/webp/ui/dummy_splash_scuffed.webp?v=92f3f6162e2e",
+  "dummy_splash_thread": "./assets/webp/ui/dummy_splash_thread.webp?v=92f3f6162e2e",
+  "dummy_straw": "./assets/webp/ui/dummy_straw.webp?v=92f3f6162e2e",
+  "dummy_straw_battered": "./assets/webp/ui/dummy_straw_battered.webp?v=92f3f6162e2e",
+  "dummy_straw_obliterated": "./assets/webp/ui/dummy_straw_obliterated.webp?v=92f3f6162e2e",
+  "dummy_straw_scuffed": "./assets/webp/ui/dummy_straw_scuffed.webp?v=92f3f6162e2e",
+  "dummy_straw_thread": "./assets/webp/ui/dummy_straw_thread.webp?v=92f3f6162e2e",
+  "dummy_tincan": "./assets/webp/ui/dummy_tincan.webp?v=92f3f6162e2e",
+  "dummy_tincan_battered": "./assets/webp/ui/dummy_tincan_battered.webp?v=92f3f6162e2e",
+  "dummy_tincan_obliterated": "./assets/webp/ui/dummy_tincan_obliterated.webp?v=92f3f6162e2e",
+  "dummy_tincan_scuffed": "./assets/webp/ui/dummy_tincan_scuffed.webp?v=92f3f6162e2e",
+  "dummy_tincan_thread": "./assets/webp/ui/dummy_tincan_thread.webp?v=92f3f6162e2e",
+  "dummy_toasterbot": "./assets/webp/ui/dummy_toasterbot.webp?v=92f3f6162e2e",
+  "dummy_toasterbot_battered": "./assets/webp/ui/dummy_toasterbot_battered.webp?v=92f3f6162e2e",
+  "dummy_toasterbot_obliterated": "./assets/webp/ui/dummy_toasterbot_obliterated.webp?v=92f3f6162e2e",
+  "dummy_toasterbot_scuffed": "./assets/webp/ui/dummy_toasterbot_scuffed.webp?v=92f3f6162e2e",
+  "dummy_toasterbot_thread": "./assets/webp/ui/dummy_toasterbot_thread.webp?v=92f3f6162e2e",
+  "dummy_wreckage": "./assets/webp/ui/dummy_wreckage.webp?v=92f3f6162e2e",
+  "el_astral": "./assets/webp/ui/el_astral.webp?v=92f3f6162e2e",
+  "el_chaos": "./assets/webp/ui/el_chaos.webp?v=92f3f6162e2e",
+  "el_electric": "./assets/webp/ui/el_electric.webp?v=92f3f6162e2e",
+  "el_fire": "./assets/webp/ui/el_fire.webp?v=92f3f6162e2e",
+  "el_metal": "./assets/webp/ui/el_metal.webp?v=92f3f6162e2e",
+  "el_neutral": "./assets/webp/ui/el_neutral.webp?v=92f3f6162e2e",
+  "el_water": "./assets/webp/ui/el_water.webp?v=92f3f6162e2e",
+  "el_wood": "./assets/webp/ui/el_wood.webp?v=92f3f6162e2e",
+  "forge_anvil_hot": "./assets/webp/ui/forge_anvil_hot.webp?v=92f3f6162e2e",
+  "forge_burst_1": "./assets/webp/ui/forge_burst_1.webp?v=92f3f6162e2e",
+  "forge_burst_2": "./assets/webp/ui/forge_burst_2.webp?v=92f3f6162e2e",
+  "forge_burst_3": "./assets/webp/ui/forge_burst_3.webp?v=92f3f6162e2e",
+  "forge_reveal_crest": "./assets/webp/ui/forge_reveal_crest.webp?v=92f3f6162e2e",
+  "gear_brace": "./assets/webp/ui/gear_brace.webp?v=92f3f6162e2e",
+  "gear_counter": "./assets/webp/ui/gear_counter.webp?v=92f3f6162e2e",
+  "gear_parry": "./assets/webp/ui/gear_parry.webp?v=92f3f6162e2e",
+  "gear_shield": "./assets/webp/ui/gear_shield.webp?v=92f3f6162e2e",
+  "gear_slot": "./assets/webp/ui/gear_slot.webp?v=92f3f6162e2e",
+  "mut_cosmic": "./assets/webp/ui/mut_cosmic.webp?v=92f3f6162e2e",
+  "mut_disco": "./assets/webp/ui/mut_disco.webp?v=92f3f6162e2e",
+  "mut_fizzy": "./assets/webp/ui/mut_fizzy.webp?v=92f3f6162e2e",
+  "mut_frost": "./assets/webp/ui/mut_frost.webp?v=92f3f6162e2e",
+  "mut_inferno": "./assets/webp/ui/mut_inferno.webp?v=92f3f6162e2e",
+  "mut_slime": "./assets/webp/ui/mut_slime.webp?v=92f3f6162e2e",
+  "mut_void": "./assets/webp/ui/mut_void.webp?v=92f3f6162e2e",
+  "mut_volt": "./assets/webp/ui/mut_volt.webp?v=92f3f6162e2e",
+  "nav_arena": "./assets/webp/ui/nav_arena.webp?v=92f3f6162e2e",
+  "nav_arsenal": "./assets/webp/ui/nav_arsenal.webp?v=92f3f6162e2e",
+  "nav_dex": "./assets/webp/ui/nav_dex.webp?v=92f3f6162e2e",
+  "nav_forge": "./assets/webp/ui/nav_forge.webp?v=92f3f6162e2e",
+  "nav_shop": "./assets/webp/ui/nav_shop.webp?v=92f3f6162e2e",
+  "parry_node_active": "./assets/webp/ui/parry_node_active.webp?v=92f3f6162e2e",
+  "parry_node_cue": "./assets/webp/ui/parry_node_cue.webp?v=92f3f6162e2e",
+  "parry_node_idle": "./assets/webp/ui/parry_node_idle.webp?v=92f3f6162e2e",
+  "ui_brace_frame": "./assets/webp/ui/ui_brace_frame.webp?v=92f3f6162e2e",
+  "ui_coin": "./assets/webp/ui/ui_coin.webp?v=92f3f6162e2e",
+  "ui_counter_frame": "./assets/webp/ui/ui_counter_frame.webp?v=92f3f6162e2e",
+  "ui_parry_frame": "./assets/webp/ui/ui_parry_frame.webp?v=92f3f6162e2e",
+  "ui_race_track_frame": "./assets/webp/ui/ui_race_track_frame.webp?v=92f3f6162e2e",
+  "ui_settings": "./assets/webp/ui/ui_settings.webp?v=92f3f6162e2e",
+  "victory_coin_burst": "./assets/webp/ui/victory_coin_burst.webp?v=92f3f6162e2e",
+  "weapon_shatter_overlay": "./assets/webp/ui/weapon_shatter_overlay.webp?v=92f3f6162e2e"
 };
 
 
 /* ===== hd_bg.js (external WebP map) ===== */
 const HD_BG_ART = {
-  "anvil": "./assets/webp/bg/anvil.webp?v=85fd89b56703",
-  "battle_anim": "./assets/webp/bg/battle_anim.webp?v=85fd89b56703",
-  "battle_still": "./assets/webp/bg/battle_still.webp?v=85fd89b56703",
-  "bg_biome_1_scrapyard": "./assets/webp/bg/bg_biome_1_scrapyard.webp?v=85fd89b56703",
-  "bg_biome_2_poolside": "./assets/webp/bg/bg_biome_2_poolside.webp?v=85fd89b56703",
-  "bg_biome_3_arcade": "./assets/webp/bg/bg_biome_3_arcade.webp?v=85fd89b56703",
-  "bg_biome_4_reactor": "./assets/webp/bg/bg_biome_4_reactor.webp?v=85fd89b56703",
-  "bg_biome_5_vault": "./assets/webp/bg/bg_biome_5_vault.webp?v=85fd89b56703",
-  "bg_dummy_patio": "./assets/webp/bg/bg_dummy_patio.webp?v=85fd89b56703",
-  "bg_dummy_pegboard": "./assets/webp/bg/bg_dummy_pegboard.webp?v=85fd89b56703",
-  "bg_dummy_vault": "./assets/webp/bg/bg_dummy_vault.webp?v=85fd89b56703",
-  "bg_forge_hearth": "./assets/webp/bg/bg_forge_hearth.webp?v=85fd89b56703",
-  "bg_tier_01": "./assets/webp/bg/bg_tier_01.webp?v=85fd89b56703",
-  "bg_tier_02": "./assets/webp/bg/bg_tier_02.webp?v=85fd89b56703",
-  "bg_tier_03": "./assets/webp/bg/bg_tier_03.webp?v=85fd89b56703",
-  "bg_tier_04": "./assets/webp/bg/bg_tier_04.webp?v=85fd89b56703",
-  "bg_tier_05": "./assets/webp/bg/bg_tier_05.webp?v=85fd89b56703",
-  "bg_tier_06": "./assets/webp/bg/bg_tier_06.webp?v=85fd89b56703",
-  "bg_tier_07": "./assets/webp/bg/bg_tier_07.webp?v=85fd89b56703",
-  "bg_tier_08": "./assets/webp/bg/bg_tier_08.webp?v=85fd89b56703",
-  "bg_tier_09": "./assets/webp/bg/bg_tier_09.webp?v=85fd89b56703",
-  "bg_tier_10": "./assets/webp/bg/bg_tier_10.webp?v=85fd89b56703",
-  "bg_tier_11": "./assets/webp/bg/bg_tier_11.webp?v=85fd89b56703",
-  "bg_tier_12": "./assets/webp/bg/bg_tier_12.webp?v=85fd89b56703",
-  "bg_tier_13": "./assets/webp/bg/bg_tier_13.webp?v=85fd89b56703",
-  "bg_tier_14": "./assets/webp/bg/bg_tier_14.webp?v=85fd89b56703",
-  "bg_tier_15": "./assets/webp/bg/bg_tier_15.webp?v=85fd89b56703",
-  "bg_tier_16": "./assets/webp/bg/bg_tier_16.webp?v=85fd89b56703",
-  "bg_tier_17": "./assets/webp/bg/bg_tier_17.webp?v=85fd89b56703",
-  "bg_tier_18": "./assets/webp/bg/bg_tier_18.webp?v=85fd89b56703",
-  "bg_tier_19": "./assets/webp/bg/bg_tier_19.webp?v=85fd89b56703",
-  "bg_tier_20": "./assets/webp/bg/bg_tier_20.webp?v=85fd89b56703",
-  "dex_anim": "./assets/webp/bg/dex_anim.webp?v=85fd89b56703",
-  "dex_still": "./assets/webp/bg/dex_still.webp?v=85fd89b56703",
-  "forge_anim": "./assets/webp/bg/forge_anim.webp?v=85fd89b56703",
-  "forge_still": "./assets/webp/bg/forge_still.webp?v=85fd89b56703",
-  "hammer": "./assets/webp/bg/hammer.webp?v=85fd89b56703",
-  "landing_anim": "./assets/webp/bg/landing_anim.webp?v=85fd89b56703",
-  "landing_still": "./assets/webp/bg/landing_still.webp?v=85fd89b56703",
-  "logo": "./assets/webp/bg/logo.webp?v=85fd89b56703",
-  "shop_anim": "./assets/webp/bg/shop_anim.webp?v=85fd89b56703",
-  "shop_still": "./assets/webp/bg/shop_still.webp?v=85fd89b56703"
+  "anvil": "./assets/webp/bg/anvil.webp?v=92f3f6162e2e",
+  "battle_anim": "./assets/webp/bg/battle_anim.webp?v=92f3f6162e2e",
+  "battle_still": "./assets/webp/bg/battle_still.webp?v=92f3f6162e2e",
+  "bg_biome_1_scrapyard": "./assets/webp/bg/bg_biome_1_scrapyard.webp?v=92f3f6162e2e",
+  "bg_biome_2_poolside": "./assets/webp/bg/bg_biome_2_poolside.webp?v=92f3f6162e2e",
+  "bg_biome_3_arcade": "./assets/webp/bg/bg_biome_3_arcade.webp?v=92f3f6162e2e",
+  "bg_biome_4_reactor": "./assets/webp/bg/bg_biome_4_reactor.webp?v=92f3f6162e2e",
+  "bg_biome_5_vault": "./assets/webp/bg/bg_biome_5_vault.webp?v=92f3f6162e2e",
+  "bg_dummy_patio": "./assets/webp/bg/bg_dummy_patio.webp?v=92f3f6162e2e",
+  "bg_dummy_pegboard": "./assets/webp/bg/bg_dummy_pegboard.webp?v=92f3f6162e2e",
+  "bg_dummy_vault": "./assets/webp/bg/bg_dummy_vault.webp?v=92f3f6162e2e",
+  "bg_forge_hearth": "./assets/webp/bg/bg_forge_hearth.webp?v=92f3f6162e2e",
+  "bg_tier_01": "./assets/webp/bg/bg_tier_01.webp?v=92f3f6162e2e",
+  "bg_tier_02": "./assets/webp/bg/bg_tier_02.webp?v=92f3f6162e2e",
+  "bg_tier_03": "./assets/webp/bg/bg_tier_03.webp?v=92f3f6162e2e",
+  "bg_tier_04": "./assets/webp/bg/bg_tier_04.webp?v=92f3f6162e2e",
+  "bg_tier_05": "./assets/webp/bg/bg_tier_05.webp?v=92f3f6162e2e",
+  "bg_tier_06": "./assets/webp/bg/bg_tier_06.webp?v=92f3f6162e2e",
+  "bg_tier_07": "./assets/webp/bg/bg_tier_07.webp?v=92f3f6162e2e",
+  "bg_tier_08": "./assets/webp/bg/bg_tier_08.webp?v=92f3f6162e2e",
+  "bg_tier_09": "./assets/webp/bg/bg_tier_09.webp?v=92f3f6162e2e",
+  "bg_tier_10": "./assets/webp/bg/bg_tier_10.webp?v=92f3f6162e2e",
+  "bg_tier_11": "./assets/webp/bg/bg_tier_11.webp?v=92f3f6162e2e",
+  "bg_tier_12": "./assets/webp/bg/bg_tier_12.webp?v=92f3f6162e2e",
+  "bg_tier_13": "./assets/webp/bg/bg_tier_13.webp?v=92f3f6162e2e",
+  "bg_tier_14": "./assets/webp/bg/bg_tier_14.webp?v=92f3f6162e2e",
+  "bg_tier_15": "./assets/webp/bg/bg_tier_15.webp?v=92f3f6162e2e",
+  "bg_tier_16": "./assets/webp/bg/bg_tier_16.webp?v=92f3f6162e2e",
+  "bg_tier_17": "./assets/webp/bg/bg_tier_17.webp?v=92f3f6162e2e",
+  "bg_tier_18": "./assets/webp/bg/bg_tier_18.webp?v=92f3f6162e2e",
+  "bg_tier_19": "./assets/webp/bg/bg_tier_19.webp?v=92f3f6162e2e",
+  "bg_tier_20": "./assets/webp/bg/bg_tier_20.webp?v=92f3f6162e2e",
+  "dex_anim": "./assets/webp/bg/dex_anim.webp?v=92f3f6162e2e",
+  "dex_still": "./assets/webp/bg/dex_still.webp?v=92f3f6162e2e",
+  "forge_anim": "./assets/webp/bg/forge_anim.webp?v=92f3f6162e2e",
+  "forge_still": "./assets/webp/bg/forge_still.webp?v=92f3f6162e2e",
+  "hammer": "./assets/webp/bg/hammer.webp?v=92f3f6162e2e",
+  "landing_anim": "./assets/webp/bg/landing_anim.webp?v=92f3f6162e2e",
+  "landing_still": "./assets/webp/bg/landing_still.webp?v=92f3f6162e2e",
+  "logo": "./assets/webp/bg/logo.webp?v=92f3f6162e2e",
+  "shop_anim": "./assets/webp/bg/shop_anim.webp?v=92f3f6162e2e",
+  "shop_still": "./assets/webp/bg/shop_still.webp?v=92f3f6162e2e"
 };
 
 
@@ -13868,7 +14080,7 @@ const FusionRenderer = (function () {
       img = new Image();
       img.onload = function () {
         for (const k in snapshotURLCache) {
-          if (k.indexOf(key + "_") === 0) delete snapshotURLCache[k];
+          if (k.indexOf(key) !== -1) delete snapshotURLCache[k];
         }
         for (const hk in hybridCanvasCache) {
           if (hk.indexOf(key) !== -1) delete hybridCanvasCache[hk];
@@ -13896,17 +14108,57 @@ const FusionRenderer = (function () {
     }
   }
 
-  function preloadWeapon(weapon) {
+  function isWeaponArtReady(w) {
+    if (!w) return true;
+    if (w.fusionDepth >= 1 && Array.isArray(w.parents) && w.parents.length >= 2) {
+      const p0 = typeof hydrateWeaponSpec === "function" ? hydrateWeaponSpec(w.parents[0]) : w.parents[0];
+      const p1 = typeof hydrateWeaponSpec === "function" ? hydrateWeaponSpec(w.parents[1]) : w.parents[1];
+      return isWeaponArtReady(p0) && isWeaponArtReady(p1);
+    }
+    if (w.key && hasHDArt(w.key)) return !!getHDImage(w.key);
+    if (w.key && hasHDContraption(w.key)) {
+      const pair = parsePairIds(w.key);
+      if (!pair) return true;
+      const r0 = !pair[0] || !SpriteEngine.hasHDItem(pair[0]) || !!SpriteEngine.getHDItemImage(pair[0]);
+      const r1 = !pair[1] || !SpriteEngine.hasHDItem(pair[1]) || !!SpriteEngine.getHDItemImage(pair[1]);
+      return !!(r0 && r1);
+    }
+    return true;
+  }
+
+  function preloadWeapon(weapon, onReady) {
     if (!weapon) return;
-    if (weapon.key && hasHDArt(weapon.key)) getHDImage(weapon.key);
-    if (Array.isArray(weapon.items)) {
-      for (let i = 0; i < weapon.items.length; i++) {
-        if (SpriteEngine.getHDItemImage) SpriteEngine.getHDItemImage(weapon.items[i]);
+    const pendingImgs = [];
+    function collect(w) {
+      if (!w) return;
+      if (w.key && hasHDArt(w.key)) {
+        getHDImage(w.key);
+        const im = hdImgCache[w.key];
+        if (im && !im.complete) pendingImgs.push(im);
+      }
+      if (Array.isArray(w.items)) {
+        for (let i = 0; i < w.items.length; i++) {
+          if (SpriteEngine.getHDItemImage) SpriteEngine.getHDItemImage(w.items[i]);
+        }
+      }
+      if (Array.isArray(w.parents)) {
+        for (let p = 0; p < w.parents.length; p++) {
+          collect(typeof hydrateWeaponSpec === "function" ? hydrateWeaponSpec(w.parents[p]) : w.parents[p]);
+        }
       }
     }
-    if (Array.isArray(weapon.parents)) {
-      for (let p = 0; p < weapon.parents.length; p++) {
-        preloadWeapon(weapon.parents[p]);
+    collect(weapon);
+    if (typeof onReady === "function" && pendingImgs.length > 0) {
+      let rem = pendingImgs.length;
+      const done = () => {
+        rem--;
+        if (rem <= 0) {
+          try { onReady(); } catch (_) {}
+        }
+      };
+      for (let i = 0; i < pendingImgs.length; i++) {
+        pendingImgs[i].addEventListener("load", done, { once: true });
+        pendingImgs[i].addEventListener("error", done, { once: true });
       }
     }
   }
@@ -14215,10 +14467,8 @@ const FusionRenderer = (function () {
     octx.textBaseline = "middle";
     octx.fillText("F" + gen, 26 * sc, 20 * sc);
 
-    // Only cache once parent HD images are loaded so we never freeze a 24x24 pixel fallback
-    const pAReady = !pA.key || !hasHDArt(pA.key) || !!getHDImage(pA.key);
-    const pBReady = !pB.key || !hasHDArt(pB.key) || !!getHDImage(pB.key);
-    if (pAReady && pBReady) {
+    // Only cache once parent HD images & contraptions are loaded so we never freeze a pixel fallback
+    if (isWeaponArtReady(pA) && isWeaponArtReady(pB)) {
       return lruPut(hybridCanvasCache, hybridCanvasOrder, 24, cKey, out);
     }
     return out;
@@ -15621,7 +15871,7 @@ const FusionRenderer = (function () {
     }
 
     const url = c.toDataURL("image/png");
-    if (!isHDContraption || contraptionReady) {
+    if ((!isHDContraption || contraptionReady) && (!isHybrid || isWeaponArtReady(weapon))) {
       lruPut(snapshotURLCache, snapshotURLOrder, 128, cacheKey, url);
     }
     return url;
@@ -18449,6 +18699,93 @@ const Music = (() => {
   let duckHoldUntilCtx = 0;
   let duckCurrentTarget = 1.0;
 
+  // Adaptive Battle Tension (2-Layer Demucs Stems + Short-Fight Hysteresis — ZERO pitch shift!)
+  const TENSION_GRACE_MS = 6500;
+  const TENSION_HOLD_MS = 2500;
+  const TENSION_FADE_TAU = 0.55; // ~1.8s smooth musical crossfade
+  let battleMusicStartMs = 0;
+  let committedTension = "neutral"; // "neutral" | "winning" | "losing"
+  let pendingTension = "neutral";
+  let pendingTensionSinceMs = 0;
+
+  function hasStemPair(trackId) {
+    if (!trackId) return false;
+    const avail = (typeof window !== "undefined" && window.__SWF_BUILD__ && Array.isArray(window.__SWF_BUILD__.audioFiles))
+      ? window.__SWF_BUILD__.audioFiles
+      : null;
+    if (!avail) return false;
+    return avail.indexOf(trackId + "_groove") !== -1 && avail.indexOf(trackId + "_lead") !== -1;
+  }
+
+  function applyTrackTension(track, mode, immediate) {
+    if (!track || !ctx) return;
+    const now = ctx.currentTime;
+    const tau = immediate ? 0.02 : TENSION_FADE_TAU;
+    if (track.hasStems && track.grooveGain && track.leadGain) {
+      // Sample-locked 2-stem Demucs mix (groove = drums+bass, lead = horns+keys)
+      const gTarget = mode === "losing" ? 1.05 : 1.0;
+      const lTarget = mode === "winning" ? 1.06 : (mode === "losing" ? 0.28 : 0.86);
+      try {
+        safeCancelAndHold(track.grooveGain.gain, now);
+        safeCancelAndHold(track.leadGain.gain, now);
+        track.grooveGain.gain.setTargetAtTime(gTarget, now, tau);
+        track.leadGain.gain.setTargetAtTime(lTarget, now, tau);
+      } catch (_) {}
+    } else if (track.toneFilter && track.toneGain) {
+      // Graceful single-track fallback (subtle tonal warmth/lift, ZERO pitch shift!)
+      const freq = mode === "losing" ? 4600 : 20000;
+      const gVal = mode === "winning" ? 1.06 : (mode === "losing" ? 0.90 : 1.0);
+      try {
+        safeCancelAndHold(track.toneFilter.frequency, now);
+        safeCancelAndHold(track.toneGain.gain, now);
+        track.toneFilter.frequency.setTargetAtTime(freq, now, tau);
+        track.toneGain.gain.setTargetAtTime(gVal, now, tau);
+      } catch (_) {}
+    }
+  }
+
+  function resetBattleTension() {
+    battleMusicStartMs = Date.now();
+    committedTension = "neutral";
+    pendingTension = "neutral";
+    pendingTensionSinceMs = 0;
+    if (activeTrack && (activeTrack.state === "battle" || activeTrack.state === "boss")) {
+      applyTrackTension(activeTrack, "neutral", true);
+    }
+  }
+
+  function setBattleTension(nextMode) {
+    const mode = (nextMode === "winning" || nextMode === "losing") ? nextMode : "neutral";
+    if (desiredState !== "battle" && desiredState !== "boss") return committedTension;
+    const nowMs = Date.now();
+    if (!battleMusicStartMs) battleMusicStartMs = nowMs;
+    // 6.5s start grace window keeps short farm fights calm and un-annoying
+    if (mode !== "neutral" && (nowMs - battleMusicStartMs) < TENSION_GRACE_MS) {
+      pendingTension = "neutral";
+      pendingTensionSinceMs = 0;
+      return committedTension;
+    }
+    if (mode === committedTension) {
+      pendingTension = mode;
+      pendingTensionSinceMs = 0;
+      return committedTension;
+    }
+    // 2.5s hold hysteresis prevents single-hit flip-flopping
+    if (pendingTension !== mode) {
+      pendingTension = mode;
+      pendingTensionSinceMs = nowMs;
+      return committedTension;
+    }
+    if ((nowMs - pendingTensionSinceMs) >= TENSION_HOLD_MS) {
+      committedTension = mode;
+      pendingTensionSinceMs = 0;
+      if (activeTrack && (activeTrack.state === "battle" || activeTrack.state === "boss")) {
+        applyTrackTension(activeTrack, committedTension, false);
+      }
+    }
+    return committedTension;
+  }
+
   const rawCache = new Map();
   const rawInFlight = new Map();
   const bufferCache = new Map();
@@ -18473,7 +18810,13 @@ const Music = (() => {
     if (bootAmbientTrackId) keep.add(bootAmbientTrackId);
     if (lastPrewarmedId) keep.add(lastPrewarmedId);
     for (let i = 0; i < liveTracks.length; i++) {
-      if (liveTracks[i] && liveTracks[i].id) keep.add(liveTracks[i].id);
+      if (liveTracks[i] && liveTracks[i].id) {
+        keep.add(liveTracks[i].id);
+        if (liveTracks[i].hasStems) {
+          keep.add(liveTracks[i].id + "_groove");
+          keep.add(liveTracks[i].id + "_lead");
+        }
+      }
     }
     bufferCache.forEach((_, id) => {
       if (!keep.has(id)) {
@@ -18730,6 +19073,68 @@ const Music = (() => {
     });
   }
 
+  function getAmbientBounds(buf) {
+    if (!buf || !(buf.duration > 10) || typeof buf.getChannelData !== "function") {
+      return { startSec: 0, endSec: buf ? buf.duration : 0 };
+    }
+    if (buf.__ambientBounds) return buf.__ambientBounds;
+    try {
+      const sr = buf.sampleRate || 48000;
+      const ch0 = buf.getChannelData(0);
+      const len = ch0.length;
+      const mid0 = Math.floor(len * 0.25);
+      const mid1 = Math.floor(len * 0.75);
+      let midSq = 0;
+      let midCnt = 0;
+      for (let i = mid0; i < mid1; i += 16) {
+        const s = ch0[i];
+        midSq += s * s;
+        midCnt++;
+      }
+      const steadyRms = midCnt > 0 ? Math.sqrt(midSq / midCnt) : 0;
+      if (!(steadyRms > 0.002)) {
+        buf.__ambientBounds = { startSec: 0, endSec: buf.duration };
+        return buf.__ambientBounds;
+      }
+      const thresh = steadyRms * 0.58;
+      const winSamples = Math.max(256, Math.floor(sr * 0.20));
+      const maxStartTrimSamples = Math.min(Math.floor(len * 0.22), Math.floor(sr * 4.5));
+      const maxEndTrimSamples = Math.min(Math.floor(len * 0.28), Math.floor(sr * 6.5));
+      const winRmsAt = (idx0) => {
+        const end = Math.min(len, idx0 + winSamples);
+        let sq = 0;
+        let cnt = 0;
+        for (let k = idx0; k < end; k += 8) {
+          const v = ch0[k];
+          sq += v * v;
+          cnt++;
+        }
+        return cnt > 0 ? Math.sqrt(sq / cnt) : 0;
+      };
+      let startSample = 0;
+      for (let pos = 0; pos <= maxStartTrimSamples; pos += winSamples) {
+        if (winRmsAt(pos) >= thresh) {
+          startSample = pos;
+          break;
+        }
+      }
+      let endSample = len;
+      for (let pos = len - winSamples; pos >= len - maxEndTrimSamples; pos -= winSamples) {
+        if (winRmsAt(pos) >= thresh) {
+          endSample = Math.min(len, pos + winSamples);
+          break;
+        }
+      }
+      const startSec = Math.max(0, startSample / sr);
+      const endSec = Math.max(startSec + 8.0, Math.min(buf.duration, endSample / sr));
+      buf.__ambientBounds = { startSec: startSec, endSec: endSec };
+      return buf.__ambientBounds;
+    } catch (_) {
+      buf.__ambientBounds = { startSec: 0, endSec: buf.duration };
+      return buf.__ambientBounds;
+    }
+  }
+
   function loadBuffer(trackId) {
     if (!trackId || isFileProtocol()) return Promise.resolve(null);
     if (bufferCache.has(trackId)) return Promise.resolve(bufferCache.get(trackId));
@@ -18789,9 +19194,15 @@ const Music = (() => {
     const fadeEnd = scheduleCurveFade(track.gain.gain, track.env, now, now, 0.0, d, mode || "equal");
     try {
       track.src.stop(fadeEnd + 0.04);
+      if (track.leadSrc) track.leadSrc.stop(fadeEnd + 0.04);
     } catch (_) {
       removeLiveTrack(track);
       try { track.src.disconnect(); } catch (__) {}
+      if (track.leadSrc) { try { track.leadSrc.disconnect(); } catch (__) {} }
+      if (track.grooveGain) { try { track.grooveGain.disconnect(); } catch (__) {} }
+      if (track.leadGain) { try { track.leadGain.disconnect(); } catch (__) {} }
+      if (track.toneFilter) { try { track.toneFilter.disconnect(); } catch (__) {} }
+      if (track.toneGain) { try { track.toneGain.disconnect(); } catch (__) {} }
       try { track.gain.disconnect(); } catch (__) {}
     }
   }
@@ -18862,13 +19273,21 @@ const Music = (() => {
       return Promise.resolve(true);
     }
 
-    const loadPromise = loadBuffer(trackId).then((buf) => {
+    const isBattleState = targetState === "battle" || targetState === "boss";
+    const useStems = isBattleState && hasStemPair(trackId);
+    const loadPromise = (useStems
+      ? Promise.all([loadBuffer(trackId + "_groove"), loadBuffer(trackId + "_lead")]).then((pair) => (pair[0] && pair[1]) ? { groove: pair[0], lead: pair[1] } : null)
+      : loadBuffer(trackId).then((b) => b ? { single: b } : null)
+    ).then((loaded) => {
       if (pendingTrackLoad && pendingTrackLoad.seq === seq) {
         pendingTrackLoad = null;
       }
-      if (!buf || seq !== transitionSeq || desiredState !== targetState || muted || volume <= 0) {
+      if (!loaded || seq !== transitionSeq || desiredState !== targetState || muted || volume <= 0) {
         return false;
       }
+      const buf = loaded.single || loaded.groove;
+      const leadBuf = loaded.lead || null;
+      const hasStems = !!(loaded.groove && loaded.lead);
 
       if (!isPlaylistAdvance) {
         const lateExisting = findLiveTrack(trackId, targetState);
@@ -18888,10 +19307,15 @@ const Music = (() => {
         saveAmbientClockIfActive(activeTrack);
       }
 
-      const offset = (startOffset && buf.duration > 0)
-        ? (Math.max(0, startOffset) % buf.duration)
-        : 0;
       const shouldLoop = targetState === "battle" || targetState === "boss" || targetState === "victory";
+      const ambBounds = (!shouldLoop && targetState === "ambient") ? getAmbientBounds(buf) : null;
+      const rawOffset = (isPlaylistAdvance && targetState === "ambient" && !startOffset && ambBounds)
+        ? ambBounds.startSec
+        : startOffset;
+      const offset = (rawOffset && buf.duration > 0)
+        ? (Math.max(0, rawOffset) % buf.duration)
+        : 0;
+      const effEndSec = (ambBounds && ambBounds.endSec > offset + 4.0) ? ambBounds.endSec : buf.duration;
       const now = c.currentTime;
       const startAt = blendStartTime != null
         ? Math.max(now + 0.01, blendStartTime)
@@ -18914,18 +19338,60 @@ const Music = (() => {
         mode: curveMode
       };
       gain.gain.setValueAtTime(0.0, now);
-      src.connect(gain);
+
+      let leadSrc = null;
+      let grooveGain = null;
+      let leadGain = null;
+      let toneFilter = null;
+      let toneGain = null;
+
+      if (hasStems) {
+        leadSrc = c.createBufferSource();
+        leadSrc.buffer = leadBuf;
+        leadSrc.loop = shouldLoop;
+        if (shouldLoop) {
+          leadSrc.loopStart = 0;
+          leadSrc.loopEnd = Math.min(buf.duration, leadBuf.duration);
+        }
+        grooveGain = c.createGain();
+        leadGain = c.createGain();
+        grooveGain.gain.setValueAtTime(1.0, now);
+        leadGain.gain.setValueAtTime(0.86, now);
+        src.connect(grooveGain);
+        leadSrc.connect(leadGain);
+        grooveGain.connect(gain);
+        leadGain.connect(gain);
+      } else if (isBattleState && typeof c.createBiquadFilter === "function") {
+        toneFilter = c.createBiquadFilter();
+        toneFilter.type = "lowpass";
+        toneFilter.frequency.setValueAtTime(20000, now);
+        toneFilter.Q.setValueAtTime(0.6, now);
+        toneGain = c.createGain();
+        toneGain.gain.setValueAtTime(1.0, now);
+        src.connect(toneFilter);
+        toneFilter.connect(toneGain);
+        toneGain.connect(gain);
+      } else {
+        src.connect(gain);
+      }
       gain.connect(musicDuckGain);
 
       const track = {
         id: trackId,
         state: targetState,
         src: src,
+        leadSrc: leadSrc,
+        grooveGain: grooveGain,
+        leadGain: leadGain,
+        toneFilter: toneFilter,
+        toneGain: toneGain,
+        hasStems: hasStems,
         gain: gain,
         startedAt: startAt,
         startOffset: offset,
         duration: buf.duration,
-        endCtxTime: shouldLoop ? Infinity : (startAt + Math.max(0, buf.duration - offset)),
+        effectiveEndSec: effEndSec,
+        endCtxTime: shouldLoop ? Infinity : (startAt + Math.max(0, effEndSec - offset)),
         loop: shouldLoop,
         env: env,
         stopping: false,
@@ -18937,16 +19403,28 @@ const Music = (() => {
         if (track.src !== src) return;
         removeLiveTrack(track);
         try { src.disconnect(); } catch (_) {}
+        if (leadSrc) { try { leadSrc.stop(); } catch (_) {} try { leadSrc.disconnect(); } catch (_) {} }
+        if (grooveGain) { try { grooveGain.disconnect(); } catch (_) {} }
+        if (leadGain) { try { leadGain.disconnect(); } catch (_) {} }
+        if (toneFilter) { try { toneFilter.disconnect(); } catch (_) {} }
+        if (toneGain) { try { toneGain.disconnect(); } catch (_) {} }
         try { gain.disconnect(); } catch (_) {}
         pruneBufferCache();
       };
 
       try {
         src.start(startAt, offset);
+        if (leadSrc) leadSrc.start(startAt, offset);
       } catch (_) {
         try { src.disconnect(); } catch (__) {}
+        if (leadSrc) { try { leadSrc.disconnect(); } catch (__) {} }
         try { gain.disconnect(); } catch (__) {}
         return false;
+      }
+
+      if (isBattleState) {
+        resetBattleTension();
+        applyTrackTension(track, "neutral", true);
       }
 
       const hadPriorTrack = liveTracks.length > 0;
@@ -19175,12 +19653,15 @@ const Music = (() => {
     }
     const buf = bufferCache.get(tr.id);
     if (!buf || !(buf.duration > 0)) return false;
+    const effEnd = (typeof tr.effectiveEndSec === "number" && tr.effectiveEndSec > 6.0)
+      ? tr.effectiveEndSec
+      : getAmbientBounds(buf).endSec;
     const rem = Math.max(4.2, Number(secRemaining) || 6.5);
     const now = ctx.currentTime;
-    if ((tr.endCtxTime - now) <= rem + 0.5 || buf.duration <= rem + 0.5) {
+    if ((tr.endCtxTime - now) <= rem + 0.5 || effEnd <= rem + 0.5) {
       return false;
     }
-    const newOffset = Math.max(0, buf.duration - rem);
+    const newOffset = Math.max(0, effEnd - rem);
     const newSrc = ctx.createBufferSource();
     newSrc.buffer = buf;
     newSrc.loop = false;
@@ -19226,7 +19707,8 @@ const Music = (() => {
     tr.startedAt = now;
     tr.startOffset = newOffset;
     tr.duration = buf.duration;
-    tr.endCtxTime = now + (buf.duration - newOffset);
+    tr.effectiveEndSec = effEnd;
+    tr.endCtxTime = now + (effEnd - newOffset);
     tr.crossfadeScheduled = false;
     tickScheduler();
     return true;
@@ -19461,7 +19943,9 @@ const Music = (() => {
       startedAt: activeTrack ? activeTrack.startedAt : null,
       transitionCount: transitionCount,
       pendingDebounce: false,
-      ambientResumeOffset: ambientResume ? ambientResume.offset : 0
+      ambientResumeOffset: ambientResume ? ambientResume.offset : 0,
+      battleTension: committedTension,
+      activeTrackHasStems: !!(activeTrack && activeTrack.hasStems)
     };
   }
 
@@ -19567,6 +20051,8 @@ const Music = (() => {
     getDebugStats,
     init,
     setState,
+    setBattleTension,
+    resetBattleTension,
     playStinger,
     duck,
     toggle,
@@ -19993,21 +20479,34 @@ const SaveManager = (() => {
 
   function computeRank(stateObj) {
     const n = (stateObj && Array.isArray(stateObj.discoveredStars)) ? stateObj.discoveredStars.length : 0;
-    const tiers = (stateObj && Array.isArray(stateObj.unlockedTiers) && stateObj.unlockedTiers.length) ? stateObj.unlockedTiers : [0, 1];
+    const tiers = (stateObj && Array.isArray(stateObj.unlockedTiers) && stateObj.unlockedTiers.length) ? stateObj.unlockedTiers : [0];
     const maxT = Math.max.apply(null, tiers);
     if (n >= 60 && maxT >= 20) return "RANK 8: COSMIC GOOFSMITH";
     if (n >= 42 && maxT >= 15) return "RANK 7: CHAOS ARCHITECT";
-    if (n >= 28 && maxT >= 10) return "RANK 6: MAD INVENTOR";
-    if (n >= 18 && maxT >= 6) return "RANK 5: MASTER OF SILLY";
-    if (n >= 11 && maxT >= 4) return "RANK 4: ARCADE TINKERER";
-    if (n >= 5 && maxT >= 2) return "RANK 3: BACKYARD WIZARD";
-    if (n >= 2) return "RANK 2: TAPE APPRENTICE";
+    if (n >= 28 && maxT >= 12) return "RANK 6: MAD INVENTOR";
+    if (n >= 18 && maxT >= 10) return "RANK 5: MASTER OF FORGE";
+    if (n >= 11 && maxT >= 6) return "RANK 4: ARCADE TINKERER";
+    if (n >= 5 && maxT >= 4) return "RANK 3: BACKYARD WIZARD";
+    if (n >= 2 && maxT >= 2) return "RANK 2: TAPE APPRENTICE";
     return "RANK 1: JUNK TINKERER";
+  }
+
+  function normalizeAvatarForIndex(rawCfg) {
+    if (!rawCfg || typeof rawCfg !== "object") return null;
+    if (typeof AvatarComposer !== "undefined" && AvatarComposer.normalizeConfig) {
+      return AvatarComposer.normalizeConfig(rawCfg);
+    }
+    return Object.assign({}, rawCfg);
   }
 
   function buildSummary(slotId, name, stateObj, existingMeta) {
     const tiers = (stateObj && Array.isArray(stateObj.unlockedTiers) && stateObj.unlockedTiers.length) ? stateObj.unlockedTiers : [1];
     const maxT = Math.max.apply(null, tiers);
+    const avCfg = normalizeAvatarForIndex(
+      (stateObj && stateObj.avatarConfig && typeof stateObj.avatarConfig === "object")
+        ? stateObj.avatarConfig
+        : (existingMeta && existingMeta.avatarConfig)
+    );
     return {
       id: slotId,
       name: name || (existingMeta && existingMeta.name) || ("Slot " + slotId.replace("slot", "")),
@@ -20016,9 +20515,7 @@ const SaveManager = (() => {
       maxTier: maxT,
       starsFound: Array.isArray(stateObj.discoveredStars) ? stateObj.discoveredStars.length : 0,
       battlesWon: typeof stateObj.battlesWon === "number" ? stateObj.battlesWon : 0,
-      avatarConfig: (stateObj && stateObj.avatarConfig && typeof stateObj.avatarConfig === "object")
-        ? Object.assign({}, stateObj.avatarConfig)
-        : ((existingMeta && existingMeta.avatarConfig) ? Object.assign({}, existingMeta.avatarConfig) : null),
+      avatarConfig: avCfg,
       updatedAt: Date.now(),
       importedFromV3: !!(existingMeta && existingMeta.importedFromV3),
       incompatible: false
@@ -20148,6 +20645,41 @@ const SaveManager = (() => {
       merged.equippedDummy = "straw";
     }
     if (typeof merged.fusedCount !== "number") merged.fusedCount = 0;
+    // Milestone 2: Per-weapon defense kits (brace:3, parry:3, counter:2) + 10-win Veteran fields
+    const kitCapB = (typeof BattleSystem !== "undefined" && BattleSystem.MAX_BRACE_STOCK) ? BattleSystem.MAX_BRACE_STOCK : 3;
+    const kitCapP = (typeof BattleSystem !== "undefined" && BattleSystem.MAX_PARRY_STOCK) ? BattleSystem.MAX_PARRY_STOCK : 3;
+    const kitCapC = (typeof BattleSystem !== "undefined" && BattleSystem.MAX_COUNTER_STOCK) ? BattleSystem.MAX_COUNTER_STOCK : 2;
+    merged.rack.forEach((e) => {
+      if (!e || typeof e !== "object") return;
+      if (typeof e.isVeteran !== "boolean") e.isVeteran = (e.wins || 0) >= 10;
+      if (typeof e.veteranTrait === "undefined") e.veteranTrait = null;
+      if (typeof e.isVeteranFusion !== "boolean") e.isVeteranFusion = false;
+      if (!e.kits || typeof e.kits !== "object") {
+        e.kits = { brace: 0, parry: 0, counter: 0 };
+      } else {
+        e.kits = {
+          brace: Math.max(0, Math.floor(Number(e.kits.brace) || 0)),
+          parry: Math.max(0, Math.floor(Number(e.kits.parry) || 0)),
+          counter: Math.max(0, Math.floor(Number(e.kits.counter) || 0))
+        };
+      }
+    });
+    if (!merged.kitsMigratedToWeapons) {
+      merged.kitsMigratedToWeapons = true;
+      const legB = typeof parsed.braceCharges === "number" ? Math.max(0, Math.floor(parsed.braceCharges)) : 0;
+      const legP = typeof parsed.parryCharges === "number" ? Math.max(0, Math.floor(parsed.parryCharges)) : 0;
+      const legC = typeof parsed.counterCharges === "number" ? Math.max(0, Math.floor(parsed.counterCharges)) : 0;
+      if (merged.rack.length > 0 && (legB > 0 || legP > 0 || legC > 0)) {
+        const target = merged.rack[0];
+        if (target && target.kits && (target.kits.brace + target.kits.parry + target.kits.counter === 0)) {
+          target.kits = {
+            brace: Math.min(kitCapB, legB),
+            parry: Math.min(kitCapP, legP),
+            counter: Math.min(kitCapC, legC)
+          };
+        }
+      }
+    }
     const meta = getBuildMeta();
     if (!meta || typeof meta.schemaVersion !== "number" || meta.schemaVersion >= 6) {
       normalizeV6Fields(merged, parsed);
@@ -20196,6 +20728,12 @@ const SaveManager = (() => {
         if (parsed && typeof parsed === "object" && parsed.slots) {
           indexData = Object.assign(emptyIndex(), parsed);
           indexData.slots = Object.assign({ slot1: null, slot2: null, slot3: null }, parsed.slots);
+          SLOT_IDS.forEach((sid) => {
+            const sm = indexData.slots[sid];
+            if (sm && typeof sm.rank === "string" && sm.rank.indexOf("MASTER OF SILLY") !== -1) {
+              sm.rank = "RANK 5: MASTER OF FORGE";
+            }
+          });
           return indexData;
         }
       } catch (_) {}
@@ -20290,12 +20828,38 @@ const SaveManager = (() => {
         normalizeV6Fields(stateObj, payload);
       }
     }
+    if (stateObj && typeof AvatarComposer !== "undefined" && AvatarComposer.normalizeConfig) {
+      stateObj.avatarConfig = AvatarComposer.normalizeConfig(stateObj.avatarConfig);
+    }
     activeSlotId = slotId;
     if (!indexData) indexData = emptyIndex();
     indexData.lastPlayedSlotId = slotId;
     indexData.slots[slotId] = buildSummary(slotId, indexData.slots[slotId] ? indexData.slots[slotId].name : null, stateObj, indexData.slots[slotId]);
     writeIndex();
     return { ok: true, state: stateObj, slotId: slotId, meta: indexData.slots[slotId] };
+  }
+
+  function peekSlotAvatarConfig(slotId) {
+    if (SLOT_IDS.indexOf(slotId) === -1) return null;
+    if (indexData && indexData.slots && indexData.slots[slotId] && indexData.slots[slotId].avatarConfig) {
+      const norm = normalizeAvatarForIndex(indexData.slots[slotId].avatarConfig);
+      indexData.slots[slotId].avatarConfig = norm;
+      return norm;
+    }
+    const raw = safeGetItem(SLOT_PREFIX + slotId) || safeGetItem(SLOT_PREFIX + slotId + "_bak");
+    if (!raw) return null;
+    try {
+      const env = JSON.parse(raw);
+      const payload = (env && env.data && typeof env.data === "object") ? env.data : env;
+      const norm = normalizeAvatarForIndex(payload && payload.avatarConfig);
+      if (norm && indexData && indexData.slots && indexData.slots[slotId]) {
+        indexData.slots[slotId].avatarConfig = norm;
+        writeIndex();
+      }
+      return norm;
+    } catch (_) {
+      return null;
+    }
   }
 
   const IDB_NAME = "swf_save_mirror_v1";
@@ -20518,6 +21082,7 @@ const SaveManager = (() => {
     getIndex: getIndex,
     getActiveSlotId: getActiveSlotId,
     getSlotIds: getSlotIds,
+    peekSlotAvatarConfig: peekSlotAvatarConfig,
     loadSlot: loadSlot,
     saveSlot: saveSlot,
     requestPersistentStorage: requestPersistentStorage,
@@ -25914,19 +26479,32 @@ const AvatarComposer = (() => {
     ];
     if (cfg.aura && AURA_KEY_MAP[cfg.aura]) keys.push(AURA_KEY_MAP[cfg.aura]);
     let pending = 0;
+    let remaining = 0;
+    const onAssetSettled = () => {
+      remaining--;
+      clearCache();
+      if (remaining <= 0 && typeof onReady === "function") {
+        try { onReady(); } catch (_) {}
+      }
+      notifyAvatarReady();
+    };
     for (let i = 0; i < keys.length; i++) {
       const k = keys[i];
       if (!HD_AVATAR_ART[k]) continue;
-      if (!_avatarImgCache[k]) {
+      const existing = _avatarImgCache[k];
+      if (!existing) {
         const img = new Image();
         pending++;
-        img.onload = () => {
-          clearCache();
-          if (typeof onReady === "function") { try { onReady(); } catch (_) {} }
-          notifyAvatarReady();
-        };
+        remaining++;
+        img.onload = onAssetSettled;
+        img.onerror = onAssetSettled;
         img.src = HD_AVATAR_ART[k];
         _avatarImgCache[k] = img;
+      } else if (!existing.complete) {
+        pending++;
+        remaining++;
+        existing.addEventListener("load", onAssetSettled, { once: true });
+        existing.addEventListener("error", onAssetSettled, { once: true });
       }
     }
     if (pending === 0 && typeof onReady === "function") {
@@ -26124,6 +26702,7 @@ const AvatarComposer = (() => {
       const transparentBg = !!o.transparentBg;
       const t = o.tick || 0;
       const reduced = !!o.reducedMotion;
+      const critStreak = typeof o.critStreak === "number" ? o.critStreak : 0;
       let cardMood = "smug";
       if (o.outcome === "win_gloat") cardMood = "win_gloat";
       else if (o.outcome === "ko_cry") cardMood = "ko_cry";
@@ -26173,6 +26752,62 @@ const AvatarComposer = (() => {
         }
       }
 
+      if (critStreak >= 1 && !reduced && cardMood !== "ko_cry") {
+        // Super Saiyan On-Fire Aura behind avatar (works both inside cards AND frameless on the 9:16 battle stage!)
+        ctx.save();
+        const pulse = 0.88 + Math.sin(t * 0.24) * 0.12;
+        const auraR = (critStreak >= 3 ? s * 0.66 : (critStreak === 2 ? s * 0.56 : s * 0.48)) * pulse;
+        const rg = ctx.createRadialGradient(0, s * 0.05, s * 0.06, 0, 0, auraR);
+        if (critStreak >= 3) {
+          rg.addColorStop(0, "rgba(255, 250, 175, 0.92)");
+          rg.addColorStop(0.5, "rgba(255, 202, 58, 0.62)");
+          rg.addColorStop(1, "rgba(255, 130, 0, 0)");
+        } else if (critStreak === 2) {
+          rg.addColorStop(0, "rgba(255, 210, 90, 0.72)");
+          rg.addColorStop(0.58, "rgba(255, 145, 32, 0.34)");
+          rg.addColorStop(1, "rgba(255, 120, 0, 0)");
+        } else {
+          rg.addColorStop(0, "rgba(255, 224, 110, 0.42)");
+          rg.addColorStop(0.65, "rgba(255, 180, 40, 0.16)");
+          rg.addColorStop(1, "rgba(255, 140, 0, 0)");
+        }
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(0, 0, auraR, 0, Math.PI * 2);
+        ctx.fill();
+        if (critStreak >= 3) {
+          const saiyanImg = getAvatarLayerImg("aura_saiyan");
+          if (saiyanImg) {
+            ctx.drawImage(saiyanImg, -s * 0.58, -s * 0.58, s * 1.16, s * 1.16);
+          } else {
+            ctx.fillStyle = "rgba(255, 224, 92, 0.72)";
+            ctx.beginPath();
+            const spikes = 10;
+            for (let si = 0; si < spikes * 2; si++) {
+              const ang = (si / (spikes * 2)) * Math.PI * 2 + Math.sin(t * 0.18 + si) * 0.06;
+              const rad = (si % 2 === 0 ? s * 0.52 : s * 0.32) * pulse;
+              const sx = Math.cos(ang) * rad;
+              const sy = Math.sin(ang) * rad - s * 0.02;
+              if (si === 0) ctx.moveTo(sx, sy);
+              else ctx.lineTo(sx, sy);
+            }
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        if (critStreak >= 2) {
+          ctx.fillStyle = critStreak >= 3 ? "#fff8b8" : "#ffca3a";
+          for (let mi = 0; mi < (critStreak >= 3 ? 6 : 4); mi++) {
+            const my = ((s * 0.46) - ((t * 1.6 + mi * 19) % (s * 0.92)));
+            const mx = Math.sin(mi * 2.4 + t * 0.12) * (s * 0.38);
+            ctx.beginPath();
+            ctx.arc(mx, my, critStreak >= 3 ? 2.2 : 1.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
       const shouldFlip = (o.faceLeft === true) || (o.faceRight === false);
@@ -26197,10 +26832,15 @@ const AvatarComposer = (() => {
 
       if (!transparentBg) {
         ctx.restore(); // end clip
-        ctx.strokeStyle = cardMood === "battered" && !reduced && (Math.floor(t / 8) % 2 === 0)
-          ? "#ff5c6c"
-          : (cardMood === "win_gloat" ? "#ffd447" : (cardMood === "ko_cry" ? "#5ce1e6" : "#120d1d"));
-        ctx.lineWidth = Math.max(2, s * 0.065);
+        let borderCol = "#120d1d";
+        if (cardMood === "battered" && !reduced && (Math.floor(t / 8) % 2 === 0)) borderCol = "#ff5c6c";
+        else if (critStreak >= 3) borderCol = (!reduced && (Math.floor(t / 6) % 2 === 0)) ? "#fff8b8" : "#ffca3a";
+        else if (critStreak === 2) borderCol = "#ff9f43";
+        else if (critStreak === 1) borderCol = "rgba(255, 212, 71, 0.85)";
+        else if (cardMood === "win_gloat") borderCol = "#ffd447";
+        else if (cardMood === "ko_cry") borderCol = "#5ce1e6";
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = Math.max(2, s * (critStreak >= 2 ? 0.08 : 0.065));
         ctx.beginPath();
         ctx.roundRect(-s / 2, -s / 2, s, s, r);
         ctx.stroke();
@@ -26261,9 +26901,9 @@ const BattleSystem = (() => {
   const FUSION_LICENSE_COST = 8500;
   const SHIELD_COST = 150;
   const MAX_SHIELDS = 3;
-  const MAX_BRACE_STOCK = 9;
-  const MAX_PARRY_STOCK = 6;
-  const MAX_COUNTER_STOCK = 4;
+  const MAX_BRACE_STOCK = 3;
+  const MAX_PARRY_STOCK = 3;
+  const MAX_COUNTER_STOCK = 2;
   const REROLL_COST = 20;
 
   // Unified 1.24x/Tier Economy Tables (T0..T20, matching Plan 3 §2 exactly at T1, T5, T10, T15, T20)
@@ -26428,17 +27068,17 @@ const BattleSystem = (() => {
     { id: "gate_t7",  tier: 7,  unlocksTier: 8,  unlocksMutation: null,      element: "METAL",    customerId: "knight",       name: "Sir Clank",          signaturePair: ["trashlid", "rollingpin"],       powerMult: 1.08, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[7],  taunt: "En garde! Hope thy duct tape holds!" },
     { id: "gate_t8",  tier: 8,  unlocksTier: 9,  unlocksMutation: "inferno", element: "FIRE",     customerId: "hank",         name: "Hank the Wrench",    signaturePair: ["waffleiron", "plunger"],        powerMult: 1.08, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[8],  taunt: "Needs more torque -- and probably more fire!" },
     { id: "gate_t9",  tier: 9,  unlocksTier: 10, unlocksMutation: null,      element: "ELECTRIC", customerId: "zeke",         name: "Skater Zeke",        signaturePair: ["vacuum", "skateboard"],         powerMult: 1.09, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[9],  taunt: "Watch this kickflip straight into your HP bar!" },
-    { id: "gate_t10", tier: 10, unlocksTier: 11, unlocksMutation: "disco",   element: "FIRE",     customerId: "dj",           name: "DJ Sparkles",        signaturePair: ["firework", "discoball"],        powerMult: 1.09, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[10], taunt: "Let's drop the beat AND your HP!" },
+    { id: "gate_t10", tier: 10, unlocksTier: 11, unlocksMutation: "disco",   element: "ASTRAL",   customerId: "dj",           name: "DJ Sparkles",        signaturePair: ["discoball", "firework"],        powerMult: 1.09, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[10], taunt: "Let's drop the beat AND your HP!" },
     { id: "gate_t11", tier: 11, unlocksTier: 12, unlocksMutation: null,      element: "METAL",    customerId: "penny",        name: "Arcade Ace Penny",   signaturePair: ["bowlingball", "pinballbumper"], powerMult: 1.10, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[11], taunt: "Insert coin to keep losing, chump!" },
     { id: "gate_t12", tier: 12, unlocksTier: 13, unlocksMutation: null,      element: "WOOD",     customerId: "ninja",        name: "Ninja Kev",          signaturePair: ["boomerang", "ninjastarfish"],   powerMult: 1.10, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[12], taunt: "You won't even hear my hallway spin swing!" },
     { id: "gate_t13", tier: 13, unlocksTier: 14, unlocksMutation: null,      element: "WATER",    customerId: "goop",         name: "Professor Goop",     signaturePair: ["freezegun", "slimevat"],        powerMult: 1.11, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[13], taunt: "Mystery meat was only Phase One!" },
     { id: "gate_t14", tier: 14, unlocksTier: 15, unlocksMutation: "volt",    element: "ELECTRIC", customerId: "scientist",    name: "Dr. Fizz",           signaturePair: ["hedgehog", "screwdriver"],      powerMult: 1.11, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[14], taunt: "Stand still! Testing my Volt-Zap theory!" },
     { id: "gate_t15", tier: 15, unlocksTier: 16, unlocksMutation: null,      element: "FIRE",     customerId: "ronnie",       name: "Rocket Ronnie",      signaturePair: ["jetpack", "nitrocan"],          powerMult: 1.12, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[15], taunt: "Brakes are just extra weight, baby!" },
-    { id: "gate_t16", tier: 16, unlocksTier: 17, unlocksMutation: "void",    element: "METAL",    customerId: "collector",    name: "Collector Carl",     signaturePair: ["sabretooth", "trextooth"],      powerMult: 1.12, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[16], taunt: "Mint condition Shadow Void! Guard up!" },
+    { id: "gate_t16", tier: 16, unlocksTier: 17, unlocksMutation: "void",    element: "CHAOS",    customerId: "collector",    name: "Collector Carl",     signaturePair: ["cloningjar", "sabretooth"],     powerMult: 1.12, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[16], taunt: "Mint condition Shadow Void! Guard up!" },
     { id: "gate_t17", tier: 17, unlocksTier: 18, unlocksMutation: null,      element: "WATER",    customerId: "pirate",       name: "Capt. Crunchbeard",  signaturePair: ["krakententacle", "plunger"],    powerMult: 1.12, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[17], taunt: "YARR! Eight tentacles and zero dry shirts!" },
     { id: "gate_t18", tier: 18, unlocksTier: 19, unlocksMutation: null,      element: "FIRE",     customerId: "butterscotch", name: "Queen Butterscotch", signaturePair: ["dragonchili", "spooncrown"],    powerMult: 1.13, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[18], taunt: "Off with their lunchbox!" },
-    { id: "gate_t19", tier: 19, unlocksTier: 20, unlocksMutation: "cosmic",  element: "METAL",    customerId: "wobble",       name: "Archmage Wobble",    signaturePair: ["lightninghammer", "meteorchunk"], powerMult: 1.14, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[19], taunt: "I cast -- oops -- BIG BONK!" },
-    { id: "gate_t20", tier: 20, unlocksTier: 0,  unlocksMutation: null,      element: "ELECTRIC", customerId: "alien",        name: "Zorp from Mars",     signaturePair: ["alienraygun", "slimevat"],      wieldMutation: "cosmic", isFinalBoss: true, powerMult: 1.16, hpMult: 1.62, atkMult: 1.32, basePrize: GATE_BOSS_PRIZES[20], taunt: "GRAND FINALE, EARTHLING! SURVIVE ZORP!" }
+    { id: "gate_t19", tier: 19, unlocksTier: 20, unlocksMutation: "cosmic",  element: "ASTRAL",   customerId: "wobble",       name: "Archmage Wobble",    signaturePair: ["portalring", "meteorchunk"],    powerMult: 1.14, hpMult: 1.58, atkMult: 1.30, basePrize: GATE_BOSS_PRIZES[19], taunt: "I cast -- oops -- BIG BONK!" },
+    { id: "gate_t20", tier: 20, unlocksTier: 0,  unlocksMutation: null,      element: "CHAOS",    customerId: "alien",        name: "Zorp from Mars",     signaturePair: ["blackholejar", "alienraygun"],  wieldMutation: "cosmic", isFinalBoss: true, powerMult: 1.16, hpMult: 1.62, atkMult: 1.32, basePrize: GATE_BOSS_PRIZES[20], taunt: "GRAND FINALE, EARTHLING! SURVIVE ZORP!" }
   ];
 
   // Kept empty-compatible for legacy references (all mutations unlock via TIER_GATE_BOSSES!)
@@ -26569,7 +27209,6 @@ const BattleSystem = (() => {
     if (weapon.isEasterEgg) rating = Math.round(rating * 1.12);
     if (weapon.fusionDepth === 1) rating = Math.round(rating * 1.08);
     else if (weapon.fusionDepth >= 2) rating = Math.round(rating * 1.16);
-    if (weapon.veteranRank > 0) rating = Math.round(rating * (1 + weapon.veteranRank * 0.04));
     if (weapon.mutation && !weapon.mutationDepleted) rating = Math.round(rating * 1.06);
     if (Array.isArray(weapon.traits) && weapon.traits.indexOf("COSMIC") !== -1) rating = Math.round(rating * 1.05);
     return Math.max(24, rating);
@@ -26612,21 +27251,21 @@ const BattleSystem = (() => {
   function getStreakChallenge(wins) {
     const w = Math.max(0, Math.floor(wins || 0));
     if (w === 0) return { wins: 0, rivalBoost: 1.00, greenWidth: 0.30, goldWidth: 0.11, barSpeed: 1.00, resaleMult: 1.00, prizeMult: 1.00, label: "" };
-    if (w === 1) return { wins: 1, rivalBoost: 1.12, greenWidth: 0.24, goldWidth: 0.085, barSpeed: 1.16, resaleMult: 1.15, prizeMult: 1.10, label: "1 WIN" };
-    if (w === 2) return { wins: 2, rivalBoost: 1.26, greenWidth: 0.19, goldWidth: 0.068, barSpeed: 1.32, resaleMult: 1.30, prizeMult: 1.22, label: "2 WINS" };
-    if (w === 3) return { wins: 3, rivalBoost: 1.44, greenWidth: 0.14, goldWidth: 0.052, barSpeed: 1.48, resaleMult: 1.45, prizeMult: 1.35, label: "3-WIN CHAMP" };
-    if (w === 4) return { wins: 4, rivalBoost: 1.65, greenWidth: 0.10, goldWidth: 0.038, barSpeed: 1.66, resaleMult: 1.60, prizeMult: 1.50, label: "4-WIN CHAMP" };
-    if (w === 5) return { wins: 5, rivalBoost: 1.90, greenWidth: 0.07, goldWidth: 0.028, barSpeed: 1.85, resaleMult: 1.75, prizeMult: 1.65, label: "5-WIN LEGEND" };
-    const extra = w - 5;
+    if (w === 1) return { wins: 1, rivalBoost: 1.05, greenWidth: 0.27, goldWidth: 0.095, barSpeed: 1.06, resaleMult: 1.12, prizeMult: 1.08, label: "1 WIN" };
+    if (w === 2) return { wins: 2, rivalBoost: 1.10, greenWidth: 0.24, goldWidth: 0.084, barSpeed: 1.12, resaleMult: 1.24, prizeMult: 1.16, label: "2 WINS" };
+    if (w === 3) return { wins: 3, rivalBoost: 1.15, greenWidth: 0.22, goldWidth: 0.075, barSpeed: 1.18, resaleMult: 1.36, prizeMult: 1.25, label: "3-WIN CHAMP" };
+    if (w === 4) return { wins: 4, rivalBoost: 1.20, greenWidth: 0.20, goldWidth: 0.068, barSpeed: 1.24, resaleMult: 1.48, prizeMult: 1.34, label: "4-WIN CHAMP" };
+    if (w === 5) return { wins: 5, rivalBoost: 1.24, greenWidth: 0.18, goldWidth: 0.062, barSpeed: 1.28, resaleMult: 1.60, prizeMult: 1.42, label: "5-WIN LEGEND" };
+    const extra = Math.min(5, w - 5);
     return {
       wins: w,
-      rivalBoost: +(1.90 + extra * 0.28).toFixed(2),
-      greenWidth: Math.max(0.04, +(0.07 - extra * 0.01).toFixed(3)),
-      goldWidth: Math.max(0.018, +(0.028 - extra * 0.004).toFixed(3)),
-      barSpeed: Math.min(2.45, +(1.85 + extra * 0.18).toFixed(2)),
-      resaleMult: Math.min(2.25, +(1.75 + extra * 0.12).toFixed(2)),
-      prizeMult: Math.min(2.15, +(1.65 + extra * 0.12).toFixed(2)),
-      label: w + "-WIN MYTH!"
+      rivalBoost: +(Math.min(1.32, 1.24 + extra * 0.02)).toFixed(2),
+      greenWidth: Math.max(0.15, +(0.18 - extra * 0.006).toFixed(3)),
+      goldWidth: Math.max(0.055, +(0.062 - extra * 0.002).toFixed(3)),
+      barSpeed: Math.min(1.38, +(1.28 + extra * 0.02).toFixed(2)),
+      resaleMult: Math.min(2.25, +(1.60 + extra * 0.12).toFixed(2)),
+      prizeMult: Math.min(2.15, +(1.42 + extra * 0.12).toFixed(2)),
+      label: w >= 10 ? ("★ VETERAN (" + w + "W)") : (w + "-WIN CONTENDER")
     };
   }
 
@@ -26687,7 +27326,7 @@ const BattleSystem = (() => {
       ? TypeSystem.getWeaponAttackMatchup(playerWeapon, rType)
       : getTypeMatchup(pType, rType);
     const rMatchRaw = (typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
-      ? TypeSystem.getWeaponAttackMatchup(rival.weapon, pType)
+      ? TypeSystem.getWeaponAttackMatchup(rival.weapon, pType, playerWeapon)
       : getTypeMatchup(rType, pType);
     const encTier = clampNum((rival && (rival.ladderTier || rival.tierCap)) || 1, 0, 20);
     const capped = applyCrossTierElementCap(pMatchRaw, rMatchRaw, playerWeapon, encTier);
@@ -26758,7 +27397,7 @@ const BattleSystem = (() => {
       ? TypeSystem.getWeaponAttackMatchup(playerWeapon, rType)
       : getTypeMatchup(pType, rType);
     const rMatchRaw = (rival && rival.weapon && typeof TypeSystem !== "undefined" && TypeSystem.getWeaponAttackMatchup)
-      ? TypeSystem.getWeaponAttackMatchup(rival.weapon, pType)
+      ? TypeSystem.getWeaponAttackMatchup(rival.weapon, pType, playerWeapon)
       : getTypeMatchup(rType, pType);
     const capped = applyCrossTierElementCap(pMatchRaw, rMatchRaw, playerWeapon, tierCap);
     const pMatch = capped.pMatch;
@@ -27154,7 +27793,10 @@ const BattleSystem = (() => {
   }
 
   function getAllowedPoolForTier(tierCap) {
-    return tierCap === 1 ? TYPE_RING_ORDER.filter(e => e !== "NEUTRAL") : TYPE_RING_ORDER.slice();
+    let pool = tierCap === 1 ? TYPE_RING_ORDER.filter(e => e !== "NEUTRAL") : TYPE_RING_ORDER.slice();
+    if (tierCap < 10) pool = pool.filter(e => e !== "ASTRAL" && e !== "CHAOS");
+    else if (tierCap < 15) pool = pool.filter(e => e !== "CHAOS");
+    return pool;
   }
 
   function getEntryAllowedElements(loadoutCtx, tierCap) {
@@ -27334,9 +27976,13 @@ const BattleSystem = (() => {
   const ARENA_RX = CW - 98;
   let ARENA_WPN_SZ = 160;
   let ARENA_WPN_Y = 216;
+  let ARENA_CHAR_SZ = 148;
+  let ARENA_CHAR_Y = 390;
+  let ARENA_IS_TALL = false;
   let ARENA_FLOOR_Y = 264;
   let ARENA_SHADOW_Y = 294;
   let ARENA_STATUS_Y = 342;
+  let ARENA_TOP_HUD_BOTTOM_Y = 18;
   let ARENA_PORTRAIT_SZ = 78;
 
   let domCache = {};
@@ -27376,7 +28022,7 @@ const BattleSystem = (() => {
       "bPlayerHpBar", "bRivalHpBar", "bPlayerHpTrail", "bRivalHpTrail",
       "bPlayerHpTxt", "bRivalHpTxt", "bPlayerPortrait", "bRivalPortrait",
       "qteBarFill", "minigameTimerFill", "minigameTitle",
-      "battleModalBox", "battleLiveChrome", "critBarSection", "qteDeck",
+      "battleModalBox", "battleLiveChrome", "battleHpRow", "critBarSection", "qteDeck",
       "minigameDeck", "battleResultBox", "unlockStepBox"
     ].forEach(getCachedEl);
     getCachedCtx("battleCanvas", "__battleCtx");
@@ -27392,15 +28038,45 @@ const BattleSystem = (() => {
     const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
     const hasRealRect = !!(rect && rect.width > 40 && rect.height > 40);
     const rw = hasRealRect ? rect.width : CW;
-    const rh = hasRealRect ? rect.height : 360;
-    CH = Math.max(185, Math.min(460, Math.round(CW * (rh / rw))));
-    const t = Math.max(0, Math.min(1, (CH - 200) / 190));
-    ARENA_PORTRAIT_SZ = CH < 240 ? 58 : 78;
-    ARENA_WPN_SZ = Math.round(112 + t * 52);
-    ARENA_WPN_Y = Math.round(Math.max(114, CH * 0.56));
-    ARENA_FLOOR_Y = Math.round(ARENA_WPN_Y + ARENA_WPN_SZ * 0.30);
-    ARENA_SHADOW_Y = Math.min(CH - 18, Math.round(ARENA_WPN_Y + ARENA_WPN_SZ * 0.46));
-    ARENA_STATUS_Y = Math.min(CH - 10, ARENA_SHADOW_Y + 26);
+    const rh = hasRealRect ? rect.height : 640;
+    CH = Math.max(185, Math.min(780, Math.round(CW * (rh / rw))));
+    ARENA_IS_TALL = CH >= 450;
+    if (ARENA_IS_TALL) {
+      const tt = Math.max(0, Math.min(1, (CH - 460) / 280));
+      ARENA_PORTRAIT_SZ = 78;
+      // Option B Hero Weapon Focus: oversized floating weapon showcase + smaller grounded avatars whose feet slightly dip (~10-12px) into the translucent bottom cockpit top lip
+      ARENA_WPN_SZ = Math.round(152 + tt * 30);
+      ARENA_CHAR_SZ = Math.round(100 + tt * 18);
+      ARENA_SHADOW_Y = Math.round(CH - (175 + tt * 8));
+      ARENA_CHAR_Y = Math.round(ARENA_SHADOW_Y - ARENA_CHAR_SZ * 0.36);
+      ARENA_FLOOR_Y = Math.round(ARENA_CHAR_Y + ARENA_CHAR_SZ * 0.24);
+      ARENA_STATUS_Y = Math.round(ARENA_SHADOW_Y - 19);
+      if (hasRealRect) {
+        const hpRowEl = getCachedEl("battleHpRow") || getCachedEl("battleLiveChrome");
+        const hpRect = (hpRowEl && hpRowEl.getBoundingClientRect) ? hpRowEl.getBoundingClientRect() : null;
+        if (hpRect && hpRect.bottom > rect.top && hpRect.height < rh * 0.45) {
+          ARENA_TOP_HUD_BOTTOM_Y = Math.round(((hpRect.bottom - rect.top) / rh) * CH);
+        } else {
+          ARENA_TOP_HUD_BOTTOM_Y = Math.round(CH * 0.10);
+        }
+      } else {
+        ARENA_TOP_HUD_BOTTOM_Y = Math.round(CH * 0.10);
+      }
+      const stageTopY = ARENA_TOP_HUD_BOTTOM_Y + 46;
+      const headTopY = ARENA_SHADOW_Y - ARENA_CHAR_SZ * 1.16;
+      ARENA_WPN_Y = Math.round(Math.max(CH * 0.33, stageTopY + (headTopY - stageTopY) * 0.48));
+    } else {
+      const t = Math.max(0, Math.min(1, (CH - 200) / 190));
+      ARENA_PORTRAIT_SZ = CH < 240 ? 58 : 78;
+      ARENA_WPN_SZ = Math.round(112 + t * 52);
+      ARENA_WPN_Y = Math.round(Math.max(114, CH * 0.56));
+      ARENA_CHAR_SZ = ARENA_PORTRAIT_SZ;
+      ARENA_CHAR_Y = Math.round(8 + ARENA_PORTRAIT_SZ / 2);
+      ARENA_FLOOR_Y = Math.round(ARENA_WPN_Y + ARENA_WPN_SZ * 0.30);
+      ARENA_SHADOW_Y = Math.min(CH - 18, Math.round(ARENA_WPN_Y + ARENA_WPN_SZ * 0.46));
+      ARENA_STATUS_Y = Math.min(CH - 10, ARENA_SHADOW_Y + 26);
+      ARENA_TOP_HUD_BOTTOM_Y = 10;
+    }
     if (hasRealRect) arenaStageDirty = false;
   }
   const PARRY_W = 280;
@@ -27617,11 +28293,21 @@ const BattleSystem = (() => {
     if (!session) return null;
     const mg = session.minigame;
     if (!mg) {
+      const cw = session.activeCritWindow || null;
       return {
         phase: session.phase,
         paused: paused,
         playerHp: session.playerHp,
+        playerMaxHp: session.playerMaxHp,
         rivalHp: session.rivalHp,
+        rivalMaxHp: session.rivalMaxHp,
+        critStreak: session.critStreak || 0,
+        hyperKoActive: !!session.hyperKoActive,
+        markerPos: session.markerPos,
+        zoneCenter: session.zoneCenter,
+        goldWidth: cw ? cw.goldWidth : 0.07,
+        greenWidth: cw ? cw.greenWidth : 0.25,
+        playerMutCharges: session.playerMutCharges || 0,
         braceUsesLeft: session.braceUsesLeft,
         parryUsesLeft: session.parryUsesLeft,
         counterUsesLeft: session.counterUsesLeft
@@ -28094,32 +28780,296 @@ const BattleSystem = (() => {
     });
   }
 
+  const ELEMENT_HIT_VFX = {
+    FIRE:     ["vfx_hit_fire_burst", "vfx_hit_fire_flare", "vfx_hit_fire_ring", "vfx_hit_fire_cross"],
+    WATER:    ["vfx_hit_water_splash", "vfx_hit_water_wave", "vfx_hit_water_bubbles", "vfx_hit_water_geyser"],
+    ELECTRIC: ["vfx_hit_electric_zap", "vfx_hit_electric_arc", "vfx_lightning_bolt", "vfx_spark_burst"],
+    METAL:    ["vfx_hit_metal_clang", "vfx_hit_metal_shrapnel", "vfx_hit_metal_cross", "vfx_hit_metal_shock"],
+    WOOD:     ["vfx_hit_wood_bonk", "vfx_hit_wood_gust", "vfx_hit_wood_splinter", "vfx_hit_wood_thwack"],
+    NEUTRAL:  ["vfx_hit_star", "vfx_hit_neutral_pow", "vfx_hit_neutral_stars", "vfx_hit_neutral_wham"],
+    ASTRAL:   ["vfx_hit_astral_nova", "vfx_hit_astral_crescent", "vfx_hit_astral_prism", "vfx_hit_astral_comet"],
+    CHAOS:    ["vfx_hit_chaos_splat", "vfx_hit_chaos_rift", "vfx_hit_chaos_swirl", "vfx_hit_chaos_zigzag"]
+  };
+
+  const ELEMENT_SLASH_VFX = {
+    FIRE: "vfx_slash_fire",
+    WATER: "vfx_slash_water",
+    ELECTRIC: "vfx_slash_electric",
+    ASTRAL: "vfx_slash_astral",
+    CHAOS: "vfx_slash_chaos"
+  };
+
+  const ELEMENT_BEAM_VFX = {
+    FIRE: "vfx_beam_fire",
+    ASTRAL: "vfx_beam_astral",
+    CHAOS: "vfx_beam_chaos"
+  };
+
+  const ELEMENT_CRIT_VFX = {
+    ASTRAL: "vfx_crit_astral",
+    CHAOS: "vfx_crit_chaos"
+  };
+
+  const VFX_KINETIC_PRESETS = {
+    vfx_hit_fire_flare:    { scaleMult: 1.08, dy: -10, spin: 0,    rotJitter: 0.06, vy: -14 },
+    vfx_hit_fire_ring:     { scaleMult: 1.12, dy: 0,   spin: 1.15, rotJitter: 0.35 },
+    vfx_hit_fire_cross:    { scaleMult: 1.12, dy: 0,   spin: 0.25, rotJitter: 0.14 },
+    vfx_hit_water_splash:  { scaleMult: 1.08, dy: -4,  spin: 0,    rotJitter: 0.12 },
+    vfx_hit_water_wave:    { scaleMult: 1.12, dy: 2,   spin: 0,    rotJitter: 0.05 },
+    vfx_hit_water_bubbles: { scaleMult: 1.06, dy: -6,  spin: 0.45, rotJitter: 0.20, vy: -18 },
+    vfx_hit_water_geyser:  { scaleMult: 1.14, dy: -8,  spin: 0,    rotJitter: 0.04, vy: -12 },
+    vfx_lightning_bolt:    { scaleMult: 1.16, dy: -14, spin: 0,    rotJitter: 0.04 },
+    vfx_hit_electric_arc:  { scaleMult: 1.10, dy: 0,   spin: 1.50, rotJitter: 0.40 },
+    vfx_spark_burst:       { scaleMult: 1.06, dy: 0,   spin: 0.70, rotJitter: 0.30 },
+    vfx_hit_metal_cross:   { scaleMult: 1.14, dy: -2,  spin: 0.22, rotJitter: 0.10 },
+    vfx_hit_metal_shock:   { scaleMult: 1.12, dy: 0,   spin: 0.65, rotJitter: 0.20 },
+    vfx_hit_wood_gust:     { scaleMult: 1.10, dy: -2,  spin: 1.35, rotJitter: 0.15 },
+    vfx_hit_wood_thwack:   { scaleMult: 1.06, dy: 0,   spin: 0,    rotJitter: 0.10 },
+    vfx_hit_neutral_pow:   { scaleMult: 1.08, dy: -2,  spin: 0,    rotJitter: 0.08 },
+    vfx_hit_neutral_stars: { scaleMult: 1.08, dy: -4,  spin: 0.90, rotJitter: 0.25 },
+    vfx_hit_neutral_wham:  { scaleMult: 1.10, dy: -2,  spin: 0.35, rotJitter: 0.20 },
+    vfx_hit_astral_nova:   { scaleMult: 1.14, dy: 0,   spin: 0.85, rotJitter: 0.25 },
+    vfx_hit_astral_prism:  { scaleMult: 1.10, dy: -2,  spin: 0.50, rotJitter: 0.20 },
+    vfx_hit_astral_comet:  { scaleMult: 1.12, dy: -4,  spin: 0,    rotJitter: 0.10 },
+    vfx_hit_chaos_rift:    { scaleMult: 1.12, dy: 0,   spin: 0,    rotJitter: 0.18 },
+    vfx_hit_chaos_swirl:   { scaleMult: 1.12, dy: 0,   spin: -1.6, rotJitter: 0.35 }
+  };
+
+  function hasVfxKey(key) {
+    return !!(key && typeof HD_VFX_ART !== "undefined" && HD_VFX_ART && HD_VFX_ART[key]);
+  }
+
+  function getSlashVfxKey(element) {
+    const el = String(element || "NEUTRAL").toUpperCase();
+    const k = ELEMENT_SLASH_VFX[el];
+    return (k && hasVfxKey(k)) ? k : "vfx_slash_arc";
+  }
+
+  function getBeamVfxKey(element) {
+    const el = String(element || "NEUTRAL").toUpperCase();
+    const k = ELEMENT_BEAM_VFX[el];
+    return (k && hasVfxKey(k)) ? k : "vfx_beam_stream";
+  }
+
+  function getCritVfxKey(element) {
+    const el = String(element || "NEUTRAL").toUpperCase();
+    const k = ELEMENT_CRIT_VFX[el];
+    return (k && hasVfxKey(k)) ? k : "vfx_crit_burst";
+  }
+
+  function getDropVfxKey(weapon, element) {
+    const el = String(element || (weapon && weapon.battleType) || "NEUTRAL").toUpperCase();
+    const eff = String((weapon && weapon.effect) || "").toLowerCase();
+    const nm = String((weapon && weapon.name) || "").toLowerCase();
+    const items = (weapon && Array.isArray(weapon.items)) ? weapon.items.join("+").toLowerCase() : "";
+    const sig = items + "|" + nm + "|" + eff;
+
+    if (el === "ELECTRIC" || eff === "zap" || /mjolnir|tesla|battery|volt|lightning/.test(sig)) {
+      if (hasVfxKey("vfx_lightning_bolt")) return "vfx_lightning_bolt";
+    }
+    if (el === "ASTRAL" || el === "CHAOS" || eff === "void" || eff === "laser" || /meteor|planet|orbital|blackhole|portal|cosmic|void|chrono/.test(sig)) {
+      if (hasVfxKey("vfx_drop_meteor")) return "vfx_drop_meteor";
+    }
+    if (el === "FIRE" || eff === "boom" || /bomb|firework|nitro|chili|lava|volcano|toaster|bbq|explod|supernova/.test(sig)) {
+      if (hasVfxKey("vfx_drop_bomb")) return "vfx_drop_bomb";
+    }
+    if (el === "WATER" || eff === "honk" || eff === "slip" || /duck|quack|poultry|chicken|banana|whoopee|plunger|waterballoon|sponge|pool|pot|slime|clone/.test(sig)) {
+      if (hasVfxKey("vfx_drop_rubberduck")) return "vfx_drop_rubberduck";
+    }
+    if (el === "WOOD" || el === "NEUTRAL" || /piano|pillow|cone|pogo|boot|paper|brick|paradox/.test(sig)) {
+      const h = typeof hashString === "function" ? hashString(sig) : 0;
+      if ((h % 2 === 0) && hasVfxKey("vfx_drop_piano")) return "vfx_drop_piano";
+    }
+    if (hasVfxKey("vfx_drop_piano") && el === "METAL") {
+      const h = typeof hashString === "function" ? hashString(sig) : 1;
+      if (h % 3 === 0) return "vfx_drop_piano";
+    }
+    return "vfx_drop_anvil";
+  }
+
+  function pickElementHitVfx(element, weapon, slotTag) {
+    const el = String(element || "NEUTRAL").toUpperCase();
+    const rawPool = ELEMENT_HIT_VFX[el] || ELEMENT_HIT_VFX.NEUTRAL;
+    const pool = rawPool.filter(hasVfxKey);
+    if (!pool.length) return "vfx_hit_star";
+    if (!session) return pool[0];
+
+    if (!session._vfxMoveDeck) session._vfxMoveDeck = {};
+    const deckKey = (slotTag || "p") + ":" + el;
+    let deck = session._vfxMoveDeck[deckKey];
+    if (!deck || !Array.isArray(deck.order) || deck.idx >= deck.order.length) {
+      const prevLast = deck ? deck.lastKey : null;
+      const fresh = pool.slice();
+      for (let i = fresh.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = fresh[i]; fresh[i] = fresh[j]; fresh[j] = tmp;
+      }
+      if (prevLast && fresh.length > 1 && fresh[0] === prevLast) {
+        const tmp = fresh[0]; fresh[0] = fresh[1]; fresh[1] = tmp;
+      }
+      deck = { order: fresh, idx: 0, lastKey: prevLast };
+      session._vfxMoveDeck[deckKey] = deck;
+    }
+
+    const pick = deck.order[deck.idx++];
+    deck.lastKey = pick;
+    return pick;
+  }
+
+  function spawnElementImpactVfx(element, weapon, x, y, opts) {
+    if (!session) return null;
+    const o = opts || {};
+    const el = String(element || "NEUTRAL").toUpperCase();
+    const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+    const flipX = !!o.flipX;
+
+    if (o.isCrit) {
+      const critKey = getCritVfxKey(el);
+      spawnVfxAnim(critKey, x, y, {
+        scale: o.scale != null ? o.scale : 1.30,
+        dur: o.dur || 0.46,
+        flipX: flipX,
+        spin: reduced ? 0 : (el === "ASTRAL" ? 0.45 : (el === "CHAOS" ? -0.55 : 0.25))
+      });
+      // Layer an elemental accent burst so non-Apex crits also scream their element!
+      let accentKey = null;
+      if (el === "ELECTRIC" && hasVfxKey("vfx_lightning_bolt")) accentKey = "vfx_lightning_bolt";
+      else if (el === "FIRE" && hasVfxKey("vfx_hit_fire_cross")) accentKey = "vfx_hit_fire_cross";
+      else if (el !== "ASTRAL" && el !== "CHAOS" && el !== "NEUTRAL") accentKey = pickElementHitVfx(el, weapon, (o.slot || "p") + "_crit");
+      if (accentKey) {
+        const kp = VFX_KINETIC_PRESETS[accentKey] || {};
+        spawnVfxAnim(accentKey, x + (flipX ? -8 : 8), y + (kp.dy || 0) - 4, {
+          scale: (o.scale || 1.25) * 0.78 * (kp.scaleMult || 1),
+          dur: 0.40,
+          flipX: flipX,
+          delay: 0.04,
+          spin: reduced ? 0 : (kp.spin || 0),
+          vy: kp.vy || 0
+        });
+      }
+      return critKey;
+    }
+
+    const hitKey = o.forcedKey && hasVfxKey(o.forcedKey)
+      ? o.forcedKey
+      : pickElementHitVfx(el, weapon, o.slot || "p");
+    const kp = VFX_KINETIC_PRESETS[hitKey] || {};
+    const baseScale = (o.scale != null ? o.scale : 1.10) * (kp.scaleMult || 1);
+    const rotJit = kp.rotJitter != null ? kp.rotJitter : 0.16;
+    const rot = reduced ? 0 : ((Math.random() - 0.5) * 2 * rotJit);
+    spawnVfxAnim(hitKey, x, y + (kp.dy || 0), {
+      scale: baseScale,
+      dur: o.dur || 0.38,
+      flipX: flipX,
+      rot: rot,
+      spin: reduced ? 0 : (kp.spin || 0),
+      vy: kp.vy || 0
+    });
+
+    // Weapon motion & flavor secondary accents (bomb fire-ring burst, drop landing dust, poof cloud)
+    if (weapon) {
+      const wMotion = weapon.motion || "swing";
+      const wEff = String(weapon.effect || "").toLowerCase();
+      if (wMotion === "drop") {
+        const dropKey = getDropVfxKey(weapon, el);
+        if (dropKey === "vfx_drop_bomb" && hitKey !== "vfx_hit_fire_ring" && hasVfxKey("vfx_hit_fire_ring")) {
+          spawnVfxAnim("vfx_hit_fire_ring", x, y, { scale: 1.04, dur: 0.42, delay: 0.03, alpha: 0.94, spin: 0.9 });
+        }
+        if (hasVfxKey("vfx_smoke_puff")) {
+          spawnVfxAnim("vfx_smoke_puff", x + (flipX ? 14 : -14), y + 26, {
+            scale: 0.78, dur: 0.44, vy: -22, alpha: 0.82, flipX: flipX
+          });
+        }
+      } else if (wEff === "poof" && hasVfxKey("vfx_smoke_puff")) {
+        spawnVfxAnim("vfx_smoke_puff", x, y - 6, {
+          scale: 0.88, dur: 0.42, vy: -24, alpha: 0.86
+        });
+      }
+    }
+    return hitKey;
+  }
+
   function spawnVfxAnim(key, x, y, opts) {
     if (!session || !key) return;
     if (!Array.isArray(session.vfxAnims)) session.vfxAnims = [];
     const o = opts || {};
+    let resolvedKey = key;
+    let cols = o.cols || 1;
+    let rows = o.rows || 1;
+    let frames = o.frames || (cols * rows);
+    let isSheet = cols * rows > 1;
+    if (o.animKey && typeof HD_VFX_ART !== "undefined" && HD_VFX_ART) {
+      const variants = [];
+      if (HD_VFX_ART[o.animKey]) variants.push(o.animKey);
+      for (let vi = 2; vi <= 6; vi++) {
+        const vk = o.animKey + "_" + vi;
+        if (HD_VFX_ART[vk]) variants.push(vk);
+      }
+      if (variants.length > 0) {
+        let pick = variants[0];
+        if (variants.length > 1) {
+          const lastUsed = session._lastVfxVariant && session._lastVfxVariant[o.animKey];
+          const pool = lastUsed ? variants.filter((v) => v !== lastUsed) : variants;
+          pick = pool[Math.floor(Math.random() * pool.length)] || variants[0];
+          if (!session._lastVfxVariant) session._lastVfxVariant = {};
+          session._lastVfxVariant[o.animKey] = pick;
+        }
+        resolvedKey = pick;
+        cols = o.animCols || 3;
+        rows = o.animRows || 2;
+        frames = o.animFrames || 6;
+        isSheet = true;
+      }
+    }
     session.vfxAnims.push({
-      key: key,
+      key: resolvedKey,
       x: x,
       y: y,
+      vx: o.vx || 0,
+      vy: o.vy || 0,
       scale: o.scale != null ? o.scale : 1,
       dur: Math.max(0.12, o.dur || 0.40),
-      t: 0,
+      t: -(Math.max(0, o.delay || 0)),
       rot: o.rot || 0,
-      spin: o.spin || 0,
+      spin: isSheet ? 0 : (o.spin || 0),
       flipX: !!o.flipX,
-      alpha: o.alpha != null ? o.alpha : 1
+      flipY: !!o.flipY,
+      alpha: o.alpha != null ? o.alpha : 1,
+      cols: cols,
+      rows: rows,
+      frames: frames
     });
-    if (session.vfxAnims.length > 16) session.vfxAnims.shift();
+    if (session.vfxAnims.length > 20) session.vfxAnims.shift();
+  }
+
+  function getSafePopupCeilingY() {
+    if (!ARENA_IS_TALL) return 20;
+    const bubbleClear = (session && session.bubble && session.bubble.text) ? 60 : 22;
+    return ARENA_TOP_HUD_BOTTOM_Y + bubbleClear;
   }
 
   function addPopup(x, y, text, color, scale) {
     if (!session) return;
+    const minY = getSafePopupCeilingY();
+    const clampedX = Math.max(68, Math.min(CW - 68, x + (Math.random() - 0.5) * 14));
+    let spawnY = Math.max(minY, y);
+    for (let tries = 0; tries < 4; tries++) {
+      let clash = false;
+      for (let i = 0; i < session.popups.length; i++) {
+        const p = session.popups[i];
+        if (p.life > 28 && Math.abs(p.x - clampedX) < 88 && Math.abs(p.y - spawnY) < 22) {
+          clash = true;
+          break;
+        }
+      }
+      if (!clash) break;
+      spawnY += 22;
+    }
     session.popups.push({
-      x: x + (Math.random() - 0.5) * 14,
-      y: y,
-      vx: (Math.random() - 0.5) * 0.40,
-      vy: -0.78,
+      x: clampedX,
+      y: spawnY,
+      vx: (Math.random() - 0.5) * 0.34,
+      vy: -0.72,
       text: text,
       color: color || "#ffd447",
       scale: scale || 1,
@@ -28237,6 +29187,112 @@ const BattleSystem = (() => {
     return (img && img.complete && img.naturalWidth > 0) ? img : null;
   }
 
+  // Full-body Veo 4x2 (8-frame) stage character sprite strips (veo_<charId>_<idle|attack|hit>)
+  const _veoCharCache = {};
+  function getVeoCharStripImg(key) {
+    if (typeof HD_AVATAR_ART === "undefined" || !HD_AVATAR_ART || !key || typeof Image === "undefined") return null;
+    if (!HD_AVATAR_ART[key]) return null;
+    let img = _veoCharCache[key];
+    if (!img) {
+      img = new Image();
+      img.src = HD_AVATAR_ART[key];
+      _veoCharCache[key] = img;
+    }
+    return (img && img.complete && img.naturalWidth > 0) ? img : null;
+  }
+
+  function preloadVeoStageChar(prefix) {
+    if (!prefix || typeof HD_AVATAR_ART === "undefined" || !HD_AVATAR_ART) return;
+    ["idle", "winning", "duress", "attack", "hit"].forEach((m) => {
+      const k = "veo_" + prefix + "_" + m;
+      if (HD_AVATAR_ART[k]) getVeoCharStripImg(k);
+    });
+  }
+
+  function drawVeoStageChar(ctx, prefix, mood, frameIdx, centerX, feetY, drawSz, opts) {
+    if (!ctx || !prefix) return false;
+    const img = getVeoCharStripImg("veo_" + prefix + "_" + mood) || getVeoCharStripImg("veo_" + prefix + "_idle");
+    if (!img) return false;
+    const o = opts || {};
+    const reduced = !!o.reducedMotion;
+    const critStreak = typeof o.critStreak === "number" ? o.critStreak : 0;
+    const t = o.tick || 0;
+    const cols = 4;
+    const rows = 2;
+    const f = Math.max(0, Math.min(cols * rows - 1, Math.floor(frameIdx || 0)));
+    const sw = img.naturalWidth / cols;
+    const sh = img.naturalHeight / rows;
+    const sx = (f % cols) * sw;
+    const sy = Math.floor(f / cols) * sh;
+    // Packed 256x256 cell anchors: feet at y=246/256, body center at x=116/256 (leaves forward punch clearance)
+    const anchorX = drawSz * (116 / 256);
+    const anchorY = drawSz * (246 / 256);
+    const torsoY = feetY - drawSz * 0.44;
+
+    ctx.save();
+    if (o.hitFlash > 0 && Math.floor(o.hitFlash) % 2 === 0) ctx.globalAlpha = 0.68;
+
+    // Super Saiyan On-Fire Aura behind full-body fighter!
+    if (critStreak >= 1 && !reduced && o.outcome !== "ko_cry") {
+      ctx.save();
+      ctx.translate(centerX, torsoY);
+      const pulse = 0.90 + Math.sin(t * 0.24) * 0.10;
+      const auraR = (critStreak >= 3 ? drawSz * 0.56 : (critStreak === 2 ? drawSz * 0.46 : drawSz * 0.38)) * pulse;
+      const rg = ctx.createRadialGradient(0, drawSz * 0.04, drawSz * 0.05, 0, 0, auraR);
+      if (critStreak >= 3) {
+        rg.addColorStop(0, "rgba(255, 250, 175, 0.92)");
+        rg.addColorStop(0.5, "rgba(255, 202, 58, 0.60)");
+        rg.addColorStop(1, "rgba(255, 130, 0, 0)");
+      } else if (critStreak === 2) {
+        rg.addColorStop(0, "rgba(255, 210, 90, 0.72)");
+        rg.addColorStop(0.58, "rgba(255, 145, 32, 0.34)");
+        rg.addColorStop(1, "rgba(255, 120, 0, 0)");
+      } else {
+        rg.addColorStop(0, "rgba(255, 224, 110, 0.44)");
+        rg.addColorStop(0.65, "rgba(255, 180, 40, 0.18)");
+        rg.addColorStop(1, "rgba(255, 140, 0, 0)");
+      }
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(0, 0, auraR, 0, Math.PI * 2);
+      ctx.fill();
+      if (critStreak >= 3) {
+        ctx.fillStyle = "rgba(255, 224, 92, 0.68)";
+        ctx.beginPath();
+        const spikes = 12;
+        for (let si = 0; si < spikes * 2; si++) {
+          const ang = (si / (spikes * 2)) * Math.PI * 2 + Math.sin(t * 0.18 + si) * 0.06;
+          const rad = (si % 2 === 0 ? drawSz * 0.46 : drawSz * 0.27) * pulse;
+          const px0 = Math.cos(ang) * rad;
+          const py0 = Math.sin(ang) * rad;
+          if (si === 0) ctx.moveTo(px0, py0);
+          else ctx.lineTo(px0, py0);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (critStreak >= 2) {
+        ctx.fillStyle = critStreak >= 3 ? "#fff8b8" : "#ffca3a";
+        for (let mi = 0; mi < (critStreak >= 3 ? 7 : 5); mi++) {
+          const my = (drawSz * 0.42) - ((t * 1.7 + mi * 23) % (drawSz * 0.86));
+          const mx = Math.sin(mi * 2.4 + t * 0.12) * (drawSz * 0.30);
+          ctx.beginPath();
+          ctx.arc(mx, my, critStreak >= 3 ? 2.4 : 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.translate(Math.round(centerX), Math.round(feetY));
+    if (o.faceLeft) ctx.scale(-1, 1);
+    ctx.drawImage(img, sx, sy, sw, sh, -anchorX, -anchorY, drawSz, drawSz);
+    ctx.restore();
+    return true;
+  }
+
   let _activeCutin = null;
   function triggerCutin(opts) {
     if (!opts) return;
@@ -28277,7 +29333,10 @@ const BattleSystem = (() => {
 
     ctx.save();
     ctx.globalAlpha = alpha * (isCompact ? 0.90 : 0.95);
-    const bandY = isCompact ? Math.round(CH * 0.30) : Math.round(CH * 0.28);
+    const baseBandY = isCompact ? Math.round(CH * 0.30) : Math.round(CH * 0.28);
+    const bandY = ARENA_IS_TALL
+      ? Math.max(baseBandY, ARENA_TOP_HUD_BOTTOM_Y + ((session && session.banner && session.banner.text) ? 48 : 16))
+      : baseBandY;
     const bandH = isCompact ? 76 : 114;
 
     ctx.save();
@@ -28378,6 +29437,7 @@ const BattleSystem = (() => {
 
   function triggerBanner(text, sub, color, bg, durationSec) {
     if (!session) return;
+    session.bubble = null;
     session.banner = {
       text: String(text || ""),
       sub: String(sub || ""),
@@ -28604,8 +29664,11 @@ const BattleSystem = (() => {
     ctx.restore();
 
     if (raceFrameImg) {
-      // Draw riveted metallic/oak workshop race frame over the recessed window
+      // Draw riveted metallic/oak workshop race frame with subtle translucency so slightly-dipping avatar boot tips show softly through the top bezel
+      ctx.save();
+      ctx.globalAlpha = 0.86;
       ctx.drawImage(raceFrameImg, 0, 0, RACE_W, RACE_H);
+      ctx.restore();
     } else {
       ctx.fillStyle = "#ffd447";
       ctx.font = "900 12px sans-serif";
@@ -28702,7 +29765,7 @@ const BattleSystem = (() => {
     btn.classList.toggle("spent", left <= 0);
     btn.disabled = left <= 0 || session.phase !== "READY_STRIKE";
     btn.innerHTML = left > 0
-      ? ('<span>' + mut.icon + ' ' + mut.abilityName + '</span><span class="mut-pips">' + pips + '</span>')
+      ? ('<span>' + mut.abilityName + '</span><span class="mut-pips">' + pips + '</span>')
       : ('<span>SPENT</span><span class="mut-pips">' + pips + '</span>');
   }
 
@@ -28725,6 +29788,7 @@ const BattleSystem = (() => {
   }
 
   function showActionDeck(mode) {
+    const modal = document.getElementById("battleModal");
     const modalBox = getCachedEl("battleModalBox");
     const liveChrome = getCachedEl("battleLiveChrome");
     const critSec = getCachedEl("critBarSection");
@@ -28732,14 +29796,22 @@ const BattleSystem = (() => {
     const mgDeck = getCachedEl("minigameDeck");
     const resBox = getCachedEl("battleResultBox");
     const unlockBox = getCachedEl("unlockStepBox");
-    if (modalBox) modalBox.classList.toggle("is-result-view", mode === "result");
+    const isMg = mode === "minigame";
+    if (modal) modal.classList.toggle("is-minigame-active", isMg);
+    if (modalBox) {
+      modalBox.classList.toggle("is-result-view", mode === "result");
+      modalBox.classList.toggle("is-minigame-active", isMg);
+    }
     if (liveChrome) liveChrome.style.display = mode === "result" ? "none" : "flex";
     if (critSec) critSec.style.display = mode === "crit" ? "flex" : "none";
     if (qteDeck) qteDeck.style.display = mode === "qte" ? "flex" : "none";
-    if (mgDeck) mgDeck.style.display = mode === "minigame" ? "flex" : "none";
+    if (mgDeck) mgDeck.style.display = isMg ? "flex" : "none";
     if (resBox) resBox.style.display = mode === "result" ? "flex" : "none";
     if (unlockBox) unlockBox.style.display = "none";
     markCanvasLayoutDirty();
+    if (mode === "crit" && session) {
+      drawTurnRaceTrack();
+    }
   }
 
   function getCurrentCritWindow() {
@@ -28907,7 +29979,7 @@ const BattleSystem = (() => {
     if (cBtn) {
       const ok = enabled && cUsable > 0;
       cBtn.disabled = !ok;
-      cBtn.innerHTML = '<span>&#9889; COUNTER</span><small>&times;' + cUsable + '</small>';
+      cBtn.innerHTML = '<span>&#9889;&#xFE0E; COUNTER</span><small>&times;' + cUsable + '</small>';
     }
     if (skipBtn) {
       const hasAny = (bUsable + pUsable + cUsable) > 0;
@@ -29018,7 +30090,10 @@ const BattleSystem = (() => {
     }
     session.qteResolved = true;
     session.minigame = null;
-    startRivalAnimFromQte();
+    const parryCallout = session.qteOutcome === "PARRY_PERFECT" ? ["PERFECT PARRY!", "#ffd447"]
+      : (session.qteOutcome === "PARRY_CLEAN" ? ["CLEAN PARRY!", "#4fd1e8"]
+      : (session.qteOutcome === "PARRY_PARTIAL" ? ["PARTIAL PARRY", "#6ee787"] : ["GUARD BREAK!", "#ff5c6c"]));
+    enterMinigameClearBeat(parryCallout[0], parryCallout[1]);
   }
 
   function tryAddParryNode(nodeId, fromDrag) {
@@ -29059,6 +30134,7 @@ const BattleSystem = (() => {
       lastLeadTick: -1,
       tapIndex: 0,
       tapScores: [],
+      tapTimestamps: [],
       tapFeedback: [],
       pressAt: {},
       wrongAt: {},
@@ -29077,7 +30153,7 @@ const BattleSystem = (() => {
       canvas.style.aspectRatio = COUNTER_W + " / " + COUNTER_H;
     }
     const title = document.getElementById("minigameTitle");
-    if (title) title.textContent = rhythmMode ? "LISTEN" : "WATCH";
+    if (title) title.textContent = "LISTEN";
     renderMinigamePips(0, len, "#ffca3a");
     const fill = document.getElementById("minigameTimerFill");
     if (fill) fill.style.width = "0%";
@@ -29105,6 +30181,8 @@ const BattleSystem = (() => {
 
     let outcome = "COUNTER_WHIFF";
     let mult = 0;
+    let rhythmBonusMult = 1.0;
+    let avgRhythmErrMs = null;
     if (!mg.rhythmMode) {
       const mistakes = mg.wrongCount || 0;
       if (seqHits === n && mistakes === 0) {
@@ -29120,6 +30198,28 @@ const BattleSystem = (() => {
         outcome = "COUNTER_WHIFF";
         mult = 0;
       }
+      if (mult > 0 && Array.isArray(mg.tapTimestamps) && mg.tapTimestamps.length >= 2 && Array.isArray(mg.cueTimes) && mg.cueTimes.length >= mg.tapTimestamps.length) {
+        let errSum = 0;
+        let errCnt = 0;
+        const t0 = mg.tapTimestamps[0];
+        const c0 = mg.cueTimes[0];
+        for (let ri = 1; ri < mg.tapTimestamps.length; ri++) {
+          const actualRelMs = mg.tapTimestamps[ri] - t0;
+          const targetRelMs = (mg.cueTimes[ri] - c0) * 1000;
+          errSum += Math.abs(actualRelMs - targetRelMs);
+          errCnt++;
+        }
+        if (errCnt > 0) {
+          avgRhythmErrMs = Math.round(errSum / errCnt);
+          if (avgRhythmErrMs <= 140) {
+            rhythmBonusMult = 1.60;
+          } else if (avgRhythmErrMs < 420) {
+            rhythmBonusMult = +(1.00 + 0.60 * ((420 - avgRhythmErrMs) / 280)).toFixed(2);
+          } else {
+            rhythmBonusMult = 1.00;
+          }
+        }
+      }
     } else if (seqHits === n && tight === n && marv >= needMarv) {
       outcome = "COUNTER_GODLIKE";
       mult = Math.max(1.45, Math.min(1.60, 1.45 + Math.max(0, score - 0.85) * 1.0));
@@ -29134,11 +30234,26 @@ const BattleSystem = (() => {
       mult = 0;
     }
 
-    session.counterResult = { score: score, seqHits: seqHits, tight: tight, marv: marv, mistakes: mg.wrongCount || 0, n: n, counterDmg: mult > 0 ? Math.max(5, Math.round(basePlayerHit * mult)) : 0, mult: mult };
+    const totalCounterMult = mult * rhythmBonusMult;
+    session.counterResult = {
+      score: score,
+      seqHits: seqHits,
+      tight: tight,
+      marv: marv,
+      mistakes: mg.wrongCount || 0,
+      n: n,
+      rhythmBonusMult: rhythmBonusMult,
+      avgRhythmErrMs: avgRhythmErrMs,
+      counterDmg: totalCounterMult > 0 ? Math.max(5, Math.round(basePlayerHit * totalCounterMult)) : 0,
+      mult: totalCounterMult
+    };
     session.qteOutcome = outcome;
     session.qteResolved = true;
     session.minigame = null;
-    startRivalAnimFromQte();
+    const ctrCallout = outcome === "COUNTER_GODLIKE" ? ["GODLIKE COUNTER!", "#ffd447"]
+      : (outcome === "COUNTER_SHARP" ? ["SHARP COUNTER!", "#4ce08a"]
+      : (outcome === "COUNTER_CLASH" ? ["CLASH!", "#4fd1e8"] : ["COUNTER WHIFF!", "#ff5c6c"]));
+    enterMinigameClearBeat(ctrCallout[0], ctrCallout[1]);
   }
 
   function handleCounterPadTap(padIdx) {
@@ -29159,6 +30274,8 @@ const BattleSystem = (() => {
         mg.tightHits++;
         mg.marvHits++;
         mg.tapScores.push(1.0);
+        if (!Array.isArray(mg.tapTimestamps)) mg.tapTimestamps = [];
+        mg.tapTimestamps.push(performance.now());
         const isLast = (mg.tapIndex + 1 >= mg.pads.length);
         const label = isLast ? "COUNTER!" : ("#" + (mg.tapIndex + 1));
         const col = isLast ? "#ffd447" : "#6ee787";
@@ -29338,7 +30455,19 @@ const BattleSystem = (() => {
     session.qteOutcome = "BRACE";
     session.qteResolved = true;
     session.minigame = null;
-    startRivalAnimFromQte();
+    enterMinigameClearBeat(redPct > 0 ? ("BRACED -" + redPct + "%!") : "BRACE MISSED!", redPct >= 32 ? "#4ce08a" : (redPct > 0 ? "#4fd1e8" : "#ff5c6c"));
+  }
+
+  function enterMinigameClearBeat(label, color) {
+    if (!session) return;
+    showActionDeck("none");
+    if (label) {
+      addPopup(CW * 0.5, Math.max(130, ARENA_WPN_Y - 16), label, color || "#ffd447", 1.25);
+    }
+    const reduced = typeof SFX !== "undefined" && SFX.isReducedMotion && SFX.isReducedMotion();
+    session.phase = "MG_CLEAR_BEAT";
+    session.phaseTime = 0;
+    session.mgClearDur = reduced ? 0.12 : 0.22;
   }
 
   function handleBraceDialTap() {
@@ -29392,18 +30521,20 @@ const BattleSystem = (() => {
 
     ctx.clearRect(0, 0, lw, lh);
     if (mg.kind === "parry") {
-      ctx.fillStyle = "#120f20";
+      ctx.fillStyle = "rgba(14, 10, 26, 0.44)";
       ctx.beginPath();
-      ctx.roundRect(14, 14, lw - 28, lh - 28, 14);
+      ctx.roundRect(10, 10, lw - 20, lh - 20, 14);
       ctx.fill();
     } else if (mg.kind === "counter") {
-      ctx.fillStyle = "#120f20";
+      ctx.fillStyle = "rgba(14, 10, 26, 0.44)";
       ctx.beginPath();
-      ctx.roundRect(14, 18, lw - 28, lh - 30, 14);
+      ctx.roundRect(10, 12, lw - 20, lh - 24, 14);
       ctx.fill();
     } else {
-      ctx.fillStyle = "#120f20";
-      ctx.fillRect(0, 0, lw, lh);
+      ctx.fillStyle = "rgba(14, 10, 26, 0.36)";
+      ctx.beginPath();
+      ctx.arc(lw / 2, lh / 2, Math.min(lw, lh) * 0.44, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     if (mg.kind === "parry") {
@@ -29904,18 +31035,27 @@ const BattleSystem = (() => {
         }
       }
     };
+    const modalEl = document.getElementById("battleModal");
+    const onTouchMoveLock = function (e) {
+      if (!active || paused || !session) return;
+      if (session.phase === "PARRY_SWIPE" || session.phase === "COUNTER_TAP" || session.phase === "BRACE_DIAL") {
+        e.preventDefault();
+      }
+    };
     if (deck) deck.addEventListener("pointerdown", onDeckDown);
+    if (modalEl) modalEl.addEventListener("touchmove", onTouchMoveLock, { passive: false });
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onUp);
     canvas.addEventListener("pointercancel", onUp);
-    minigameBindings = { canvas: canvas, deck: deck, onDeckDown: onDeckDown, onDown: onDown, onMove: onMove, onUp: onUp };
+    minigameBindings = { canvas: canvas, deck: deck, modalEl: modalEl, onDeckDown: onDeckDown, onTouchMoveLock: onTouchMoveLock, onDown: onDown, onMove: onMove, onUp: onUp };
   }
 
   function detachMinigameListeners() {
     if (!minigameBindings) return;
     const b = minigameBindings;
     if (b.deck && b.onDeckDown) b.deck.removeEventListener("pointerdown", b.onDeckDown);
+    if (b.modalEl && b.onTouchMoveLock) b.modalEl.removeEventListener("touchmove", b.onTouchMoveLock);
     b.canvas.removeEventListener("pointerdown", b.onDown);
     b.canvas.removeEventListener("pointermove", b.onMove);
     b.canvas.removeEventListener("pointerup", b.onUp);
@@ -30115,6 +31255,25 @@ const BattleSystem = (() => {
   function triggerStrike() {
     if (!active || !session || session.phase !== "READY_STRIKE" || session.phaseGuardSec > 0) return;
     const res = evaluateStrike();
+    if (res.grade === "CRIT") {
+      session.critStreak = Math.min(3, (session.critStreak || 0) + 1);
+      if (session.critStreak >= 3) {
+        res.mult = 2.00;
+        res.label = "SUPER CHARGED! ×3";
+      } else if (session.critStreak === 2) {
+        res.mult = 1.75;
+        res.label = "ON FIRE! ×2";
+      } else {
+        res.mult = 1.55;
+      }
+      res.critStreak = session.critStreak;
+    } else if (res.grade === "MISS") {
+      session.critStreak = 0;
+      res.critStreak = 0;
+    } else {
+      res.critStreak = session.critStreak || 0;
+    }
+    session.playerAfterimages = [];
     if (typeof SFX !== "undefined" && SFX.strikeConfirm) {
       SFX.strikeConfirm(res.grade, {
         motion: session.playerWeapon && session.playerWeapon.motion,
@@ -30267,10 +31426,12 @@ const BattleSystem = (() => {
       const abs = Math.min(session.playerShieldHp, rem);
       session.playerShieldHp -= abs;
       rem -= abs;
-      if (abs > 0) addPopup(88, 30, "ROYAL -" + abs + "🛡", "#ffd447", 0.85);
+      if (abs > 0) addPopup(ARENA_PX + 8, ARENA_WPN_Y - 52, "ROYAL -" + abs + "🛡", "#ffd447", 0.85);
     }
     if (rem > 0) {
       session.playerHp = Math.max(0, session.playerHp - rem);
+      session.playerHitAnimSec = 0.72;
+      session.playerHitAnimDur = 0.72;
     }
     return rem;
   }
@@ -30283,10 +31444,12 @@ const BattleSystem = (() => {
       const abs = Math.min(session.rivalShieldHp, rem);
       session.rivalShieldHp -= abs;
       rem -= abs;
-      if (abs > 0) addPopup(272, 30, "SHIELD -" + abs, "#ffd447", 0.85);
+      if (abs > 0) addPopup(ARENA_RX - 16, ARENA_WPN_Y - 52, "SHIELD -" + abs, "#ffd447", 0.85);
     }
     if (rem > 0) {
       session.rivalHp = Math.max(0, session.rivalHp - rem);
+      session.rivalHitAnimSec = 0.72;
+      session.rivalHitAnimDur = 0.72;
     }
     return rem;
   }
@@ -30420,17 +31583,28 @@ const BattleSystem = (() => {
     session.phaseTime = 0;
     session.pendingOutcome = outcome;
     session.koBeatDur = reduced ? 0.40 : 1.35;
+    const isHyperFinisher = !reduced && outcome === "WIN" && (
+      (session.pendingStrike && session.pendingStrike.grade === "CRIT") ||
+      !!session.pendingMut ||
+      session.qteOutcome === "COUNTER_GODLIKE"
+    );
+    session.hyperKoActive = isHyperFinisher;
+    session.hyperKoOrigin = { x: ARENA_RX - 8, y: ARENA_WPN_Y };
+    if (isHyperFinisher) {
+      session.superFlashSec = 0.08;
+    }
     if (session.rival) {
       const rId = session.rival.customerId || "knight";
       if (outcome === "WIN") {
         triggerCutin({
-          side: "right",
-          mood: "hit",
-          key: rId + "_hit",
-          fallbackId: rId,
+          side: isHyperFinisher ? "left" : "right",
+          mood: isHyperFinisher ? "attack" : "hit",
+          key: isHyperFinisher ? ((session.playerAvatarId || "player") + "_atk") : (rId + "_hit"),
+          fallbackId: isHyperFinisher ? (session.playerAvatarId || "player") : rId,
+          usePlayerAvatar: isHyperFinisher,
           accent: "#ffd447",
-          label: "K.O.!!",
-          dur: 1.15
+          label: isHyperFinisher ? "HYPER K.O.!!" : "K.O.!!",
+          dur: 1.20
         });
       } else {
         const failLabel = outcome === "SHATTERED" ? "SHATTERED!" : (outcome === "SHIELD_SAVE" ? "SHIELD SAVED!" : "DEFEATED!");
@@ -30591,12 +31765,225 @@ const BattleSystem = (() => {
       }
     }
 
-    // Contact Ground Shadows (scaled with hero weapon size)
-    const shRx = Math.round(ARENA_WPN_SZ * 0.46);
-    const shRy = Math.round(Math.max(11, ARENA_WPN_SZ * 0.095));
-    ctx.fillStyle = "rgba(12, 8, 18, 0.48)";
+    // Radial Expanding Capcom / X-Men vs. SF Color Sunburst during Hyper KO (subtle thin ring, pure vibrant colors, no explosion clipart!)
+    if (!reduced && session.phase === "KO_BEAT" && session.hyperKoActive) {
+      const koP = Math.min(1, session.phaseTime / 0.30);
+      const easeOut = 1 - Math.pow(1 - koP, 3);
+      const hox = (session.hyperKoOrigin && session.hyperKoOrigin.x) || (CW * 0.55);
+      const hoy = (session.hyperKoOrigin && session.hyperKoOrigin.y) || (CH * 0.50);
+      const maxR = Math.hypot(CW, CH) * 1.15;
+      const expandR = Math.max(12, easeOut * maxR);
+      const palette = ["#ff1756", "#ffd43b", "#00d4ff", "#8b2cf5", "#ff6d00", "#fff4b8", "#00e676", "#ff2e93"];
+      const rayCount = 24;
+      const spin = session.phaseTime * 1.35;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(hox, hoy, expandR, 0, Math.PI * 2);
+      ctx.clip();
+      for (let ri = 0; ri < rayCount; ri++) {
+        const a0 = (ri / rayCount) * Math.PI * 2 + spin;
+        const a1 = ((ri + 1) / rayCount) * Math.PI * 2 + spin;
+        ctx.beginPath();
+        ctx.moveTo(hox, hoy);
+        ctx.arc(hox, hoy, expandR + 6, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = palette[ri % palette.length];
+        ctx.fill();
+      }
+      ctx.restore();
+      if (expandR < maxR * 0.96) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(hox, hoy, expandR, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Contact Ground Shadows (grounded beneath characters on tall 9:16 stage, or beneath weapons on compact landscape)
+    const shRx = Math.round((ARENA_IS_TALL ? ARENA_CHAR_SZ : ARENA_WPN_SZ) * 0.42);
+    const shRy = Math.round(Math.max(10, (ARENA_IS_TALL ? ARENA_CHAR_SZ : ARENA_WPN_SZ) * 0.095));
+    ctx.fillStyle = "rgba(12, 8, 18, 0.46)";
     ctx.beginPath(); ctx.ellipse(ARENA_PX, ARENA_SHADOW_Y, shRx, shRy, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(ARENA_RX, ARENA_SHADOW_Y, shRx, shRy, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Tall 9:16 Stage: Draw both fighters standing grounded ON the arena floor beneath their floating weapons!
+    const pHpPctNow = session.playerHp / Math.max(1, session.playerMaxHp);
+    const rHpPctNow = session.rivalHp / Math.max(1, session.rivalMaxHp);
+    const pLeadPct = pHpPctNow - rHpPctNow;
+    const rLeadPct = rHpPctNow - pHpPctNow;
+    if (typeof Music !== "undefined" && Music.setBattleTension && session.phase !== "DONE" && session.phase !== "KO_BEAT") {
+      const musicTension = (pHpPctNow <= 0.40 || pLeadPct <= -0.22)
+        ? "losing"
+        : ((pLeadPct >= 0.22 || (session.critStreak || 0) >= 2) ? "winning" : "neutral");
+      Music.setBattleTension(musicTension);
+    }
+    if (ARENA_IS_TALL) {
+      const pOutcome = session.phase === "DONE" ? (session.outcome === "WIN" ? "win_gloat" : "ko_cry") : null;
+      let pMood = "idle";
+      if (session.playerFlash > 0 || pOutcome === "ko_cry") pMood = "hit";
+      else if (pOutcome === "win_gloat") pMood = "winning";
+      else if (session.phase === "PLAYER_ANIM" || session.phase === "PLAYER_MUT_ANIM") pMood = "attack";
+      else if (pHpPctNow <= 0.40) pMood = "duress";
+      else if (pLeadPct >= 0.30) pMood = "winning";
+
+      const pAtkLunge = (!reduced && (session.phase === "PLAYER_ANIM" || session.phase === "PLAYER_MUT_ANIM"))
+        ? Math.sin(Math.min(1, session.phaseTime / 0.55) * Math.PI) * 14 : 0;
+      const pHitRecoil = (!reduced && session.playerFlash > 0) ? -Math.min(12, session.playerFlash * 1.4) : 0;
+      const rAtkLunge = (!reduced && session.phase === "RIVAL_ANIM")
+        ? -Math.sin(Math.min(1, session.phaseTime / 0.55) * Math.PI) * 14 : 0;
+      const rHitRecoil = (!reduced && session.rivalFlash > 0) ? Math.min(12, session.rivalFlash * 1.4) : 0;
+
+      const pCharX = Math.round(ARENA_PX - ARENA_CHAR_SZ / 2 + pAtkLunge + pHitRecoil);
+      const pCharY = Math.round(ARENA_CHAR_Y - ARENA_CHAR_SZ / 2);
+      const rCharX = Math.round(ARENA_RX - ARENA_CHAR_SZ / 2 + rAtkLunge + rHitRecoil);
+      const rCharY = Math.round(ARENA_CHAR_Y - ARENA_CHAR_SZ / 2);
+
+      // Prefer full-body Veo 8-frame sprite strips when available for this character!
+      const pVeoPrefix = (typeof AvatarComposer !== "undefined" && AvatarComposer.resolveCharacterId)
+        ? AvatarComposer.resolveCharacterId(session.playerAvatarConfig)
+        : "hero_01";
+      const isPlayerCounterBeat1 = session.phase === "RIVAL_ANIM" &&
+        (session.qteOutcome === "COUNTER_GODLIKE" || session.qteOutcome === "COUNTER_SHARP") &&
+        (session.phaseTime / Math.max(0.1, session.rivalAnimDur || 0.82)) < 0.50;
+      let pVeoMood = (pOutcome === "win_gloat" || pLeadPct >= 0.30)
+        ? "winning"
+        : (pHpPctNow <= 0.40 ? "duress" : "idle");
+      let pVeoFrame = reduced ? 0 : (Math.floor(session.tick * 0.085) % 8);
+      let pVeoShiftX = 0;
+      if (session.phase === "PLAYER_ANIM" || session.phase === "PLAYER_MUT_ANIM") {
+        const atkDur = session.phase === "PLAYER_MUT_ANIM" ? (reduced ? 0.72 : 1.12) : (reduced ? 0.72 : 0.84);
+        pVeoMood = "attack";
+        pVeoFrame = reduced ? 3 : Math.min(7, Math.floor((session.phaseTime / atkDur) * 8));
+        pVeoShiftX = reduced ? 0 : Math.sin(Math.min(1, session.phaseTime / atkDur) * Math.PI) * 5;
+      } else if (isPlayerCounterBeat1) {
+        const cbDur = Math.max(0.2, (session.rivalAnimDur || 0.82) * 0.50);
+        pVeoMood = "attack";
+        pVeoFrame = reduced ? 3 : Math.min(7, Math.floor((session.phaseTime / cbDur) * 8));
+        pVeoShiftX = reduced ? 0 : Math.sin(Math.min(1, session.phaseTime / cbDur) * Math.PI) * 6;
+      } else if (session.phase === "KO_BEAT" && session.pendingOutcome === "WIN" && session.hyperKoActive) {
+        const kDur = Math.max(0.2, session.koBeatDur || 1.35);
+        pVeoMood = "attack";
+        pVeoFrame = Math.min(7, 4 + Math.floor((session.phaseTime / kDur) * 4));
+      } else if (session.playerHitAnimSec > 0 || (session.phase === "KO_BEAT" && session.pendingOutcome !== "WIN") || pOutcome === "ko_cry") {
+        pVeoMood = "hit";
+        if (session.playerHitAnimSec > 0) {
+          const hp01 = 1 - (session.playerHitAnimSec / Math.max(0.1, session.playerHitAnimDur || 0.72));
+          pVeoFrame = reduced ? 2 : Math.min(7, Math.floor(hp01 * 8));
+          pVeoShiftX = reduced ? 0 : -Math.sin(Math.min(1, hp01) * Math.PI) * 7;
+        } else {
+          pVeoFrame = 6;
+        }
+      }
+      const veoStageSz = Math.round(ARENA_CHAR_SZ * 1.28);
+      const drewPlayerVeo = drawVeoStageChar(ctx, pVeoPrefix, pVeoMood, pVeoFrame, ARENA_PX + pVeoShiftX, ARENA_SHADOW_Y + 4, veoStageSz, {
+        critStreak: session.critStreak || 0,
+        outcome: pOutcome,
+        hitFlash: session.playerFlash,
+        tick: session.tick,
+        reducedMotion: reduced
+      });
+
+      if (!drewPlayerVeo && typeof AvatarComposer !== "undefined" && AvatarComposer.drawPlayerAvatar) {
+        ctx.save();
+        if (session.playerFlash > 0 && Math.floor(session.playerFlash) % 2 === 0) ctx.globalAlpha = 0.65;
+        AvatarComposer.drawPlayerAvatar(ctx, pCharX, pCharY, ARENA_CHAR_SZ, {
+          config: session.playerAvatarConfig,
+          mood: pMood,
+          transparentBg: true,
+          critStreak: session.critStreak || 0,
+          hpPct: pHpPctNow,
+          leadPct: pLeadPct,
+          outcome: pOutcome,
+          hitFlash: session.playerFlash,
+          tick: session.tick,
+          isRightSide: false,
+          faceRight: true,
+          reducedMotion: reduced
+        });
+        ctx.restore();
+      } else if (!drewPlayerVeo && typeof AvatarRenderer !== "undefined" && AvatarRenderer.drawBattleAvatar) {
+        AvatarRenderer.drawBattleAvatar(ctx, session.playerAvatarId || "player", pCharX, pCharY, ARENA_CHAR_SZ, {
+          transparentBg: true,
+          critStreak: session.critStreak || 0,
+          hpPct: pHpPctNow,
+          leadPct: pLeadPct,
+          outcome: pOutcome,
+          hitFlash: session.playerFlash,
+          tick: session.tick,
+          isRightSide: false,
+          reducedMotion: reduced
+        });
+      }
+      if ((session.critStreak || 0) >= 2 && session.phase !== "DONE") {
+        ctx.save();
+        const csLabel = session.critStreak >= 3 ? "🔥 2.0×" : "🔥 1.75×";
+        const bw = 68;
+        const bh = 20;
+        const bx = Math.round(ARENA_PX - bw / 2);
+        const by = Math.round(ARENA_SHADOW_Y - 6);
+        ctx.fillStyle = session.critStreak >= 3 ? "#ffca3a" : "#ff9f43";
+        ctx.strokeStyle = "#120d1d";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#120d1d";
+        ctx.font = "900 11px 'Trebuchet MS', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(csLabel, bx + bw / 2, by + bh / 2 + 0.5);
+        ctx.restore();
+      }
+      const rOutcome = session.phase === "DONE" ? (session.outcome === "WIN" ? "ko_cry" : "win_gloat") : null;
+      const rVeoPrefix = "rival_" + (session.rival.customerId || "knight");
+      let rVeoMood = (rOutcome === "win_gloat" || rLeadPct >= 0.30)
+        ? "winning"
+        : (rHpPctNow <= 0.40 ? "duress" : "idle");
+      let rVeoFrame = reduced ? 0 : (Math.floor((session.tick + 19) * 0.085) % 8);
+      let rVeoShiftX = 0;
+      if (session.phase === "RIVAL_ANIM" && !isPlayerCounterBeat1) {
+        const rDur = session.rivalAnimDur || (reduced ? 0.72 : 0.82);
+        rVeoMood = "attack";
+        rVeoFrame = reduced ? 3 : Math.min(7, Math.floor((session.phaseTime / rDur) * 8));
+        rVeoShiftX = reduced ? 0 : -Math.sin(Math.min(1, session.phaseTime / rDur) * Math.PI) * 5;
+      } else if (session.rivalHitAnimSec > 0 || (session.phase === "KO_BEAT" && session.pendingOutcome === "WIN") || rOutcome === "ko_cry") {
+        rVeoMood = "hit";
+        if (session.rivalHitAnimSec > 0) {
+          const rhp01 = 1 - (session.rivalHitAnimSec / Math.max(0.1, session.rivalHitAnimDur || 0.72));
+          rVeoFrame = reduced ? 2 : Math.min(7, Math.floor(rhp01 * 8));
+          rVeoShiftX = reduced ? 0 : Math.sin(Math.min(1, rhp01) * Math.PI) * 7;
+        } else {
+          rVeoFrame = 6;
+        }
+      }
+      const drewRivalVeo = drawVeoStageChar(ctx, rVeoPrefix, rVeoMood, rVeoFrame, ARENA_RX + rVeoShiftX, ARENA_SHADOW_Y + 4, veoStageSz, {
+        outcome: rOutcome,
+        hitFlash: session.rivalFlash,
+        tick: session.tick,
+        faceLeft: true,
+        reducedMotion: reduced
+      });
+      if (!drewRivalVeo && typeof AvatarRenderer !== "undefined" && AvatarRenderer.drawBattleAvatar) {
+        ctx.save();
+        if (session.rivalFlash > 0 && Math.floor(session.rivalFlash) % 2 === 0) ctx.globalAlpha = 0.65;
+        AvatarRenderer.drawBattleAvatar(ctx, session.rival.customerId || "knight", rCharX, rCharY, ARENA_CHAR_SZ, {
+          transparentBg: true,
+          hpPct: rHpPctNow,
+          leadPct: rLeadPct,
+          outcome: rOutcome,
+          hitFlash: session.rivalFlash,
+          tick: session.tick,
+          isRightSide: true,
+          faceLeft: true,
+          reducedMotion: reduced
+        });
+        ctx.restore();
+      }
+    }
 
     let px = ARENA_PX, py = ARENA_WPN_Y + Math.sin(session.tick * 0.09) * 3.0, pRot = -0.05, pAlpha = 1;
     let rx = ARENA_RX, ry = ARENA_WPN_Y + Math.sin(session.tick * 0.09 + 1.8) * 3.0, rRot = 0.05, rAlpha = 1;
@@ -30606,6 +31993,7 @@ const BattleSystem = (() => {
     let activeProj = null;
     let activeDrop = null;
     let activeSwingArc = null;
+    let activeSpinWhirl = null;
 
     if (session.phase === "PLAYER_ANIM" || session.phase === "PLAYER_MUT_ANIM") {
       const dur = session.phase === "PLAYER_MUT_ANIM"
@@ -30613,18 +32001,21 @@ const BattleSystem = (() => {
         : (reduced ? 0.72 : 0.84);
       const p = Math.min(1, session.phaseTime / dur);
       const motion = (session.playerWeapon && session.playerWeapon.motion) || "swing";
+      const pMoveIdx = (session.playerHitCount || 0) % 4;
+      const isPlayerCritAnim = !!(session.pendingStrike && session.pendingStrike.grade === "CRIT");
       if (motion === "beam" && session.phase === "PLAYER_ANIM") {
         px = ARENA_PX - 8 + (reduced ? 0 : Math.sin(session.tick * 1.6) * 2.5);
-        if (p >= 0.16 && p <= 0.80) activeMotionBeam = { x0: px + 38, x1: ARENA_RX - 16, y: py - 4, color: getTypeInfo(session.matchup.pType).color, element: session.matchup.pType, dir: 1 };
+        if (p >= 0.16 && p <= 0.80) activeMotionBeam = { x0: px + 38, x1: ARENA_RX - 16, y: py - 4, color: getTypeInfo(session.matchup.pType).color, element: session.matchup.pType, dir: 1, moveIdx: pMoveIdx, isCrit: isPlayerCritAnim };
         if (p >= 0.42 && p < 0.72) { rx = ARENA_RX + Math.sin(p * 30) * 8; rRot = 0.22; }
       } else if (motion === "shoot" && session.phase === "PLAYER_ANIM") {
         px = p < 0.45 ? (ARENA_PX - Math.sin((p / 0.45) * Math.PI) * 18) : ARENA_PX;
         if (p < 0.45) { pSx = 0.90; pSy = 1.12; }
-        if (p >= 0.15 && p <= 0.58) activeProj = { x: (ARENA_PX + 24) + ((p - 0.15) / 0.43) * (ARENA_RX - ARENA_PX - 34), y: ARENA_WPN_Y - 6, color: getTypeInfo(session.matchup.pType).color, element: session.matchup.pType, dir: 1 };
+        if (p >= 0.15 && p <= 0.58) activeProj = { x: (ARENA_PX + 24) + ((p - 0.15) / 0.43) * (ARENA_RX - ARENA_PX - 34), y: ARENA_WPN_Y - 6, color: getTypeInfo(session.matchup.pType).color, element: session.matchup.pType, dir: 1, isCrit: isPlayerCritAnim };
         if (p >= 0.45 && p < 0.75) { rx = ARENA_RX + Math.sin(p * 28) * 8; rRot = 0.22; }
       } else if (motion === "drop" && session.phase === "PLAYER_ANIM") {
         px = ARENA_PX; pRot = -0.35 * Math.sin(p * Math.PI);
-        if (p >= 0.18 && p <= 0.62) activeDrop = { x: ARENA_RX, y: -16 + ((p - 0.18) / 0.44) * (ARENA_WPN_Y + 10), color: getTypeInfo(session.matchup.pType).color, element: session.matchup.pType, dir: 1 };
+        const dropStartY = ARENA_IS_TALL ? (ARENA_TOP_HUD_BOTTOM_Y + 14) : -16;
+        if (p >= 0.18 && p <= 0.62) activeDrop = { x: ARENA_RX, y: dropStartY + ((p - 0.18) / 0.44) * (ARENA_WPN_Y + 10 - dropStartY), color: getTypeInfo(session.matchup.pType).color, element: session.matchup.pType, weapon: session.playerWeapon, dir: 1 };
         if (p >= 0.46 && p < 0.78) { rx = ARENA_RX; ry = ARENA_WPN_Y + 10; rSx = 1.24; rSy = 0.78; rRot = 0.28; }
       } else if (p < 0.214) {
         // Anticipation pull-back wind-up (180ms on 840ms strike / 280ms on 1120ms mut)!
@@ -30640,13 +32031,15 @@ const BattleSystem = (() => {
         py = ARENA_WPN_Y - Math.sin(k * Math.PI) * (session.phase === "PLAYER_MUT_ANIM" ? 40 : 32);
         pRot = (motion === "spin") ? k * Math.PI * 5 : (-0.31 + e * 0.85);
         pSx = 1.18; pSy = 0.86;
-        if (motion === "swing" && k > 0.35) activeSwingArc = { x: px + 10, y: py, dir: 1, color: "#ffd447" };
+        if (motion === "swing" && k > 0.35) activeSwingArc = { x: px + 10, y: py, dir: 1, color: getTypeInfo(session.matchup.pType).color, element: session.matchup.pType, moveIdx: pMoveIdx, isCrit: isPlayerCritAnim };
+        if (motion === "spin" && k > 0.12) activeSpinWhirl = { x: px, y: py, dir: 1, element: session.matchup.pType, scale: 1.05 + k * 0.18 };
       } else {
         const k = (p - 0.452) / 0.548;
         const e = 1 - Math.pow(1 - k, 2);
         px = (ARENA_RX - 32) - e * (ARENA_RX - ARENA_PX - 32);
         py = ARENA_WPN_Y - Math.sin(k * Math.PI) * 12;
         pRot = (motion === "spin") ? (1 - k) * Math.PI * 3 : (1 - e) * 0.54;
+        if (motion === "spin" && k < 0.38) activeSpinWhirl = { x: px, y: py, dir: 1, element: session.matchup.pType, scale: 1.12 * (1 - k * 0.7), alpha: 1 - k / 0.38 };
         if (k < 0.55) { rx = ARENA_RX + (1 - k / 0.55) * 18 + Math.sin(k * 28) * 7; rRot = 0.26; }
       }
     } else if (session.phase === "RIVAL_TELEGRAPH" || session.phase === "RIVAL_QTE") {
@@ -30659,6 +32052,7 @@ const BattleSystem = (() => {
       const dur = session.rivalAnimDur || (reduced ? 0.72 : 0.82);
       const p = Math.min(1, session.phaseTime / dur);
       const rMotion = (session.rival.weapon && session.rival.weapon.motion) || "swing";
+      const rMoveIdx = (session.rivalAttackCount || 0) % 4;
       if (isCounter2Beat) {
         // 2-beat counter choreography: Beat 1 (0..0.50) visible player counter-slash lunge; Beat 2 (0.50..1.0) rival follow-up/recoil!
         if (p < 0.50) {
@@ -30675,7 +32069,7 @@ const BattleSystem = (() => {
             py = ARENA_WPN_Y - Math.sin(k * Math.PI) * 28;
             pRot = -0.33 + e * 0.92;
             pSx = 1.20; pSy = 0.84;
-            if (k > 0.28) activeSwingArc = { x: px + 12, y: py, dir: 1, color: oc === "COUNTER_GODLIKE" ? "#ffd447" : "#6ee787" };
+            if (k > 0.28) activeSwingArc = { x: px + 12, y: py, dir: 1, color: oc === "COUNTER_GODLIKE" ? "#ffd447" : "#6ee787", element: session.matchup.pType, moveIdx: 3, isCrit: oc === "COUNTER_GODLIKE" };
             if (k > 0.6) { rx = ARENA_RX + 16; rRot = 0.26; }
           } else {
             const k = (bp - 0.68) / 0.32;
@@ -30705,13 +32099,14 @@ const BattleSystem = (() => {
         }
       } else if (rMotion === "beam") {
         rx = ARENA_RX + 6 + (reduced ? 0 : Math.sin(session.tick * 1.6) * 2.5);
-        if (p >= 0.16 && p <= 0.80) activeMotionBeam = { x0: ARENA_PX + 16, x1: rx - 38, y: ry - 4, color: getTypeInfo(session.matchup.rType).color, element: session.matchup.rType, dir: -1 };
+        if (p >= 0.16 && p <= 0.80) activeMotionBeam = { x0: ARENA_PX + 16, x1: rx - 38, y: ry - 4, color: getTypeInfo(session.matchup.rType).color, element: session.matchup.rType, dir: -1, moveIdx: rMoveIdx, isCrit: false };
       } else if (rMotion === "shoot") {
         rx = p < 0.45 ? (ARENA_RX + Math.sin((p / 0.45) * Math.PI) * 18) : ARENA_RX;
-        if (p >= 0.15 && p <= 0.58) activeProj = { x: (ARENA_RX - 24) - ((p - 0.15) / 0.43) * (ARENA_RX - ARENA_PX - 34), y: ARENA_WPN_Y - 6, color: getTypeInfo(session.matchup.rType).color, element: session.matchup.rType, dir: -1 };
+        if (p >= 0.15 && p <= 0.58) activeProj = { x: (ARENA_RX - 24) - ((p - 0.15) / 0.43) * (ARENA_RX - ARENA_PX - 34), y: ARENA_WPN_Y - 6, color: getTypeInfo(session.matchup.rType).color, element: session.matchup.rType, dir: -1, isCrit: false };
       } else if (rMotion === "drop") {
         rx = ARENA_RX; rRot = 0.35 * Math.sin(p * Math.PI);
-        if (p >= 0.18 && p <= 0.62) activeDrop = { x: ARENA_PX, y: -16 + ((p - 0.18) / 0.44) * (ARENA_WPN_Y + 10), color: getTypeInfo(session.matchup.rType).color, element: session.matchup.rType, dir: -1 };
+        const dropStartY = ARENA_IS_TALL ? (ARENA_TOP_HUD_BOTTOM_Y + 14) : -16;
+        if (p >= 0.18 && p <= 0.62) activeDrop = { x: ARENA_PX, y: dropStartY + ((p - 0.18) / 0.44) * (ARENA_WPN_Y + 10 - dropStartY), color: getTypeInfo(session.matchup.rType).color, element: session.matchup.rType, weapon: session.rival.weapon, dir: -1 };
       } else if (p < 0.18) {
         const wk = p / 0.18;
         rx = ARENA_RX + wk * 14;
@@ -30724,13 +32119,15 @@ const BattleSystem = (() => {
         ry = ARENA_WPN_Y - Math.sin(k * Math.PI) * 32;
         rRot = (rMotion === "spin") ? -k * Math.PI * 5 : (0.29 - e * 0.78);
         rSx = 1.18; rSy = 0.86;
-        if (rMotion === "swing" && k > 0.35) activeSwingArc = { x: rx - 10, y: ry, dir: -1, color: "#ff79c6" };
+        if (rMotion === "swing" && k > 0.35) activeSwingArc = { x: rx - 10, y: ry, dir: -1, color: getTypeInfo(session.matchup.rType).color, element: session.matchup.rType, moveIdx: rMoveIdx, isCrit: false };
+        if (rMotion === "spin" && k > 0.12) activeSpinWhirl = { x: rx, y: ry, dir: -1, element: session.matchup.rType, scale: 1.05 + k * 0.18 };
       } else {
         const k = (p - 0.46) / 0.54;
         const e = 1 - Math.pow(1 - k, 2);
         rx = (ARENA_PX + 34) + e * (ARENA_RX - ARENA_PX - 34);
         ry = ARENA_WPN_Y - Math.sin(k * Math.PI) * 12;
         rRot = (rMotion === "spin") ? -(1 - k) * Math.PI * 3 : -(1 - e) * 0.48;
+        if (rMotion === "spin" && k < 0.38) activeSpinWhirl = { x: rx, y: ry, dir: -1, element: session.matchup.rType, scale: 1.12 * (1 - k * 0.7), alpha: 1 - k / 0.38 };
         if (k < 0.55 && oc !== "PARRY_PERFECT" && oc !== "PARRY") {
           px = ARENA_PX - (1 - k / 0.55) * 16 - Math.sin(k * 28) * 7;
           pRot = -0.26;
@@ -30768,12 +32165,13 @@ const BattleSystem = (() => {
     const stinkCloudImg = (session.rivalStinkStacks > 0 || session.playerStinkStacks > 0) ? getVfxImg("vfx_stink_cloud") : null;
     const shieldBubbleImg = (session.playerShieldHp > 0 || session.rivalShieldHp > 0 || session.voidAutoParry || session.playerWeapon.insured || session.shieldFlash > 0) ? getVfxImg("vfx_shield_bubble") : null;
 
+    const wpnAuraR = Math.round(ARENA_WPN_SZ * 0.46);
     if (session.rivalFreezeTimer > 0) {
       ctx.fillStyle = "rgba(168, 249, 255, 0.22)";
-      ctx.beginPath(); ctx.arc(ARENA_RX, ARENA_WPN_Y, 64, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ARENA_RX, ARENA_WPN_Y, wpnAuraR, 0, Math.PI * 2); ctx.fill();
     } else if (session.rivalSlowTimer > 0) {
       ctx.fillStyle = "rgba(180, 255, 107, 0.18)";
-      ctx.beginPath(); ctx.arc(ARENA_RX, ARENA_WPN_Y, 64, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ARENA_RX, ARENA_WPN_Y, wpnAuraR, 0, Math.PI * 2); ctx.fill();
     }
     if (session.rivalGooStacks > 0) {
       if (gooSplatImg) {
@@ -30915,35 +32313,69 @@ const BattleSystem = (() => {
       }
       ctx.restore();
     }
+    const royalDim = Math.round(ARENA_WPN_SZ * 1.12);
+    const royalHalf = royalDim * 0.5;
     if (session.playerShieldHp > 0) {
       ctx.save();
       if (shieldBubbleImg) {
         ctx.globalAlpha = 0.62;
-        ctx.drawImage(shieldBubbleImg, ARENA_PX - 70, ARENA_WPN_Y - 70, 140, 140);
+        ctx.drawImage(shieldBubbleImg, ARENA_PX - royalHalf, ARENA_WPN_Y - royalHalf, royalDim, royalDim);
         ctx.globalAlpha = 1;
       } else {
         ctx.strokeStyle = "#ffd447";
         ctx.lineWidth = 2.5;
         ctx.fillStyle = "rgba(255, 212, 71, 0.14)";
-        ctx.beginPath(); ctx.arc(ARENA_PX, ARENA_WPN_Y, 64, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(ARENA_PX, ARENA_WPN_Y, Math.round(ARENA_WPN_SZ * 0.50), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
       ctx.font = "900 14px sans-serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffd447";
-      ctx.fillText("👑", ARENA_PX, ARENA_WPN_Y - 64);
+      ctx.fillText("👑", ARENA_PX, ARENA_WPN_Y - Math.round(ARENA_WPN_SZ * 0.50));
       ctx.restore();
     }
     if (session.rivalShieldHp > 0) {
       ctx.save();
       if (shieldBubbleImg) {
         ctx.globalAlpha = 0.56;
-        ctx.drawImage(shieldBubbleImg, ARENA_RX - 70, ARENA_WPN_Y - 70, 140, 140);
+        ctx.drawImage(shieldBubbleImg, ARENA_RX - royalHalf, ARENA_WPN_Y - royalHalf, royalDim, royalDim);
       } else {
         ctx.strokeStyle = "#ffd447";
         ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(ARENA_RX, ARENA_WPN_Y, 64, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(ARENA_RX, ARENA_WPN_Y, Math.round(ARENA_WPN_SZ * 0.50), 0, Math.PI * 2); ctx.stroke();
       }
       ctx.restore();
+    }
+
+    // MvC-Style Weapon Afterimage Ghosts (last 3 positions during strikes, mutations, and 2-beat counters)
+    const isPlayerLunging = !reduced && (
+      session.phase === "PLAYER_ANIM" ||
+      session.phase === "PLAYER_MUT_ANIM" ||
+      (session.phase === "RIVAL_ANIM" && (session.qteOutcome === "COUNTER_GODLIKE" || session.qteOutcome === "COUNTER_SHARP"))
+    );
+    if (isPlayerLunging) {
+      if (!Array.isArray(session.playerAfterimages)) session.playerAfterimages = [];
+      const ghostTint = session.phase === "PLAYER_MUT_ANIM"
+        ? ((session.pendingMut && session.pendingMut.color) || "#ff79c6")
+        : (session.phase === "RIVAL_ANIM"
+          ? "#4fd1e8"
+          : ((session.pendingStrike && session.pendingStrike.grade === "CRIT") ? "#ffd447" : "#6ee787"));
+      if (session.tick % 2 === 0) {
+        session.playerAfterimages.push({ x: px, y: py, rot: pRot, sx: pSx, sy: pSy, tint: ghostTint });
+        if (session.playerAfterimages.length > 3) session.playerAfterimages.shift();
+      }
+      for (let gi = 0; gi < session.playerAfterimages.length; gi++) {
+        const gh = session.playerAfterimages[gi];
+        const ga = (0.14 + (gi / Math.max(1, session.playerAfterimages.length)) * 0.24) * pAlpha;
+        ctx.save();
+        ctx.globalAlpha = ga;
+        ctx.translate(Math.round(gh.x), Math.round(gh.y));
+        ctx.rotate(gh.rot);
+        ctx.scale(gh.sx, gh.sy);
+        drawWeaponWithSilhouetteFlash(ctx, session.playerWeapon, ARENA_WPN_SZ, session.tick, 0, true, true);
+        ctx.restore();
+      }
+    } else if (session.playerAfterimages && session.playerAfterimages.length) {
+      session.playerAfterimages.length = 0;
     }
 
     // Draw hero-sized player weapon with squash/stretch & silhouette hit-flash!
@@ -30998,14 +32430,49 @@ const BattleSystem = (() => {
       ctx.restore();
     }
 
-    // Active motion FX (HD VFX sprites with automatic Canvas 2D fallback)
+    // Active motion FX (element-matched HD VFX sprites with 4-move choreography + Canvas 2D fallback)
+    if (activeSpinWhirl) {
+      const whirlImg = getVfxImg("vfx_spin_whirl");
+      if (whirlImg) {
+        const ws = Math.round(122 * (activeSpinWhirl.scale || 1));
+        ctx.save();
+        ctx.globalAlpha = activeSpinWhirl.alpha != null ? activeSpinWhirl.alpha : 0.92;
+        ctx.translate(activeSpinWhirl.x, activeSpinWhirl.y);
+        if (!reduced) ctx.rotate(session.tick * 0.42 * (activeSpinWhirl.dir || 1));
+        ctx.drawImage(whirlImg, -ws * 0.5, -ws * 0.5, ws, ws);
+        ctx.restore();
+      }
+    }
     if (activeSwingArc) {
-      const slashImg = getVfxImg("vfx_slash_arc");
+      const slashImg = getVfxImg(getSlashVfxKey(activeSwingArc.element)) || getVfxImg("vfx_slash_arc");
       ctx.save();
       if (slashImg) {
+        const mIdx = activeSwingArc.isCrit ? 3 : (activeSwingArc.moveIdx || 0);
+        const sDim = mIdx === 2 ? 124 : (activeSwingArc.isCrit ? 122 : 114);
         ctx.translate(activeSwingArc.x, activeSwingArc.y);
         if (activeSwingArc.dir < 0) ctx.scale(-1, 1);
-        ctx.drawImage(slashImg, -56, -56, 112, 112);
+        if (mIdx === 1) {
+          ctx.scale(1, -1);
+          ctx.rotate(-0.28);
+          ctx.drawImage(slashImg, -sDim * 0.5, -sDim * 0.5, sDim, sDim);
+        } else if (mIdx === 2) {
+          ctx.rotate(0.38);
+          ctx.drawImage(slashImg, -sDim * 0.5, -sDim * 0.5, sDim, sDim);
+        } else if (mIdx === 3) {
+          // X-Cross double-slash move!
+          ctx.save();
+          ctx.rotate(-0.22);
+          ctx.drawImage(slashImg, -sDim * 0.5, -sDim * 0.5, sDim, sDim);
+          ctx.restore();
+          ctx.save();
+          ctx.globalAlpha = 0.88;
+          ctx.scale(1, -1);
+          ctx.rotate(-0.18);
+          ctx.drawImage(slashImg, -sDim * 0.46 + 8, -sDim * 0.46, sDim * 0.92, sDim * 0.92);
+          ctx.restore();
+        } else {
+          ctx.drawImage(slashImg, -sDim * 0.5, -sDim * 0.5, sDim, sDim);
+        }
       } else {
         ctx.strokeStyle = activeSwingArc.color;
         ctx.lineWidth = 5;
@@ -31018,13 +32485,23 @@ const BattleSystem = (() => {
     }
     if (activeMotionBeam) {
       const bw = Math.max(8, activeMotionBeam.x1 - activeMotionBeam.x0);
-      const beamImg = getVfxImg("vfx_beam_stream");
+      const beamImg = getVfxImg(getBeamVfxKey(activeMotionBeam.element)) || getVfxImg("vfx_beam_stream");
       if (beamImg) {
         ctx.save();
         const midX = (activeMotionBeam.x0 + activeMotionBeam.x1) * 0.5;
+        const mIdx = activeMotionBeam.moveIdx || 0;
         ctx.translate(midX, activeMotionBeam.y);
         if (activeMotionBeam.dir < 0) ctx.scale(-1, 1);
-        const bh = reduced ? 48 : (48 + Math.sin(session.tick * 0.8) * 4);
+        const baseBh = activeMotionBeam.isCrit ? 62 : (mIdx === 1 ? 58 : (mIdx === 2 ? 44 : 50));
+        const bh = reduced ? baseBh : (baseBh + Math.sin(session.tick * (mIdx === 2 ? 1.3 : 0.8)) * 5);
+        if (activeMotionBeam.isCrit || mIdx === 3) {
+          ctx.save();
+          ctx.globalAlpha = 0.78;
+          ctx.drawImage(beamImg, -bw * 0.5, -bh * 0.62 - 9, bw, bh * 0.85);
+          ctx.scale(1, -1);
+          ctx.drawImage(beamImg, -bw * 0.5, -bh * 0.62 - 9, bw, bh * 0.85);
+          ctx.restore();
+        }
         ctx.drawImage(beamImg, -bw * 0.5, -bh * 0.5, bw, bh);
         ctx.restore();
       } else {
@@ -31035,13 +32512,20 @@ const BattleSystem = (() => {
       }
     }
     if (activeProj) {
-      const elKey = "vfx_proj_" + String(activeProj.element || "neutral").toLowerCase();
+      const elLow = String(activeProj.element || "neutral").toLowerCase();
+      const elKey = "vfx_proj_" + elLow;
       const projImg = getVfxImg(elKey) || getVfxImg("vfx_proj_neutral");
       if (projImg) {
         ctx.save();
         ctx.translate(activeProj.x, activeProj.y);
         if (activeProj.dir < 0) ctx.scale(-1, 1);
-        const ps = reduced ? 60 : (60 + Math.sin(session.tick * 0.9) * 4);
+        const basePs = activeProj.isCrit ? 72 : 62;
+        const ps = reduced ? basePs : (basePs + Math.sin(session.tick * 0.9) * 4);
+        if (!reduced && (elLow === "metal" || elLow === "electric")) {
+          ctx.rotate(session.tick * 0.25);
+        } else if (!reduced) {
+          ctx.rotate(Math.sin(session.tick * 0.6) * 0.08);
+        }
         ctx.drawImage(projImg, -ps * 0.5, -ps * 0.5, ps, ps);
         ctx.restore();
       } else {
@@ -31054,10 +32538,17 @@ const BattleSystem = (() => {
       }
     }
     if (activeDrop) {
-      const dropImg = getVfxImg("vfx_drop_anvil");
+      const dropKey = getDropVfxKey(activeDrop.weapon, activeDrop.element);
+      const dropImg = getVfxImg(dropKey) || getVfxImg("vfx_drop_anvil");
       if (dropImg) {
         ctx.save();
-        ctx.drawImage(dropImg, activeDrop.x - 42, activeDrop.y - 42, 84, 84);
+        ctx.translate(activeDrop.x, activeDrop.y);
+        if (!reduced) {
+          const wob = dropKey === "vfx_drop_rubberduck" ? Math.sin(session.tick * 0.55) * 0.14 : (dropKey === "vfx_drop_piano" ? -0.06 : 0);
+          if (wob) ctx.rotate(wob);
+        }
+        const dsz = dropKey === "vfx_lightning_bolt" ? 104 : (dropKey === "vfx_drop_piano" ? 94 : 88);
+        ctx.drawImage(dropImg, -dsz * 0.5, -dsz * 0.5, dsz, dsz);
         ctx.restore();
       } else {
         ctx.fillStyle = "#120d1d";
@@ -31069,10 +32560,11 @@ const BattleSystem = (() => {
       }
     }
 
-    // Transient HD VFX sprite animations (impacts, crits, and all 8 mutation blasts)
+    // Transient HD VFX sprite animations (impacts, crits, QTE flashes, and all 8 mutation blasts)
     if (session.vfxAnims && session.vfxAnims.length) {
       for (let vi = 0; vi < session.vfxAnims.length; vi++) {
         const va = session.vfxAnims[vi];
+        if (va.t < 0) continue;
         const vImg = getVfxImg(va.key);
         if (!vImg) continue;
         const p = Math.max(0, Math.min(1, va.t / va.dur));
@@ -31081,20 +32573,27 @@ const BattleSystem = (() => {
         const sz = 116 * va.scale * popScale;
         ctx.save();
         ctx.globalAlpha = va.alpha * fade;
-        ctx.translate(va.x, va.y);
+        ctx.translate(va.x + (va.vx || 0) * va.t, va.y + (va.vy || 0) * va.t);
         if (!reduced && (va.rot || va.spin)) ctx.rotate(va.rot + va.spin * va.t);
         else if (va.rot) ctx.rotate(va.rot);
-        if (va.flipX) ctx.scale(-1, 1);
-        ctx.drawImage(vImg, -sz * 0.5, -sz * 0.5, sz, sz);
+        if (va.flipX || va.flipY) ctx.scale(va.flipX ? -1 : 1, va.flipY ? -1 : 1);
+        if (va.cols > 1 || va.rows > 1) {
+          const totalF = Math.max(1, va.frames || (va.cols * va.rows));
+          const fIdx = Math.min(totalF - 1, Math.floor(p * totalF));
+          const colIdx = fIdx % va.cols;
+          const rowIdx = Math.floor(fIdx / va.cols);
+          const sw = vImg.naturalWidth / va.cols;
+          const sh = vImg.naturalHeight / va.rows;
+          ctx.drawImage(vImg, colIdx * sw, rowIdx * sh, sw, sh, -sz * 0.5, -sz * 0.5, sz, sz);
+        } else {
+          ctx.drawImage(vImg, -sz * 0.5, -sz * 0.5, sz, sz);
+        }
         ctx.restore();
       }
     }
 
-    // Embedded Live HD Avatars (78x78 portraits in top corners)
-    const pHpPctNow = session.playerHp / Math.max(1, session.playerMaxHp);
-    const rHpPctNow = session.rivalHp / Math.max(1, session.rivalMaxHp);
-    const pLeadPct = pHpPctNow - rHpPctNow;
-    const rLeadPct = rHpPctNow - pHpPctNow;
+    // Compact Landscape Mode Only: Embedded Live HD Avatars (78x78 portraits in top corners)
+    if (!ARENA_IS_TALL) {
     if (typeof AvatarComposer !== "undefined" && AvatarComposer.drawPlayerAvatar) {
       const pOutcome = session.phase === "DONE" ? (session.outcome === "WIN" ? "win_gloat" : "ko_cry") : null;
       let pMood = "idle";
@@ -31108,6 +32607,7 @@ const BattleSystem = (() => {
       AvatarComposer.drawPlayerAvatar(ctx, 8, 8, ARENA_PORTRAIT_SZ, {
         config: session.playerAvatarConfig,
         mood: pMood,
+        critStreak: session.critStreak || 0,
         hpPct: pHpPctNow,
         leadPct: pLeadPct,
         outcome: pOutcome,
@@ -31121,6 +32621,7 @@ const BattleSystem = (() => {
     } else if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.drawBattleAvatar) {
       const pOutcome = session.phase === "DONE" ? (session.outcome === "WIN" ? "win_gloat" : "ko_cry") : null;
       AvatarRenderer.drawBattleAvatar(ctx, session.playerAvatarId || "player", 8, 8, ARENA_PORTRAIT_SZ, {
+        critStreak: session.critStreak || 0,
         hpPct: pHpPctNow,
         leadPct: pLeadPct,
         outcome: pOutcome,
@@ -31129,6 +32630,27 @@ const BattleSystem = (() => {
         isRightSide: false,
         reducedMotion: reduced
       });
+    }
+    if ((session.critStreak || 0) >= 2 && session.phase !== "DONE") {
+      ctx.save();
+      const csLabel = session.critStreak >= 3 ? "🔥 2.0×" : "🔥 1.75×";
+      const bx = 8;
+      const by = 8 + ARENA_PORTRAIT_SZ + 5;
+      const bw = 64;
+      const bh = 18;
+      ctx.fillStyle = session.critStreak >= 3 ? "#ffca3a" : "#ff9f43";
+      ctx.strokeStyle = "#120d1d";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 9);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#120d1d";
+      ctx.font = "900 11px 'Trebuchet MS', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(csLabel, bx + bw / 2, by + bh / 2 + 0.5);
+      ctx.restore();
     }
     if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.drawBattleAvatar) {
       const rOutcome = session.phase === "DONE" ? (session.outcome === "WIN" ? "ko_cry" : "win_gloat") : null;
@@ -31143,13 +32665,14 @@ const BattleSystem = (() => {
         reducedMotion: reduced
       });
     }
+    }
 
-    // Compact comic Rival Speech Bubble (cleanly centered between 78x78 portraits)
+    // Compact comic Rival Speech Bubble (cleanly centered between portraits on landscape, or floating right beneath slim top HP bar on tall 9:16 stage)
     if (session.bubble && session.bubble.text) {
       ctx.save();
-      const bx = ARENA_PORTRAIT_SZ + 14;
-      const by = 10;
-      const bw = CW - (ARENA_PORTRAIT_SZ + 14) * 2;
+      const bx = ARENA_IS_TALL ? 62 : (ARENA_PORTRAIT_SZ + 14);
+      const by = ARENA_IS_TALL ? (ARENA_TOP_HUD_BOTTOM_Y + 10) : 10;
+      const bw = ARENA_IS_TALL ? (CW - 124) : (CW - (ARENA_PORTRAIT_SZ + 14) * 2);
       ctx.font = "700 10.5px 'Trebuchet MS', 'Segoe UI', sans-serif";
       const maxLineW = bw - 16;
       const words = session.bubble.text.split(" ");
@@ -31202,7 +32725,8 @@ const BattleSystem = (() => {
       const fade = p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1;
       ctx.save();
       ctx.globalAlpha = fade;
-      ctx.translate(CW / 2, 102);
+      const bannerY = ARENA_IS_TALL ? (ARENA_TOP_HUD_BOTTOM_Y + 30) : 102;
+      ctx.translate(CW / 2, bannerY);
       if (!reduced) ctx.rotate(-0.04);
       ctx.scale(pop, pop);
       ctx.fillStyle = "#120d1d";
@@ -31234,20 +32758,26 @@ const BattleSystem = (() => {
       ctx.textAlign = "center";
       ctx.lineWidth = 5;
       ctx.strokeStyle = "#120d1d";
-      const bangY = Math.max(76, ARENA_WPN_Y - Math.round(ARENA_WPN_SZ * 0.56));
+      const bangY = Math.max(ARENA_IS_TALL ? (ARENA_TOP_HUD_BOTTOM_Y + 26) : 76, ARENA_WPN_Y - Math.round(ARENA_WPN_SZ * 0.56));
       ctx.strokeText("!", ARENA_RX, bangY);
       ctx.fillText("!", ARENA_RX, bangY);
     }
 
     if (session.phase === "COMBAT_CHARGE") {
-      ctx.fillStyle = "rgba(255, 212, 71, 0.52)";
       ctx.font = "700 12px 'Trebuchet MS', sans-serif";
       ctx.textAlign = "center";
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(18, 13, 29, 0.78)";
+      ctx.strokeText("CHARGING...", CW / 2, ARENA_STATUS_Y);
+      ctx.fillStyle = "rgba(255, 224, 102, 0.85)";
       ctx.fillText("CHARGING...", CW / 2, ARENA_STATUS_Y);
     } else if (session.phase === "READY_STRIKE") {
-      ctx.fillStyle = "rgba(255, 212, 71, 0.72)";
       ctx.font = "800 14px 'Trebuchet MS', sans-serif";
       ctx.textAlign = "center";
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "rgba(18, 13, 29, 0.82)";
+      ctx.strokeText("STRIKE!", CW / 2, ARENA_STATUS_Y);
+      ctx.fillStyle = "rgba(255, 224, 102, 0.94)";
       ctx.fillText("STRIKE!", CW / 2, ARENA_STATUS_Y);
     }
 
@@ -31355,6 +32885,12 @@ const BattleSystem = (() => {
       ctx.restore();
     }
     ctx.globalAlpha = 1;
+    if (!reduced && session.superFlashSec > 0) {
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 250, 224, " + Math.min(0.65, (session.superFlashSec / 0.08) * 0.65) + ")";
+      ctx.fillRect(-16, -16, CW + 32, CH + 32);
+      ctx.restore();
+    }
     // Wave 4B HD Battle Cut-In Overlay (rendered last so banners/popups never obscure character art)
     drawActiveCutin(ctx, CW, CH, reduced);
     ctx.restore();
@@ -31457,10 +32993,11 @@ const BattleSystem = (() => {
       pt.life -= fScale;
       if (pt.life <= 0) session.particles.splice(i, 1);
     }
+    const minPopY = getSafePopupCeilingY();
     for (let i = session.popups.length - 1; i >= 0; i--) {
       const pop = session.popups[i];
-      pop.x += (pop.vx || 0) * fScale;
-      pop.y += pop.vy * fScale;
+      pop.x = Math.max(62, Math.min(CW - 62, pop.x + (pop.vx || 0) * fScale));
+      pop.y = Math.max(minPopY, pop.y + pop.vy * fScale);
       pop.vy *= Math.pow(0.95, fScale);
       pop.life -= fScale;
       if (pop.life <= 0) session.popups.splice(i, 1);
@@ -31503,10 +33040,13 @@ const BattleSystem = (() => {
     if (session.trauma > 0) session.trauma = Math.max(0, session.trauma - 2.7 * dt);
     if (session.zoomPunch > 0) session.zoomPunch = Math.max(0, session.zoomPunch - 0.34 * dt);
     if (session.speedLines > 0) session.speedLines = Math.max(0, session.speedLines - 3.6 * dt);
+    if (session.superFlashSec > 0) session.superFlashSec = Math.max(0, session.superFlashSec - dt);
     if (session.pSquash) session.pSquash *= Math.pow(0.80, fScale);
     if (session.rSquash) session.rSquash *= Math.pow(0.80, fScale);
     if (session.playerFlash > 0) session.playerFlash = Math.max(0, session.playerFlash - fScale);
     if (session.rivalFlash > 0) session.rivalFlash = Math.max(0, session.rivalFlash - fScale);
+    if (session.playerHitAnimSec > 0) session.playerHitAnimSec = Math.max(0, session.playerHitAnimSec - dt);
+    if (session.rivalHitAnimSec > 0) session.rivalHitAnimSec = Math.max(0, session.rivalHitAnimSec - dt);
     if (session.phaseGuardSec > 0) session.phaseGuardSec = Math.max(0, session.phaseGuardSec - dt);
     if (session.loudFlash > 0) session.loudFlash = Math.max(0, session.loudFlash - dt * 1.4);
     if (session.loudWaveTimer > 0) session.loudWaveTimer = Math.max(0, session.loudWaveTimer - dt);
@@ -31555,8 +33095,8 @@ const BattleSystem = (() => {
             if (SFX.statusBuff) SFX.statusBuff("buff");
             else if (SFX.crit) SFX.crit();
           }
-          addPopup(116, 138, "HONK! +22% Turn Bar", "#ffd447", 0.95);
-          addPopup(278, 152, "Pushed Back 18%!", "#ff9f43", 0.88);
+          addPopup(ARENA_PX + 12, ARENA_WPN_Y - 38, "HONK! +22% Turn Bar", "#ffd447", 0.95);
+          addPopup(ARENA_RX - 22, ARENA_WPN_Y - 22, "Pushed Back 18%!", "#ff9f43", 0.88);
         }
         const rPot = getRivalTraitPotency();
         if (rPot > 0 && hasWeaponTrait(session.rival.weapon, "LOUD")) {
@@ -31564,7 +33104,7 @@ const BattleSystem = (() => {
           session.playerGauge = Math.max(0, session.playerGauge - Math.round(18 * rPot));
           session.rivalLoudFirstHit = true;
           session.loudWaveTimer = 0.55;
-          addPopup(278, 138, "HONK!", "#ff9f43", 0.9);
+          addPopup(ARENA_RX - 16, ARENA_WPN_Y - 38, "HONK!", "#ff9f43", 0.9);
         }
       }
 
@@ -31586,7 +33126,7 @@ const BattleSystem = (() => {
           session.rivalStinkTick -= 4.5;
           const sDmg = Math.max(4, Math.round(session.rivalMaxHp * 0.025 * session.rivalStinkStacks));
           applyDmgToRival(sDmg);
-          addPopup(248, 42, "-" + sDmg + " STINK", "#9bff4a", 0.9);
+          addPopup(ARENA_RX - 16, ARENA_WPN_Y - 48, "-" + sDmg + " STINK", "#9bff4a", 0.9);
           updateHpUI();
           if (session.rivalHp <= 0) {
             enterKoBeat("WIN");
@@ -31601,7 +33141,7 @@ const BattleSystem = (() => {
           session.playerStinkTick -= 4.5;
           const sDmg = Math.max(3, Math.round(session.playerMaxHp * 0.025 * 0.5 * session.playerStinkStacks));
           applyDmgToPlayer(sDmg);
-          addPopup(96, 42, "-" + sDmg + " STINK", "#9bff4a", 0.85);
+          addPopup(ARENA_PX + 10, ARENA_WPN_Y - 48, "-" + sDmg + " STINK", "#9bff4a", 0.85);
           updateHpUI();
         }
         if (session.playerStinkTimer <= 0) { session.playerStinkStacks = 0; session.playerStinkTick = 0; }
@@ -31681,22 +33221,33 @@ const BattleSystem = (() => {
 
         if (st.grade === "CRIT") {
           const isSuper = session.matchup.pMatch.cls === "super";
+          const csNow = session.critStreak || 1;
           if (typeof SFX !== "undefined") {
             if (SFX.crit) SFX.crit({ bouncy: hasBouncy, stagger: isHeavyStagger, superEffective: isSuper, pan: 0.16 });
-            if (SFX.effect) SFX.effect(session.playerWeapon.effect, { pitchMult: 1.07, volMult: 0.78, pan: 0.16 });
+            if (SFX.effect) SFX.effect(session.playerWeapon.effect, { pitchMult: 1.07 + (csNow - 1) * 0.04, volMult: 0.78, pan: 0.16 });
           }
-          session.trauma = Math.min(1, session.trauma + 0.65);
-          session.hitStopSec = 0.115;
+          session.trauma = Math.min(1, session.trauma + (csNow >= 2 ? 0.80 : 0.65));
+          session.hitStopSec = csNow >= 2 ? 0.135 : 0.115;
           session.rivalFlash = 5;
-          session.zoomPunch = 0.068;
-          session.speedLines = 0.90;
+          session.zoomPunch = csNow >= 2 ? 0.090 : 0.068;
+          session.speedLines = csNow >= 2 ? 1.0 : 0.90;
+          if (csNow >= 2 && !reduced) session.superFlashSec = 0.07;
           session.rSquash = 0.28;
-          spawnImpactRing(ARENA_RX - 8, ARENA_WPN_Y, "#ffd447", 72, 5);
-          spawnVfxAnim("vfx_crit_burst", ARENA_RX - 8, ARENA_WPN_Y - 4, { scale: 1.28, dur: 0.44 });
-          spawnParticles(ARENA_RX - 14, ARENA_WPN_Y - 6, "#ffd447", 24, 4.5);
+          spawnImpactRing(ARENA_RX - 8, ARENA_WPN_Y, "#ffd447", csNow >= 2 ? 82 : 72, 5);
+          if (session.rivalHp > 0) {
+            spawnElementImpactVfx(session.matchup.pType, session.playerWeapon, ARENA_RX - 8, ARENA_WPN_Y - 4, {
+              isCrit: true,
+              scale: csNow >= 2 ? 1.42 : 1.28,
+              dur: 0.46,
+              slot: "player"
+            });
+          }
+          spawnParticles(ARENA_RX - 14, ARENA_WPN_Y - 6, "#ffd447", csNow >= 2 ? 32 : 24, 4.5);
           spawnParticles(ARENA_RX - 14, ARENA_WPN_Y - 6, pCol, 14, 3.6);
-          addPopup(ARENA_RX - 36, Math.max(92, ARENA_WPN_Y - 58), "CRIT! -" + session.pendingPlayerDmg, "#ffd447", 1.25);
-          triggerBanner("CRITICAL ATTACK!", "-" + session.pendingPlayerDmg + " DMG", "#ffd447", "#7a1426", 1.35);
+          const critPop = csNow >= 3 ? ("SUPER ×3! -" + session.pendingPlayerDmg) : (csNow === 2 ? ("ON FIRE ×2! -" + session.pendingPlayerDmg) : ("CRIT! -" + session.pendingPlayerDmg));
+          const critBan = csNow >= 3 ? "SUPER CHARGED! ×3" : (csNow === 2 ? "ON FIRE! ×2" : "CRITICAL ATTACK!");
+          addPopup(ARENA_RX - 36, Math.max(92, ARENA_WPN_Y - 58), critPop, "#ffd447", csNow >= 2 ? 1.32 : 1.25);
+          triggerBanner(critBan, "-" + session.pendingPlayerDmg + " DMG", "#ffd447", "#7a1426", 1.35);
           if (session.rivalHp > 0) {
             triggerCutin({
               side: "left",
@@ -31727,6 +33278,11 @@ const BattleSystem = (() => {
           }
           session.trauma = Math.min(1, session.trauma + 0.18);
           session.rivalFlash = 2;
+          if (hasVfxKey("vfx_smoke_puff")) {
+            spawnVfxAnim("vfx_smoke_puff", ARENA_RX - 10, ARENA_WPN_Y - 4, {
+              scale: 0.78, dur: 0.38, vy: -24, alpha: 0.84
+            });
+          }
           spawnParticles(ARENA_RX - 16, ARENA_WPN_Y - 8, pCol, 14, 3.0);
           addPopup(ARENA_RX - 42, Math.max(92, ARENA_WPN_Y - 58), "-" + session.pendingPlayerDmg, st.color, 1.0);
           if (session.matchup.pMatch.cls === "super") {
@@ -31744,7 +33300,11 @@ const BattleSystem = (() => {
           session.rivalFlash = 3;
           session.rSquash = 0.18;
           spawnImpactRing(ARENA_RX - 8, ARENA_WPN_Y, pCol, 48, 3.5);
-          spawnVfxAnim("vfx_hit_star", ARENA_RX - 8, ARENA_WPN_Y - 4, { scale: 0.96, dur: 0.32 });
+          spawnElementImpactVfx(session.matchup.pType, session.playerWeapon, ARENA_RX - 8, ARENA_WPN_Y - 4, {
+            scale: 1.12,
+            dur: 0.38,
+            slot: "player"
+          });
           spawnParticles(ARENA_RX - 12, ARENA_WPN_Y - 4, pCol, 14, 3.2);
           addPopup(ARENA_RX - 42, Math.max(92, ARENA_WPN_Y - 58), "-" + session.pendingPlayerDmg, st.color, 1.0);
           if (isHeavyStagger) {
@@ -31802,8 +33362,18 @@ const BattleSystem = (() => {
         if (session.rivalHp <= 0) {
           session.trauma = 0.95; session.hitStopSec = 0.150; session.rivalFlash = 6;
           session.zoomPunch = 0.095; session.speedLines = 1.0; session.rSquash = 0.34;
-          spawnImpactRing(ARENA_RX - 6, ARENA_WPN_Y, "#ffd447", 88, 6);
-          spawnVfxAnim("vfx_crit_burst", ARENA_RX - 6, ARENA_WPN_Y - 4, { scale: 1.48, dur: 0.52 });
+          if (!(session.pendingStrike && session.pendingStrike.grade === "CRIT")) {
+            spawnImpactRing(ARENA_RX - 6, ARENA_WPN_Y, "#ffd447", 88, 6);
+            spawnVfxAnim(getCritVfxKey(session.matchup.pType), ARENA_RX - 6, ARENA_WPN_Y - 4, {
+              scale: 1.48,
+              dur: 0.52
+            });
+          }
+          if (hasVfxKey("vfx_smoke_puff")) {
+            spawnVfxAnim("vfx_smoke_puff", ARENA_RX + 6, ARENA_WPN_Y + 12, {
+              scale: 1.05, dur: 0.56, vy: -26, alpha: 0.85
+            });
+          }
           spawnParticles(ARENA_RX - 10, ARENA_WPN_Y - 4, "#ffd447", 36, 5.0);
           addPopup(ARENA_RX - 42, Math.max(86, ARENA_WPN_Y - 56), "KO!", "#ffd447", 1.6);
           setBattleLog("KO! " + session.rival.name + "'s weapon goes flying");
@@ -31933,7 +33503,7 @@ const BattleSystem = (() => {
         session.phaseTime = 0;
         if (typeof SFX !== "undefined" && SFX.minigameGo) SFX.minigameGo();
         const title = getCachedEl("minigameTitle");
-        if (title) title.textContent = mg.rhythmMode ? "TAP!" : "TAP ORDER!";
+        if (title) title.textContent = "TAP!";
         renderMinigamePips(0, mg.pads.length, "#ffca3a");
         drawMinigameCanvas();
       }
@@ -32005,6 +33575,11 @@ const BattleSystem = (() => {
         }
         drawMinigameCanvas();
       }
+    } else if (active && session.phase === "MG_CLEAR_BEAT") {
+      session.phaseTime += dt;
+      if (session.phaseTime >= (session.mgClearDur || 0.22)) {
+        startRivalAnimFromQte();
+      }
     } else if (active && session.phase === "RIVAL_ANIM") {
       const oc = session.qteOutcome;
       const isCounter2Beat = oc === "COUNTER_GODLIKE" || oc === "COUNTER_SHARP";
@@ -32020,7 +33595,10 @@ const BattleSystem = (() => {
           session.bossMutationWitnessed = rMut.id;
           session.pendingBossMut = false;
           if (typeof SFX !== "undefined" && SFX.mutation) SFX.mutation(rMut.id, { pan: -0.14 });
-          spawnVfxAnim("vfx_mut_" + rMut.id, ARENA_PX + 6, ARENA_WPN_Y - 4, { scale: 1.28, dur: 0.52 });
+          spawnVfxAnim("vfx_mut_" + rMut.id, ARENA_PX + 6, ARENA_WPN_Y - 4, {
+            scale: 1.32,
+            dur: 0.54
+          });
           spawnParticles(ARENA_PX + 12, ARENA_WPN_Y - 8, rMut.color, 26, 4.0);
           addPopup(CW / 2, Math.max(70, ARENA_WPN_Y - 80), "BOSS: " + rMut.name.toUpperCase() + "!", rMut.color, 1.0);
         }
@@ -32039,6 +33617,12 @@ const BattleSystem = (() => {
           session.zoomPunch = 0.058;
           session.speedLines = 0.80;
           spawnImpactRing(ARENA_PX + 28, ARENA_WPN_Y, "#ffd447", 64, 5);
+          if (hasVfxKey("vfx_parry_clang")) {
+            spawnVfxAnim("vfx_parry_clang", ARENA_PX + 28, ARENA_WPN_Y - 4, {
+              scale: 1.32,
+              dur: 0.44
+            });
+          }
           spawnParticles(ARENA_PX + 42, ARENA_WPN_Y - 8, "#ffd447", 24, 4.2);
           addPopup(ARENA_PX + 12, Math.max(82, ARENA_WPN_Y - 64), "PERFECT! 0 DMG", "#ffd447", 1.2);
           addPopup(ARENA_PX + 12, Math.max(102, ARENA_WPN_Y - 44), "+20% Turn Bar", "#5ce1e6", 0.9);
@@ -32052,6 +33636,12 @@ const BattleSystem = (() => {
           applyDmgToPlayer(session.pendingRivalDmg);
           session.trauma = Math.min(1, session.trauma + 0.28);
           session.hitStopSec = 0.055;
+          if (hasVfxKey("vfx_spark_burst")) {
+            spawnVfxAnim("vfx_spark_burst", ARENA_PX + 26, ARENA_WPN_Y - 4, {
+              scale: 1.12,
+              dur: 0.36
+            });
+          }
           spawnParticles(ARENA_PX + 36, ARENA_WPN_Y - 6, "#4fd1e8", 16, 3.2);
           addPopup(ARENA_PX + 6, Math.max(84, ARENA_WPN_Y - 60), "DEFLECT -" + session.pendingRivalDmg, "#4fd1e8", 1.05);
           triggerBanner("CLEAN DEFLECT", "REDUCED DAMAGE", "#4fd1e8", "#10283d", 1.35);
@@ -32064,6 +33654,12 @@ const BattleSystem = (() => {
           applyDmgToPlayer(session.pendingRivalDmg);
           session.playerFlash = 2;
           session.hitStopSec = 0.055;
+          if (hasVfxKey("vfx_spark_burst")) {
+            spawnVfxAnim("vfx_spark_burst", ARENA_PX + 18, ARENA_WPN_Y - 4, {
+              scale: 0.96,
+              dur: 0.32
+            });
+          }
           spawnParticles(ARENA_PX + 18, ARENA_WPN_Y - 6, "#4fd1e8", 12, 2.8);
           addPopup(ARENA_PX + 4, Math.max(86, ARENA_WPN_Y - 58), "PARTIAL -" + session.pendingRivalDmg, "#8ae8ff", 1.0);
           triggerBanner("PARTIAL PARRY", "CHIPPED -" + session.pendingRivalDmg, "#8ae8ff", "#162638", 1.35);
@@ -32078,15 +33674,30 @@ const BattleSystem = (() => {
           session.playerGauge = Math.min(100, session.playerGauge + 20);
           session.rivalFlash = 5;
           session.trauma = Math.min(1, session.trauma + 0.65);
-          session.hitStopSec = 0.115;
-          session.zoomPunch = 0.072;
-          session.speedLines = 0.92;
+          session.hitStopSec = 0.125;
+          session.zoomPunch = 0.090;
+          session.speedLines = 0.95;
+          if (!reduced) session.superFlashSec = 0.07;
           session.rSquash = 0.28;
           spawnImpactRing(ARENA_RX - 8, ARENA_WPN_Y, "#ffd447", 72, 5);
-          spawnVfxAnim("vfx_crit_burst", ARENA_RX - 8, ARENA_WPN_Y - 4, { scale: 1.26, dur: 0.44 });
+          spawnVfxAnim(hasVfxKey("vfx_counter_flash") ? "vfx_counter_flash" : getCritVfxKey(session.matchup.pType), ARENA_RX - 8, ARENA_WPN_Y - 4, {
+            scale: 1.38,
+            dur: 0.46
+          });
+          spawnElementImpactVfx(session.matchup.pType, session.playerWeapon, ARENA_RX - 4, ARENA_WPN_Y - 2, {
+            scale: 0.96,
+            dur: 0.38,
+            slot: "player"
+          });
           spawnParticles(ARENA_RX - 14, ARENA_WPN_Y - 6, "#ffd447", 28, 4.6);
           addPopup(ARENA_RX - 36, Math.max(84, ARENA_WPN_Y - 60), "GODLIKE -" + session.pendingCounterDmg, "#ffd447", 1.25);
-          triggerBanner("GODLIKE COUNTER", "HIT -" + session.pendingCounterDmg + " · +20% Turn Bar", "#ffd447", "#143d2b", 1.35);
+          const rBonusPct = (session.counterResult && session.counterResult.rhythmBonusMult > 1.04)
+            ? Math.round((session.counterResult.rhythmBonusMult - 1) * 100)
+            : 0;
+          if (rBonusPct > 0) {
+            addPopup(ARENA_RX - 24, Math.max(62, ARENA_WPN_Y - 84), "ON-BEAT +" + rBonusPct + "%!", "#4fd1e8", 1.05);
+          }
+          triggerBanner("GODLIKE COUNTER", "HIT -" + session.pendingCounterDmg + (rBonusPct > 0 ? (" · ON-BEAT +" + rBonusPct + "%") : " · +20% Turn Bar"), "#ffd447", "#143d2b", 1.35);
           setBattleLog("Godlike Counter — struck first for " + session.pendingCounterDmg);
         } else if (oc === "COUNTER_SHARP") {
           if (typeof SFX !== "undefined") {
@@ -32099,10 +33710,19 @@ const BattleSystem = (() => {
           session.hitStopSec = 0.115;
           session.rSquash = 0.22;
           spawnImpactRing(ARENA_RX - 8, ARENA_WPN_Y, "#6ee787", 58, 4);
-          spawnVfxAnim("vfx_hit_star", ARENA_RX - 8, ARENA_WPN_Y - 4, { scale: 1.04, dur: 0.34 });
+          spawnVfxAnim(hasVfxKey("vfx_counter_flash") ? "vfx_counter_flash" : "vfx_hit_star", ARENA_RX - 8, ARENA_WPN_Y - 4, {
+            scale: 1.18,
+            dur: 0.40
+          });
           spawnParticles(ARENA_RX - 14, ARENA_WPN_Y - 6, "#6ee787", 20, 3.8);
           addPopup(ARENA_RX - 36, Math.max(86, ARENA_WPN_Y - 58), "COUNTER -" + session.pendingCounterDmg, "#6ee787", 1.15);
-          triggerBanner("SHARP COUNTER", "STRUCK FIRST -" + session.pendingCounterDmg, "#6ee787", "#0f3d2e", 1.35);
+          const srBonusPct = (session.counterResult && session.counterResult.rhythmBonusMult > 1.04)
+            ? Math.round((session.counterResult.rhythmBonusMult - 1) * 100)
+            : 0;
+          if (srBonusPct > 0) {
+            addPopup(ARENA_RX - 24, Math.max(64, ARENA_WPN_Y - 82), "ON-BEAT +" + srBonusPct + "%!", "#4fd1e8", 1.0);
+          }
+          triggerBanner("SHARP COUNTER", "STRUCK FIRST -" + session.pendingCounterDmg + (srBonusPct > 0 ? (" · ON-BEAT +" + srBonusPct + "%") : ""), "#6ee787", "#0f3d2e", 1.35);
           setBattleLog("Sharp Counter — struck first for " + session.pendingCounterDmg);
         } else if (oc === "COUNTER_CLASH") {
           if (typeof SFX !== "undefined") {
@@ -32117,6 +33737,12 @@ const BattleSystem = (() => {
           session.playerFlash = 3;
           session.hitStopSec = 0.055;
           session.trauma = Math.min(1, session.trauma + 0.36);
+          if (hasVfxKey("vfx_spark_burst")) {
+            spawnVfxAnim("vfx_spark_burst", (ARENA_PX + ARENA_RX) * 0.5, ARENA_WPN_Y - 4, {
+              scale: 1.14,
+              dur: 0.36
+            });
+          }
           addPopup(ARENA_PX + 2, Math.max(86, ARENA_WPN_Y - 58), "-" + session.pendingRivalDmg, "#ff9f43", 1.05);
           triggerBanner("COUNTER CLASH", "TRADED BLOWS", "#ff9f43", "#3d220d", 1.35);
           setBattleLog("Counter Clash — traded blows");
@@ -32126,7 +33752,12 @@ const BattleSystem = (() => {
           session.playerFlash = 4;
           session.hitStopSec = 0.055;
           session.trauma = Math.min(1, session.trauma + 0.56);
-          spawnVfxAnim("vfx_hit_star", ARENA_PX + 8, ARENA_WPN_Y - 4, { scale: 1.05, dur: 0.34, flipX: true });
+          spawnElementImpactVfx(session.matchup.rType, session.rival.weapon, ARENA_PX + 8, ARENA_WPN_Y - 4, {
+            scale: 1.14,
+            dur: 0.38,
+            flipX: true,
+            slot: "rival"
+          });
           spawnParticles(ARENA_PX + 6, ARENA_WPN_Y - 6, rCol, 20, 3.6);
           addPopup(ARENA_PX + 4, Math.max(68, ARENA_WPN_Y - 78), oc === "COUNTER_WHIFF" ? "WHIFFED" : "GUARD BREAK", "#ff5c6c", 1.0);
           addPopup(ARENA_PX + 4, Math.max(86, ARENA_WPN_Y - 58), "-" + session.pendingRivalDmg, "#ff5c6c", 1.12);
@@ -32145,6 +33776,12 @@ const BattleSystem = (() => {
             session.rivalFlash = 2;
             session.trauma = Math.min(1, session.trauma + 0.30);
             session.hitStopSec = 0.115;
+            if (hasVfxKey("vfx_spark_burst")) {
+              spawnVfxAnim("vfx_spark_burst", ARENA_PX + 20, ARENA_WPN_Y - 4, {
+                scale: 1.18,
+                dur: 0.38
+              });
+            }
             spawnParticles(ARENA_PX + 18, ARENA_WPN_Y - 6, "#ff79c6", 22, 3.8);
             addPopup(ARENA_PX + 6, Math.max(84, ARENA_WPN_Y - 60), "IRON BRACE -" + session.pendingRivalDmg, "#ff79c6", 1.15);
             addPopup(ARENA_PX + 6, Math.max(104, ARENA_WPN_Y - 40), "+10% Turn Bar", "#5ce1e6", 0.9);
@@ -32159,6 +33796,12 @@ const BattleSystem = (() => {
             session.playerFlash = 2;
             session.hitStopSec = 0.055;
             session.trauma = Math.min(1, session.trauma + 0.30);
+            if (hasVfxKey("vfx_spark_burst")) {
+              spawnVfxAnim("vfx_spark_burst", ARENA_PX + 16, ARENA_WPN_Y - 4, {
+                scale: 0.94,
+                dur: 0.32
+              });
+            }
             spawnParticles(ARENA_PX + 6, ARENA_WPN_Y - 6, "#4fd1e8", 14, 3.0);
             addPopup(ARENA_PX + 4, Math.max(86, ARENA_WPN_Y - 58), "BRACE -" + redPct + "% (-" + session.pendingRivalDmg + ")", "#4fd1e8", 1.02);
             setBattleLog("Braced (" + br.hits + "/" + BRACE_MAX_HITS + ", -" + redPct + "%) — took " + session.pendingRivalDmg);
@@ -32177,7 +33820,12 @@ const BattleSystem = (() => {
           session.trauma = Math.min(1, session.trauma + (isBossEncounter() ? 0.58 : 0.42));
           session.hitStopSec = 0.055;
           session.playerFlash = 3;
-          spawnVfxAnim("vfx_hit_star", ARENA_PX + 8, ARENA_WPN_Y - 4, { scale: 0.94, dur: 0.32, flipX: true });
+          spawnElementImpactVfx(session.matchup.rType, session.rival.weapon, ARENA_PX + 8, ARENA_WPN_Y - 4, {
+            scale: 1.08,
+            dur: 0.38,
+            flipX: true,
+            slot: "rival"
+          });
           spawnParticles(ARENA_PX + 6, ARENA_WPN_Y - 6, rCol, 16, 3.2);
           addPopup(ARENA_PX + 4, Math.max(86, ARENA_WPN_Y - 58), "-" + session.pendingRivalDmg, "#ff5c6c", 1.08);
           setBattleLog("Direct hit — took " + session.pendingRivalDmg);
@@ -32282,7 +33930,10 @@ const BattleSystem = (() => {
     const o = opts || {};
     const rs = o.resumeState || null;
     const isBossFight = !!(rival.isGateBoss || rival.isRoamingBoss || rival.tierId === "boss");
-    if (typeof Music !== "undefined" && Music.setState) Music.setState(isBossFight ? "boss" : "arena");
+    if (typeof Music !== "undefined") {
+      if (Music.resetBattleTension) Music.resetBattleTension();
+      if (Music.setState) Music.setState(isBossFight ? "boss" : "arena");
+    }
     preloadCombatUIArt();
     if (typeof AvatarRenderer !== "undefined" && AvatarRenderer.preloadPortrait && rival && rival.customerId) {
       AvatarRenderer.preloadPortrait(rival.customerId);
@@ -32294,6 +33945,11 @@ const BattleSystem = (() => {
     if (typeof SpriteEngine !== "undefined" && SpriteEngine.preloadVfxArt) {
       SpriteEngine.preloadVfxArt();
     }
+    const prePCharId = (typeof AvatarComposer !== "undefined" && AvatarComposer.resolveCharacterId)
+      ? AvatarComposer.resolveCharacterId(o.playerAvatarConfig || null)
+      : "hero_01";
+    preloadVeoStageChar(prePCharId);
+    if (rival && rival.customerId) preloadVeoStageChar("rival_" + rival.customerId);
     const matchup = estimateMatchup(playerWeapon, rival);
     const pMaxHp = getWeaponMaxHp(playerWeapon);
     const rMaxHp = rival.maxHp || 100;
@@ -32429,6 +34085,10 @@ const BattleSystem = (() => {
       hitStopSec: 0,
       playerFlash: 0,
       rivalFlash: 0,
+      playerHitAnimSec: 0,
+      playerHitAnimDur: 0.72,
+      rivalHitAnimSec: 0,
+      rivalHitAnimDur: 0.72,
       shieldFlash: 0,
       startedAt: rs ? (rs.startedAt || Date.now()) : Date.now(),
       particles: [],
@@ -32440,30 +34100,57 @@ const BattleSystem = (() => {
 
     const titleEl = document.getElementById("bModalTitle");
     if (titleEl) titleEl.textContent = "VS " + rival.name.toUpperCase() + " (" + rival.tierLabel + ")";
+    const rOwnerEl = document.getElementById("bRivalOwnerTag");
+    if (rOwnerEl) {
+      const rawRivalName = String(rival.shortName || rival.name || "RIVAL").trim();
+      const basePhrase = rawRivalName.replace(/^THE\s+/i, "").split(/\s+THE\s+/i)[0].trim();
+      const parts = basePhrase.split(/\s+/).filter(Boolean);
+      let callsign = basePhrase.toUpperCase();
+      if (callsign.length > 7 && parts.length >= 2) {
+        const prefixRe = /^(GRANDMA|GRANDPA|CHEF|DJ|COACH|CAPTAIN|CAPT\.?|PROF\.?|PROFESSOR|PRINCIPAL|SIR|LORD|LADY|KING|QUEEN|DR\.?|SPLASHY|MAD|BIG|LIL)$/i;
+        callsign = (prefixRe.test(parts[0]) ? parts[parts.length - 1] : parts[0]).toUpperCase();
+      }
+      rOwnerEl.textContent = callsign || "RIVAL";
+      rOwnerEl.title = rival.name + " (" + rival.tierLabel + ")";
+    }
     observeMatchup(matchup.pMatch.usedType || matchup.pType, matchup.rType, matchup.pMatch);
     observeMatchup(matchup.rType, matchup.pType, matchup.rMatch);
 
     const pn = document.getElementById("bPlayerName");
     const pt = document.getElementById("bPlayerType");
+    const pBtn = document.getElementById("bPlayerWeaponBtn");
+    const pMed = document.getElementById("bPlayerMedallion");
     const rn = document.getElementById("bRivalName");
     const rt = document.getElementById("bRivalType");
+    const rBtn = document.getElementById("bRivalWeaponBtn");
+    const rMed = document.getElementById("bRivalMedallion");
     if (pn) pn.textContent = playerWeapon.name;
     if (pt) {
       if (typeof TypeSystem !== "undefined" && TypeSystem.getElementSvg) {
-        pt.innerHTML = TypeSystem.getElementSvg(matchup.pType, 11) + " <span>" + matchup.pType + "</span>";
+        pt.innerHTML = TypeSystem.getElementSvg(matchup.pType, 15);
       } else {
-        pt.textContent = matchup.pType;
+        pt.textContent = matchup.pType.slice(0, 1);
       }
-      pt.className = "btype-pill btype-" + matchup.pType;
+      pt.className = "btype-pill b-medallion-icon btype-" + matchup.pType;
+    }
+    if (pMed) pMed.className = "b-el-medallion btype-" + matchup.pType;
+    if (pBtn) {
+      pBtn.title = matchup.pType + " — Inspect " + playerWeapon.name;
+      pBtn.setAttribute("aria-label", matchup.pType + " — Inspect " + playerWeapon.name);
     }
     if (rn) rn.textContent = rival.weapon.name;
     if (rt) {
       if (typeof TypeSystem !== "undefined" && TypeSystem.getElementSvg) {
-        rt.innerHTML = TypeSystem.getElementSvg(matchup.rType, 11) + " <span>" + matchup.rType + "</span>";
+        rt.innerHTML = TypeSystem.getElementSvg(matchup.rType, 15);
       } else {
-        rt.textContent = matchup.rType;
+        rt.textContent = matchup.rType.slice(0, 1);
       }
-      rt.className = "btype-pill btype-" + matchup.rType;
+      rt.className = "btype-pill b-medallion-icon btype-" + matchup.rType;
+    }
+    if (rMed) rMed.className = "b-el-medallion btype-" + matchup.rType;
+    if (rBtn) {
+      rBtn.title = matchup.rType + " — Inspect " + rival.weapon.name;
+      rBtn.setAttribute("aria-label", matchup.rType + " — Inspect " + rival.weapon.name);
     }
     const pPort = document.getElementById("bPlayerPortrait");
     const rPort = document.getElementById("bRivalPortrait");
@@ -32482,7 +34169,13 @@ const BattleSystem = (() => {
       forfeitBtn.disabled = false;
       forfeitBtn.classList.remove("confirming");
       forfeitBtn.dataset.confirming = "0";
-      forfeitBtn.textContent = wager > 0 ? ("FORFEIT -★" + wager) : "FORFEIT";
+      forfeitBtn.dataset.wager = String(wager || 0);
+      const forfeitLbl = document.getElementById("forfeitBattleLbl");
+      if (forfeitLbl) {
+        forfeitLbl.textContent = wager > 0 ? ("-★" + wager) : "EXIT";
+      } else {
+        forfeitBtn.textContent = wager > 0 ? ("FORFEIT -★" + wager) : "FORFEIT";
+      }
     }
 
     updateHpUI();
@@ -32575,8 +34268,13 @@ const BattleSystem = (() => {
     domCache = {};
     markCanvasLayoutDirty();
     if (typeof document !== "undefined") {
+      const modal = document.getElementById("battleModal");
+      if (modal) modal.classList.remove("is-minigame-active");
       const modalBox = document.getElementById("battleModalBox");
-      if (modalBox) modalBox.classList.remove("is-result-view");
+      if (modalBox) {
+        modalBox.classList.remove("is-result-view");
+        modalBox.classList.remove("is-minigame-active");
+      }
     }
   }
 
@@ -32652,6 +34350,17 @@ const BattleSystem = (() => {
     setPaused: setPaused,
     debugGetMinigameState: debugGetMinigameState,
     debugGetCutinState: debugGetCutinState,
+    debugSpawnVfx: function (key, side, opts) {
+      if (!session || !key) return;
+      const x = side === "player" ? (ARENA_PX + 22) : (side === "mid" ? ((ARENA_PX + ARENA_RX) * 0.5) : (ARENA_RX - 8));
+      spawnVfxAnim(key, x, ARENA_WPN_Y - 4, opts || { scale: 1.24, dur: 0.65 });
+      drawArenaFrame();
+    },
+    ELEMENT_HIT_VFX: ELEMENT_HIT_VFX,
+    getDropVfxKey: getDropVfxKey,
+    getSlashVfxKey: getSlashVfxKey,
+    getBeamVfxKey: getBeamVfxKey,
+    getCritVfxKey: getCritVfxKey,
     isActive: function () { return !!active; },
     getActiveCombatants: function () { return session ? { playerWeapon: session.playerWeapon, rival: session.rival } : null; },
     getSessionSnapshot: getSessionSnapshot,
@@ -32674,7 +34383,7 @@ const UIInspect = (() => {
   const TRAIT_TOOLTIPS = {
     BOUNCY: {
       chip: "BOUNCE HIT",
-      text: "Every 3rd hit — and every Gold Crit — bounces for big bonus damage."
+      text: "Every 3rd hit (and every Gold Crit) bounces for big bonus damage."
     },
     STICKY: {
       chip: "STICKY GOO",
@@ -32682,7 +34391,7 @@ const UIInspect = (() => {
     },
     SLIPPY: {
       chip: "SLIPPERY",
-      text: "Every 2nd enemy attack slips — deals less damage and delays their next turn."
+      text: "Every 2nd enemy attack slips, dealing less damage and delaying their next turn."
     },
     LOUD: {
       chip: "LOUD START",
@@ -32727,13 +34436,15 @@ const UIInspect = (() => {
 
   function renderTraitsHtml(traits) {
     if (!Array.isArray(traits) || !traits.length || typeof TypeSystem === "undefined") return "";
-    return traits.slice(0, 1).map(function (tid) {
+    const list = traits.slice(0, 4);
+    const compact = list.length >= 2;
+    return list.map(function (tid) {
       const info = TypeSystem.getTraitInfo(tid);
       if (!info) return "";
       const tip = getTraitTooltip(info.id);
       const chipTxt = (tip && tip.chip) || info.chip || info.label;
-      return '<button type="button" class="trait-chip trait-chip-btn" data-trait-id="' + info.id + '" style="color:' + info.color + ';border-color:' + info.color + '88;">' +
-        '<span class="trait-pfx">TRAIT:</span> ' +
+      return '<button type="button" class="trait-chip trait-chip-btn' + (compact ? ' is-compact' : '') + '" data-trait-id="' + info.id + '" style="color:' + info.color + ';border-color:' + info.color + '88;">' +
+        (compact ? '' : '<span class="trait-pfx">TRAIT:</span> ') +
         (info.icon ? ('<span>' + info.icon + '</span> ') : '') +
         '<span>' + chipTxt + '</span>' +
         '<span class="trait-info-mark" aria-hidden="true">&#9432;</span>' +
@@ -33548,6 +35259,15 @@ const UIDexShop = (() => {
     const st = ctx.state;
     const maxT = ctx.maxTier || 1;
     const boughtCounts = {};
+    const activeEntry = (result.outcome !== "SHATTERED" && result.playerWeapon && result.playerWeapon.uid && !result.playerWeapon.isSecretOneShot && Array.isArray(st.rack))
+      ? st.rack.find(function (e) { return e && e.uid === result.playerWeapon.uid; })
+      : null;
+    if (activeEntry && (!activeEntry.kits || typeof activeEntry.kits !== "object")) {
+      activeEntry.kits = { brace: 0, parry: 0, counter: 0 };
+    }
+    const wpnTier = (result.playerWeapon && typeof result.playerWeapon.maxTier === "number")
+      ? Math.max(1, result.playerWeapon.maxTier)
+      : maxT;
 
     function getOfferList() {
       const picks = [];
@@ -33556,27 +35276,29 @@ const UIDexShop = (() => {
           picks.push({ id: "shield", icon: "&#128737;", label: "Shield", cost: BattleSystem.getShieldCost(maxT), cls: "upsell-cyan", max: BattleSystem.MAX_SHIELDS, getStock: function () { return st.shields || 0; } });
         }
       }
-      if ((result.braceSpent || 0) > 0 && (st.braceCharges || 0) < BattleSystem.MAX_BRACE_STOCK) {
-        picks.push({ id: "brace", icon: "&#128737;", label: "Brace", cost: BattleSystem.getBraceCost(maxT), cls: "upsell-green", max: BattleSystem.MAX_BRACE_STOCK, getStock: function () { return st.braceCharges || 0; } });
-      }
-      if ((result.parrySpent || 0) > 0 && (st.parryCharges || 0) < BattleSystem.MAX_PARRY_STOCK) {
-        picks.push({ id: "parry", icon: "&#10022;", label: "Parry", cost: BattleSystem.getParryCost(maxT), cls: "upsell-purple", max: BattleSystem.MAX_PARRY_STOCK, getStock: function () { return st.parryCharges || 0; } });
-      }
-      if ((result.counterSpent || 0) > 0 && (st.counterCharges || 0) < BattleSystem.MAX_COUNTER_STOCK) {
-        picks.push({ id: "counter", icon: "&#9889;", label: "Counter", cost: BattleSystem.getCounterCost(maxT), cls: "upsell-gold", max: BattleSystem.MAX_COUNTER_STOCK, getStock: function () { return st.counterCharges || 0; } });
+      if (activeEntry) {
+        if ((result.braceSpent || 0) > 0 && (activeEntry.kits.brace || 0) < BattleSystem.MAX_BRACE_STOCK) {
+          picks.push({ id: "brace", icon: "&#128737;", label: "Brace", cost: BattleSystem.getBraceCost(wpnTier), cls: "upsell-green", max: BattleSystem.MAX_BRACE_STOCK, getStock: function () { return activeEntry.kits.brace || 0; } });
+        }
+        if ((result.parrySpent || 0) > 0 && (activeEntry.kits.parry || 0) < BattleSystem.MAX_PARRY_STOCK) {
+          picks.push({ id: "parry", icon: "&#10022;", label: "Parry", cost: BattleSystem.getParryCost(wpnTier), cls: "upsell-purple", max: BattleSystem.MAX_PARRY_STOCK, getStock: function () { return activeEntry.kits.parry || 0; } });
+        }
+        if ((result.counterSpent || 0) > 0 && (activeEntry.kits.counter || 0) < BattleSystem.MAX_COUNTER_STOCK) {
+          picks.push({ id: "counter", icon: "&#9889;", label: "Counter", cost: BattleSystem.getCounterCost(wpnTier), cls: "upsell-gold", max: BattleSystem.MAX_COUNTER_STOCK, getStock: function () { return activeEntry.kits.counter || 0; } });
+        }
       }
       if (picks.length < 2 && st.rack.length >= st.rackCapacity && st.rackCapacity < BattleSystem.MAX_RACK_SLOTS) {
         const slotCost = BattleSystem.RACK_SLOT_COSTS[st.rackCapacity - BattleSystem.BASE_RACK_SLOTS];
         picks.push({ id: "slot", icon: "+", label: "Slot", cost: slotCost, cls: "upsell-gold", max: BattleSystem.MAX_RACK_SLOTS, getStock: function () { return st.rackCapacity; } });
       }
-      if (picks.length < 2 && (st.braceCharges || 0) <= 2 && (st.braceCharges || 0) < BattleSystem.MAX_BRACE_STOCK) {
+      if (activeEntry && picks.length < 2 && (activeEntry.kits.brace || 0) <= 1 && (activeEntry.kits.brace || 0) < BattleSystem.MAX_BRACE_STOCK) {
         if (!picks.some(function (x) { return x.id === "brace"; })) {
-          picks.push({ id: "brace", icon: "&#128737;", label: "Brace", cost: BattleSystem.getBraceCost(maxT), cls: "upsell-green", max: BattleSystem.MAX_BRACE_STOCK, getStock: function () { return st.braceCharges || 0; } });
+          picks.push({ id: "brace", icon: "&#128737;", label: "Brace", cost: BattleSystem.getBraceCost(wpnTier), cls: "upsell-green", max: BattleSystem.MAX_BRACE_STOCK, getStock: function () { return activeEntry.kits.brace || 0; } });
         }
       }
-      if (picks.length < 2 && (st.parryCharges || 0) <= 1 && (st.parryCharges || 0) < BattleSystem.MAX_PARRY_STOCK) {
+      if (activeEntry && picks.length < 2 && (activeEntry.kits.parry || 0) === 0 && (activeEntry.kits.parry || 0) < BattleSystem.MAX_PARRY_STOCK) {
         if (!picks.some(function (x) { return x.id === "parry"; })) {
-          picks.push({ id: "parry", icon: "&#10022;", label: "Parry", cost: BattleSystem.getParryCost(maxT), cls: "upsell-purple", max: BattleSystem.MAX_PARRY_STOCK, getStock: function () { return st.parryCharges || 0; } });
+          picks.push({ id: "parry", icon: "&#10022;", label: "Parry", cost: BattleSystem.getParryCost(wpnTier), cls: "upsell-purple", max: BattleSystem.MAX_PARRY_STOCK, getStock: function () { return activeEntry.kits.parry || 0; } });
         }
       }
       return picks.slice(0, 2);
@@ -33640,9 +35362,9 @@ const UIDexShop = (() => {
           if (typeof ctx.onCantAfford === "function") ctx.onCantAfford(p, shortBy);
           return;
         }
-        if (p.id === "brace" && (st.braceCharges || 0) < BattleSystem.MAX_BRACE_STOCK) st.braceCharges = (st.braceCharges || 0) + 1;
-        else if (p.id === "parry" && (st.parryCharges || 0) < BattleSystem.MAX_PARRY_STOCK) st.parryCharges = (st.parryCharges || 0) + 1;
-        else if (p.id === "counter" && (st.counterCharges || 0) < BattleSystem.MAX_COUNTER_STOCK) st.counterCharges = (st.counterCharges || 0) + 1;
+        if (p.id === "brace" && activeEntry && (activeEntry.kits.brace || 0) < BattleSystem.MAX_BRACE_STOCK) activeEntry.kits.brace = (activeEntry.kits.brace || 0) + 1;
+        else if (p.id === "parry" && activeEntry && (activeEntry.kits.parry || 0) < BattleSystem.MAX_PARRY_STOCK) activeEntry.kits.parry = (activeEntry.kits.parry || 0) + 1;
+        else if (p.id === "counter" && activeEntry && (activeEntry.kits.counter || 0) < BattleSystem.MAX_COUNTER_STOCK) activeEntry.kits.counter = (activeEntry.kits.counter || 0) + 1;
         else if (p.id === "shield" && (st.shields || 0) < BattleSystem.MAX_SHIELDS) st.shields = (st.shields || 0) + 1;
         else if (p.id === "slot" && st.rackCapacity < BattleSystem.MAX_RACK_SLOTS) st.rackCapacity++;
         else return;
@@ -33667,10 +35389,11 @@ const UIDexShop = (() => {
     return false;
   }
 
-  function renderGuidePanel(containerId) {
+  function renderGuidePanel(containerId, opts) {
     if (typeof document === "undefined") return false;
     const host = document.getElementById(containerId || "dexGuidePanel");
     if (!host) return false;
+    const maxTier = (opts && typeof opts.maxTier === "number") ? opts.maxTier : 0;
 
     // Build data-driven 5-element cycle strictly from TypeSystem
     const ringOrder = [];
@@ -33752,6 +35475,26 @@ const UIDexShop = (() => {
 
     const t1Stages = (typeof BattleSystem !== "undefined" && BattleSystem.getStageCountForTier) ? BattleSystem.getStageCountForTier(1) : 3;
     const t20Stages = (typeof BattleSystem !== "undefined" && BattleSystem.getStageCountForTier) ? BattleSystem.getStageCountForTier(20) : 12;
+    let apexNoteHtml = "";
+    if (maxTier >= 15) {
+      apexNoteHtml =
+        '<div class="guide-apex-note">' +
+          '<div class="guide-edge-pair">' +
+            ((typeof TypeSystem !== "undefined" && TypeSystem.renderElementPill) ? TypeSystem.renderElementPill("ASTRAL", false) : "ASTRAL") +
+            '<span class="guide-edge-arrow" aria-hidden="true">&harr;</span>' +
+            ((typeof TypeSystem !== "undefined" && TypeSystem.renderElementPill) ? TypeSystem.renderElementPill("CHAOS", false) : "CHAOS") +
+          '</div>' +
+          '<span>Astral and Chaos deal extra damage (1.5x) to each other, and normal damage to everything else. Tip: Fuse two 10-win Veterans to soften their big hits!</span>' +
+        '</div>';
+    } else if (maxTier >= 10) {
+      apexNoteHtml =
+        '<div class="guide-apex-note">' +
+          '<div class="guide-edge-pair">' +
+            ((typeof TypeSystem !== "undefined" && TypeSystem.renderElementPill) ? TypeSystem.renderElementPill("ASTRAL", false) : "ASTRAL") +
+          '</div>' +
+          '<span>Unlocked at Tier 10! Astral deals and takes normal damage against the 5 basic elements. Watch for its rival at Tier 15!</span>' +
+        '</div>';
+    }
 
     host.innerHTML =
       '<div class="guide-stack">' +
@@ -33778,8 +35521,9 @@ const UIDexShop = (() => {
             ((typeof TypeSystem !== "undefined" && TypeSystem.renderElementPill) ? TypeSystem.renderElementPill("NEUTRAL", false) : "NEUTRAL") +
             '<span>' + (neutralInfo.desc || "No elemental weakness or bonus.") + ' Deals 1.0x vs all types.</span>' +
           '</div>' +
+          apexNoteHtml +
           '<div class="guide-callout">' +
-            '<strong>Cross-Tier Cap:</strong> Same-tier Super Effective deals <strong>' + sameTierMult + 'x</strong> damage. Against higher-tier enemies, elemental bonus caps at <strong>' + crossTierCap + 'x</strong> &mdash; forge current-tier supplies to overpower tougher tiers.' +
+            '<strong>Cross-Tier Cap:</strong> Same-tier Super Effective deals <strong>' + sameTierMult + 'x</strong> damage. Against higher-tier enemies, elemental bonus caps at <strong>' + crossTierCap + 'x</strong>. Forge current-tier supplies to overpower tougher tiers.' +
           '</div>' +
         '</section>' +
 
@@ -33789,10 +35533,10 @@ const UIDexShop = (() => {
             '<span class="guide-card-tag">FORGE &amp; GEAR</span>' +
           '</div>' +
           '<div class="guide-grid">' +
-            '<div class="guide-tile"><strong>PWR</strong><span>Core hit damage. Scales sharply with weapon Tier, Star/Secret recipes, Fusion, and Veteran Rank.</span></div>' +
+            '<div class="guide-tile"><strong>PWR</strong><span>Core hit damage. Scales sharply with weapon Tier, Iconic recipes, and Fusion.</span></div>' +
             '<div class="guide-tile"><strong>DEF</strong><span>Raises Max HP in battle and boosts incoming damage reduction when you Brace.</span></div>' +
             '<div class="guide-tile"><strong>SPD</strong><span>Sets turn cooldown (FAST / MED / HEAVY) and adjusts per-hit weight.</span></div>' +
-            '<div class="guide-tile"><strong>PREC</strong><span>Widens the Gold Crit and Green Hit timing windows on the Strike bar.</span></div>' +
+            '<div class="guide-tile"><strong>CRIT</strong><span>Widens the Gold Crit and Green Hit timing windows on the Strike bar.</span></div>' +
           '</div>' +
           '<div class="guide-sub-note"><strong>Traits &amp; Mutations:</strong> Slot 1 controls element &amp; trait priority. Mutations add finite charges of bonus HP, power, and elemental specials.</div>' +
         '</section>' +
@@ -33802,19 +35546,19 @@ const UIDexShop = (() => {
             '<span class="guide-card-title">TIER PROGRESSION</span>' +
             '<span class="guide-card-tag">T1 &ndash; T20</span>' +
           '</div>' +
-          '<p class="guide-copy">Each Arena Tier climbs from Rookie challengers to the Tier Gate Boss (' + t1Stages + ' stages in T1, expanding up to ' + t20Stages + ' stages in T9&ndash;T20). Defeating a Gate Boss unlocks the next Tier of Shop supplies. Power and HP grow exponentially per tier, so crafting with newly unlocked supplies is the key to breaking into the next bracket.</p>' +
+          '<p class="guide-copy">Beat each tier\'s Gate Boss (' + t1Stages + '&ndash;' + t20Stages + ' stages) to unlock higher-tier Shop supplies. Higher-tier items deal and soak way more damage.</p>' +
         '</section>' +
 
         '<section class="px-box guide-card">' +
           '<div class="guide-card-head">' +
             '<span class="guide-card-title">COMBAT ACTIONS</span>' +
-            '<span class="guide-card-tag">ACTIVE ATB</span>' +
+            '<span class="guide-card-tag">TURN BAR</span>' +
           '</div>' +
           '<div class="guide-action-list">' +
             '<div class="guide-action-row"><span class="guide-act-pill act-strike">STRIKE</span><span>Tap the moving bar: <strong>Gold Crit</strong> deals peak damage, <strong>Green</strong> lands solid hits, outer zones <strong>Glance</strong>.</span></div>' +
-            '<div class="guide-action-row"><span class="guide-act-pill act-brace">BRACE</span><span>Hit the 5-tap rotating arc to soak heavy enemy blows and gain bonus ATB charge.</span></div>' +
-            '<div class="guide-action-row"><span class="guide-act-pill act-parry">PARRY</span><span>Precision timing block that negates the incoming hit and surges your ATB counter-momentum.</span></div>' +
-            '<div class="guide-action-row"><span class="guide-act-pill act-counter">COUNTER</span><span>High-risk clash reversal that turns a rival strike straight back for heavy counter damage.</span></div>' +
+            '<div class="guide-action-row"><span class="guide-act-pill act-brace">BRACE</span><span>Hit the 5-tap rotating arc to soak heavy enemy blows and fill your Turn Bar faster.</span></div>' +
+            '<div class="guide-action-row"><span class="guide-act-pill act-parry">PARRY</span><span>Trace the 3&times;3 glowing pattern to block 100% damage and gain +20% Turn Bar.</span></div>' +
+            '<div class="guide-action-row"><span class="guide-act-pill act-counter">COUNTER</span><span>Tap the flashing pads in rhythm order to strike first for heavy bonus damage.</span></div>' +
           '</div>' +
         '</section>' +
       '</div>';
@@ -34083,6 +35827,9 @@ function renderTraitsHtml(traits) {
 
 function renderDirectMatchupHtml(weapon) {
   if (!weapon || typeof TypeSystem === "undefined") return "";
+  if (weapon && weapon.isSecretOneShot) {
+    return '<span class="matchup-seg strong" style="color:var(--gold);">&#9733; SUPER EFFECTIVE (1.5&times;) vs EVERY ELEMENT!</span>';
+  }
   const bt = BattleSystem.getWeaponBattleType(weapon);
   const sum = TypeSystem.getDirectMatchupSummary(bt, weapon.secondaryType || null);
   if (!sum) return "";
@@ -34124,8 +35871,22 @@ function openWeaponInspect(weapon, opts) {
 
   const pausedEl = document.getElementById("wiPausedBadge");
   if (pausedEl) pausedEl.style.display = battleActive ? "inline-flex" : "none";
+  const tierEl = document.getElementById("wiTierBadge");
+  if (tierEl) tierEl.textContent = "T" + Math.max(0, Math.min(20, typeof weapon.maxTier === "number" ? weapon.maxTier : 1));
   const rEl = document.getElementById("wiRarity");
   if (rEl) { rEl.textContent = rarity.label; rEl.className = "badge " + rarity.cls; }
+  const vetBadgeEl = document.getElementById("wiVetBadge");
+  if (vetBadgeEl) {
+    if (weapon.isVeteranFusion) {
+      vetBadgeEl.style.display = "inline-flex";
+      vetBadgeEl.innerHTML = "&#9733; VET FUSION";
+    } else if (weapon.isVeteran || (weapon.wins || 0) >= 10) {
+      vetBadgeEl.style.display = "inline-flex";
+      vetBadgeEl.innerHTML = "&#9733; VETERAN";
+    } else {
+      vetBadgeEl.style.display = "none";
+    }
+  }
   const starEl = document.getElementById("wiStarBadge");
   if (starEl) starEl.style.display = weapon.isStar ? "inline-flex" : "none";
   const t1 = document.getElementById("wiTypeBadge");
@@ -34186,6 +35947,43 @@ function openWeaponInspect(weapon, opts) {
   const mEl = document.getElementById("wiMatchup");
   if (mEl) mEl.innerHTML = renderDirectMatchupHtml(weapon);
 
+  const vetBoxEl = document.getElementById("wiVetBox");
+  if (vetBoxEl) {
+    const ownedVetEntry = weapon.uid ? getRackEntry(weapon.uid) : null;
+    if (weapon.isSecretOneShot) {
+      vetBoxEl.style.display = "block";
+      vetBoxEl.className = "wi-vet-box is-secret";
+      vetBoxEl.innerHTML = "<strong>&#10022; 1-FIGHT SECRET WEAPON:</strong> Shatters into 1,000 pieces after 1 battle (even with a Shield).";
+    } else if (weapon.isVeteranFusion) {
+      vetBoxEl.style.display = "block";
+      vetBoxEl.className = "wi-vet-box is-vet";
+      vetBoxEl.innerHTML = "<strong>&#9733; VETERAN FUSION:</strong> 1.85&times; Super hits on both elements, ignores elemental resist, softens rival Super hits &amp; holds up to 4 Traits!";
+    } else if (weapon.isVeteran || (weapon.wins || 0) >= 10) {
+      vetBoxEl.style.display = "block";
+      vetBoxEl.className = "wi-vet-box is-vet";
+      vetBoxEl.innerHTML = "<strong>&#9733; VETERAN (10/10):</strong> +1 Bonus Trait unlocked! Fuse two Veterans for 1.85&times; Super hits, tough elemental defense &amp; 4 Traits.";
+    } else if (ownedVetEntry) {
+      const wNow = Math.min(10, Math.max(0, weapon.wins || 0));
+      vetBoxEl.style.display = "block";
+      vetBoxEl.className = "wi-vet-box";
+      vetBoxEl.innerHTML = "<strong>VETERAN: " + wNow + "/10</strong> &middot; Reach 10 wins for +1 bonus trait &amp; Veteran Fusion bonuses.";
+    } else {
+      vetBoxEl.style.display = "none";
+      vetBoxEl.innerHTML = "";
+    }
+  }
+
+  const kitBoxEl = document.getElementById("wiKitBox");
+  if (kitBoxEl) {
+    const ownedKitEntry = (!battleActive && weapon.uid && !weapon.isSecretOneShot) ? getRackEntry(weapon.uid) : null;
+    if (ownedKitEntry) {
+      renderWeaponInspectKits(kitBoxEl, ownedKitEntry, weapon, o);
+    } else {
+      kitBoxEl.style.display = "none";
+      kitBoxEl.innerHTML = "";
+    }
+  }
+
   const exEl = document.getElementById("wiExtra");
   if (exEl) {
     const bits = [];
@@ -34217,7 +36015,7 @@ function openWeaponInspect(weapon, opts) {
   if (actEl) {
     actEl.innerHTML = "";
     const actionsList = (o.actions && Array.isArray(o.actions)) ? o.actions.slice() : [];
-    const ownedEntry = (!o.hideMutate && !battleActive && weapon.uid) ? getRackEntry(weapon.uid) : null;
+    const ownedEntry = (!o.hideMutate && !battleActive && weapon.uid && !weapon.isSecretOneShot) ? getRackEntry(weapon.uid) : null;
     if (ownedEntry && !actionsList.some(a => a && a.id === "mutate")) {
       actionsList.push({
         id: "mutate",
@@ -34253,6 +36051,21 @@ function closeWeaponInspect() {
   syncModalBodyClass();
 }
 
+let menuAvatarConfig = null;
+
+function getMenuAvatarDisplayName(avCfg) {
+  if (!avCfg || typeof AvatarComposer === "undefined") return "";
+  if (avCfg.skinId && Array.isArray(AvatarComposer.WARDROBE_CATALOG)) {
+    const sk = AvatarComposer.WARDROBE_CATALOG.find(c => c.id === avCfg.skinId);
+    if (sk && sk.name) return sk.name;
+  }
+  if (avCfg.heroId && Array.isArray(AvatarComposer.HERO_PRESETS)) {
+    const hr = AvatarComposer.HERO_PRESETS.find(h => h.id === avCfg.heroId);
+    if (hr && hr.label) return hr.label;
+  }
+  return "";
+}
+
 function renderMainMenu() {
   const idx = SaveManager.getIndex();
   const buildInfo = AppUpdater.getBuildInfo();
@@ -34260,6 +36073,7 @@ function renderMainMenu() {
   if (setVer) setVer.textContent = "Build: " + (buildInfo.version || "v5");
 
   const contBtn = document.getElementById("menuContinueBtn");
+  const heroStrip = document.getElementById("menuHeroStrip");
   const sumEl = document.getElementById("menuActiveSummary");
   const slotsBtn = document.getElementById("openSaveSlotsBtn");
   const lastId = idx.lastPlayedSlotId;
@@ -34279,14 +36093,36 @@ function renderMainMenu() {
     const mAvImg = document.getElementById("menuAvatarImg");
     if (lastMeta && !lastMeta.incompatible) {
       const rankShort = String(lastMeta.rank || "RANK 1").split(":")[0].replace("RANK ", "Rank ");
+      let rawSlotAv = (lastMeta && lastMeta.avatarConfig) ? lastMeta.avatarConfig : null;
+      if (!rawSlotAv && lastId && SaveManager.peekSlotAvatarConfig) {
+        rawSlotAv = SaveManager.peekSlotAvatarConfig(lastId);
+      }
+      const slotAvCfg = (typeof AvatarComposer !== "undefined" && AvatarComposer.normalizeConfig)
+        ? AvatarComposer.normalizeConfig(rawSlotAv || state.avatarConfig)
+        : (rawSlotAv || state.avatarConfig);
+      menuAvatarConfig = slotAvCfg;
+      const heroTitle = getMenuAvatarDisplayName(slotAvCfg);
+      const line1 = heroTitle ? (lastMeta.name + ' &middot; ' + heroTitle) : lastMeta.name;
+      if (heroStrip) heroStrip.style.display = "flex";
       sumEl.style.display = "block";
-      sumEl.innerHTML = lastMeta.name + ' &middot; ' + rankShort + ' &middot; Tier ' + lastMeta.maxTier + ' &middot; <strong style="color:var(--gold);">&#9733;' + lastMeta.coins + '</strong>';
+      sumEl.innerHTML =
+        '<div class="menu-sum-title">' + line1 + '</div>' +
+        '<div class="menu-sum-meta">' + rankShort + ' &middot; Tier ' + lastMeta.maxTier + ' &middot; <strong style="color:var(--gold);">&#9733;' + lastMeta.coins + '</strong></div>';
       if (mAvWrap && mAvImg && typeof AvatarComposer !== "undefined" && AvatarComposer.getPortraitURL) {
-        const slotAvCfg = (lastMeta && lastMeta.avatarConfig) ? lastMeta.avatarConfig : state.avatarConfig;
-        const avSrc = AvatarComposer.getPortraitURL(slotAvCfg, "idle");
-        if (avSrc) { mAvImg.src = avSrc; mAvWrap.style.display = "flex"; }
+        const paintMenuAv = () => {
+          const avSrc = AvatarComposer.getPortraitURL(slotAvCfg, "idle");
+          if (avSrc) { mAvImg.src = avSrc; mAvWrap.style.display = "flex"; }
+          syncPlayerAvatarUI();
+        };
+        if (AvatarComposer.preloadConfig) {
+          AvatarComposer.preloadConfig(slotAvCfg, paintMenuAv);
+        } else {
+          paintMenuAv();
+        }
       }
     } else {
+      menuAvatarConfig = null;
+      if (heroStrip) heroStrip.style.display = "none";
       sumEl.style.display = "none";
       if (mAvWrap) mAvWrap.style.display = "none";
     }
@@ -34387,7 +36223,7 @@ function openSlotConfirmModal(mode, slotId) {
     badgeEl.textContent = "DELETE SAVE";
     titleEl.textContent = "DELETE " + label.toUpperCase() + "?";
     titleEl.style.color = "var(--red)";
-    descEl.textContent = "This permanently deletes " + label + (meta ? (" (★" + meta.coins + ", T" + meta.maxTier + ", " + meta.starsFound + " Stars).") : ".");
+    descEl.textContent = "This permanently deletes " + label + (meta ? (" (★" + meta.coins + ", T" + meta.maxTier + ", " + meta.starsFound + " Iconic).") : ".");
     okBtn.textContent = "DELETE SLOT";
     okBtn.className = "btn btn-red";
     copyBtn.style.display = "none";
@@ -34732,10 +36568,103 @@ function showToast(msg, opts) {
 /* ============================================================================
    HUD & 3-SLOT WORKBENCH
 ============================================================================ */
+function ensureEntryKits(entry) {
+  if (!entry || typeof entry !== "object") return { brace: 0, parry: 0, counter: 0 };
+  if (!entry.kits || typeof entry.kits !== "object") {
+    entry.kits = { brace: 0, parry: 0, counter: 0 };
+  }
+  entry.kits.brace = Math.max(0, Math.floor(Number(entry.kits.brace) || 0));
+  entry.kits.parry = Math.max(0, Math.floor(Number(entry.kits.parry) || 0));
+  entry.kits.counter = Math.max(0, Math.floor(Number(entry.kits.counter) || 0));
+  return entry.kits;
+}
+
+function rollFreeRandomKit() {
+  const kinds = ["brace", "parry", "counter"];
+  const pick = kinds[Math.floor(Math.random() * kinds.length)];
+  return {
+    brace: pick === "brace" ? 1 : 0,
+    parry: pick === "parry" ? 1 : 0,
+    counter: pick === "counter" ? 1 : 0
+  };
+}
+
+function getWeaponKitCost(kind, weapon) {
+  const t = Math.max(1, Math.min(20, (weapon && typeof weapon.maxTier === "number") ? weapon.maxTier : getMaxUnlockedTier()));
+  if (kind === "brace") return BattleSystem.getBraceCost(t);
+  if (kind === "parry") return BattleSystem.getParryCost(t);
+  return BattleSystem.getCounterCost(t);
+}
+
+function rollVeteranBonusTrait(weapon) {
+  if (typeof TypeSystem === "undefined" || !TypeSystem.PHYSICAL_TRAITS) return null;
+  const existing = (weapon && Array.isArray(weapon.traits)) ? weapon.traits : [];
+  const allIds = Object.keys(TypeSystem.PHYSICAL_TRAITS).filter(id => existing.indexOf(id) === -1);
+  if (!allIds.length) return null;
+  return allIds[Math.floor(Math.random() * allIds.length)];
+}
+
+function renderWeaponInspectKits(kitBoxEl, entry, weapon, inspectOpts) {
+  if (!kitBoxEl || !entry) return;
+  const kits = ensureEntryKits(entry);
+  const caps = {
+    brace: BattleSystem.MAX_BRACE_STOCK,
+    parry: BattleSystem.MAX_PARRY_STOCK,
+    counter: BattleSystem.MAX_COUNTER_STOCK
+  };
+  const defs = [
+    { kind: "brace", label: "BRACE", icon: (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_brace")) || "", glyph: "&#128737;" },
+    { kind: "parry", label: "PARRY", icon: (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_parry")) || "", glyph: "&#10022;" },
+    { kind: "counter", label: "COUNTER", icon: (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_counter")) || "", glyph: "&#9889;" }
+  ];
+  const cardsHtml = defs.map(d => {
+    const qty = kits[d.kind] || 0;
+    const cap = caps[d.kind];
+    const cost = getWeaponKitCost(d.kind, weapon);
+    const overCap = qty > cap;
+    const full = qty >= cap;
+    const canBuy = !full && state.coins >= cost;
+    const btnLbl = overCap ? "MAX+" : (full ? "FULL" : ("+1 &#9733;" + cost));
+    const btnCls = overCap ? "btn-ghost wi-kit-over" : (canBuy ? "btn-gold" : "btn-ghost");
+    const iconHtml = d.icon ? ('<img class="wi-kit-icon" src="' + d.icon + '" alt="' + d.label + '" />') : ('<span class="wi-kit-glyph">' + d.glyph + '</span>');
+    return '<div class="wi-kit-card' + (overCap ? ' is-overcap' : '') + '">' +
+      iconHtml +
+      '<div class="wi-kit-cnt">' + d.label + ' ' + qty + '/' + cap + '</div>' +
+      '<button type="button" class="btn ' + btnCls + ' btn-sm wi-kit-buy-btn" data-kit-buy="' + d.kind + '"' + (canBuy ? '' : ' disabled') + '>' + btnLbl + '</button>' +
+    '</div>';
+  }).join("");
+  kitBoxEl.style.display = "flex";
+  kitBoxEl.innerHTML =
+    '<div class="wi-kit-head"><span>LOAD KITS ONTO THIS WEAPON</span><span class="wi-kit-coins">&#9733;' + state.coins + '</span></div>' +
+    '<div class="wi-kit-row">' + cardsHtml + '</div>' +
+    '<div class="wi-kit-warn">Loaded kits are lost if this weapon shatters (Shield saves both).</div>';
+  kitBoxEl.querySelectorAll("[data-kit-buy]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-kit-buy");
+      const cur = ensureEntryKits(entry)[k] || 0;
+      const cap = caps[k];
+      const cost = getWeaponKitCost(k, weapon);
+      if (cur >= cap || state.coins < cost) return;
+      state.coins -= cost;
+      entry.kits[k] = cur + 1;
+      saveState();
+      if (SFX.shopBuy) SFX.shopBuy(); else SFX.unlock();
+      renderHUD();
+      renderRack();
+      renderBattleScreen();
+      const refreshed = hydrateRackWeapon(entry) || weapon;
+      renderWeaponInspectKits(kitBoxEl, entry, refreshed, inspectOpts);
+      showToast("Loaded +1 " + k.toUpperCase() + " onto " + refreshed.name);
+    });
+  });
+}
+
 function hydrateRackWeapon(entry) {
   if (!entry) return null;
   let w = null;
-  if (entry.kind === "fused" && Array.isArray(entry.parents) && entry.parents.length === 2 && typeof hydrateWeaponSpec === "function") {
+  if (entry.kind === "secret" && typeof createSecretWeapon === "function") {
+    w = createSecretWeapon(entry.secretId || "binbag_cdcase", { maxTier: entry.maxTier });
+  } else if (entry.kind === "fused" && Array.isArray(entry.parents) && entry.parents.length === 2 && typeof hydrateWeaponSpec === "function") {
     w = hydrateWeaponSpec(entry);
   } else if (Array.isArray(entry.items) && entry.items.length >= 2) {
     w = craftWeapon(entry.items[0], entry.items[1], entry.mutationId || null, {
@@ -34744,16 +36673,27 @@ function hydrateRackWeapon(entry) {
     });
   }
   if (!w) return null;
-  if (entry.bonusTrait && typeof TypeSystem !== "undefined" && TypeSystem.PHYSICAL_TRAITS && TypeSystem.PHYSICAL_TRAITS[entry.bonusTrait]) {
+  if (entry.bonusTrait && !w.isVeteranFusion && typeof TypeSystem !== "undefined" && TypeSystem.PHYSICAL_TRAITS && TypeSystem.PHYSICAL_TRAITS[entry.bonusTrait]) {
     w.bonusTrait = entry.bonusTrait;
-    w.traits = [entry.bonusTrait];
+    if (!Array.isArray(w.traits)) w.traits = [];
+    if (w.traits.indexOf(entry.bonusTrait) === -1) w.traits = [entry.bonusTrait].concat(w.traits);
   }
   w.uid = entry.uid;
   w.wins = entry.wins || 0;
   w.insured = !!entry.insured;
   w.bestUpsetOdds = typeof entry.bestUpsetOdds === "number" ? entry.bestUpsetOdds : 100;
   w.dummyStamp = entry.dummyStamp || null;
-  if (typeof entry.veteranRank === "number") w.veteranRank = entry.veteranRank;
+  w.veteranRank = 0;
+  w.isVeteran = !!(entry.isVeteran || w.wins >= 10);
+  w.veteranTrait = entry.veteranTrait || null;
+  w.isVeteranFusion = !!(entry.isVeteranFusion || w.isVeteranFusion);
+  if (w.veteranTrait && typeof TypeSystem !== "undefined" && TypeSystem.PHYSICAL_TRAITS && TypeSystem.PHYSICAL_TRAITS[w.veteranTrait]) {
+    if (!Array.isArray(w.traits)) w.traits = [];
+    if (w.traits.indexOf(w.veteranTrait) === -1 && w.traits.length < 4) {
+      w.traits = w.traits.concat([w.veteranTrait]);
+    }
+  }
+  w.kits = Object.assign({}, ensureEntryKits(entry));
   if (typeof entry.paidCraftCost === "number") {
     w.paidCraftCost = entry.paidCraftCost;
     w.isSellable = entry.isSellable !== undefined ? !!entry.isSellable : entry.paidCraftCost > 0;
@@ -35553,7 +37493,7 @@ function setDexModeTab(mode) {
   if (guideP) guideP.style.display = dexModeTab === "guide" ? "block" : "none";
   if (dexModeTab === "opponents") renderOpponentDex();
   if (dexModeTab === "guide" && typeof UIDexShop !== "undefined" && UIDexShop.renderGuidePanel) {
-    UIDexShop.renderGuidePanel("dexGuidePanel");
+    UIDexShop.renderGuidePanel("dexGuidePanel", { maxTier: getMaxUnlockedTier() });
   }
 }
 
@@ -35561,13 +37501,15 @@ function syncPlayerAvatarUI() {
   if (typeof AvatarComposer === "undefined" || !AvatarComposer.getPortraitURL) return;
   const cfg = state.avatarConfig || AvatarComposer.createDefaultConfig();
   const src = AvatarComposer.getPortraitURL(cfg, "idle");
-  if (!src) return;
   const hudImg = document.getElementById("hudAvatarImg");
-  if (hudImg) hudImg.src = src;
+  if (hudImg && src) hudImg.src = src;
+  const menuOverlay = document.getElementById("mainMenuScreen");
+  const menuCfg = (menuOverlay && menuOverlay.classList.contains("open") && menuAvatarConfig) ? menuAvatarConfig : cfg;
+  const menuSrc = AvatarComposer.getPortraitURL(menuCfg, "idle");
   const menuImg = document.getElementById("menuAvatarImg");
-  if (menuImg) menuImg.src = src;
+  if (menuImg && menuSrc) menuImg.src = menuSrc;
   const bPlayerImg = document.getElementById("bPlayerPortrait");
-  if (bPlayerImg) bPlayerImg.src = src;
+  if (bPlayerImg && src) bPlayerImg.src = src;
   const prevImg = document.getElementById("avatarPreviewImg");
   const avModal = document.getElementById("avatarModal");
   if (prevImg && avModal && avModal.classList.contains("open")) {
@@ -35575,7 +37517,7 @@ function syncPlayerAvatarUI() {
     if (pSrc) prevImg.src = pSrc;
   }
   const wardPrev = document.getElementById("wardrobeAvatarPreview");
-  if (wardPrev) wardPrev.src = src;
+  if (wardPrev && src) wardPrev.src = src;
 }
 
 function playTierUpAudio() {
@@ -35695,6 +37637,8 @@ function renderSlots(popIndices) {
     if (slots[0] && slots[1]) {
       const it0 = getItem(slots[0]);
       const it1 = getItem(slots[1]);
+      const predMaxTier = Math.max(0, Math.min(20, Math.max((it0 && it0.tier) || 0, (it1 && it1.tier) || 0)));
+      const tierPillHtml = '<span class="badge badge-tier preview-tier-pill">T' + predMaxTier + '</span>';
       predEl = TypeSystem.deriveWeaponType ? TypeSystem.deriveWeaponType(it0, it1, null) : "NEUTRAL";
       const pInfo = TypeSystem.getTypeInfo(predEl);
       const known = isComboKnown(slots[0], slots[1], null);
@@ -35711,7 +37655,7 @@ function renderSlots(popIndices) {
         previewEl.innerHTML =
           '<img class="preview-wpn-img ' + (isHD ? 'hd-art' : 'hd-smooth') + '" src="' + FusionRenderer.getWeaponSnapshotURL(previewWeapon) + '" alt="' + previewWeapon.name + '" />' +
           '<div class="slot-label">' + previewWeapon.name + '</div>' +
-          '<div class="preview-pills">' + TypeSystem.renderElementPill(predEl, false) + '</div>';
+          '<div class="preview-pills">' + tierPillHtml + TypeSystem.renderElementPill(predEl, false) + '</div>';
       } else {
         previewEl.className = "slot preview-slot mystery";
         previewEl.dataset.previewState = "mystery";
@@ -35719,7 +37663,7 @@ function renderSlots(popIndices) {
         previewEl.style.background = "radial-gradient(circle, " + pInfo.color + "36, rgba(14,12,24,0.64))";
         previewEl.innerHTML =
           '<div class="preview-mystery-q" style="color:' + pInfo.color + ';">???</div>' +
-          '<div class="preview-pills">' + TypeSystem.renderElementPill(predEl, false) + '</div>';
+          '<div class="preview-pills">' + tierPillHtml + TypeSystem.renderElementPill(predEl, false) + '</div>';
       }
     } else if (slots[0] || slots[1]) {
       const lone = getItem(slots[0] || slots[1]);
@@ -35844,7 +37788,17 @@ function renderInvFilters() {
   }
   if (elWrap) {
     elWrap.innerHTML = "";
-    const elIds = ["ALL"].concat(TypeSystem.TYPE_ORDER);
+    const maxUnlockedT = getMaxUnlockedTier();
+    const hasOwnedEl = (elId) => state.unlocked.some(id => {
+      const it = getItem(id);
+      return it && it.physicsType === elId;
+    });
+    const visibleEls = TypeSystem.TYPE_ORDER.filter(elId => {
+      if (elId === "ASTRAL") return maxUnlockedT >= 10 || hasOwnedEl("ASTRAL");
+      if (elId === "CHAOS") return maxUnlockedT >= 15 || hasOwnedEl("CHAOS");
+      return true;
+    });
+    const elIds = ["ALL"].concat(visibleEls);
     elIds.forEach(elId => {
       const isAll = elId === "ALL";
       const isActive = isAll ? invElementFilters.length === 0 : invElementFilters.indexOf(elId) !== -1;
@@ -36024,10 +37978,10 @@ function renderFuseModal(popIndices) {
             '<img class="preview-wpn-img hd-item" src="' + FusionRenderer.getWeaponSnapshotURL(pw) + '" alt="' + pw.name + '" />' +
             '<div class="slot-label">' + pw.name + '</div>' +
             '<div class="preview-pills">' +
+              '<span class="badge badge-gen preview-tier-pill">G' + pw.fusionDepth + '</span>' +
               TypeSystem.renderElementPill(predEl, true) +
               (pw.secondaryType ? TypeSystem.renderElementPill(pw.secondaryType, true) : '') +
-            '</div>' +
-            '<div class="slot-fee">GEN ' + pw.fusionDepth + '</div>';
+            '</div>';
           prevEl._previewWeapon = pw;
         }
       } else {
@@ -36066,7 +38020,7 @@ function renderFuseModal(popIndices) {
   const listEl = document.getElementById("fuseWeaponList");
   if (!listEl) return;
   listEl.innerHTML = "";
-  const rackWeapons = state.rack.map(hydrateRackWeapon).filter(Boolean);
+  const rackWeapons = state.rack.map(hydrateRackWeapon).filter(w => w && !w.isSecretOneShot);
   if (!rackWeapons.length) {
     listEl.innerHTML = '<div class="empty-msg">No weapons in your Arsenal yet. Forge 2 weapons first.</div>';
     return;
@@ -36146,6 +38100,11 @@ function openWeaponMutationModal(weaponUid) {
   if (!entry || !weapon) {
     if (SFX.denied) SFX.denied();
     showToast("Pick an owned weapon to mutate.");
+    return;
+  }
+  if (weapon.isSecretOneShot) {
+    if (SFX.denied) SFX.denied();
+    showToast("Secret 1-fight weapons cannot be mutated!");
     return;
   }
   mutTargetUid = weaponUid;
@@ -36352,34 +38311,16 @@ function renderShopUpgrades() {
   }).join("");
 
   box.innerHTML =
-    '<div class="upgrade-title"><span>GEAR (T' + maxT + ')</span><span>SLOTS ' + cap + '/' + BattleSystem.MAX_RACK_SLOTS + '</span></div>' +
+    '<div class="upgrade-title"><span>GLOBAL GEAR (T' + maxT + ')</span><span>SLOTS ' + cap + '/' + BattleSystem.MAX_RACK_SLOTS + '</span></div>' +
     '<div class="upgrade-grid upgrade-grid-2x2">' +
       '<div class="upgrade-card">' +
-        '<div class="upgrade-card-top">' + mkGearIcon(braceIcon, "Brace Kit") + '<div class="upgrade-card-titles"><div class="upgrade-name">Brace Kit (' + braceStock + '/' + BattleSystem.MAX_BRACE_STOCK + ')</div><div class="upgrade-desc">5-Tap Guard</div></div></div>' +
-        '<button class="btn ' + (canBuyBrace ? 'btn-gold' : 'btn-ghost') + ' btn-sm" id="buyBraceChargeBtn" ' + (canBuyBrace ? '' : 'disabled') + '>' +
-          (braceFull ? 'FULL' : ('BUY &#9733;' + braceCost)) +
-        '</button>' +
-      '</div>' +
-      '<div class="upgrade-card">' +
-        '<div class="upgrade-card-top">' + mkGearIcon(parryIcon, "Parry Kit") + '<div class="upgrade-card-titles"><div class="upgrade-name">Parry Kit (' + parryStock + '/' + BattleSystem.MAX_PARRY_STOCK + ')</div><div class="upgrade-desc">Pattern Block</div></div></div>' +
-        '<button class="btn ' + (canBuyParry ? 'btn-gold' : 'btn-ghost') + ' btn-sm" id="buyParryChargeBtn" ' + (canBuyParry ? '' : 'disabled') + '>' +
-          (parryFull ? 'FULL' : ('BUY &#9733;' + parryCost)) +
-        '</button>' +
-      '</div>' +
-      '<div class="upgrade-card">' +
-        '<div class="upgrade-card-top">' + mkGearIcon(counterIcon, "Counter Kit") + '<div class="upgrade-card-titles"><div class="upgrade-name">Counter Kit (' + counterStock + '/' + BattleSystem.MAX_COUNTER_STOCK + ')</div><div class="upgrade-desc">Button Match</div></div></div>' +
-        '<button class="btn ' + (canBuyCounter ? 'btn-gold' : 'btn-ghost') + ' btn-sm" id="buyCounterChargeBtn" ' + (canBuyCounter ? '' : 'disabled') + '>' +
-          (counterFull ? 'FULL' : ('BUY &#9733;' + counterCost)) +
-        '</button>' +
-      '</div>' +
-      '<div class="upgrade-card">' +
-        '<div class="upgrade-card-top">' + mkGearIcon(shieldIcon, "Shield") + '<div class="upgrade-card-titles"><div class="upgrade-name">Shield (' + state.shields + '/' + BattleSystem.MAX_SHIELDS + ')</div><div class="upgrade-desc">Save KO</div></div></div>' +
+        '<div class="upgrade-card-top">' + mkGearIcon(shieldIcon, "Shield") + '<div class="upgrade-card-titles"><div class="upgrade-name">Shield (' + state.shields + '/' + BattleSystem.MAX_SHIELDS + ')</div><div class="upgrade-desc">Saves wpn + kits</div></div></div>' +
         '<button class="btn ' + (canBuyShield ? 'btn-gold' : 'btn-ghost') + ' btn-sm" id="buyShieldBtn" ' + (canBuyShield ? '' : 'disabled') + '>' +
           (shieldFull ? 'FULL (3/3)' : ('BUY &#9733;' + shieldCost)) +
         '</button>' +
       '</div>' +
-      '<div class="upgrade-card wide-card">' +
-        '<div class="upgrade-card-top">' + mkGearIcon(slotIcon, "Arsenal Slot") + '<div class="upgrade-card-titles"><div class="upgrade-name">Arsenal Slot ' + (maxedSlots ? '(MAX)' : ('#' + (cap + 1))) + '</div><div class="upgrade-desc">+1 Slot</div></div></div>' +
+      '<div class="upgrade-card">' +
+        '<div class="upgrade-card-top">' + mkGearIcon(slotIcon, "Arsenal Slot") + '<div class="upgrade-card-titles"><div class="upgrade-name">Arsenal Slot ' + (maxedSlots ? '(MAX)' : ('#' + (cap + 1))) + '</div><div class="upgrade-desc">+1 Arsenal Slot</div></div></div>' +
         '<button class="btn ' + (canBuySlot ? 'btn-gold' : 'btn-ghost') + ' btn-sm" id="buyRackSlotBtn" ' + (canBuySlot ? '' : 'disabled') + '>' +
           (maxedSlots ? 'MAX 10/10' : ('BUY &#9733;' + nextSlotCost)) +
         '</button>' +
@@ -36391,6 +38332,7 @@ function renderShopUpgrades() {
         '</button>' +
       '</div>' +
     '</div>' +
+    '<div class="shop-kits-hint">Load Defense Kits (&#128737; Brace / &#10022; Parry / &#9889; Counter) onto any weapon via <strong>Arsenal &rarr; + KITS</strong>.</div>' +
     '<div class="workshop-tools-box">' +
       '<div class="upgrade-title"><span>TOOLS &amp; BOOSTERS</span><span>1-USE</span></div>' +
       '<div class="upgrade-grid upgrade-grid-2x2">' + toolsHtml + '</div>' +
@@ -36424,19 +38366,6 @@ function renderShopUpgrades() {
       renderSupplyShop();
     });
   }
-  const braceBtn = document.getElementById("buyBraceChargeBtn");
-  if (braceBtn && canBuyBrace) {
-    braceBtn.addEventListener("click", () => {
-      if ((state.braceCharges || 0) >= BattleSystem.MAX_BRACE_STOCK || state.coins < braceCost) return;
-      state.coins -= braceCost;
-      state.braceCharges = (state.braceCharges || 0) + 1;
-      saveState();
-      if (SFX.shopBuy) SFX.shopBuy(); else SFX.unlock();
-      showToast("Bought Brace Kit (" + state.braceCharges + "/" + BattleSystem.MAX_BRACE_STOCK + ")");
-      renderHUD();
-      renderSupplyShop();
-    });
-  }
   const shieldBtn = document.getElementById("buyShieldBtn");
   if (shieldBtn && canBuyShield) {
     shieldBtn.addEventListener("click", () => {
@@ -36446,32 +38375,6 @@ function renderShopUpgrades() {
       saveState();
       if (SFX.shopBuy) SFX.shopBuy(); else SFX.unlock();
       showToast("Bought Duct-Tape Shield (" + state.shields + "/" + BattleSystem.MAX_SHIELDS + ")");
-      renderHUD();
-      renderSupplyShop();
-    });
-  }
-  const parryBtn = document.getElementById("buyParryChargeBtn");
-  if (parryBtn && canBuyParry) {
-    parryBtn.addEventListener("click", () => {
-      if ((state.parryCharges || 0) >= BattleSystem.MAX_PARRY_STOCK || state.coins < parryCost) return;
-      state.coins -= parryCost;
-      state.parryCharges = (state.parryCharges || 0) + 1;
-      saveState();
-      if (SFX.shopBuy) SFX.shopBuy(); else SFX.unlock();
-      showToast("Bought Parry Kit (" + state.parryCharges + "/" + BattleSystem.MAX_PARRY_STOCK + ")");
-      renderHUD();
-      renderSupplyShop();
-    });
-  }
-  const counterBtn = document.getElementById("buyCounterChargeBtn");
-  if (counterBtn && canBuyCounter) {
-    counterBtn.addEventListener("click", () => {
-      if ((state.counterCharges || 0) >= BattleSystem.MAX_COUNTER_STOCK || state.coins < counterCost) return;
-      state.coins -= counterCost;
-      state.counterCharges = (state.counterCharges || 0) + 1;
-      saveState();
-      if (SFX.shopBuy) SFX.shopBuy(); else SFX.unlock();
-      showToast("Bought Counter Kit (" + state.counterCharges + "/" + BattleSystem.MAX_COUNTER_STOCK + ")");
       renderHUD();
       renderSupplyShop();
     });
@@ -36889,11 +38792,11 @@ function buildDiscoveredComboRow(idA, idB) {
   const rarity = getWeaponRarity(hydrated);
   let specialBadge = "";
   if (hydrated.isStar) {
-    specialBadge = '<span class="badge badge-star">STAR</span>';
+    specialBadge = '<span class="badge badge-star">ICONIC</span>';
   } else if (hydrated.isEasterEgg) {
-    specialBadge = '<span class="badge badge-egg">EGG</span>';
+    specialBadge = '<span class="badge badge-egg">SECRET</span>';
   } else if (hydrated.isAntiSynergy) {
-    specialBadge = '<span class="badge badge-blunder">FAIL</span>';
+    specialBadge = '<span class="badge badge-blunder">BACKFIRE</span>';
   } else if (hydrated.isBoosted) {
     specialBadge = '<span class="badge badge-mix">BOOST</span>';
   }
@@ -37363,7 +39266,7 @@ function renderMasteryBadges() {
       '<div class="mastery-prog">' + b.prog + '</div>';
     el.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      const statusTxt = b.earned ? "Unlocked! " : ("Progress: " + b.prog + " — ");
+      const statusTxt = b.earned ? "Unlocked! " : ("Progress: " + b.prog + " · ");
       if (typeof UIInspect !== "undefined" && UIInspect.showInfoPopover) {
         UIInspect.showInfoPopover(el, b.title, statusTxt + b.rule);
       } else {
@@ -37533,7 +39436,7 @@ function renderDex() {
   });
 
   if (!filtered.length) {
-    list.innerHTML = '<div class="empty-msg">No Star Recipes match this filter.</div>';
+    list.innerHTML = '<div class="empty-msg">No Iconic Weapons match this filter.</div>';
     return;
   }
 
@@ -37663,18 +39566,13 @@ function renderRack() {
 
   const gearStrip = document.getElementById("rackGearStrip");
   if (gearStrip) {
-    const bStk = typeof state.braceCharges === "number" ? state.braceCharges : 0;
-    const pStk = typeof state.parryCharges === "number" ? state.parryCharges : 0;
-    const cStk = typeof state.counterCharges === "number" ? state.counterCharges : 0;
     gearStrip.innerHTML =
       '<div class="gear-counts">' +
-        '<span class="gear-chip">&#128737; <strong>' + bStk + '</strong></span>' +
-        '<span class="gear-chip">&#10022; <strong>' + pStk + '</strong></span>' +
-        '<span class="gear-chip">&#9889; <strong>' + cStk + '</strong></span>' +
-        '<span class="gear-chip gear-chip-sh">&#128737;&#xFE0E; <strong>' + state.shields + '</strong></span>' +
+        '<span class="gear-chip gear-chip-sh">&#128737;&#xFE0E; <strong>' + state.shields + '/' + BattleSystem.MAX_SHIELDS + '</strong> Shields</span>' +
+        '<span class="gear-chip gear-chip-hint">Tap weapon to load Kits</span>' +
       '</div>' +
       '<div class="rack-gear-btns">' +
-        '<button type="button" class="btn btn-ghost btn-sm btn-inline" id="rackToShopBtn">GEAR</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm btn-inline" id="rackToShopBtn">SHOP GEAR</button>' +
       '</div>';
     const rts = document.getElementById("rackToShopBtn");
     if (rts) rts.addEventListener("click", openShopGearTab);
@@ -37715,14 +39613,29 @@ function renderRack() {
       const fSpd = typeof fighter.speed === "number" ? Math.round(fighter.speed) : 50;
       const fPrec = (typeof TypeSystem !== "undefined" && TypeSystem.precisionBand)
         ? TypeSystem.precisionBand(typeof fighter.precision === "number" ? fighter.precision : 48)
-        : { label: "STD", cls: "prec-std" };
-      const fCritShort = fPrec.label === "NORMAL" ? "STD" : fPrec.label;
+        : { label: "NORM", cls: "prec-std" };
+      const fCritShort = fPrec.label === "NORMAL" ? "NORM" : fPrec.label;
       const mutObj = (fighter.mutation && typeof getMutation === "function") ? getMutation(fighter.mutation) : null;
       const mutChipHtml = (mutObj && (fighter.mutationCharges || 0) > 0)
         ? ('<span class="arsenal-mut-chip">' + (mutObj.prefix || mutObj.name).toUpperCase() + ' &times;' + fighter.mutationCharges + '</span>')
         : '';
       const fUnsellable = isUnsellableWeapon(fighter);
       const estOffer = fUnsellable ? 0 : Math.min(Math.floor((fighter.paidCraftCost || fighter.craftCost || 0) * 0.50), Math.max(1, Math.round((fighter.baseValue || 0) * streak.resaleMult * getMarketSaturation(fighter).mult)));
+
+      const fKits = ensureEntryKits(entry);
+      const vetTagHtml = fighter.isVeteranFusion
+        ? '<span class="badge badge-vet">★ VET FUSION</span>'
+        : (fighter.isVeteran ? '<span class="badge badge-vet">★ VET</span>' : '');
+      const kitSummaryHtml = !fighter.isSecretOneShot
+        ? ('<div class="arsenal-kit-row">' +
+            '<span class="arsenal-kit-pills">' +
+              '<span>&#128737;' + fKits.brace + '</span>' +
+              '<span>&#10022;' + fKits.parry + '</span>' +
+              '<span>&#9889;' + fKits.counter + '</span>' +
+            '</span>' +
+            '<button type="button" class="btn btn-ghost btn-sm arsenal-kits-btn" data-act="inspect">+ KITS</button>' +
+          '</div>')
+        : '';
 
       const card = document.createElement("div");
       card.className = "px-box arsenal-card" + (isEq ? " is-equipped" : "");
@@ -37735,6 +39648,7 @@ function renderRack() {
           '<div class="arsenal-card-info">' +
             '<div class="arsenal-name-row">' +
               '<span class="arsenal-name-left">' +
+                '<span class="badge badge-tier arsenal-tier-chip">T' + Math.max(0, Math.min(20, typeof fighter.maxTier === "number" ? fighter.maxTier : 1)) + '</span>' +
                 '<span class="rack-name" style="color:' + rarity.color + ';">' + (fighter.isStar ? '&#9733; ' : '') + fighter.name + '</span>' +
                 (fighter.wins > 0 ? '<span class="win-chip">' + fighter.wins + 'W</span>' : '') +
               '</span>' +
@@ -37750,25 +39664,37 @@ function renderRack() {
             '<div class="rack-tags">' +
               TypeSystem.renderElementPill(bt, false) +
               (fighter.secondaryType ? TypeSystem.renderElementPill(fighter.secondaryType, true) : '') +
+              vetTagHtml +
               renderTraitsHtml(fighter.traits) +
               mutChipHtml +
               (fighter.insured ? '<span class="shield-chip">SHIELD</span>' : '') +
               (fighter.fusionDepth >= 1 ? ('<span class="badge badge-gen' + (fighter.fusionDepth >= 2 ? ' apex' : '') + '">G' + fighter.fusionDepth + '</span>') : '') +
             '</div>' +
+            kitSummaryHtml +
           '</div>' +
         '</div>' +
         '<div class="arsenal-card-actions">' +
           (isEq
             ? '<button type="button" class="btn btn-red btn-sm" data-act="arena">BATTLE</button>'
             : '<button type="button" class="btn btn-gold btn-sm" data-act="equip">EQUIP</button>') +
-          '<button type="button" class="btn btn-cyan btn-sm" data-act="mutate">MUTATE</button>' +
-          ((!fighter.insured && state.shields > 0)
+          (!fighter.isSecretOneShot
+            ? '<button type="button" class="btn btn-cyan btn-sm" data-act="mutate">MUTATE</button>'
+            : '') +
+          ((!fighter.isSecretOneShot && !fighter.insured && state.shields > 0)
             ? '<button type="button" class="btn btn-green btn-sm" data-act="shield">SHIELD</button>'
             : '<button type="button" class="btn btn-ghost btn-sm" data-act="dummy">DUMMY</button>') +
           '<button type="button" class="btn btn-ghost btn-sm ' + (fUnsellable ? 'act-scrap' : 'act-sell') + '" data-act="sell">' + (fUnsellable ? 'SCRAP' : ('SELL ~&#9733;' + estOffer)) + '</button>' +
         '</div>';
 
-      card.querySelector('[data-act="inspect"]').addEventListener("click", () => openWeaponInspect(fighter));
+      if (FusionRenderer.preloadWeapon) {
+        FusionRenderer.preloadWeapon(fighter, () => {
+          const im = card.querySelector(".spot-img");
+          if (im) im.src = FusionRenderer.getWeaponSnapshotURL(fighter);
+        });
+      }
+      card.querySelectorAll('[data-act="inspect"]').forEach((el) => {
+        el.addEventListener("click", () => openWeaponInspect(fighter));
+      });
       const eqBtn = card.querySelector('[data-act="equip"]');
       if (eqBtn) {
         eqBtn.addEventListener("click", () => {
@@ -37782,7 +39708,10 @@ function renderRack() {
       if (arBtn) {
         arBtn.addEventListener("click", () => switchTab("arena"));
       }
-      card.querySelector('[data-act="mutate"]').addEventListener("click", () => openWeaponMutationModal(fighter.uid));
+      const mutBtn = card.querySelector('[data-act="mutate"]');
+      if (mutBtn) {
+        mutBtn.addEventListener("click", () => openWeaponMutationModal(fighter.uid));
+      }
       const dBtn = card.querySelector('[data-act="dummy"]');
       if (dBtn) {
         dBtn.addEventListener("click", () => openWeaponModal(fighter, { isNew: false, startOnSell: false }));
@@ -38056,7 +39985,7 @@ function renderPreBattleModal() {
 
   // Wager buttons with exact live coin stakes!
   const modes = [
-    { id: "low", lbl: rv.tierId === "rookie" ? "FREE" : "SAFE" },
+    { id: "low", lbl: rv.tierId === "rookie" ? "NO BET" : "SAFE" },
     { id: "mid", lbl: "STANDARD" },
     { id: "high", lbl: "BOLD" },
     { id: "max", lbl: "MAX" }
@@ -38101,7 +40030,11 @@ function renderPreBattleModal() {
   // Shield & tactical gear prep
   const shBtn = document.getElementById("pbShieldToggleBtn");
   if (shBtn) {
-    if (rv.noShatter) {
+    if (fighter.isSecretOneShot) {
+      shBtn.textContent = "1-FIGHT";
+      shBtn.className = "btn btn-ghost btn-sm pb-shield-btn";
+      shBtn.disabled = true;
+    } else if (rv.noShatter) {
       shBtn.innerHTML = "&#128737; SAFE";
       shBtn.className = "btn btn-ghost btn-sm pb-shield-btn";
       shBtn.disabled = true;
@@ -38114,14 +40047,16 @@ function renderPreBattleModal() {
       shBtn.className = "btn btn-cyan btn-sm pb-shield-btn";
       shBtn.disabled = false;
     } else {
-      shBtn.textContent = "0 SHIELDS";
+      shBtn.textContent = "NO SHIELD";
       shBtn.className = "btn btn-ghost btn-sm pb-shield-btn";
       shBtn.disabled = true;
     }
   }
   const gearEl = document.getElementById("pbGearReadout");
   if (gearEl) {
-    gearEl.innerHTML = "&#128737; " + (state.braceCharges || 0) + " &middot; &#10022; " + (state.parryCharges || 0) + " &middot; &#9889; " + (state.counterCharges || 0);
+    const fEntry = getRackEntry(fighter.uid);
+    const fk = ensureEntryKits(fEntry);
+    gearEl.innerHTML = "&#128737; " + fk.brace + " &middot; &#10022; " + fk.parry + " &middot; &#9889; " + fk.counter;
   }
 
   // Primary FIGHT CTA
@@ -38257,6 +40192,8 @@ function beginBattle(fighter, rival, resumeState, wagerSpecArg) {
   }
   if (SFX.open) SFX.open();
   if (SaveManager.requestPersistentStorage) SaveManager.requestPersistentStorage();
+  const fighterRackEntry = getRackEntry(fighter.uid);
+  const fighterKits = ensureEntryKits(fighterRackEntry);
   BattleSystem.startBattle(fighter, rival, onBattleComplete, {
     resumeState: resumeState || null,
     firstBattle: (state.battlesWon === 0 && state.battlesLost === 0),
@@ -38268,14 +40205,21 @@ function beginBattle(fighter, rival, resumeState, wagerSpecArg) {
     wagerAmount: wager,
     wagerOpts: wagerOpts,
     playerCoins: state.coins,
-    braceStock: typeof state.braceCharges === "number" ? state.braceCharges : 0,
-    parryStock: typeof state.parryCharges === "number" ? state.parryCharges : 0,
-    counterStock: typeof state.counterCharges === "number" ? state.counterCharges : 0,
-    getStock: () => ({ brace: state.braceCharges || 0, parry: state.parryCharges || 0, counter: state.counterCharges || 0 }),
+    braceStock: fighterKits.brace,
+    parryStock: fighterKits.parry,
+    counterStock: fighterKits.counter,
+    getStock: () => {
+      const ek = ensureEntryKits(getRackEntry(fighter.uid));
+      return { brace: ek.brace, parry: ek.parry, counter: ek.counter };
+    },
     onTacticalSpent: (kind) => {
-      if (kind === "brace") state.braceCharges = Math.max(0, (state.braceCharges || 0) - 1);
-      else if (kind === "parry") state.parryCharges = Math.max(0, (state.parryCharges || 0) - 1);
-      else if (kind === "counter") state.counterCharges = Math.max(0, (state.counterCharges || 0) - 1);
+      const eNow = getRackEntry(fighter.uid);
+      if (eNow) {
+        const ek = ensureEntryKits(eNow);
+        if (kind === "brace") ek.brace = Math.max(0, ek.brace - 1);
+        else if (kind === "parry") ek.parry = Math.max(0, ek.parry - 1);
+        else if (kind === "counter") ek.counter = Math.max(0, ek.counter - 1);
+      }
       dirtyTabs.arsenal = true;
       dirtyTabs.shop = true;
       scheduleCheckpointSave();
@@ -38775,13 +40719,18 @@ function onBattleComplete(result) {
       else if (stage >= bossStage) tp.bossDefeated = true;
       tp.clearedRungs = Math.max(tp.clearedRungs || 0, nextCleared);
 
-      // One-time Boss Supply Drop per tier (+2 Brace, +1 Parry, +1 Counter)
+      // One-time Boss Supply Drop per tier (+1 Brace, +1 Parry, +1 Counter loaded onto winning weapon; allows temporary over-cap!)
       if (result.supplyDrop && !tp.supplyDropClaimed) {
         tp.supplyDropClaimed = true;
         bossDropGranted = true;
-        state.braceCharges = Math.min(BattleSystem.MAX_BRACE_STOCK, (state.braceCharges || 0) + 2);
-        state.parryCharges = Math.min(BattleSystem.MAX_PARRY_STOCK, (state.parryCharges || 0) + 1);
-        state.counterCharges = Math.min(BattleSystem.MAX_COUNTER_STOCK, (state.counterCharges || 0) + 1);
+        if (entry && !result.playerWeapon.isSecretOneShot) {
+          const wk = ensureEntryKits(entry);
+          wk.brace = (wk.brace || 0) + 1;
+          wk.parry = (wk.parry || 0) + 1;
+          wk.counter = (wk.counter || 0) + 1;
+        } else if (state.shields < BattleSystem.MAX_SHIELDS) {
+          state.shields = Math.min(BattleSystem.MAX_SHIELDS, (state.shields || 0) + 1);
+        }
       }
 
       const tierList = ensureTierRivals(rvTier);
@@ -38844,7 +40793,7 @@ function onBattleComplete(result) {
       pendingRewardQueue.push({
         title: "TIER " + nextT + " UNLOCKED!",
         color: tInfo ? tInfo.color : "#ffca3a",
-        desc: (tInfo ? (tInfo.name + " — ") : "") + ITEMS.filter(it => it.tier === nextT && !it.isWorkshopTool).length + " new items are now open in the Supply Shop.",
+        desc: (tInfo ? (tInfo.name + " · ") : "") + ITEMS.filter(it => it.tier === nextT && !it.isWorkshopTool).length + " new items are now open in the Supply Shop.",
         visualHtml: '<div class="unlock-items-row">' + thumbsHtml + '</div>',
         shopTier: nextT
       });
@@ -38858,6 +40807,30 @@ function onBattleComplete(result) {
           visualHtml: slotIconUrl
             ? '<div class="unlock-gear-row"><div class="unlock-gear-tile"><img class="unlock-gear-icon" src="' + slotIconUrl + '" alt="Arsenal Slot #2" /><strong style="color:var(--cyan);">SLOT #2</strong><span>Free Boss Bonus</span></div></div>'
             : '<div class="unlock-gear-row"><div class="unlock-gear-tile"><strong style="color:var(--cyan);">2 SLOTS</strong><span>Free Boss Bonus</span></div></div>'
+        });
+      }
+      if (nextT === 10) {
+        const astUrl = (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("el_astral")) || "";
+        pendingRewardQueue.push({
+          title: "NEW ELEMENT: ASTRAL!",
+          color: "#ffe066",
+          desc: "Starlight gear is now in the Shop! Deals and takes normal damage against the 5 basic elements. Watch for its rival at Tier 15!",
+          visualHtml: astUrl
+            ? '<div class="unlock-mut-vial-wrap" style="background:radial-gradient(circle, #ffe06655 0%, #171324 78%);--mut-glow:#ffe06688;"><img src="' + astUrl + '" alt="Astral Element" /></div>'
+            : '<div class="unlock-mut-orb" style="background:#ffe066;color:#1f1400;">ASTRAL</div>',
+          shopTier: 10
+        });
+      }
+      if (nextT === 15) {
+        const chUrl = (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("el_chaos")) || "";
+        pendingRewardQueue.push({
+          title: "NEW ELEMENT: CHAOS!",
+          color: "#ff3b9a",
+          desc: "Wild Chaos gear is now in the Shop! Astral and Chaos deal extra damage (1.5x) to each other, and normal damage to everything else.",
+          visualHtml: chUrl
+            ? '<div class="unlock-mut-vial-wrap" style="background:radial-gradient(circle, #ff3b9a55 0%, #171324 78%);--mut-glow:#ff3b9a88;"><img src="' + chUrl + '" alt="Chaos Element" /></div>'
+            : '<div class="unlock-mut-orb" style="background:#ff3b9a;color:#240314;">CHAOS</div>',
+          shopTier: 15
         });
       }
     }
@@ -38875,7 +40848,7 @@ function onBattleComplete(result) {
         pendingRewardQueue.push({
           title: "MUTATION: " + (um ? um.name.toUpperCase() : result.rival.unlocksMutation.toUpperCase()),
           color: umCol,
-          desc: um ? (um.abilityName + " — " + um.abilityDesc) : "Equip this new element in the Forge Anvil.",
+          desc: um ? (um.abilityName + " · " + um.abilityDesc) : "Apply this mutation to any weapon via MUTATE.",
           visualHtml: umVis
         });
       }
@@ -38884,17 +40857,63 @@ function onBattleComplete(result) {
       const pIconUrl = (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_parry")) || "";
       const bIconUrl = (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_brace")) || pIconUrl;
       const cIconUrl = (SpriteEngine.getUIArtURL && SpriteEngine.getUIArtURL("gear_counter")) || "";
+      const dropTargetName = (result.playerWeapon && !result.playerWeapon.isSecretOneShot) ? result.playerWeapon.name : "your Arsenal";
       pendingRewardQueue.push({
         title: "BOSS SUPPLY DROP",
         color: "#4fd1e8",
-        desc: "One-time tier clear kit drop for the next Arena ladder.",
+        desc: "Loaded +1 Brace, +1 Parry & +1 Counter directly onto " + dropTargetName + "!",
         visualHtml:
           '<div class="unlock-gear-row">' +
-            '<div class="unlock-gear-tile">' + (bIconUrl ? '<img class="unlock-gear-icon" src="' + bIconUrl + '" alt="Brace Kits" />' : '') + '<strong style="color:var(--green);">+2</strong><span>Brace Kits</span></div>' +
-            '<div class="unlock-gear-tile">' + (pIconUrl ? '<img class="unlock-gear-icon" src="' + pIconUrl + '" alt="Parry Kit" />' : '') + '<strong style="color:var(--cyan);">+1</strong><span>Parry Kit</span></div>' +
-            '<div class="unlock-gear-tile">' + (cIconUrl ? '<img class="unlock-gear-icon" src="' + cIconUrl + '" alt="Counter Kit" />' : '') + '<strong style="color:var(--gold);">+1</strong><span>Counter Kit</span></div>' +
+            '<div class="unlock-gear-tile">' + (bIconUrl ? '<img class="unlock-gear-icon" src="' + bIconUrl + '" alt="Brace Kit" />' : '') + '<strong style="color:var(--green);">+1</strong><span>Brace</span></div>' +
+            '<div class="unlock-gear-tile">' + (pIconUrl ? '<img class="unlock-gear-icon" src="' + pIconUrl + '" alt="Parry Kit" />' : '') + '<strong style="color:var(--cyan);">+1</strong><span>Parry</span></div>' +
+            '<div class="unlock-gear-tile">' + (cIconUrl ? '<img class="unlock-gear-icon" src="' + cIconUrl + '" alt="Counter Kit" />' : '') + '<strong style="color:var(--gold);">+1</strong><span>Counter</span></div>' +
           '</div>'
       });
+    }
+    // Secret Easter Egg Drop (Option C): 15% from any Tier Gate Boss (guaranteed at T10 if never dropped) when not already held
+    if (result.rival && result.rival.isGateBoss && typeof createSecretWeapon === "function") {
+      const holdsSecret = state.rack.some(e => e && (e.kind === "secret" || e.secretId === "binbag_cdcase"));
+      const bossTier = typeof result.rival.ladderTier === "number" ? result.rival.ladderTier : getArenaTier();
+      const guaranteedT10 = (bossTier >= 10 && !state.binbagDroppedOnce);
+      if (!holdsSecret && (guaranteedT10 || Math.random() < 0.15)) {
+        state.binbagDroppedOnce = true;
+        const secTier = Math.max(1, Math.min(20, Math.max(bossTier, getMaxUnlockedTier())));
+        const secWpn = createSecretWeapon("binbag_cdcase", { maxTier: secTier });
+        const secUid = "ws_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        const secBuyers = rollBuyerState(state.unlockedMutations || ["fizzy"], state.shopCravingId);
+        state.rack.push({
+          uid: secUid,
+          kind: "secret",
+          secretId: "binbag_cdcase",
+          maxTier: secTier,
+          items: [],
+          mutationId: null,
+          mutationCharges: 0,
+          mutationMaxCharges: 0,
+          paidCraftCost: 0,
+          isSellable: false,
+          wins: 0,
+          insured: false,
+          bestUpsetOdds: 100,
+          isVeteran: false,
+          veteranTrait: null,
+          isVeteranFusion: false,
+          kits: { brace: 0, parry: 0, counter: 0 },
+          buyerIds: secBuyers.buyerIds,
+          buyerIndex: secBuyers.buyerIndex,
+          buyerJitters: secBuyers.buyerJitters,
+          cravingId: secBuyers.cravingId
+        });
+        const secImgUrl = FusionRenderer.getWeaponSnapshotURL ? FusionRenderer.getWeaponSnapshotURL(secWpn) : "";
+        pendingRewardQueue.push({
+          title: "SECRET DROP: BIN BAG & CD CASE!",
+          color: "#ffca3a",
+          desc: "1-fight boss weapon! Deals 1.5x Super damage against EVERY element, then shatters into 1,000 pieces.",
+          visualHtml: secImgUrl
+            ? '<div class="unlock-gear-row"><div class="unlock-gear-tile"><img class="unlock-gear-icon hd-art" src="' + secImgUrl + '" alt="Bin Bag & CD Case" style="width:76px;height:76px;" /><strong style="color:var(--gold);">1-FIGHT SECRET</strong><span>Added to Arsenal</span></div></div>'
+            : '<div class="unlock-gear-row"><div class="unlock-gear-tile"><strong style="color:var(--gold);">1-FIGHT SECRET</strong><span>Added to Arsenal</span></div></div>'
+        });
+      }
     }
     if (typeof checkWardrobeTrophies === "function") checkWardrobeTrophies(result);
     if (newlyUnlockedTier && pendingRewardQueue.length > 0) {
@@ -38903,7 +40922,7 @@ function onBattleComplete(result) {
       lastCard.finalShopTier = newlyUnlockedTier;
     }
 
-    if (entry && !result.isExhibition) {
+    if (entry && !result.isExhibition && !result.playerWeapon.isSecretOneShot) {
       entry.wins = (entry.wins || 0) + 1;
       if (result.isUnderdog && result.matchup.winChance < (entry.bestUpsetOdds || 100)) {
         entry.bestUpsetOdds = result.matchup.winChance;
@@ -38914,6 +40933,23 @@ function onBattleComplete(result) {
       entry.buyerIndex = fresh.buyerIndex;
       entry.buyerJitters = fresh.buyerJitters;
       entry.cravingId = fresh.cravingId;
+      // 10-Win Veteran Milestone: unlock +1 distinct Physical Trait!
+      if (entry.wins >= 10 && !entry.isVeteran) {
+        entry.isVeteran = true;
+        const preVet = hydrateRackWeapon(entry);
+        const rolledTrait = rollVeteranBonusTrait(preVet);
+        if (rolledTrait) {
+          entry.veteranTrait = rolledTrait;
+          const tInfo = TypeSystem.getTraitInfo ? TypeSystem.getTraitInfo(rolledTrait) : null;
+          const tLabel = tInfo ? ((tInfo.icon ? (tInfo.icon + " ") : "") + tInfo.label) : rolledTrait;
+          pendingRewardQueue.push({
+            title: "VETERAN UNLOCKED!",
+            color: "#ffca3a",
+            desc: preVet.name + " reached 10 wins and earned +1 Trait: " + tLabel + "! Fuse two Veterans for 1.85x Super hits, tough defense & up to 4 Traits.",
+            visualHtml: '<div class="unlock-gear-row"><div class="unlock-gear-tile"><strong style="color:var(--gold);">&#9733; VETERAN</strong><span>+1 Trait: ' + tLabel + '</span></div></div>'
+          });
+        }
+      }
       const updated = hydrateRackWeapon(entry);
       recordHallOfFame(updated, "ACTIVE", 0);
     }
@@ -38930,6 +40966,19 @@ function onBattleComplete(result) {
       recordHallOfFame(fallen, "SHATTERED", 0);
     }
     removeRackWeapon(result.playerWeapon.uid);
+  }
+
+  // Standalone 1-Use Secret Weapon ("Bin Bag & CD Case"): always shatters after 1 fight (win or loss)!
+  if (result.playerWeapon && result.playerWeapon.isSecretOneShot) {
+    if (!Array.isArray(state.discoveredEasterEggs)) state.discoveredEasterEggs = [];
+    if (state.discoveredEasterEggs.indexOf("secret_binbag_cdcase") === -1) {
+      state.discoveredEasterEggs.push("secret_binbag_cdcase");
+    }
+    const secFallen = Object.assign({}, result.playerWeapon, { wins: Math.max(1, (result.playerWeapon.wins || 0) + (result.outcome === "WIN" ? 1 : 0)) });
+    recordHallOfFame(secFallen, "SHATTERED", 0);
+    if (result.playerWeapon.uid) removeRackWeapon(result.playerWeapon.uid);
+    if (SFX.shatter) SFX.shatter();
+    showToast("The Bin Bag split and the CD Case shattered into 1,000 pieces!");
   }
 
   // Contextual single-use Post-Battle Upsell Strip (repeatable singles only, preserves victory_01!)
@@ -39123,6 +41172,10 @@ function openWeaponModal(weapon, opts) {
       insured: false,
       bestUpsetOdds: 100,
       dummyStamp: null,
+      isVeteran: false,
+      veteranTrait: null,
+      isVeteranFusion: false,
+      kits: rollFreeRandomKit(),
       buyerIds: freshBuyers.buyerIds,
       buyerIndex: freshBuyers.buyerIndex,
       buyerJitters: freshBuyers.buyerJitters,
@@ -39192,6 +41245,15 @@ function openWeaponModal(weapon, opts) {
   if (rarityBadge) {
     rarityBadge.textContent = rarity.label;
     rarityBadge.className = "badge " + rarity.cls;
+  }
+  const mTierEl = document.getElementById("mTierBadge");
+  if (mTierEl) {
+    const wTier = Math.max(0, Math.min(20, typeof weapon.maxTier === "number" ? weapon.maxTier : 1));
+    mTierEl.textContent = "T" + wTier;
+  }
+  const mMutBtn = document.getElementById("mMutateBtn");
+  if (mMutBtn) {
+    mMutBtn.style.display = weapon.isSecretOneShot ? "none" : "";
   }
   const previewWrap = document.getElementById("weaponPreviewWrap");
   if (previewWrap) {
@@ -39534,7 +41596,7 @@ function showBuyer() {
   const ratio = res.isUnsellable ? 0 : (currentOffer / Math.max(1, res.salvageCap || 1));
   currentOfferMeta = { ratio: ratio, cravingMatch: res.cravingMatch, isUnsellable: !!res.isUnsellable, salvagePct: res.salvagePct || 0 };
   const noteEl = document.getElementById("cNote");
-  if (res.isUnsellable) { noteEl.textContent = "Free Starter — Scrap to free slot"; noteEl.style.color = "var(--muted)"; }
+  if (res.isUnsellable) { noteEl.textContent = "Free Starter · Scrap to free slot"; noteEl.style.color = "var(--muted)"; }
   else if (res.salvagePct >= 47) { noteEl.textContent = "MAX SALVAGE!"; noteEl.style.color = "var(--gold)"; }
   else if (res.cravingMatch) { noteEl.textContent = "Craving Bonus"; noteEl.style.color = "var(--gold)"; }
   else if (res.salvagePct >= 40) { noteEl.textContent = "Top Salvage"; noteEl.style.color = "var(--green)"; }
@@ -39624,6 +41686,11 @@ document.getElementById("confirmFuseBtn").addEventListener("click", () => {
   const wA = fuseSlots[0] ? getRackWeaponByUid(fuseSlots[0]) : null;
   const wB = fuseSlots[1] ? getRackWeaponByUid(fuseSlots[1]) : null;
   if (!wA || !wB || wA.uid === wB.uid) return;
+  if (wA.isSecretOneShot || wB.isSecretOneShot) {
+    if (SFX.denied) SFX.denied();
+    showToast("Secret 1-use weapons cannot be fused!");
+    return;
+  }
   if (Math.max(wA.fusionDepth || 0, wB.fusionDepth || 0) + 1 > MAX_FUSION_GEN) {
     if (SFX.denied) SFX.denied();
     showToast("Max Gen II fusion reached!");
@@ -39653,6 +41720,13 @@ document.getElementById("confirmFuseBtn").addEventListener("click", () => {
       if (pw.insured) { state.shields = Math.min(BattleSystem.MAX_SHIELDS, state.shields + 1); refunded++; }
       if ((pw.wins || 0) >= 1) recordHallOfFame(pw, "FUSED", 0);
     });
+    const kA = ensureEntryKits(getRackEntry(wA.uid));
+    const kB = ensureEntryKits(getRackEntry(wB.uid));
+    const carriedKits = {
+      brace: (kA.brace || 0) + (kB.brace || 0),
+      parry: (kA.parry || 0) + (kB.parry || 0),
+      counter: (kA.counter || 0) + (kB.counter || 0)
+    };
     removeRackWeapon(wA.uid);
     removeRackWeapon(wB.uid);
     const uid = "wf_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
@@ -39667,7 +41741,11 @@ document.getElementById("confirmFuseBtn").addEventListener("click", () => {
       fusionDepth: hybrid.fusionDepth,
       parents: hybrid.parents,
       items: hybrid.items.slice(),
-      veteranRank: hybrid.veteranRank || 0,
+      veteranRank: 0,
+      isVeteran: false,
+      veteranTrait: null,
+      isVeteranFusion: !!hybrid.isVeteranFusion,
+      kits: carriedKits,
       mutationId: hybrid.mutation ? hybrid.mutation.id : null,
       mutationCharges: hybrid.mutation ? hybrid.mutationCharges : 0,
       mutationMaxCharges: hybrid.mutation ? hybrid.mutationMaxCharges : 0,
@@ -40174,7 +42252,7 @@ function playForgeAnimation(opts, onDone) {
       } else {
         if (!slam2Played && elapsed >= slamImpactT) {
           triggerForgeSlam(true);
-          if (labelEl) labelEl.textContent = isFuse ? "CHIMERA FUSED!" : (isSpecial ? "STAR FORGED!" : "CLANG!");
+          if (labelEl) labelEl.textContent = isFuse ? "CHIMERA FUSED!" : (isSpecial ? "ICONIC FORGED!" : "CLANG!");
         }
         // Downswing (slamT..slamImpactT) then true hit-stop freeze on anvil face (slamImpactT..slamFreezeEnd)!
         const sk = Math.min(1, (elapsed - slamT) / Math.max(1, slamImpactT - slamT));
@@ -40711,19 +42789,27 @@ let forfeitConfirmTimer = null;
 document.getElementById("forfeitBattleBtn").addEventListener("click", (e) => {
   const btn = e.currentTarget;
   if (!btn || btn.disabled) return;
+  const lblEl = document.getElementById("forfeitBattleLbl");
   if (btn.dataset.confirming !== "1") {
     SFX.tap();
     btn.dataset.confirming = "1";
     btn.classList.add("confirming");
-    const wagerMatch = (btn.textContent || "").match(/★\d+/);
-    btn.dataset.origLabel = btn.textContent;
-    btn.textContent = wagerMatch ? ("SHATTER? -" + wagerMatch[0]) : "SHATTER WEAPON?";
+    const curText = lblEl ? (lblEl.textContent || "EXIT") : (btn.textContent || "EXIT");
+    const wagerVal = Number(btn.dataset.wager || 0);
+    btn.dataset.origLabel = curText;
+    if (lblEl) {
+      lblEl.textContent = "SURE?";
+    } else {
+      btn.textContent = wagerVal > 0 ? ("SURE? -★" + wagerVal) : "SHATTER?";
+    }
+    showToast(wagerVal > 0 ? ("Tap EXIT again to forfeit (-★" + wagerVal + " & weapon shatters!)") : "Tap EXIT again to forfeit (weapon shatters!)");
     clearTimeout(forfeitConfirmTimer);
     forfeitConfirmTimer = setTimeout(() => {
       if (btn.dataset.confirming === "1") {
         btn.dataset.confirming = "0";
         btn.classList.remove("confirming");
-        btn.textContent = btn.dataset.origLabel || "FORFEIT";
+        if (lblEl) lblEl.textContent = btn.dataset.origLabel || "EXIT";
+        else btn.textContent = btn.dataset.origLabel || "EXIT";
       }
     }, 3500);
     return;
@@ -40731,6 +42817,7 @@ document.getElementById("forfeitBattleBtn").addEventListener("click", (e) => {
   clearTimeout(forfeitConfirmTimer);
   btn.dataset.confirming = "0";
   btn.classList.remove("confirming");
+  if (lblEl) lblEl.textContent = btn.dataset.origLabel || "EXIT";
   BattleSystem.forfeitBattle();
   document.getElementById("battleModal").classList.remove("open");
   syncAmbientMusicState();
@@ -41366,7 +43453,7 @@ function checkWardrobeTrophies(result) {
     pendingRewardQueue.push({
       title: "TROPHY UNLOCKED!",
       color: "#ffd447",
-      desc: item.name + " — " + (item.tag || "New prestige Avatar cosmetic."),
+      desc: item.name + " · " + (item.tag || "New prestige Avatar cosmetic."),
       visualHtml: pUrl
         ? '<div class="unlock-rival-badge"><img class="unlock-portrait hd-portrait" src="' + pUrl + '" alt="' + item.name + '" /></div>'
         : ''
@@ -41892,7 +43979,7 @@ if (typeof Music !== "undefined") {
 AppUpdater.init({
   onBeforeReload: () => { flushPendingSave(); saveState(); },
   onToast: (msg) => showToast(msg),
-  onManualReloadNeeded: () => showToast("New update ready — refresh when convenient!")
+  onManualReloadNeeded: () => showToast("New update ready. Refresh when convenient!")
 });
 function handleNativeBackButton() {
   const forgeOv = document.getElementById("forgeStageOverlay");

@@ -74,6 +74,8 @@ function parseArgs(argv) {
     wait: false,
     pollTarget: null,
     keysFile: null, // Optional: JSON array of specific pair keys for surgical patching
+    descsFile: null, // Optional: JSON map of { "a+b": "Carbon redesign sight-gag" } overriding COMBO_DESCS
+    noRegister: false, // Optional: skip registering into sheets_manifest.json during pilot QA
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -95,6 +97,8 @@ function parseArgs(argv) {
     else if (a === '--max-usd') opts.maxUsd = Number(argv[++i]);
     else if (a === '--prefix') opts.prefix = String(argv[++i] || 'api').replace(/[^a-zA-Z0-9_-]/g, '');
     else if (a === '--keys-file') opts.keysFile = String(argv[++i] || '').trim();
+    else if (a === '--descs-file') opts.descsFile = String(argv[++i] || '').trim();
+    else if (a === '--no-register') opts.noRegister = true;
     else if (a === '--wait') opts.wait = true;
     else if (a === '--help' || a === '-h') {
       console.log([
@@ -113,6 +117,7 @@ function parseArgs(argv) {
         '  --max-usd N          Hard spend cap in USD (default: 2.00)',
         '  --prefix <name>      Output sheet filename prefix (default: api)',
         '  --keys-file <json>   Optional JSON file of specific pair keys (surgical patch mode)',
+        '  --descs-file <json>  Optional JSON map overriding cell sight-gag descriptions (e.g. Carbon redesign patch)',
       ].join('\n'));
       process.exit(0);
     } else {
@@ -166,20 +171,22 @@ async function getOrUploadStyleAnchor(apiKey) {
   }
   fs.mkdirSync(JOBS_DIR, { recursive: true });
   const now = Date.now();
+  const anchorBase = path.basename(STYLE_ANCHOR_PATH);
   if (fs.existsSync(ANCHOR_CACHE_PATH)) {
     try {
       const cached = JSON.parse(fs.readFileSync(ANCHOR_CACHE_PATH, 'utf8'));
-      // Reuse within 36 hours (Files API TTL is 48 hours)
-      if (cached.uri && cached.uploadedAt && now - cached.uploadedAt < 36 * 3600 * 1000) {
+      // Reuse within 36 hours only if exact same style anchor filename (Files API TTL is 48 hours)
+      if (cached.anchorFile === anchorBase && cached.uri && cached.uploadedAt && now - cached.uploadedAt < 36 * 3600 * 1000) {
         return cached;
       }
     } catch {
       // ignore corrupted cache
     }
   }
-  console.log('Uploading verified HD cartoon style anchor to Gemini Files API (48h TTL)...');
-  const uploaded = await uploadFileResumable(apiKey, STYLE_ANCHOR_PATH, 'image/jpeg', 'swf-v6-weapon-style-anchor');
+  console.log(`Uploading verified HD cartoon style anchor (${anchorBase}) to Gemini Files API (48h TTL)...`);
+  const uploaded = await uploadFileResumable(apiKey, STYLE_ANCHOR_PATH, 'image/jpeg', 'swf-v6-clean-weapon-style-anchor');
   const record = {
+    anchorFile: anchorBase,
     name: uploaded.name,
     uri: uploaded.uri,
     mimeType: uploaded.mimeType || 'image/jpeg',
@@ -304,7 +311,7 @@ async function runSync(apiKey, sheetsPlan, opts, COMBO_DESCS) {
     completedManifestEntries.push({ file: sh.file, grid: opts.grid, keys: sh.paddedKeys });
   }
 
-  const added = registerSheetsInManifest(completedManifestEntries);
+  const added = opts.noRegister ? 0 : registerSheetsInManifest(completedManifestEntries);
   console.log(`Done! Saved ${completedManifestEntries.length} sheet(s), registered ${added} new manifest entry(s).`);
 }
 
@@ -497,7 +504,12 @@ async function main() {
     return;
   }
 
-  const { ITEMS, itemMap, COMBO_DESCS } = loadGameData();
+  const { ITEMS, itemMap, COMBO_DESCS: rawComboDescs } = loadGameData();
+  const COMBO_DESCS = { ...rawComboDescs };
+  if (opts.descsFile) {
+    const patchObj = JSON.parse(fs.readFileSync(path.resolve(ROOT, opts.descsFile), 'utf8'));
+    Object.assign(COMBO_DESCS, patchObj);
+  }
   const { doneOnDisk, manifestData } = loadClaimedState(itemMap, false);
 
   const sheetGroups = opts.keysFile

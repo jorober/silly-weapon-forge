@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_055",
+  "count": 72,
+  "items": [
+    {
+      "f": "Carve the curved fossil sabre-tooth into a hollow bone horn bell fitted onto the pressurized airhorn valve, blasting prehistoric shockwaves.",
+      "h": 2,
+      "k": "airhorn+sabretooth",
+      "r": "A stock red airhorn trumpet is lashed onto a fossil sabre-tooth handle with brown leather straps.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend the shrink ray's coiled emitter barrels into a V-shaped boomerang chassis that fires shrinking rings mid-spin.",
+      "h": 2,
+      "k": "boomerang+shrinkray",
+      "r": "A disconnected shrink ray pistol floats beside a separate wooden boomerang while zapping it.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Sculpt the bowling ball into a grinning fossil skull sphere with twin sabre-teeth jutting from the finger-hole mouth.",
+      "h": 2,
+      "k": "bowlingball+sabretooth",
+      "r": "A single unmodified fossil sabre-tooth sticks out of a crack in a purple bowling ball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Reshape the padded red boxing glove into hinged T-Rex jaws lined with serrated fossil teeth that snap on impact.",
+      "h": 3,
+      "k": "boxingglove+trextooth",
+      "r": "A single large T-Rex tooth is stitched directly onto the front knuckles of a stock boxing glove.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build an icy caliper rail-launcher whose sliding jaws compress and fire furious miniature yeti snowballs down the ruled scale.",
+      "h": 3,
+      "k": "calipers+yetisnowball",
+      "r": "Frosted metal calipers simply clamp around a cute round yeti snowball with eyes.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge the three articulated arcade claw talons from red-and-silver electromagnet poles that spark and yank metal targets inward.",
+      "h": 2,
+      "k": "clawgrabber+giantmagnet",
+      "r": "A stock three-pronged arcade claw passively holds an unmodified red horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Wind glowing cryo-coolant glass tubes around a horseshoe rail-rifle so supercooled magnetic arcs freeze and yank foes simultaneously.",
+      "h": 3,
+      "k": "freezegun+giantmagnet",
+      "r": "A cryo freeze gun barrel terminates directly in an ice-encrusted red horseshoe electromagnet muzzle.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Split the horseshoe electromagnet into twin parallel railgun prongs focusing a blinding ruby laser through floating metal shrapnel.",
+      "h": 3,
+      "k": "giantmagnet+laserpointer",
+      "r": "A sci-fi laser blaster barrel wrapped in red electromagnet rings fires a red beam amid flying bolts.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Sculpt the megaphone cone itself from packed yeti ice with an angry snow-face screaming blizzard shockwaves.",
+      "h": 4,
+      "k": "megaphone+yetisnowball",
+      "r": "A panicked yeti snowball wedged inside a red megaphone bell blasts icy frost clouds forward.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Convert the round pinball bumper into a glowing saucer emitter ring that ricochets shrinking shockwaves with arcade chimes.",
+      "h": 3,
+      "k": "pinballbumper+shrinkray",
+      "r": "A shrink ray pistol has a round 100-point pinball bumper cap serving as its front muzzle dish.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Hinge the sabre-tooth skull's fanged upper jaw to the boot's coil spring so every bounce snaps the fangs shut.",
+      "h": 3,
+      "k": "sabretooth+springboot",
+      "r": "A fossil sabre-tooth cat skull seamlessly forms the armored fanged toe of a spring-soled leather boot.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Rebuild the shrink ray barrel as a three-lens traffic signal housing cycling red, yellow, and green shrinking beams.",
+      "h": 2,
+      "k": "shrinkray+trafficlight",
+      "r": "A miniature stock traffic light sticks awkwardly out of the muzzle tip of a shrink ray pistol.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow the giant curved T-Rex fang into a venomous syringe-blade fed by a pressurized slime-vat hilt reservoir.",
+      "h": 2,
+      "k": "slimevat+trextooth",
+      "r": "A large T-Rex tooth sits dunked vertically inside an overflowing metal drum of green slime.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Freeze the blue slushie into a jagged ice-mace erupting from the cup lid with serrated T-Rex fangs around the straw.",
+      "h": 2,
+      "k": "slushie+trextooth",
+      "r": "A stock T-Rex tooth is simply dunked inside a blue plastic slushie cup beside a straw.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold a grumpy yeti snowball grenade around a visible glowing green glass stink-core leaking noxious fumes through icy cracks.",
+      "h": 2,
+      "k": "stinkbomb+yetisnowball",
+      "r": "A green glass flask sits in loose snow clouds without a recognizable yeti snowball or unified weapon form.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Integrate a bubbling glass acid chamber inside a sabre-tooth skull mace so corrosive green venom sprays through hollow fangs.",
+      "h": 2,
+      "k": "acidflask+sabretooth",
+      "r": "A green Erlenmeyer acid flask sits completely disconnected beside a separate slimy sabre-tooth skull.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Shape twin stadium airhorn trumpets into the opposing poles of a red horseshoe electromagnet blasting sonic magnetic waves.",
+      "h": 2,
+      "k": "airhorn+giantmagnet",
+      "r": "A red airhorn cone juts passively out of the curved back of a stock horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve two curved T-Rex fangs seamlessly joined at the root into a serrated fossil boomerang with a snarling brow.",
+      "h": 3,
+      "k": "boomerang+trextooth",
+      "r": "An angry-faced T-Rex tooth is crudely tied onto the bend of a wooden boomerang with twine.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build the shrink-ray emitter coils directly into a mechanical boxing-glove gauntlet whose punches miniaturize enemies on impact.",
+      "h": 4,
+      "k": "boxingglove+shrinkray",
+      "r": "A shrink ray pistol fires a grimacing miniature red boxing glove straight out of its coiled barrel.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Turn the digital caliper jaws into twin high-voltage shrink-ray prongs pinching a beam that dials target size in microns.",
+      "h": 3,
+      "k": "calipers+shrinkray",
+      "r": "Digital calipers fitted with a pistol grip and copper shrink coils fire a tiny red beam.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "clawgrabber+sabretooth",
+      "r": "An angry-faced mechanical arcade claw uses three curved fossil sabre-teeth as its articulated grabbing talons.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Transform the confetti cannon into a glass-domed shrink blaster compressing giant party props into bursts of micro-shrapnel.",
+      "h": 3,
+      "k": "confetticannon+shrinkray",
+      "r": "A shrink ray pistol grip uses a purple striped confetti cannon tube as its firing barrel.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "freezegun+yetisnowball",
+      "r": "A wide-bore frosted cryo cannon actively blasts a grumpy-faced yeti snowball from its ice-crusted muzzle.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Curve a giant horseshoe electromagnet into the flared bell of a sonic megaphone that yanks steel armor off foes.",
+      "h": 2,
+      "k": "giantmagnet+megaphone",
+      "r": "A stock megaphone cone sits wedged inside the U-gap of an unmodified red horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge the boot's toe and heel into opposing electromagnet poles linked by a heavy coil spring that slams steel floors.",
+      "h": 3,
+      "k": "giantmagnet+springboot",
+      "r": "A grey boot sits atop a giant coil spring welded onto a red horseshoe electromagnet base.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Embed a ruby laser core inside a grumpy translucent yeti snowball so its icy body refracts blinding red beams.",
+      "h": 2,
+      "k": "laserpointer+yetisnowball",
+      "r": "An icy blue raygun fires a fuzzy white puff, barely reading as either laser pointer or yeti snowball.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Ring a glowing arcade pinball bumper with a radial crown of spring-loaded T-Rex fangs that snap outward when struck.",
+      "h": 3,
+      "k": "pinballbumper+trextooth",
+      "r": "An angry T-Rex tooth sits awkwardly propped against the outer rim of a stock pinball bumper.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt a snarling sabre-tooth skull from frozen blue slushie ice crowning a pressurized slush-launcher cup with icicle fangs.",
+      "h": 3,
+      "k": "sabretooth+slushie",
+      "r": "A fossil sabre-tooth skull floats passively inside a clear plastic cup of blue slushie.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Install a miniature bubbling hazard slime drum as the shrink ray's ammo tank, firing miniaturized corrosive slime blobs.",
+      "h": 2,
+      "k": "shrinkray+slimevat",
+      "r": "A stock shrink ray drips green goo near a floating hazard icon with no slime vat body present.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the giant T-Rex tooth with a glowing glass venom-belly bubbling with noxious stink-gas venting through enamel pores.",
+      "h": 2,
+      "k": "stinkbomb+trextooth",
+      "r": "A small green stink-bomb flask sits unmodified next to the base of a giant T-Rex tooth.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace the three traffic light lenses with stacked red, yellow, and green glaring yeti snowballs in an icicle club.",
+      "h": 2,
+      "k": "trafficlight+yetisnowball",
+      "r": "A frosted stock traffic light has a plain lump of snow clinging to its bottom pole.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build the bubbling Erlenmeyer acid flask into the glass plasma chamber of a chrome shrink ray firing corrosive beams.",
+      "h": 2,
+      "k": "acidflask+shrinkray",
+      "r": "A green Erlenmeyer acid flask wears two metal emitter rings around its neck without any weapon grip.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Forge an aerodynamic V-shaped boomerang whose twin wingtips are red-and-silver electromagnet poles crackling with metal-yanking arcs.",
+      "h": 2,
+      "k": "boomerang+giantmagnet",
+      "r": "An unmodified wooden boomerang overlaps behind a disconnected horseshoe magnet pulling a wristwatch and keys.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace the sliding metal measuring jaws of the digital laser calipers with opposing serrated T-Rex fangs snapping shut mechanically.",
+      "h": 2,
+      "k": "calipers+trextooth",
+      "r": "Stock digital calipers clamp passively onto the upper root of an unmodified T-Rex tooth.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a pressurized cryo-cloning cannon around the DNA pickle jar that splits one angry yeti snowball into twin blizzards.",
+      "h": 3,
+      "k": "cloningjar+yetisnowball",
+      "r": "Two frosty snowballs sit stuffed inside a glass DNA jar whose metal lid pops upward.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Wrap the striped confetti cannon barrel in glowing electromagnet coils launching razor foil confetti in a boomerang vortex.",
+      "h": 3,
+      "k": "confetticannon+giantmagnet",
+      "r": "A pistol-grip cannon tipped with a horseshoe magnet muzzle shoots colorful confetti scraps.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build an armored fossil-bone quadcopter with hinged T-Rex jaws slung beneath as spring-loaded landing pincers studded with giant fangs.",
+      "h": 3,
+      "k": "drone+trextooth",
+      "r": "A stock quadcopter drone carries an entire severed T-Rex head dangling underneath its frame.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the cryo freeze gun barrel into a jagged fossil T-Rex jaw firing sub-zero frost beams between icy fangs.",
+      "h": 1,
+      "k": "freezegun+trextooth",
+      "r": "Only a giant T-Rex tooth coated in blue ice appears; the cryo freeze gun is completely missing.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Inset glowing green X-ray visor lenses into a magnetic rail-blaster arch that reveals and yanks enemies' metal fillings.",
+      "h": 2,
+      "k": "giantmagnet+xraygoggles",
+      "r": "Stock X-ray goggles are strapped straight across an unmodified red horseshoe electromagnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt a mechanical gravity boot whose heavy sole splits into hinged T-Rex jaws lined with crushing fossil fangs.",
+      "h": 3,
+      "k": "gravityboots+trextooth",
+      "r": "A pair of grey gravity boots features white T-Rex teeth jutting downward from the bottom treads.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Carve the hoverboard deck from a roaring yeti ice-sculpture propelling a spinning spiked snowball turbine between repulsor thrusters.",
+      "h": 2,
+      "k": "hoverboard+yetisnowball",
+      "r": "A plain round snowball rests passively on top of an ice-rimmed blue hoverboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the shrink ray around a V-twin nitro engine block whose roaring chrome exhausts fire superheated miniaturizing plasma.",
+      "h": 3,
+      "k": "nitrokit+shrinkray",
+      "r": "A shrink ray pistol connected to orange nitro cylinders and exhaust pipes fires a rainbow-ringed beam.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Hollow the curved fossil sabre-tooth into a fuming bone blade with a glowing glass stink-bomb bulb inside its root.",
+      "h": 2,
+      "k": "sabretooth+stinkbomb",
+      "r": "A round green stink-bomb grenade leans unmodified behind a separate curved fossil sabre-tooth.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Wrap copper high-voltage Tesla rings around a curved sabre-tooth sword blade so lightning arcs crackle off its razor tip.",
+      "h": 2,
+      "k": "sabretooth+teslacoil",
+      "r": "An unmodified fossil sabre-tooth balances awkwardly on top of a vertical stock Tesla coil tower.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Frame a heavy traffic-light warhammer head inside twin curved sabre-tooth tusks flashing red-yellow-green before delivering a crushing bite.",
+      "h": 2,
+      "k": "sabretooth+trafficlight",
+      "r": "A curved fossil sabre-tooth rests passively across the flat top of a stock traffic light.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Integrate a spring-loaded piston boot into the shrink ray's front muzzle so miniaturized targets get punted straight into orbit.",
+      "h": 2,
+      "k": "shrinkray+springboot",
+      "r": "An orange spring boot bounces beside a hamster on the floor while the shrink ray is completely missing.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Swirl frozen yeti snow and neon slime into a grumpy radioactive slush-monster mortar bursting through cracked hazard-drum armor.",
+      "h": 2,
+      "k": "slimevat+yetisnowball",
+      "r": "A round snowball sits dropped inside the open top of a bubbling metal hazard slime drum.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fuse a bubbling glass acid reservoir onto a serrated T-Rex fang dagger with glowing acid channels etched down the enamel.",
+      "h": 2,
+      "k": "acidflask+trextooth",
+      "r": "A giant T-Rex tooth is jammed stopper-style into the narrow glass neck of a green acid flask.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Split the jar-chambered shrink ray muzzle into twin diverging barrels firing two tiny arguing pickle-clones in tandem.",
+      "h": 3,
+      "k": "cloningjar+shrinkray",
+      "r": "A glowing green cloning jar housing twin floating clones forms the pressurized glass barrel of a shrink ray pistol.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Wrap a hollowed T-Rex fang in festive striped cannon housing with a pull-string fuse blasting smaller teeth and confetti.",
+      "h": 4,
+      "k": "confetticannon+trextooth",
+      "r": "A massive T-Rex tooth erupts halfway out of a striped confetti cannon amid flying streamers and confetti.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Sculpt the quadcopter's fuselage into a furious icy yeti-snowball body spinning four icicle rotor blades pelting hail downward.",
+      "h": 3,
+      "k": "drone+yetisnowball",
+      "r": "A stock quadcopter drone carries a grumpy-faced yeti snowball slung directly beneath its body.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "freezegun+shrinkray",
+      "r": "A frosted cryo-shrink raygun wrapped in purple emitter coils blasts shrinking ice cubes down a freezing spiral beam.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Shape the entire hoverboard deck from a giant glowing horseshoe electromagnet levitating on sparking magnetic-repulsion thrusters.",
+      "h": 2,
+      "k": "giantmagnet+hoverboard",
+      "r": "A curved red magnet wraps awkwardly under the middle of a wheeled skateboard rather than forming a unified hoverboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plumb twin flaming nitro canisters as rocket boosters onto a horseshoe electromagnet ram that slams steel targets at Mach 2.",
+      "h": 3,
+      "k": "giantmagnet+nitrocan",
+      "r": "A flaming metal nitro can sits pinned flat against one pole of a stock red horseshoe electromagnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Suspend a pressurized green stink-gas sphere between crackling magnetic slingshot poles that hurl toxic bombs toward metal armor.",
+      "h": 3,
+      "k": "giantmagnet+stinkbomb",
+      "r": "A round green stink bomb clings by its metal cap to one pole of a stock horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hinge the sabre-tooth skull's dual fangs to the gravity boot's glowing repulsor sole so stomp shockwaves snap outward.",
+      "h": 3,
+      "k": "gravityboots+sabretooth",
+      "r": "A glowing blue sci-fi gravity boot seamlessly integrates a fanged fossil sabre-tooth skull as its armored toe cap.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Integrate twin roaring jetpack turbine nozzles directly into the back cranium of a chrome-and-fossil sabre-tooth battering ram.",
+      "h": 3,
+      "k": "jetpack+sabretooth",
+      "r": "Metal harness bands strap twin flaming jetpack cylinders behind a fossil sabre-tooth cat skull.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow the giant T-Rex tooth into a guided fossil warhead with twin nitro fuel cells, fins, and tailcone thruster.",
+      "h": 3,
+      "k": "nitrokit+trextooth",
+      "r": "A giant T-Rex tooth fitted into a finned nitro rocket collar blasts bright orange flames from the rear.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build an articulated cryo-hydraulic robot gauntlet whose mechanical palm packs, freezes, and rapid-fires furious yeti snowballs from forearm hoppers.",
+      "h": 3,
+      "k": "robotarm+yetisnowball",
+      "r": "A stock grey hydraulic robot hand simply holds a grumpy yeti snowball in its open palm.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Submerge a snapping mechanical sabre-tooth skull inside a breached hazard slime drum turret spitting pressurized acid-goo between its fangs.",
+      "h": 2,
+      "k": "sabretooth+slimevat",
+      "r": "A small green slime jar sits completely disconnected beside a separate slimy sabre-tooth cat skull.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Embed glowing green X-ray lenses inside the eye sockets of a sabre-tooth skull blaster firing skeleton-revealing beams between fangs.",
+      "h": 2,
+      "k": "sabretooth+xraygoggles",
+      "r": "Stock green X-ray goggles sit passively perched on the forehead of a fossil sabre-tooth skull.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the Tesla coil's torus dome as a rotating shrink-ray lens turret discharging branching purple miniaturizing lightning bolts.",
+      "h": 3,
+      "k": "shrinkray+teslacoil",
+      "r": "A shrink ray pistol grip replaces its standard barrel with a purple-sparking metal Tesla coil spire.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Encase the turbo spring-boot upper in sculpted snarling yeti-ice armor so every spring-loaded stomp blasts freezing snowball shrapnel.",
+      "h": 3,
+      "k": "springboot+yetisnowball",
+      "r": "A disconnected turbo spring boot punts a separate grumpy-faced yeti snowball mid-bounce.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Transform the wired cloning jar into a bio-cannon chamber actively splitting one sabre-tooth skull into twin snapping fang projectiles.",
+      "h": 3,
+      "k": "cloningjar+sabretooth",
+      "r": "A fossil sabre-tooth skull floats passively inside a green cloning jar wired with red external cables.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the flared barrel of the striped confetti cannon into a roaring sabre-tooth skull muzzle blasting razor foil confetti.",
+      "h": 3,
+      "k": "confetticannon+sabretooth",
+      "r": "A stock striped confetti cannon blasts a separate unmodified sabre-tooth skull through midair confetti.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Frost the festive confetti cannon into an insulated ice-mortar packed with glitter-ice shrapnel and a grinning yeti-snow muzzle.",
+      "h": 3,
+      "k": "confetticannon+yetisnowball",
+      "r": "A stock striped confetti cannon shoots a separate angry yeti snowball out in front of confetti scraps.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge the quadcopter's X-frame chassis from two crossed red-and-silver horseshoe electromagnets hovering on sparking magnetic rotor pods.",
+      "h": 3,
+      "k": "drone+giantmagnet",
+      "r": "A sweating red horseshoe electromagnet hangs slung directly beneath an unmodified quadcopter drone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the quadcopter fuselage itself from a winged fossil sabre-tooth skull spinning four bone-bladed rotors above snapping fang skids.",
+      "h": 2,
+      "k": "drone+sabretooth",
+      "r": "A fossil sabre-tooth skull hangs mounted directly underneath the belly of a stock quadcopter drone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Convert the two straight poles of a giant red horseshoe electromagnet into roaring jetpack thrusters trailing magnetic plasma exhaust.",
+      "h": 3,
+      "k": "giantmagnet+jetpack",
+      "r": "Twin flaming jetpack cylinders are bolted behind the curved arch of a stock red horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plumb twin flaming V-angled nitro cylinders directly into a horseshoe rail-cannon supercharging magnetic shockwaves with fiery exhaust.",
+      "h": 3,
+      "k": "giantmagnet+nitrokit",
+      "r": "A pistol-grip nitro engine assembly with flaming exhaust pipes clamps around a giant red horseshoe electromagnet muzzle.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Wrap giant red electromagnet coils around a breached hazard slime drum firing magnetized ferro-slime blobs that cling to steel.",
+      "h": 3,
+      "k": "giantmagnet+slimevat",
+      "r": "A floating horseshoe magnet pulls slimy spoons out of a disconnected glass beaker rather than a slime vat.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build heavy cryo-gravity stomper boots with angry yeti-snowball thruster cores embedded in the soles that freeze craters on impact.",
+      "h": 3,
+      "k": "gravityboots+yetisnowball",
+      "r": "Two stock grey gravity boots sit planted on top of a squished angry yeti snowball.",
+      "t": 2,
+      "u": true
+    }
+  ]
+}

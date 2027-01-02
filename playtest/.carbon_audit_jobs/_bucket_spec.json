@@ -1,0 +1,693 @@
+{
+  "outPng": "playtest/carbon_bucket_calibration.png",
+  "rows": [
+    {
+      "title": "BUCKET 1: T=1 HARD DEFECTS (1,127 sprites) - Text Bleed / Disconnected Floating / Missing Item / Raw Silver Duct Tape -> MUST FIX",
+      "bg": "#3B1822",
+      "fg": "#FF9AA5",
+      "items": [
+        {
+          "key": "lavalamp+pixelsword",
+          "name": "8-Bit Lava",
+          "desc": "A Pixel Blade leaning against a Cosmic Lava Lamp. Retro 8-bit sharp edges meet molten 70s goop.",
+          "items": [
+            "lavalamp",
+            "pixelsword"
+          ],
+          "itemNames": [
+            "Cosmic Lava Lamp",
+            "Pixel Blade"
+          ],
+          "tiers": [
+            17,
+            20
+          ],
+          "minTier": 17,
+          "maxTier": 20,
+          "tierBand": "late",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w5_118.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/lavalamp+pixelsword.webp",
+          "ductTapeScore": 1,
+          "humorPhysicsScore": 1,
+          "avgScore": 1,
+          "minScore": 1,
+          "hasUnjustifiedTapeOrStrap": true,
+          "reason": "A cosmic lava lamp and a pixel sword simply lean side-by-side as two separate untouched props.",
+          "redesignIdea": "Forge a transparent glass broadsword filled with bubbling pixelated 8-bit lava cubes sloshing inside a chrome lamp hilt."
+        },
+        {
+          "key": "firework+mop",
+          "name": "Damp Rocket",
+          "desc": "A soggy mop strapped to a bottle rocket. Either the fuse dies or the ceiling gets mopped.",
+          "items": [
+            "firework",
+            "mop"
+          ],
+          "itemNames": [
+            "Bottle Rocket",
+            "Soggy Mop"
+          ],
+          "tiers": [
+            10,
+            7
+          ],
+          "minTier": 7,
+          "maxTier": 10,
+          "tierBand": "mid",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w3_042.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/firework+mop.webp",
+          "ductTapeScore": 1,
+          "humorPhysicsScore": 2,
+          "avgScore": 1.5,
+          "minScore": 1,
+          "hasUnjustifiedTapeOrStrap": true,
+          "reason": "A bottle rocket is strapped onto a soggy mop handle with silver duct tape.",
+          "redesignIdea": "Bundle wet mop strands into the fiery tail plume of a giant red-and-white bottle rocket spear streaking soapy sparks."
+        },
+        {
+          "key": "hoverboard+waterballoon",
+          "name": "Floating Balloon",
+          "desc": "Water balloons taped under a mag-hoverboard. One low dip and your shoes are completely soaked.",
+          "items": [
+            "hoverboard",
+            "waterballoon"
+          ],
+          "itemNames": [
+            "Mag-Hoverboard",
+            "Water Balloon"
+          ],
+          "tiers": [
+            14,
+            3
+          ],
+          "minTier": 3,
+          "maxTier": 14,
+          "tierBand": "late",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w4_024.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/hoverboard+waterballoon.webp",
+          "ductTapeScore": 1,
+          "humorPhysicsScore": 2,
+          "avgScore": 1.5,
+          "minScore": 1,
+          "hasUnjustifiedTapeOrStrap": true,
+          "reason": "Colorful water balloons are crudely strapped underneath a hoverboard with strips of silver duct tape.",
+          "redesignIdea": "Suspend pressurized water-balloon hover-bladders beneath a slotted deck bursting downward in hydro-jets to launch riders skyward."
+        },
+        {
+          "key": "phoenixfeather+plasmaglobe",
+          "name": "Arcing Plume",
+          "desc": "Phoenix Feather pressed against a Plasma Globe. Glass crackles as flame and static duel.",
+          "items": [
+            "phoenixfeather",
+            "plasmaglobe"
+          ],
+          "itemNames": [
+            "Phoenix Feather",
+            "Plasma Globe"
+          ],
+          "tiers": [
+            18,
+            17
+          ],
+          "minTier": 17,
+          "maxTier": 18,
+          "tierBand": "late",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w5_097.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/phoenixfeather+plasmaglobe.webp",
+          "ductTapeScore": 1,
+          "humorPhysicsScore": 2,
+          "avgScore": 1.5,
+          "minScore": 1,
+          "hasUnjustifiedTapeOrStrap": true,
+          "reason": "Stock phoenix feather lying separate at the base of an unmodified plasma globe.",
+          "redesignIdea": "Trap a blazing phoenix feather as the central filament inside a plasma globe arcing fiery lightning bolts outward."
+        },
+        {
+          "key": "frisbee+leafblower",
+          "name": "Gusty Disc",
+          "desc": "A leaf blower aimed straight at a pro frisbee. Hovers for a second, then slices a hedge.",
+          "items": [
+            "frisbee",
+            "leafblower"
+          ],
+          "itemNames": [
+            "Pro Frisbee",
+            "Leaf Blower"
+          ],
+          "tiers": [
+            6,
+            9
+          ],
+          "minTier": 6,
+          "maxTier": 9,
+          "tierBand": "mid",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w3_031.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/frisbee+leafblower.webp",
+          "ductTapeScore": 1,
+          "humorPhysicsScore": 3,
+          "avgScore": 2,
+          "minScore": 1,
+          "hasUnjustifiedTapeOrStrap": true,
+          "reason": "A stock leaf blower blows wind toward a completely separate floating red frisbee.",
+          "redesignIdea": "Build a rotary frisbee-launcher chamber directly into the leaf blower intake so its turbine rapid-fires spinning discs."
+        }
+      ]
+    },
+    {
+      "title": "BUCKET 2: T=2, H=2 PASSIVE MOUNTS (2,267 sprites) - Stock Item Mounted on Stock Item (Peeky Caliper tier) -> MEH / FIX STARS & EARLY TIERS ONLY",
+      "bg": "#3A2A16",
+      "fg": "#FFD080",
+      "items": [
+        {
+          "key": "hammock+rocks",
+          "name": "Breezy Rocks",
+          "desc": "Beach hammock loaded with pocket rocks. Swings like a pendulum and hits like a sack.",
+          "items": [
+            "hammock",
+            "rocks"
+          ],
+          "itemNames": [
+            "Beach Hammock",
+            "Pocket Rocks"
+          ],
+          "tiers": [
+            6,
+            0
+          ],
+          "minTier": 0,
+          "maxTier": 6,
+          "tierBand": "early",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w2_001.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/hammock+rocks.webp",
+          "ductTapeScore": 2,
+          "humorPhysicsScore": 2,
+          "avgScore": 2,
+          "minScore": 2,
+          "hasUnjustifiedTapeOrStrap": true,
+          "reason": "Pile of grey rocks sits passively inside a hanging rainbow beach hammock.",
+          "redesignIdea": "Stretch the woven rainbow hammock taut between twin wooden handles as a two-handed boulder sling launching jagged rocks."
+        },
+        {
+          "key": "pinballbumper+skateboard",
+          "name": "Deluxe Radical-Bumper",
+          "desc": "A pinball bumper bolted to a skateboard nose. Turns every curb into an unplanned U-turn.",
+          "items": [
+            "pinballbumper",
+            "skateboard"
+          ],
+          "itemNames": [
+            "Pinball Bumper",
+            "Kickflip Board"
+          ],
+          "tiers": [
+            11,
+            10
+          ],
+          "minTier": 10,
+          "maxTier": 11,
+          "tierBand": "mid",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w3_061.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/pinballbumper+skateboard.webp",
+          "ductTapeScore": 2,
+          "humorPhysicsScore": 2,
+          "avgScore": 2,
+          "minScore": 2,
+          "hasUnjustifiedTapeOrStrap": true,
+          "reason": "A large pinball bumper sits atop a skateboard deck with a loose spring underneath.",
+          "redesignIdea": "Curve both ends of a skateboard deck into glowing spring-loaded pinball bumpers that ricochet skaters like silver balls."
+        },
+        {
+          "key": "bowlingball+robotarm",
+          "name": "Mecha Ball",
+          "desc": "Hydraulic robo-arm firing a bowling ball. Turns the ball return rack into scrap metal.",
+          "items": [
+            "bowlingball",
+            "robotarm"
+          ],
+          "itemNames": [
+            "Bowling Ball",
+            "Hydraulic Robo-Arm"
+          ],
+          "tiers": [
+            11,
+            15
+          ],
+          "minTier": 11,
+          "maxTier": 15,
+          "tierBand": "late",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w4_069.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/bowlingball+robotarm.webp",
+          "ductTapeScore": 2,
+          "humorPhysicsScore": 2,
+          "avgScore": 2,
+          "minScore": 2,
+          "hasUnjustifiedTapeOrStrap": true,
+          "reason": "A curved robotic arm cradles a separate grimacing bowling ball floating beside it.",
+          "redesignIdea": "Rebuild the hydraulic robot hand into a spring-cocked mechanical catapult wrist snapping a panicked bowling ball downrange at supersonic speed."
+        },
+        {
+          "key": "boomerang+rainbowcrystal",
+          "name": "Curvy Crystal",
+          "desc": "Rainbow crystal taped to a boomerang. Throws a bright prism arc right before bonking your rival.",
+          "items": [
+            "boomerang",
+            "rainbowcrystal"
+          ],
+          "itemNames": [
+            "Pro Boomerang",
+            "Rainbow Crystal"
+          ],
+          "tiers": [
+            12,
+            18
+          ],
+          "minTier": 12,
+          "maxTier": 18,
+          "tierBand": "late",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w5_068.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/boomerang+rainbowcrystal.webp",
+          "ductTapeScore": 2,
+          "humorPhysicsScore": 2,
+          "avgScore": 2,
+          "minScore": 2,
+          "hasUnjustifiedTapeOrStrap": true,
+          "reason": "A faceted rainbow crystal is stuck onto the bend of a wooden boomerang.",
+          "redesignIdea": "Chisel the entire boomerang wing from translucent rainbow crystal refracting sunlight into blinding prism slash-arcs midair."
+        },
+        {
+          "key": "blackholejar+magnet",
+          "name": "Captain Abyssal-Magnet",
+          "desc": "Horseshoe magnet bolted to a black hole jar. Double the pull, zero change left in anyone's pocket.",
+          "items": [
+            "blackholejar",
+            "magnet"
+          ],
+          "itemNames": [
+            "Black Hole Jar",
+            "Horseshoe Magnet"
+          ],
+          "tiers": [
+            20,
+            9
+          ],
+          "minTier": 9,
+          "maxTier": 20,
+          "tierBand": "late",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w5_107.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/blackholejar+magnet.webp",
+          "ductTapeScore": 2,
+          "humorPhysicsScore": 2,
+          "avgScore": 2,
+          "minScore": 2,
+          "hasUnjustifiedTapeOrStrap": true,
+          "reason": "A stock horseshoe magnet sits clamped onto the lid of a stock black hole jar.",
+          "redesignIdea": "Bend a glass vacuum tube into a U-shaped horseshoe magnet filled with swirling purple void that drags panicked coins inward."
+        }
+      ]
+    },
+    {
+      "title": "BUCKET 3: T=2, H=3 STOCK-SHAPE GAGS (1,063 sprites) - Recognizable Items Doing a Clear Sight-Gag -> ACTUALLY FINE IN-GAME (SKIP REGEN)",
+      "bg": "#1D332B",
+      "fg": "#8CE8B8",
+      "items": [
+        {
+          "key": "trashlid+whoopee",
+          "name": "Dented Pooter",
+          "desc": "A whoopee cushion glued to a trash can lid. Blocks a hit with a metallic clang and a loud squeak.",
+          "items": [
+            "trashlid",
+            "whoopee"
+          ],
+          "itemNames": [
+            "Trash Can Lid",
+            "Whoopee Cushion"
+          ],
+          "tiers": [
+            7,
+            2
+          ],
+          "minTier": 2,
+          "maxTier": 7,
+          "tierBand": "mid",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w2_018.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/trashlid+whoopee.webp",
+          "ductTapeScore": 2,
+          "humorPhysicsScore": 3,
+          "avgScore": 2.5,
+          "minScore": 2,
+          "hasUnjustifiedTapeOrStrap": true,
+          "reason": "An angry red whoopee cushion is glued flat across the front of a metal trash can lid.",
+          "redesignIdea": "Forge a dented steel shield with an inflated rubber whoopee-bladder center boss that blasts shockwave farts out a rim nozzle."
+        },
+        {
+          "key": "laserpointer+pogostick",
+          "name": "Springy Laser",
+          "desc": "A turbo laser mounted on a pogo stick. Draws a jagged burn line up and down the hallway.",
+          "items": [
+            "laserpointer",
+            "pogostick"
+          ],
+          "itemNames": [
+            "Turbo Laser",
+            "Pogo Stick"
+          ],
+          "tiers": [
+            12,
+            8
+          ],
+          "minTier": 8,
+          "maxTier": 12,
+          "tierBand": "mid",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w3_068.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/laserpointer+pogostick.webp",
+          "ductTapeScore": 2,
+          "humorPhysicsScore": 3,
+          "avgScore": 2.5,
+          "minScore": 2,
+          "hasUnjustifiedTapeOrStrap": true,
+          "reason": "A small laser module is clamped onto a red pogo stick shaft burning a line on the ground.",
+          "redesignIdea": "Build the pogo stick's central piston as a pump-action vertical laser cannon firing downward scorch blasts that launch the rider skyward."
+        },
+        {
+          "key": "jetpack+whoopee",
+          "name": "Mega Tooty-Pack",
+          "desc": "A whoopee cushion clamped to a jetpack thruster. Turns rocket propulsion into a giant fart.",
+          "items": [
+            "jetpack",
+            "whoopee"
+          ],
+          "itemNames": [
+            "Spare Jetpack",
+            "Whoopee Cushion"
+          ],
+          "tiers": [
+            15,
+            2
+          ],
+          "minTier": 2,
+          "maxTier": 15,
+          "tierBand": "late",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w4_003.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/jetpack+whoopee.webp",
+          "ductTapeScore": 2,
+          "humorPhysicsScore": 3,
+          "avgScore": 2.5,
+          "minScore": 2,
+          "hasUnjustifiedTapeOrStrap": true,
+          "reason": "An inflated pink whoopee cushion is squished against the front of a firing jetpack.",
+          "redesignIdea": "Replace both rigid jetpack tanks with bloated pink whoopee bladders screaming supersonic fart clouds out fluted rubber nozzles."
+        },
+        {
+          "key": "boxingglove+phoenixfeather",
+          "name": "Captain Punchy-Plume",
+          "desc": "Tucks a phoenix feather in a boxing glove lace. Lights up every uppercut with warm orange embers.",
+          "items": [
+            "boxingglove",
+            "phoenixfeather"
+          ],
+          "itemNames": [
+            "Boxing Glove",
+            "Phoenix Feather"
+          ],
+          "tiers": [
+            11,
+            18
+          ],
+          "minTier": 11,
+          "maxTier": 18,
+          "tierBand": "late",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w5_065.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/boxingglove+phoenixfeather.webp",
+          "ductTapeScore": 2,
+          "humorPhysicsScore": 3,
+          "avgScore": 2.5,
+          "minScore": 2,
+          "hasUnjustifiedTapeOrStrap": true,
+          "reason": "A stock red boxing glove has fiery phoenix feathers tucked along its wrist cuff.",
+          "redesignIdea": "Sculpt a blazing phoenix-head cestus gauntlet with layered flame-feather knuckles erupting forward on every uppercut."
+        },
+        {
+          "key": "marbles+whisk",
+          "name": "Captain Clacky-Whisk",
+          "desc": "A turbo whisk spun inside a bowl of marbles. Sends glass ricocheting off every wall.",
+          "items": [
+            "marbles",
+            "whisk"
+          ],
+          "itemNames": [
+            "Bag of Marbles",
+            "Turbo Whisk"
+          ],
+          "tiers": [
+            3,
+            5
+          ],
+          "minTier": 3,
+          "maxTier": 5,
+          "tierBand": "early",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w2_019.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/marbles+whisk.webp",
+          "ductTapeScore": 2,
+          "humorPhysicsScore": 3,
+          "avgScore": 2.5,
+          "minScore": 2,
+          "hasUnjustifiedTapeOrStrap": false,
+          "reason": "A metal whisk spins inside an added glass bowl filled with colorful marbles.",
+          "redesignIdea": "Build a motorized hand-held turbo whisk gun with a gumball-hopper handle feeding marbles into spinning wire launcher blades."
+        }
+      ]
+    },
+    {
+      "title": "BUCKET 4: T>=3 FUSED HYBRIDS (1,646 sprites) - Reshaped / Morphed Unified Contraptions -> KEEP AS-IS",
+      "bg": "#153828",
+      "fg": "#7BF1B4",
+      "items": [
+        {
+          "key": "mop+nunchucks",
+          "name": "Damp Chucks",
+          "desc": "Two soggy mop heads chained together. Swings like martial arts, smells like a locker room.",
+          "items": [
+            "mop",
+            "nunchucks"
+          ],
+          "itemNames": [
+            "Soggy Mop",
+            "Nunchucks"
+          ],
+          "tiers": [
+            7,
+            2
+          ],
+          "minTier": 2,
+          "maxTier": 7,
+          "tierBand": "mid",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w2_005.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/mop+nunchucks.webp",
+          "ductTapeScore": 3,
+          "humorPhysicsScore": 3,
+          "avgScore": 3,
+          "minScore": 3,
+          "hasUnjustifiedTapeOrStrap": false,
+          "reason": "Two dripping grey mop heads connected directly by a metal chain without handles.",
+          "redesignIdea": "Carve twin wringer-bucket wooden handles chained together swinging braided mop-rope flails spraying soapy whirlpools."
+        },
+        {
+          "key": "slimevat+spaghettipot",
+          "name": "Deluxe Noodly-Slime",
+          "desc": "A spaghetti pot filled from a slime vat. Looks like pesto until the noodles start sliding away.",
+          "items": [
+            "slimevat",
+            "spaghettipot"
+          ],
+          "itemNames": [
+            "Slime Vat",
+            "Spaghetti Pot"
+          ],
+          "tiers": [
+            13,
+            7
+          ],
+          "minTier": 7,
+          "maxTier": 13,
+          "tierBand": "mid",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w4_040.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/slimevat+spaghettipot.webp",
+          "ductTapeScore": 3,
+          "humorPhysicsScore": 3,
+          "avgScore": 3,
+          "minScore": 3,
+          "hasUnjustifiedTapeOrStrap": false,
+          "reason": "A spaghetti pot overflows with pasta and green slime connected by a pipe to a tiny side cylinder.",
+          "redesignIdea": "Rivet a bubbling glass slime-vat sight window into a pressurized pasta-boiler cannon blasting tangled slime-coated noodle nets."
+        },
+        {
+          "key": "rainbowcrystal+shrinkray",
+          "name": "Tiny Crystal",
+          "desc": "Shrink Ray fired through a Rainbow Crystal. Splits one beam into forty tiny pocket-sized disasters.",
+          "items": [
+            "rainbowcrystal",
+            "shrinkray"
+          ],
+          "itemNames": [
+            "Rainbow Crystal",
+            "Shrink Ray"
+          ],
+          "tiers": [
+            18,
+            16
+          ],
+          "minTier": 16,
+          "maxTier": 18,
+          "tierBand": "late",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w5_091.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/rainbowcrystal+shrinkray.webp",
+          "ductTapeScore": 3,
+          "humorPhysicsScore": 3,
+          "avgScore": 3,
+          "minScore": 3,
+          "hasUnjustifiedTapeOrStrap": false,
+          "reason": "Shrink ray pistol with a small rainbow crystal set into the muzzle splitting a sparkle beam.",
+          "redesignIdea": "Rebuild the shrink ray barrel out of a giant faceted rainbow crystal prism firing a fan of five shrinking technicolor beams at once."
+        },
+        {
+          "key": "ducttape+goldenduck",
+          "name": "Taped Duck",
+          "desc": "Duct tape wrapped around a golden rubber duck. Ruins the shine, stops the squeaker cold.",
+          "items": [
+            "ducttape",
+            "goldenduck"
+          ],
+          "itemNames": [
+            "Duct Tape",
+            "Golden Rubber Duck"
+          ],
+          "tiers": [
+            1,
+            18
+          ],
+          "minTier": 1,
+          "maxTier": 18,
+          "tierBand": "late",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": true,
+          "sourceSheet": "w5_001.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/ducttape+goldenduck.webp",
+          "ductTapeScore": 3,
+          "humorPhysicsScore": 4,
+          "avgScore": 3.5,
+          "minScore": 3,
+          "hasUnjustifiedTapeOrStrap": false,
+          "reason": "Crisscross silver adhesive strips bind a furious crowned golden rubber duck trembling with suppressed squeaks.",
+          "redesignIdea": "Woven silver adhesive bands form a taut slingshot pouch launching a pressurized, red-faced golden rubber duck."
+        },
+        {
+          "key": "firework+leafblower",
+          "name": "Booming Blower",
+          "desc": "A bottle rocket fired out of a leaf blower tube. Zero aim, maximum noise, instant yard hazard.",
+          "items": [
+            "firework",
+            "leafblower"
+          ],
+          "itemNames": [
+            "Bottle Rocket",
+            "Leaf Blower"
+          ],
+          "tiers": [
+            10,
+            9
+          ],
+          "minTier": 9,
+          "maxTier": 10,
+          "tierBand": "mid",
+          "recipeType": "normal",
+          "isStar": false,
+          "hasFastenerIngredient": false,
+          "sourceSheet": "w3_044.jpg",
+          "sourceGrid": 4,
+          "webpFile": "assets/webp/weapons/firework+leafblower.webp",
+          "ductTapeScore": 4,
+          "humorPhysicsScore": 4,
+          "avgScore": 4,
+          "minScore": 4,
+          "hasUnjustifiedTapeOrStrap": false,
+          "reason": "Three lit bottle rockets blast sparks from inside the widened barrel of an orange leaf blower launcher.",
+          "redesignIdea": ""
+        }
+      ]
+    }
+  ]
+}

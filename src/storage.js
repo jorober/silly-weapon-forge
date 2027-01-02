@@ -413,21 +413,34 @@ const SaveManager = (() => {
 
   function computeRank(stateObj) {
     const n = (stateObj && Array.isArray(stateObj.discoveredStars)) ? stateObj.discoveredStars.length : 0;
-    const tiers = (stateObj && Array.isArray(stateObj.unlockedTiers) && stateObj.unlockedTiers.length) ? stateObj.unlockedTiers : [0, 1];
+    const tiers = (stateObj && Array.isArray(stateObj.unlockedTiers) && stateObj.unlockedTiers.length) ? stateObj.unlockedTiers : [0];
     const maxT = Math.max.apply(null, tiers);
     if (n >= 60 && maxT >= 20) return "RANK 8: COSMIC GOOFSMITH";
     if (n >= 42 && maxT >= 15) return "RANK 7: CHAOS ARCHITECT";
-    if (n >= 28 && maxT >= 10) return "RANK 6: MAD INVENTOR";
-    if (n >= 18 && maxT >= 6) return "RANK 5: MASTER OF SILLY";
-    if (n >= 11 && maxT >= 4) return "RANK 4: ARCADE TINKERER";
-    if (n >= 5 && maxT >= 2) return "RANK 3: BACKYARD WIZARD";
-    if (n >= 2) return "RANK 2: TAPE APPRENTICE";
+    if (n >= 28 && maxT >= 12) return "RANK 6: MAD INVENTOR";
+    if (n >= 18 && maxT >= 10) return "RANK 5: MASTER OF FORGE";
+    if (n >= 11 && maxT >= 6) return "RANK 4: ARCADE TINKERER";
+    if (n >= 5 && maxT >= 4) return "RANK 3: BACKYARD WIZARD";
+    if (n >= 2 && maxT >= 2) return "RANK 2: TAPE APPRENTICE";
     return "RANK 1: JUNK TINKERER";
+  }
+
+  function normalizeAvatarForIndex(rawCfg) {
+    if (!rawCfg || typeof rawCfg !== "object") return null;
+    if (typeof AvatarComposer !== "undefined" && AvatarComposer.normalizeConfig) {
+      return AvatarComposer.normalizeConfig(rawCfg);
+    }
+    return Object.assign({}, rawCfg);
   }
 
   function buildSummary(slotId, name, stateObj, existingMeta) {
     const tiers = (stateObj && Array.isArray(stateObj.unlockedTiers) && stateObj.unlockedTiers.length) ? stateObj.unlockedTiers : [1];
     const maxT = Math.max.apply(null, tiers);
+    const avCfg = normalizeAvatarForIndex(
+      (stateObj && stateObj.avatarConfig && typeof stateObj.avatarConfig === "object")
+        ? stateObj.avatarConfig
+        : (existingMeta && existingMeta.avatarConfig)
+    );
     return {
       id: slotId,
       name: name || (existingMeta && existingMeta.name) || ("Slot " + slotId.replace("slot", "")),
@@ -436,9 +449,7 @@ const SaveManager = (() => {
       maxTier: maxT,
       starsFound: Array.isArray(stateObj.discoveredStars) ? stateObj.discoveredStars.length : 0,
       battlesWon: typeof stateObj.battlesWon === "number" ? stateObj.battlesWon : 0,
-      avatarConfig: (stateObj && stateObj.avatarConfig && typeof stateObj.avatarConfig === "object")
-        ? Object.assign({}, stateObj.avatarConfig)
-        : ((existingMeta && existingMeta.avatarConfig) ? Object.assign({}, existingMeta.avatarConfig) : null),
+      avatarConfig: avCfg,
       updatedAt: Date.now(),
       importedFromV3: !!(existingMeta && existingMeta.importedFromV3),
       incompatible: false
@@ -568,6 +579,41 @@ const SaveManager = (() => {
       merged.equippedDummy = "straw";
     }
     if (typeof merged.fusedCount !== "number") merged.fusedCount = 0;
+    // Milestone 2: Per-weapon defense kits (brace:3, parry:3, counter:2) + 10-win Veteran fields
+    const kitCapB = (typeof BattleSystem !== "undefined" && BattleSystem.MAX_BRACE_STOCK) ? BattleSystem.MAX_BRACE_STOCK : 3;
+    const kitCapP = (typeof BattleSystem !== "undefined" && BattleSystem.MAX_PARRY_STOCK) ? BattleSystem.MAX_PARRY_STOCK : 3;
+    const kitCapC = (typeof BattleSystem !== "undefined" && BattleSystem.MAX_COUNTER_STOCK) ? BattleSystem.MAX_COUNTER_STOCK : 2;
+    merged.rack.forEach((e) => {
+      if (!e || typeof e !== "object") return;
+      if (typeof e.isVeteran !== "boolean") e.isVeteran = (e.wins || 0) >= 10;
+      if (typeof e.veteranTrait === "undefined") e.veteranTrait = null;
+      if (typeof e.isVeteranFusion !== "boolean") e.isVeteranFusion = false;
+      if (!e.kits || typeof e.kits !== "object") {
+        e.kits = { brace: 0, parry: 0, counter: 0 };
+      } else {
+        e.kits = {
+          brace: Math.max(0, Math.floor(Number(e.kits.brace) || 0)),
+          parry: Math.max(0, Math.floor(Number(e.kits.parry) || 0)),
+          counter: Math.max(0, Math.floor(Number(e.kits.counter) || 0))
+        };
+      }
+    });
+    if (!merged.kitsMigratedToWeapons) {
+      merged.kitsMigratedToWeapons = true;
+      const legB = typeof parsed.braceCharges === "number" ? Math.max(0, Math.floor(parsed.braceCharges)) : 0;
+      const legP = typeof parsed.parryCharges === "number" ? Math.max(0, Math.floor(parsed.parryCharges)) : 0;
+      const legC = typeof parsed.counterCharges === "number" ? Math.max(0, Math.floor(parsed.counterCharges)) : 0;
+      if (merged.rack.length > 0 && (legB > 0 || legP > 0 || legC > 0)) {
+        const target = merged.rack[0];
+        if (target && target.kits && (target.kits.brace + target.kits.parry + target.kits.counter === 0)) {
+          target.kits = {
+            brace: Math.min(kitCapB, legB),
+            parry: Math.min(kitCapP, legP),
+            counter: Math.min(kitCapC, legC)
+          };
+        }
+      }
+    }
     const meta = getBuildMeta();
     if (!meta || typeof meta.schemaVersion !== "number" || meta.schemaVersion >= 6) {
       normalizeV6Fields(merged, parsed);
@@ -616,6 +662,12 @@ const SaveManager = (() => {
         if (parsed && typeof parsed === "object" && parsed.slots) {
           indexData = Object.assign(emptyIndex(), parsed);
           indexData.slots = Object.assign({ slot1: null, slot2: null, slot3: null }, parsed.slots);
+          SLOT_IDS.forEach((sid) => {
+            const sm = indexData.slots[sid];
+            if (sm && typeof sm.rank === "string" && sm.rank.indexOf("MASTER OF SILLY") !== -1) {
+              sm.rank = "RANK 5: MASTER OF FORGE";
+            }
+          });
           return indexData;
         }
       } catch (_) {}
@@ -710,12 +762,38 @@ const SaveManager = (() => {
         normalizeV6Fields(stateObj, payload);
       }
     }
+    if (stateObj && typeof AvatarComposer !== "undefined" && AvatarComposer.normalizeConfig) {
+      stateObj.avatarConfig = AvatarComposer.normalizeConfig(stateObj.avatarConfig);
+    }
     activeSlotId = slotId;
     if (!indexData) indexData = emptyIndex();
     indexData.lastPlayedSlotId = slotId;
     indexData.slots[slotId] = buildSummary(slotId, indexData.slots[slotId] ? indexData.slots[slotId].name : null, stateObj, indexData.slots[slotId]);
     writeIndex();
     return { ok: true, state: stateObj, slotId: slotId, meta: indexData.slots[slotId] };
+  }
+
+  function peekSlotAvatarConfig(slotId) {
+    if (SLOT_IDS.indexOf(slotId) === -1) return null;
+    if (indexData && indexData.slots && indexData.slots[slotId] && indexData.slots[slotId].avatarConfig) {
+      const norm = normalizeAvatarForIndex(indexData.slots[slotId].avatarConfig);
+      indexData.slots[slotId].avatarConfig = norm;
+      return norm;
+    }
+    const raw = safeGetItem(SLOT_PREFIX + slotId) || safeGetItem(SLOT_PREFIX + slotId + "_bak");
+    if (!raw) return null;
+    try {
+      const env = JSON.parse(raw);
+      const payload = (env && env.data && typeof env.data === "object") ? env.data : env;
+      const norm = normalizeAvatarForIndex(payload && payload.avatarConfig);
+      if (norm && indexData && indexData.slots && indexData.slots[slotId]) {
+        indexData.slots[slotId].avatarConfig = norm;
+        writeIndex();
+      }
+      return norm;
+    } catch (_) {
+      return null;
+    }
   }
 
   const IDB_NAME = "swf_save_mirror_v1";
@@ -938,6 +1016,7 @@ const SaveManager = (() => {
     getIndex: getIndex,
     getActiveSlotId: getActiveSlotId,
     getSlotIds: getSlotIds,
+    peekSlotAvatarConfig: peekSlotAvatarConfig,
     loadSlot: loadSlot,
     saveSlot: saveSlot,
     requestPersistentStorage: requestPersistentStorage,

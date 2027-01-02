@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_063",
+  "count": 72,
+  "items": [
+    {
+      "f": "Rebuild the whisk loops from glowing glass lava-lamp tubes that sling molten neon wax blobs outward when spun.",
+      "h": 2,
+      "k": "lavalamp+whisk",
+      "r": "Whisk handle jammed into a lava lamp base with giant baked-in label text inside the sprite.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Carve gnarled wizard wood around glowing rune-etched bread slots at the staff crown that launch flaming spell-toast.",
+      "h": 2,
+      "k": "toaster+wizardstaff",
+      "r": "Stock toaster strapped onto a wooden staff with leather belts and baked-in label text.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Forge a golden crown where each upright spoon bowl cradles an oversized pressurized bubble-wrap blister ready to sonic-pop.",
+      "h": 2,
+      "k": "bubblewrap+spooncrown",
+      "r": "Stock bubble wrap sheet passively layered behind an unmodified golden crown of spoons.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the wooden spoon handle into a curving dragon-chili tail whose charred bowl flings sizzling fireballs.",
+      "h": 2,
+      "k": "dragonchili+woodenspoon",
+      "r": "Unmodified chili pepper resting beside a glowing wooden spoon with baked-in text printed on the sprite.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Arrange blazing phoenix tail-plumes into a radial chakram disc spinning around a glowing aerodynamic frisbee core.",
+      "h": 2,
+      "k": "frisbee+phoenixfeather",
+      "r": "Flaming feather draped across a stock blue frisbee alongside baked-in label text.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Cast a heavy golden skillet shaped like a quacking duck head spitting molten butter from its sizzling bill.",
+      "h": 2,
+      "k": "goldenduck+pan",
+      "r": "Stock golden rubber duck sitting passively in a frying pan with baked-in label text.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Carve glowing geometric crystal facets along a flexible foam pool-noodle barrel that fires refracted rainbow laser beams.",
+      "h": 2,
+      "k": "poolnoodle+rainbowcrystal",
+      "r": "Rainbow crystal shoved into a striped pool noodle end with baked-in text inside the cell.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Morph the haunted guitar body into a giant brass kazoo resonator blasting shrieking ghost-notes from its membrane turret.",
+      "h": 2,
+      "k": "hauntedguitar+kazoo",
+      "r": "Tiny brass kazoo stuck on a stock haunted guitar with baked-in label text.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace the stone hammerhead with a taut translucent storm-balloon crackling with trapped lightning bolts ready to burst.",
+      "h": 2,
+      "k": "lightninghammer+waterballoon",
+      "r": "Water balloon strapped atop a stone hammer accompanied by two baked-in text labels.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build a twin-portal slingshot ring that accelerates glass marbles in an infinite glowing loop before firing them.",
+      "h": 2,
+      "k": "marbles+portalring",
+      "r": "Bag of marbles hovering above a portal ring with two baked-in text labels in the artwork.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Swing a scorched gym-sock flail weighted by a white-hot meteor core burning glowing holes and toxic fumes outward.",
+      "h": 2,
+      "k": "meteorchunk+stinkysock",
+      "r": "Gym sock pulled halfway over a glowing meteor rock with two baked-in text labels.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Forge a chrome sonic driver whose spiraled pastel unicorn-horn drill bit spins out dazzling rainbow sparks.",
+      "h": 2,
+      "k": "screwdriver+unicornhorn",
+      "r": "Unicorn horn wrapped to a screwdriver with silver duct tape plus two baked-in text labels.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Construct an 8-bit broadsword blade entirely from porous yellow voxel-sponge blocks dripping pixelated soap suds.",
+      "h": 2,
+      "k": "pixelsword+sponge",
+      "r": "Soggy sponge impaled on a pixel sword tip with two baked-in text labels.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build a pressurized lava-lamp wand feeding bubbling neon wax into hollow glowing feather quills that fling hot droplets.",
+      "h": 2,
+      "k": "duster+lavalamp",
+      "r": "Rainbow feather duster plume simply sprouting from the top cap of a stock lava lamp.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Squeeze a giant aluminum super-glue tube whose nozzle erupts into a thrashing kraken tentacle dripping adhesive from suckers.",
+      "h": 3,
+      "k": "glue+krakententacle",
+      "r": "Separate floating super-glue tube squirting adhesive onto a purple kraken tentacle holding random debris.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Slice the foam pool noodle into a five-pointed buoyant shuriken ring spinning around a glaring masked starfish hub.",
+      "h": 2,
+      "k": "ninjastarfish+poolnoodle",
+      "r": "Stock masked ninja starfish passively slapped onto the side of an unmodified striped pool noodle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Encase spinning chrome whisk loops inside a crackling glass plasma sphere powered by an insulated Tesla-coil kitchen grip.",
+      "h": 3,
+      "k": "plasmaglobe+whisk",
+      "r": "Whisk wires emerging from a small plasma globe collar wrapped with silver duct tape.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve an ornate wizard staff whose twisted branches form a rune-glowing soup ladle catapulting flaming enchanted meatballs.",
+      "h": 3,
+      "k": "wizardstaff+woodenspoon",
+      "r": "Gnarled glowing wizard staff curving smoothly into a wooden spoon bowl stirring bubbly stew.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Morph the pressurized garden hose into a scaly red chili-pepper firehose blasting spicy flame-seed spray from a stem valve.",
+      "h": 4,
+      "k": "dragonchili+gardenhose",
+      "r": "Coiled green garden hose holding a dragon chili in its brass nozzle spitting flames like a snake.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Mold a translucent prismatic crystal chakram ringed by an aerodynamic hover-rim that refracts spinning rainbow laser blades.",
+      "h": 2,
+      "k": "frisbee+rainbowcrystal",
+      "r": "Stock rainbow crystal sitting upright in the center of an unmodified blue frisbee.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt the rolling-pin barrel itself into an elongated golden rubber-duck cylinder whose rotating bill-ends honk as it flattens.",
+      "h": 2,
+      "k": "goldenduck+rollingpin",
+      "r": "Stock golden rubber duck perched passively atop a wooden rolling pin over dough.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rig braided hammock netting between curved phoenix-talon limbs as a fiery slingshot launching blazing feather javelins.",
+      "h": 2,
+      "k": "hammock+phoenixfeather",
+      "r": "Flaming phoenix feather lying passively inside a two-post beach hammock rather than forming a weapon.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Wrap an ornate golden crown chassis around a sideways chrome toaster firing red-hot royal spoons from dual bread slots.",
+      "h": 2,
+      "k": "spooncrown+toaster",
+      "r": "Stock crown of spoons balanced passively on top of an upright pop-up toaster.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Shape a spiraled pastel unicorn horn into a flared clown bugle powered by a giant red squeeze-bulb base.",
+      "h": 2,
+      "k": "bikehorn+unicornhorn",
+      "r": "Red rubber bike-horn bulb awkwardly stuck onto the sharp tip of a pastel unicorn horn.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Embed roaring haunted amp woofers directly inside a coffin-shaped electric guitar body blasting ghostly skull shockwaves.",
+      "h": 2,
+      "k": "guitaramp+hauntedguitar",
+      "r": "Stock haunted guitar leaning beside a separate mini guitar amp connected only by a cord.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace the hammerhead with a bloated electrified gym sock surging with static lightning bolts and toxic green stink-clouds.",
+      "h": 2,
+      "k": "lightninghammer+stinkysock",
+      "r": "Limp green gym sock draped passively over the stone head of a stock lightning hammer.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Suspend a white-hot meteor core inside a taut pressurized water-balloon grenade boiling with frantic steam bubbles.",
+      "h": 2,
+      "k": "meteorchunk+waterballoon",
+      "r": "Blue water balloon splashing atop a meteor rock without forming any unified weapon chassis.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Ring the sonic screwdriver emitter with a spinning micro-portal collar that teleports its vibrating drill beam past armor.",
+      "h": 3,
+      "k": "portalring+screwdriver",
+      "r": "Unmodified sonic screwdriver floating partway through one glowing portal ring and exiting a smaller second ring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the clicky pen barrel with a pressurized glass black-hole chamber feeding swirling void-ink through a brass nib.",
+      "h": 3,
+      "k": "blackholejar+pen",
+      "r": "Separate clicky pen floating beside an open glass jar sucking a stream of black ink.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Fan razor-sharp ninja-starfish blades around a duster handle fringed with electrostatic rainbow plumes concealing spinning shuriken points.",
+      "h": 2,
+      "k": "duster+ninjastarfish",
+      "r": "Two small ninja starfish tucked passively into the feathers of a stock feather duster.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Coil an armored garden hose into a pressurized cannon ending in a glass plasma-sphere nozzle spraying lightning water jets.",
+      "h": 2,
+      "k": "gardenhose+plasmaglobe",
+      "r": "Green garden hose plugged straight into the bottom base of a stock plasma globe.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Twist gnarled wizard wood around a metallic super-glue squeeze tube crowned with a glowing glue-glob orb flinging sticky webs.",
+      "h": 2,
+      "k": "glue+wizardstaff",
+      "r": "Floating super-glue tube squirting yellow adhesive onto the crystal orb of a wooden wizard staff.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Braid muscular purple kraken tentacles into a five-loop rotary whisk cage spinning frantically on a brass mixer grip.",
+      "h": 2,
+      "k": "krakententacle+whisk",
+      "r": "Purple kraken tentacle wrapped around the handle of an unmodified metal wire whisk.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow a bendy neon foam pool noodle into a transparent lava-lamp bazooka sloshing with glowing molten wax projectiles.",
+      "h": 2,
+      "k": "lavalamp+poolnoodle",
+      "r": "Stock cosmic lava lamp shoved halfway into the open end of a striped pool noodle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt a horned dragon-chili flamethrower inflating a massive pink bubblegum blister at its snout ready to burst in fire.",
+      "h": 2,
+      "k": "bubblegum+dragonchili",
+      "r": "Red chili pepper stuck upright in a melting puddle of pink bubblegum.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch braided hammock netting across a twin-post Y-frame catapult primed to launch a scowling golden-duck cannonball.",
+      "h": 2,
+      "k": "goldenduck+hammock",
+      "r": "Stock golden rubber duck lounging passively in a beach hammock as a static prop.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rivet sharpened silver spoons outward around a cast-iron skillet rim to forge a spiky royal morning-star pan.",
+      "h": 2,
+      "k": "pan+spooncrown",
+      "r": "Unmodified crown of spoons sitting passively inside a stock black frying pan.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve spiral phoenix-plume grooves into a glowing ember-wood rolling pin with flaming quill handles that scorch targets flat.",
+      "h": 2,
+      "k": "phoenixfeather+rollingpin",
+      "r": "Flaming phoenix feather simply laid along the side of a stock wooden rolling pin.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Turn the chrome toaster sideways into a spring-cocked prism launcher firing twin rainbow-crystal shards from red-hot slots.",
+      "h": 2,
+      "k": "rainbowcrystal+toaster",
+      "r": "Rainbow crystal popping vertically out of an unmodified upright chrome toaster.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch the screaming rubber chicken neck and open beak into a spiraled rainbow-horn lance blasting glittery sonic squawks.",
+      "h": 3,
+      "k": "chicken+unicornhorn",
+      "r": "Stock pastel unicorn horn stuck straight onto the forehead of a panicked rubber chicken.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold a razor-rimmed glowing frisbee chakram strung with ectoplasmic guitar wires that screech ghostly power-chords mid-flight.",
+      "h": 3,
+      "k": "frisbee+hauntedguitar",
+      "r": "Haunted guitar neck bolted onto a round blue frisbee serving as the stringed guitar body.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Set a swirling glowing portal membrane directly inside the turret ring of an oversized brass kazoo sonic cannon.",
+      "h": 2,
+      "k": "kazoo+portalring",
+      "r": "Unmodified brass kazoo floating halfway through a glowing blue portal ring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow the hammerhead into a crackling glass chamber packed with electrified marbles that burst like buckshot on impact.",
+      "h": 2,
+      "k": "lightninghammer+marbles",
+      "r": "Stock lightning hammer floating above a separate cloth bag of marbles.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Socket a glowing molten meteor boulder onto a heavy sonic-driver hilt as a high-speed cosmic rock drill.",
+      "h": 2,
+      "k": "meteorchunk+screwdriver",
+      "r": "Unmodified sonic screwdriver hovering beside a separate flaming meteor chunk.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build a roaring brass-kazoo kaiju snout housing a high-beam pocket-torch lens inside its jaws blasting spotlight honk-rays.",
+      "h": 2,
+      "k": "kazoozilla+torch",
+      "r": "Generic fire-breathing cartoon dinosaur missing both the brass kazoo body and the pocket torch.",
+      "t": 1,
+      "u": false
+    },
+    {
+      "f": "Sprout flamboyant feather-duster plumes directly from the suction-cupped tip of a muscular kraken-tentacle bullwhip.",
+      "h": 2,
+      "k": "duster+krakententacle",
+      "r": "Purple kraken tentacle holding the wooden handle of an unmodified brown feather duster.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plumb a glass lava-lamp tank inline along a brass firehose barrel to spray pressurized streams of glowing neon wax.",
+      "h": 2,
+      "k": "gardenhose+lavalamp",
+      "r": "Green garden hose loosely coiled around the base of an unmodified cosmic lava lamp.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend gleaming stainless whisk loops outward from the five points of a glaring ninja-starfish hub on a rotary grip.",
+      "h": 2,
+      "k": "ninjastarfish+whisk",
+      "r": "Masked ninja starfish slapped directly over the wires of a stock kitchen whisk.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Etch glowing fire runes inside a cast-iron skillet-staff head that flips flaming arcane pancake projectiles.",
+      "h": 3,
+      "k": "pan+wizardstaff",
+      "r": "Gnarled wooden wizard staff fusing cleanly at the crown into a glowing red-hot frying pan head.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Transform a curved foam pool noodle into a translucent bendy plasma tube crackling end-to-end with purple lightning arcs.",
+      "h": 2,
+      "k": "plasmaglobe+poolnoodle",
+      "r": "Stock glass plasma globe perched passively atop the tip of a blue pool noodle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Facet a stretchy pink bubblegum mace head into sharp glowing crystal prisms trailing sticky rainbow gum strands.",
+      "h": 2,
+      "k": "bubblegum+rainbowcrystal",
+      "r": "Rainbow crystal stuck partway into a puddle of melting pink bubblegum.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Weave charred hammock ropes between twin smoking chili-horn posts into a blazing sling hurling fire-pepper bombs.",
+      "h": 2,
+      "k": "dragonchili+hammock",
+      "r": "Giant flaming red chili pepper resting passively inside a two-post beach hammock.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Flatten a gleaming golden rubber duck into an aerodynamic hover-disc saucer with a razor rim and quack-blaster bill.",
+      "h": 2,
+      "k": "frisbee+goldenduck",
+      "r": "Stock golden rubber duck sitting passively in the center of a red frisbee.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Squeeze twin pressurized super-glue canisters into a crown-shaped manifold firing fan-volleys of glue-coated silver spoons.",
+      "h": 2,
+      "k": "glue+spooncrown",
+      "r": "Silver spoon crown dripping white glue beside two separate super-glue tubes lying on the ground.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Invert the striped traffic cone into a handheld megaphone bazooka blasting a roaring cone of fiery phoenix feathers.",
+      "h": 2,
+      "k": "phoenixfeather+trafficcone",
+      "r": "Blazing phoenix feather planted upright in the top hole of a stock orange traffic cone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow a cratered flaming meteor club into a resonant megaphone bell powered by a giant red rubber squeeze-bulb grip.",
+      "h": 3,
+      "k": "bikehorn+meteorchunk",
+      "r": "Red clown bike horn bolted with a flange onto the side of a rock-headed wooden club.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch a taut drumhead of oversized bubble-wrap blisters across a handheld portal ring that teleports sonic pop-waves.",
+      "h": 2,
+      "k": "bubblewrap+portalring",
+      "r": "Sheet of bubble wrap floating halfway through an orange-and-blue portal ring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build blown-out subwoofer cones into both faces of a rune-carved stone lightning warhammer wired with coiled amp cables.",
+      "h": 3,
+      "k": "guitaramp+lightninghammer",
+      "r": "Mini guitar amp replacing the head of a warhammer shaft while crackling with small lightning sparks.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "String ghostly guitar wires down a gnarled mop handle ending in dripping ectoplasmic mop-cords that whip soapy shockwaves.",
+      "h": 2,
+      "k": "hauntedguitar+mop",
+      "r": "Soggy mop standing completely separate next to a stock haunted guitar.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Suspend a spinning spiraled unicorn-horn cylinder between offset rolling-pin crank handles that flatten foes into glitter dough.",
+      "h": 3,
+      "k": "rollingpin+unicornhorn",
+      "r": "Single-handled rolling pin whose pastel spiral barrel tapers smoothly into a pointed unicorn horn tip.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Forge a brass clockwork baseball bat with exposed spinning gears and giant sweeping stopwatch hands slicing from its barrel.",
+      "h": 2,
+      "k": "bat+timestopwatch",
+      "r": "Brass pocket stopwatch passively set onto the barrel of a stock wooden baseball bat.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Pressurize a glass lava-lamp bazooka churning molten pink bubblegum globes that inflate and pop violently out of its nozzle.",
+      "h": 2,
+      "k": "bubblegum+lavalamp",
+      "r": "Pink bubblegum blobs stuck onto the outside glass and cap of a stock cosmic lava lamp.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Twist gnarled wizard branches around a glowing orb sprouting enchanted rainbow duster plumes that sweep swirling curse-tornadoes.",
+      "h": 2,
+      "k": "duster+wizardstaff",
+      "r": "Plain wooden handle with cartoon eyes topped by rainbow duster feathers, reading mostly as a plain duster.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Coil suction-cupped kraken tentacles into a spinning toothed bio-chakram disc flinging pressurized ink spray mid-flight.",
+      "h": 3,
+      "k": "frisbee+krakententacle",
+      "r": "Purple kraken tentacle curling around the rim of an unmodified blue frisbee.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rig braided hammock netting into a high-tension whirling sling loaded with razor-edged ninja-starfish projectiles.",
+      "h": 2,
+      "k": "hammock+ninjastarfish",
+      "r": "Angry ninja starfish sitting passively inside a netted beach hammock.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Seal a cracked glass plasma dome directly over a copper skillet face to discharge high-voltage grease-lightning arcs on impact.",
+      "h": 2,
+      "k": "pan+plasmaglobe",
+      "r": "Stock plasma globe resting passively inside a black frying pan with a spatula sticking out.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Shape a squeezable metal super-glue tube into a snarling horned dragon-chili bottle spitting streams of flaming napalm adhesive.",
+      "h": 3,
+      "k": "dragonchili+glue",
+      "r": "Angry spiky chili pepper covered in orange drips with a stock super-glue bottle poking out behind it.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Craft a golden phoenix-head firehose nozzle fed by an armored garden hose blasting superheated steam and flaming feather darts.",
+      "h": 2,
+      "k": "gardenhose+phoenixfeather",
+      "r": "Flaming phoenix feather stuck upright out of the center of a coiled green garden hose.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend a golden foam pool-noodle barrel into a squeezable duck-headed blowgun blasting pressurized bubble-bombs from its bill.",
+      "h": 3,
+      "k": "goldenduck+poolnoodle",
+      "r": "Yellow foam pool-noodle tube smoothly forming the elongated neck of a golden rubber-duck head.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Forge the whisk loops from glowing prismatic crystal ribbons that whip dazzling rainbow laser-streams when cranked.",
+      "h": 2,
+      "k": "rainbowcrystal+whisk",
+      "r": "Unmodified rainbow crystal passively trapped inside the wire cage of a stock kitchen whisk.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stud a heavy wooden rolling pin with radial rings of golden crown-spoons that scoop and fling batter shrapnel.",
+      "h": 2,
+      "k": "rollingpin+spooncrown",
+      "r": "Golden crown of spoons perched awkwardly on the middle of a stock wooden rolling pin.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build the entire electric guitar body as a hollow stainless-steel cheese grater shedding ectoplasmic sparks when strummed.",
+      "h": 3,
+      "k": "cheesegrater+hauntedguitar",
+      "r": "Unmodified box cheese grater complete with top handle slapped onto the front of a haunted guitar.",
+      "t": 2,
+      "u": true
+    }
+  ]
+}

@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_081",
+  "count": 72,
+  "items": [
+    {
+      "f": "Rebuild the raygun barrel as a spinning Gatling ring of five cat-laser pointers firing tangled red beams.",
+      "h": 2,
+      "k": "alienraygun+laserpointer",
+      "r": "A stock laser pointer is crudely strapped onto an alien raygun with two grey tape bands.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Shape the raygun grip as an inverted spring-loaded boot that kicks backward violently every time plasma fires.",
+      "h": 3,
+      "k": "alienraygun+springboot",
+      "r": "An unmodified alien raygun bounces passively atop a coil spring emerging from a red boot.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a curved glass boomerang hollow filled with swirling void matter uncorked by a screw-jar center cap.",
+      "h": 2,
+      "k": "blackholejar+boomerang",
+      "r": "A stock glass black hole jar sits passively wedged inside the bend of a wooden boomerang.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build the jar lid as a glowing arcade pinball bumper mushroom sucking orbiting silver pinballs into the glass vortex.",
+      "h": 2,
+      "k": "blackholejar+pinballbumper",
+      "r": "A black hole jar rests passively atop a generic metal ring base without recognizable pinball action.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Pixelate the entire red boxing glove into jagged 8-bit voxel knuckles extending on a spring-loaded sword hilt.",
+      "h": 3,
+      "k": "boxingglove+pixelsword",
+      "r": "A stock pixel blade is bolted onto the side of an unmodified red boxing glove.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge giant sliding brass kazoo-horn jaws onto precision calipers that honk ear-splitting notes as they pinch shut.",
+      "h": 2,
+      "k": "calipers+kazoozilla",
+      "r": "Steel calipers float disconnected above a literal cartoon dinosaur, completely missing the giant brass kazoo.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "House ticking golden stopwatch gears inside the claw hub so its three clock-hand prongs freeze targets mid-grab.",
+      "h": 2,
+      "k": "clawgrabber+timestopwatch",
+      "r": "A three-pronged arcade claw dangles straight down passively holding an unmodified stopwatch.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Add a pressurized cryo-gauge hilt pumping liquid nitrogen through hollow pixel blocks that shatter into flying icicles.",
+      "h": 3,
+      "k": "freezegun+pixelsword",
+      "r": "A cryo freeze gun handle morphs directly into a jagged icy 8-bit pixel sword blade.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Flatten a giant brass kazoo horn into a wheeled skateboard deck blasting sonic shockwaves from rear exhaust bells.",
+      "h": 2,
+      "k": "kazoozilla+skateboard",
+      "r": "A cartoon dinosaur rides a stock skateboard with the giant brass kazoo ingredient completely missing.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Turn the giant brass kazoo bell into a frosted slushie dome firing brain-freeze ice chunks through a horn straw.",
+      "h": 2,
+      "k": "kazoozilla+slushie",
+      "r": "A cartoon dinosaur hugs a blue slushie cup, completely omitting the giant brass kazoo.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Embed a ticking brass stopwatch dial as the megaphone mouthpiece so frozen soundwave rings hang suspended mid-blast.",
+      "h": 2,
+      "k": "megaphone+timestopwatch",
+      "r": "A stock megaphone and separate stopwatch float side-by-side connected only by a thin loose wire.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Segment the pixel blade into three glowing red, yellow, and green 8-bit traffic-light chambers inside a yellow signal hilt.",
+      "h": 2,
+      "k": "pixelsword+trafficlight",
+      "r": "An upright three-lens traffic light box is lazily slapped onto the center of a pixel blade.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Encase bubbling green stink gas inside a transparent glass stopwatch grenade whose ticking hands crack the shell.",
+      "h": 2,
+      "k": "stinkbomb+timestopwatch",
+      "r": "A stock golden stopwatch is slapped onto the front of a cracked green stink sphere.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Curve the bubbling glass acid flask into a brass saxophone-kazoo siphon spewing melting green musical notes.",
+      "h": 3,
+      "k": "acidflask+kazoozilla",
+      "r": "A bubbling green test-tube neck fuses cleanly into a brass kazoo bell spraying acid droplets.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Replace the alien raygun muzzle with twin stadium airhorn trumpets powered by a glowing plasma squeeze-canister grip.",
+      "h": 2,
+      "k": "airhorn+alienraygun",
+      "r": "A red stadium airhorn is strapped beneath an unmodified alien raygun with grey bands.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt a retro saucer raygun whose flaring red megaphone bell blasts jagged neon-green comic lettering waves.",
+      "h": 3,
+      "k": "alienraygun+megaphone",
+      "r": "An alien raygun grip widens directly into a megaphone cone emitting concentric energy rings.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Crown the raygun muzzle with a glowing mushroom pinball bumper that ricochets rapid-fire plasma balls in crazy zigzags.",
+      "h": 2,
+      "k": "alienraygun+pinballbumper",
+      "r": "A separate alien raygun fires sideways at an untouched pinball bumper sitting across the cell.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Turn a red leather boxing glove translucent like a mason jar, swirling a mini galaxy behind a screw-lid wrist cuff.",
+      "h": 2,
+      "k": "blackholejar+boxingglove",
+      "r": "A purple five-fingered gauntlet passively holds a small stock black hole jar in its palm.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plumb a pressurized glass black-hole mason jar as the cryo gun tank, sucking blizzards inward through an icy nozzle.",
+      "h": 2,
+      "k": "blackholejar+freezegun",
+      "r": "A tiny blue freeze gun floats completely disconnected beside an iced-over black hole jar.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Stack three mason-jar lenses inside a warped yellow traffic signal housing where red, amber, and purple voids swallow beams.",
+      "h": 3,
+      "k": "blackholejar+trafficlight",
+      "r": "A twisted traffic light replaces its bottom lens with a dark hole but lacks the glass jar.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Add a spinning arcade score counter at the pixel-boomerang elbow shedding trailing 8-bit sparks mid-curve.",
+      "h": 3,
+      "k": "boomerang+pixelsword",
+      "r": "A curved boomerang silhouette is built entirely out of glowing cyan and dark 8-bit sword pixels.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Hollow a glossy three-hole bowling ball into a booming brass kazoo resonator blasting sonic waves from its finger holes.",
+      "h": 2,
+      "k": "bowlingball+kazoozilla",
+      "r": "A bowling ball sits beside a gym bag with a brass horn poking out.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build golden clock-hand caliper jaws extending from an oversized brass stopwatch case that freezes a target bone mid-pinch.",
+      "h": 2,
+      "k": "calipers+timestopwatch",
+      "r": "A round dial gauge sits cleanly integrated into steel calipers as a static measuring tool.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Shape the three arcade claw prongs out of flaring brass kazoo horns that buzz violently to shake prey loose.",
+      "h": 3,
+      "k": "clawgrabber+kazoozilla",
+      "r": "A stock arcade claw dangles from above gripping a surprised brass horn in its prongs.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Blow the glass stink-bomb flask directly into a bulbous brass kazoo belly puffing skull-shaped green fart clouds.",
+      "h": 2,
+      "k": "kazoozilla+stinkbomb",
+      "r": "A separate green stink flask sits disconnected beside a brass horn with floating text.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Project the jagged 8-bit sword blade entirely as a solid neon-red hologram beam shooting from a chrome cat-laser hilt.",
+      "h": 2,
+      "k": "laserpointer+pixelsword",
+      "r": "A small grey laser pointer box is bolted onto the crossguard of a stock pixel sword.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plant a laced red turbo boot as the sword pommel kicking a spring-coiled 8-bit pixel blade upward on impact.",
+      "h": 1,
+      "k": "pixelsword+springboot",
+      "r": "A pixel blade rises from a bare metal coil spring with the boot completely missing.",
+      "t": 1,
+      "u": false
+    },
+    {
+      "f": "Cast a giant brass stopwatch cauldron bubbling thick green slime that freezes mid-splash around spinning clock-hand paddles.",
+      "h": 2,
+      "k": "slimevat+timestopwatch",
+      "r": "A stock stopwatch sits halfway dunked inside an unmodified cauldron of green slime.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Freeze a ticking golden stopwatch inside a clear slushie-dome grenade firing time-stopped blue ice cubes from its straw cannon.",
+      "h": 2,
+      "k": "slushie+timestopwatch",
+      "r": "A stock stopwatch is passively stuck onto the side of a blue slushie cup.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Invert the bubbling glass Erlenmeyer flask as the raygun top plasma chamber melting its own retro finned barrel mid-shot.",
+      "h": 3,
+      "k": "acidflask+alienraygun",
+      "r": "A dripping alien raygun connects via a thin green stream to a separate flask below.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the raygun emitter dish with three articulated arcade claw prongs firing a tractor beam to yank loot inward.",
+      "h": 2,
+      "k": "alienraygun+clawgrabber",
+      "r": "An arcade claw hangs from above passively clutching an unmodified alien raygun.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stack red, yellow, and green hooded traffic-light lenses vertically along the alien raygun muzzle firing triple stop-go lasers.",
+      "h": 2,
+      "k": "alienraygun+trafficlight",
+      "r": "A stock traffic light stands beside a stock alien raygun connected by loose yellow wires.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Turn the steel caliper jaws into a vise squeezing a bulging glass black-hole jar until purple gravity beams squirt out.",
+      "h": 2,
+      "k": "blackholejar+calipers",
+      "r": "Unmodified steel calipers passively clamp around the neck of a stock black hole jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Swirl glowing galaxy slush inside a screw-thread mason cup pulling stray ice cubes and a bent straw inward.",
+      "h": 3,
+      "k": "blackholejar+slushie",
+      "r": "A plastic slushie dome lid and straw cap a galaxy-filled purple cup cleanly but passively.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Replace both X-ray goggle lenses with miniature screw-top black-hole jars sucking green skeleton beams backward into the frames.",
+      "h": 2,
+      "k": "blackholejar+xraygoggles",
+      "r": "Stock X-ray goggles are lazily strapped across the front of a stock black hole jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend a gleaming brass kazoo horn into an aerodynamic V-shaped boomerang whistling loud musical notes from twin bell tips.",
+      "h": 2,
+      "k": "boomerang+kazoozilla",
+      "r": "An orange monster head is bolted onto a wooden boomerang, missing the brass kazoo completely.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Pixelate a glossy black three-hole bowling ball onto the tip of a jagged 8-bit sword blade like a morningstar mace.",
+      "h": 2,
+      "k": "bowlingball+pixelsword",
+      "r": "A stock pixel sword sits jammed straight into the top of an unmodified bowling ball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow the blocky 8-bit pixel sword down the center into a pull-string party cannon blasting pixel confetti from its tip.",
+      "h": 3,
+      "k": "confetticannon+pixelsword",
+      "r": "A pixel sword hilt connects to a round confetti-cannon tube shooting party streamers.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Add a frantic pull-chain fuse and frozen mid-air propeller blurs as the golden pocket-watch drone drops time-pause bombs.",
+      "h": 3,
+      "k": "drone+timestopwatch",
+      "r": "Four drone rotor arms extend cleanly from a central brass stopwatch dial chassis.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build an iced-over brass stopwatch dial as the cryo blaster pressure chamber shooting clock-hand icicles that freeze mid-flight.",
+      "h": 2,
+      "k": "freezegun+timestopwatch",
+      "r": "A stock stopwatch is lazily frozen onto the side of an unmodified cryo blaster.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Reshape a giant brass kazoo horn into a sleek hovering jet-deck propelled by deafening sonic blasts from its rear bell.",
+      "h": 2,
+      "k": "hoverboard+kazoozilla",
+      "r": "An orange horned monster head sits passively atop a stock hoverboard with no kazoo visible.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Submerge a giant brass kazoo pipe into a pressurized slime-vat backpack tank blowing explosive green snot bubbles out its bell.",
+      "h": 2,
+      "k": "kazoozilla+slimevat",
+      "r": "An orange monster sits passively inside a vat of slime, omitting the brass kazoo entirely.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Turn the brass stopwatch crown into a high-powered cat-laser barrel projecting a frozen zig-zag red laser tripwire.",
+      "h": 2,
+      "k": "laserpointer+timestopwatch",
+      "r": "A blaster floats above a disconnected stopwatch linked only by a thin looped wire.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Trap pressurized green stink gas inside hollow translucent pixel-blade blocks cracking open at the tip in skull-shaped fumes.",
+      "h": 2,
+      "k": "pixelsword+stinkbomb",
+      "r": "A stock pixel sword lies diagonally across an unmodified green glass stink sphere.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Wind a giant brass watch mainspring underneath a leather boot sole that uncoils with flying gears and frozen time sparks.",
+      "h": 2,
+      "k": "springboot+timestopwatch",
+      "r": "A rocket-flaming brown boot has a stopwatch stuck to its cuff and lacks any coil spring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Add a pull-pin stopwatch crown that boils the melting glass watch-flask until corrosive frozen-time droplets spray outward.",
+      "h": 3,
+      "k": "acidflask+timestopwatch",
+      "r": "A golden stopwatch melts seamlessly into a round glass flask bubbling with green biohazard acid.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Seat twin miniature alien rayguns squabbling inside a glowing green brine chamber atop a pistol grip firing double beams.",
+      "h": 3,
+      "k": "alienraygun+cloningjar",
+      "r": "A glowing green pickle jar replaces the upper barrel of a retro purple alien raygun.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Morph a yellow hydraulic robo-forearm directly into a finned alien raygun cannon clenching a glowing plasma orb in mechanical fingers.",
+      "h": 2,
+      "k": "alienraygun+robotarm",
+      "r": "A grey robotic arm and hand simply hold an unmodified alien raygun.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Curve a fragile glass stink-flask into the alien raygun nosecone firing swirling green biohazard rings that gag targets.",
+      "h": 3,
+      "k": "alienraygun+stinkbomb",
+      "r": "An alien raygun integrates a biohazard cowl and underslung green flask shooting toxic rings.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Arc chaotic blue lightning from the copper-coiled saucer barrel into a panicked floating toaster silhouette for punchy gag feedback.",
+      "h": 3,
+      "k": "alienraygun+teslacoil",
+      "r": "An alien raygun barrel is rebuilt as a copper-wound Tesla coil tower crackling with lightning.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Invert the screw-top black-hole jar as the breach of a party cannon sucking exploded confetti streamers violently backward inside.",
+      "h": 2,
+      "k": "blackholejar+confetticannon",
+      "r": "A small golden horn sticks awkwardly out of a stock black hole jar spraying confetti.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold transparent screw-lid mason jars directly as the thick glowing soles of heavy gravity boots swallowing floor tiles underfoot.",
+      "h": 2,
+      "k": "blackholejar+gravityboots",
+      "r": "Two space boots hover above purple swirls without any glass black hole jar visible.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Replace the boot lower heel with a glass black-hole jar tethered by a stretched coil spring fighting its own upward bounce.",
+      "h": 2,
+      "k": "blackholejar+springboot",
+      "r": "A spring boot and separate black hole jar float side-by-side linked by a loose chain.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build four spinning drone rotors directly out of a flying brass kazoo turret dive-bombing targets with honking shockwaves.",
+      "h": 3,
+      "k": "drone+kazoozilla",
+      "r": "A screaming golden monster-horn hangs mounted beneath a stock four-rotor drone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Crust a giant brass kazoo trumpet in jagged blue frost firing solid musical-note icicles from an icy cryo-trigger handle.",
+      "h": 3,
+      "k": "freezegun+kazoozilla",
+      "r": "An angry brass horn features icicles and an underslung blue freeze-gun pistol grip.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Stretch an oval brass stopwatch dial into a hovering mag-board deck whose spinning clock hands act as glowing hover-thrusters.",
+      "h": 2,
+      "k": "hoverboard+timestopwatch",
+      "r": "A giant stock stopwatch rests passively on top of an unmodified hoverboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Pipe twin chrome jetpack fuel tanks straight through a single giant brass kazoo fuselage roaring sonic fire out its bell.",
+      "h": 4,
+      "k": "jetpack+kazoozilla",
+      "r": "Twin jetpack thrusters ride behind a screaming brass monster-horn blasting rear flames and front soundwaves.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build a ticking brass stopwatch dial directly into the pressure valve of a bulging NOS rocket cylinder freezing exhaust mid-burst.",
+      "h": 2,
+      "k": "nitrocan+timestopwatch",
+      "r": "A blue NOS canister and small stopwatch are simply strapped together with black bands.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Plumb twin chrome NOS cylinders into the crossguard feeding superheated blue pixel flames down a vibrating 8-bit exhaust blade.",
+      "h": 3,
+      "k": "nitrokit+pixelsword",
+      "r": "A tiny blue NOS bottle sits mounted along the edge of a flaming pixel sword.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge a cauldron-shaped slime-vat hilt pumping pressurized green voxel blocks that form an unstable, splattering 8-bit slime blade.",
+      "h": 2,
+      "k": "pixelsword+slimevat",
+      "r": "A stock pixel sword is merely coated in dripping green slime without any slime vat.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Embed glowing green X-ray goggle lenses into the 8-bit crossguard projecting a wireframe skeleton grid down a translucent pixel blade.",
+      "h": 2,
+      "k": "pixelsword+xraygoggles",
+      "r": "Stock X-ray goggles sit perched passively on the crossguard of an unmodified pixel sword.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Blow the entire sword from thin laboratory flask glass filled with boiling green 8-bit acid cubes fizzing out a cracked tip.",
+      "h": 3,
+      "k": "acidflask+pixelsword",
+      "r": "A round acid flask forms the pommel of a dripping green-tinted pixel sword.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Flip the hovering quad-rotor alien raygun backward mid-recoil with panicked saucer eyes as its oversized plasma blast kicks it spinning.",
+      "h": 3,
+      "k": "alienraygun+drone",
+      "r": "Four drone rotor arms extend cleanly from the upper housing of a firing alien raygun.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Split the alien saucer muzzle into twin hot-plasma and sub-zero cryo coils firing a half-flaming, half-icicle helical beam.",
+      "h": 3,
+      "k": "alienraygun+freezegun",
+      "r": "An alien raygun rear housing merges cleanly into a frosted cryo nozzle firing orange mist.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Replace the alien raygun body with a sideways NOS cylinder vented through glowing saucer fins shooting blue-flame plasma recoil.",
+      "h": 3,
+      "k": "alienraygun+nitrocan",
+      "r": "A small blue nitro bottle pipes into the grip of an alien raygun firing rear exhaust.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Clamp a chrome nitro injector manifold directly onto a rattling black-hole mason jar lid venting flaming purple gravity exhaust.",
+      "h": 2,
+      "k": "blackholejar+nitrokit",
+      "r": "A stock black hole jar and separate red NOS bottle sit side-by-side linked by hoses.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Tip an open black-hole mason jar inside a bent metal slime bucket getting violently sucked inward alongside ropey green tentacles.",
+      "h": 2,
+      "k": "blackholejar+slimevat",
+      "r": "A small black hole jar sits passively perched atop an overflowing bucket of green slime.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Crack the pressurized black-hole mason jar lid open as a comical skull-shaped green stink vortex pulls surrounding flies inward.",
+      "h": 3,
+      "k": "blackholejar+stinkbomb",
+      "r": "A swirling green-and-purple biohazard vortex glows inside a sealed black hole jar leaking green mist.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Morph a glowing green pickle jar into a wide sword scabbard splitting one entering 8-bit hilt into twin emerging pixel blades.",
+      "h": 3,
+      "k": "cloningjar+pixelsword",
+      "r": "Two stock pixel swords stick straight up out of an open green pickle jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild a giant brass kazoo bell into a pull-cord confetti cannon blasting shimmering musical notes and party streamers simultaneously.",
+      "h": 2,
+      "k": "confetticannon+kazoozilla",
+      "r": "A tiny green dinosaur holds a stock confetti cannon with the brass kazoo completely missing.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build an accordion bellows under a heavy gravity boot sole pumping air through toe-mounted brass kazoo trumpets on every stomp.",
+      "h": 2,
+      "k": "gravityboots+kazoozilla",
+      "r": "A single boot steps on a green alligator, omitting the giant brass kazoo completely.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Construct a hovering mag-board deck entirely from jagged glowing 8-bit sword pixels tapering into a razor-sharp jousting nosecone.",
+      "h": 2,
+      "k": "hoverboard+pixelsword",
+      "r": "A stock pixel sword is jammed awkwardly at an angle onto a stock hoverboard nose.",
+      "t": 2,
+      "u": true
+    }
+  ]
+}

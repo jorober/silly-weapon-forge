@@ -1,0 +1,2109 @@
+{
+  "summary": {
+    "generatedAt": "2027-01-01T23:21:19.927Z",
+    "model": "gemini-4-carbon",
+    "scope": "sample",
+    "mediaResolution": "medium",
+    "thinkingLevel": "low",
+    "auditedCount": 50,
+    "meanDuctTapeScore": 2.64,
+    "meanHumorPhysicsScore": 2.76,
+    "meanOverallScore": 2.7,
+    "ductTapeHistogram": {
+      "1": 0,
+      "2": 24,
+      "3": 20,
+      "4": 6,
+      "5": 0
+    },
+    "humorPhysicsHistogram": {
+      "1": 0,
+      "2": 13,
+      "3": 36,
+      "4": 1,
+      "5": 0
+    },
+    "unjustifiedTapeOrStrapCount": 17,
+    "unjustifiedTapeOrStrapPct": 34,
+    "severeOffendersLeq2Count": 28,
+    "severeOffendersLeq2Pct": 56,
+    "regenRecommendedCount": 28,
+    "regenRecommendedPct": 56,
+    "tierBandBreakdown": {
+      "early": {
+        "count": 17,
+        "meanOverallScore": 2.74,
+        "weakCount": 9
+      },
+      "mid": {
+        "count": 17,
+        "meanOverallScore": 2.68,
+        "weakCount": 10
+      },
+      "late": {
+        "count": 16,
+        "meanOverallScore": 2.69,
+        "weakCount": 9
+      }
+    },
+    "sheetWaveBreakdown": {
+      "w3": {
+        "count": 7,
+        "meanDuctTape": 2.14,
+        "meanHumor": 2.86,
+        "weakCount": 6,
+        "weakPct": 85.7
+      },
+      "w2": {
+        "count": 6,
+        "meanDuctTape": 2.33,
+        "meanHumor": 2.67,
+        "weakCount": 4,
+        "weakPct": 66.7
+      },
+      "w5": {
+        "count": 6,
+        "meanDuctTape": 2.33,
+        "meanHumor": 2.33,
+        "weakCount": 6,
+        "weakPct": 100
+      },
+      "w1": {
+        "count": 5,
+        "meanDuctTape": 2.4,
+        "meanHumor": 2.6,
+        "weakCount": 3,
+        "weakPct": 60
+      },
+      "drive": {
+        "count": 5,
+        "meanDuctTape": 2.6,
+        "meanHumor": 2.8,
+        "weakCount": 3,
+        "weakPct": 60
+      },
+      "w4": {
+        "count": 6,
+        "meanDuctTape": 2.67,
+        "meanHumor": 2.83,
+        "weakCount": 2,
+        "weakPct": 33.3
+      },
+      "standalone": {
+        "count": 14,
+        "meanDuctTape": 3.14,
+        "meanHumor": 2.93,
+        "weakCount": 4,
+        "weakPct": 28.6
+      },
+      "t02fix": {
+        "count": 1,
+        "meanDuctTape": 4,
+        "meanHumor": 3,
+        "weakCount": 0,
+        "weakPct": 0
+      }
+    },
+    "costAnalysis": {
+      "sampleCount": 50,
+      "avgTokensPerCombo": {
+        "promptTokens": 1965.2,
+        "cachedInputTokens": 0,
+        "uncachedInputTokens": 1965.2,
+        "jsonOutputTokens": 98.8,
+        "thinkingTokens": 0,
+        "billedOutputTokens": 98.8,
+        "totalTokens": 2064
+      },
+      "actualSampleBatchUsd": {
+        "inputUsd": 0.1965,
+        "uncachedInUsd": 0.1965,
+        "cachedInUsd": 0,
+        "outputUsd": 0.0494,
+        "totalUsd": 0.2459,
+        "perComboUsd": 0.004919
+      },
+      "actualSampleSyncEquivalentUsd": {
+        "inputUsd": 0.393,
+        "uncachedInUsd": 0.393,
+        "cachedInUsd": 0,
+        "outputUsd": 0.0988,
+        "totalUsd": 0.4919,
+        "perComboUsd": 0.009837
+      },
+      "projectedFull6105BatchUsd": {
+        "inputUsd": 23.9946,
+        "uncachedInUsd": 23.9946,
+        "cachedInUsd": 0,
+        "outputUsd": 6.0342,
+        "totalUsd": 30.0288,
+        "perComboUsd": 0.004919,
+        "noCacheCeilingUsd": 30.0288,
+        "noCacheInputUsd": 23.9946,
+        "noCacheOutputUsd": 6.0342,
+        "projectedTotalInputTokens": 11997302,
+        "projectedTotalBilledOutputTokens": 603418
+      },
+      "projectedFull6105StandardSyncUsd": {
+        "inputUsd": 47.9892,
+        "uncachedInUsd": 47.9892,
+        "cachedInUsd": 0,
+        "outputUsd": 12.0684,
+        "totalUsd": 60.0576,
+        "perComboUsd": 0.009837
+      }
+    }
+  },
+  "results": [
+    {
+      "key": "banana+woodenspoon",
+      "name": "Banana Spoon",
+      "desc": "A wooden spoon smeared with banana. Great for stirring batter, terrible for clean whacks.",
+      "items": [
+        "banana",
+        "woodenspoon"
+      ],
+      "itemNames": [
+        "Slippery Banana",
+        "Wooden Spoon"
+      ],
+      "tiers": [
+        1,
+        4
+      ],
+      "minTier": 1,
+      "maxTier": 4,
+      "tierBand": "early",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w1_013.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/banana+woodenspoon.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 2,
+      "avgScore": 2,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "A banana peel sits disconnected beside a mush-covered wooden spoon rather than forming a single fused weapon.",
+      "redesignIdea": "Turn the wooden spoon into a spring-loaded catapult cradling a slippery peeled banana ready to fling on swing.",
+      "tokens": {
+        "input": 1957,
+        "cachedInput": 0,
+        "output": 82,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "guitaramp+hairbobble",
+      "name": "Amped Hair Bobble",
+      "desc": "A hair bobble stretched across a mini guitar amp. Plucks one muddy bass note at full distortion.",
+      "items": [
+        "guitaramp",
+        "hairbobble"
+      ],
+      "itemNames": [
+        "Mini Guitar Amp",
+        "Hair Bobble"
+      ],
+      "tiers": [
+        3,
+        4
+      ],
+      "minTier": 3,
+      "maxTier": 4,
+      "tierBand": "early",
+      "recipeType": "booster",
+      "isStar": false,
+      "hasFastenerIngredient": true,
+      "sourceSheet": "w1_005.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/guitaramp+hairbobble.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 2,
+      "avgScore": 2,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "Colorful elastic bands are merely wrapped around an unaltered amp with no silhouette transformation, mirroring the literal description.",
+      "redesignIdea": "Reshape the amp cabinet into a handheld slingshot frame where a glowing, bass-vibrating hair bobble launches sonic shockwave beads.",
+      "tokens": {
+        "input": 1968,
+        "cachedInput": 0,
+        "output": 110,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "duster+kazoo",
+      "name": "Buzzy Duster",
+      "desc": "A brass kazoo tucked inside a feather duster. Buzzes loudly while tickling anyone within reach.",
+      "items": [
+        "duster",
+        "kazoo"
+      ],
+      "itemNames": [
+        "Feather Duster",
+        "Brass Kazoo"
+      ],
+      "tiers": [
+        5,
+        3
+      ],
+      "minTier": 3,
+      "maxTier": 5,
+      "tierBand": "early",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w2_021.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/duster+kazoo.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 2,
+      "avgScore": 2,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "The brass kazoo is simply pasted untouched beside the feather duster handle with zero structural integration.",
+      "redesignIdea": "Replace the wooden duster handle directly with the brass kazoo body so rainbow feathers sprout from the buzzing bell.",
+      "tokens": {
+        "input": 1965,
+        "cachedInput": 0,
+        "output": 103,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "glue+ruler",
+      "name": "Metric Glue",
+      "desc": "A slap ruler smeared with super glue. Slaps onto your wrist and refuses to leave all afternoon.",
+      "items": [
+        "glue",
+        "ruler"
+      ],
+      "itemNames": [
+        "Super Glue",
+        "Slap Ruler"
+      ],
+      "tiers": [
+        5,
+        1
+      ],
+      "minTier": 1,
+      "maxTier": 5,
+      "tierBand": "early",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": true,
+      "sourceSheet": "w2_008.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/glue+ruler.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 2,
+      "avgScore": 2,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "The glue tube merely hovers beside a bent ruler instead of forming a single weapon silhouette.",
+      "redesignIdea": "Use the glue tube as a pressurized hilt that extrudes a sticky, snapping ruler whip.",
+      "tokens": {
+        "input": 1957,
+        "cachedInput": 0,
+        "output": 84,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "slushie+stinkbomb",
+      "name": "Icy Fume",
+      "desc": "A lab stink bomb blended into a brainfreeze slushie. Looks like lime, smells like a chemistry crime.",
+      "items": [
+        "slushie",
+        "stinkbomb"
+      ],
+      "itemNames": [
+        "Brainfreeze Slushie",
+        "Lab Stink Bomb"
+      ],
+      "tiers": [
+        12,
+        13
+      ],
+      "minTier": 12,
+      "maxTier": 13,
+      "tierBand": "mid",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w4_066.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/slushie+stinkbomb.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 2,
+      "avgScore": 2,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "The slushie cup and stink flask are simply placed side-by-side without structural fusion into a single weapon.",
+      "redesignIdea": "Reshape the slushie cup into a flask-bottomed grenade with toxic green slush bubbling out of the bendy straw fuse.",
+      "tokens": {
+        "input": 1973,
+        "cachedInput": 0,
+        "output": 111,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "gardenhose+rainbowcrystal",
+      "name": "Sprayer Crystal",
+      "desc": "Sprays garden hose mist over a rainbow crystal. Makes an instant rainbow right before soaking you.",
+      "items": [
+        "gardenhose",
+        "rainbowcrystal"
+      ],
+      "itemNames": [
+        "Garden Hose",
+        "Rainbow Crystal"
+      ],
+      "tiers": [
+        5,
+        18
+      ],
+      "minTier": 5,
+      "maxTier": 18,
+      "tierBand": "late",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w5_036.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/gardenhose+rainbowcrystal.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 2,
+      "avgScore": 2,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "The crystal merely sits loosely inside a coiled garden hose with zero structural fusion or playable weapon silhouette.",
+      "redesignIdea": "Mount a hollowed rainbow crystal onto a brass garden hose pistol grip as a prism nozzle blasting pressurized rainbow water jets.",
+      "tokens": {
+        "input": 1966,
+        "cachedInput": 0,
+        "output": 103,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "bat+ducttape",
+      "name": "Silver-Armored Slugger",
+      "desc": "Wrapped in 47 layers of duct tape until it weighs as much as a small tractor.",
+      "items": [
+        "bat",
+        "ducttape"
+      ],
+      "itemNames": [
+        "Baseball Bat",
+        "Duct Tape"
+      ],
+      "tiers": [
+        0,
+        1
+      ],
+      "minTier": 0,
+      "maxTier": 1,
+      "tierBand": "early",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": true,
+      "sourceSheet": "drive_02_rev0.jpg",
+      "sourceGrid": 3,
+      "webpFile": "assets/webp/weapons/bat+ducttape.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 2,
+      "avgScore": 2,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The sprite looks like a metal telescoping baton with tape rolls bolted on, entirely losing the oak baseball bat silhouette.",
+      "redesignIdea": "Sculpt a comically bulbous wooden bat excessively wrapped in messy silver tape layers with random debris stuck to its sticky clubhead.",
+      "tokens": {
+        "input": 1959,
+        "cachedInput": 0,
+        "output": 109,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "megaphone+paintroller",
+      "name": "Shouty Roller",
+      "desc": "A paint roller jammed inside a megaphone cone. Lets you paint the hallway while yelling at it.",
+      "items": [
+        "megaphone",
+        "paintroller"
+      ],
+      "itemNames": [
+        "Loud Megaphone",
+        "Paint Roller"
+      ],
+      "tiers": [
+        11,
+        9
+      ],
+      "minTier": 9,
+      "maxTier": 11,
+      "tierBand": "mid",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w3_058.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/megaphone+paintroller.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 2,
+      "avgScore": 2,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The paint roller ingredient is entirely missing, showing only a standard megaphone covered in blue paint.",
+      "redesignIdea": "Mount a paint-soaked roller across the megaphone's open mouth so acoustic shockwaves fling paint splatter.",
+      "tokens": {
+        "input": 1965,
+        "cachedInput": 0,
+        "output": 88,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "toaster+unicornhorn",
+      "name": "Mega Sparkly-Toaster",
+      "desc": "A unicorn horn stuck in a pop-up toaster. Pops up warm glitter instead of sourdough.",
+      "items": [
+        "toaster",
+        "unicornhorn"
+      ],
+      "itemNames": [
+        "Pop-Up Toaster",
+        "Unicorn Horn"
+      ],
+      "tiers": [
+        4,
+        19
+      ],
+      "minTier": 4,
+      "maxTier": 19,
+      "tierBand": "late",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w5_020.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/toaster+unicornhorn.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 2,
+      "avgScore": 2,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The rainbow horn is simply pasted onto the top surface next to the bread slots without mechanical integration.",
+      "redesignIdea": "Mount the toaster horizontally as a launcher barrel that fires glowing rainbow unicorn horns straight out of the glowing heating slots.",
+      "tokens": {
+        "input": 1964,
+        "cachedInput": 0,
+        "output": 103,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "nitrocan+skateboard",
+      "name": "Nitro-Ollie Comet",
+      "desc": "Ignites four blue flame jets under a kickflip board - helmet very strongly recommended.",
+      "items": [
+        "nitrocan",
+        "skateboard"
+      ],
+      "itemNames": [
+        "Nitro Turbo Can",
+        "Kickflip Board"
+      ],
+      "tiers": [
+        15,
+        10
+      ],
+      "minTier": 10,
+      "maxTier": 15,
+      "tierBand": "late",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": false,
+      "sourceSheet": null,
+      "sourceGrid": null,
+      "webpFile": "assets/webp/weapons/nitrocan+skateboard.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "Four nitro cans are lazily duct-taped directly to the underside of an unmodified skateboard.",
+      "redesignIdea": "Embed the nitro tanks directly into the skateboard deck as rocket thrusters replacing the rear wheels.",
+      "tokens": {
+        "input": 1966,
+        "cachedInput": 0,
+        "output": 77,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "battery+pen",
+      "name": "Charged Nib",
+      "desc": "A clicky pen wired to a 9V battery. Click to write, click again to regret borrowing it.",
+      "items": [
+        "battery",
+        "pen"
+      ],
+      "itemNames": [
+        "Chunky 9V Battery",
+        "Clicky Pen"
+      ],
+      "tiers": [
+        0,
+        0
+      ],
+      "minTier": 0,
+      "maxTier": 0,
+      "tierBand": "early",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w1_001.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/battery+pen.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "The battery and pen remain completely separate objects placed side-by-side, loosely connected by extra wires and a red band.",
+      "redesignIdea": "Insert the 9V battery directly into the hollowed barrel of the pen as a power cartridge so clicking the plunger shoots electrified ink.",
+      "tokens": {
+        "input": 1965,
+        "cachedInput": 0,
+        "output": 113,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "toaster+whoopee",
+      "name": "Tooty Toaster",
+      "desc": "A whoopee cushion wedged under a pop-up toaster lever. Every slice of toast arrives with a blat.",
+      "items": [
+        "toaster",
+        "whoopee"
+      ],
+      "itemNames": [
+        "Pop-Up Toaster",
+        "Whoopee Cushion"
+      ],
+      "tiers": [
+        4,
+        2
+      ],
+      "minTier": 2,
+      "maxTier": 4,
+      "tierBand": "early",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "drive_11_rev3_c.jpg",
+      "sourceGrid": 3,
+      "webpFile": "assets/webp/weapons/toaster+whoopee.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "An intact toaster is simply stacked vertically onto an unmodified whoopee cushion with minimal structural fusion.",
+      "redesignIdea": "Plumb the inflated whoopee cushion inside the toaster body so pressing the lever squeezes the rubber bladder to pneumatic-launch flaming toast out the nozzle.",
+      "tokens": {
+        "input": 1971,
+        "cachedInput": 0,
+        "output": 112,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "pan+whisk",
+      "name": "Whippy Pan",
+      "desc": "A turbo whisk clamped to a frying pan. Technically a whole breakfast station on a stick.",
+      "items": [
+        "pan",
+        "whisk"
+      ],
+      "itemNames": [
+        "Frying Pan",
+        "Turbo Whisk"
+      ],
+      "tiers": [
+        6,
+        5
+      ],
+      "minTier": 5,
+      "maxTier": 6,
+      "tierBand": "early",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w2_029.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/pan+whisk.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "The whisk simply floats inside the unmodified pan with zero structural integration, acting like a literal cooking scene rather than a fused weapon.",
+      "redesignIdea": "Mount a motorized spinning whisk rotor straight through the center of the frying pan head like a buzzing breakfast buzzsaw flinging hot batter.",
+      "tokens": {
+        "input": 1956,
+        "cachedInput": 0,
+        "output": 92,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "hammer+hedgehog",
+      "name": "Bonkers Zoomy-Hammer",
+      "desc": "A claw hammer wearing a plush hedgehog. Looks cuddly right up until the steel head lands.",
+      "items": [
+        "hammer",
+        "hedgehog"
+      ],
+      "itemNames": [
+        "Claw Hammer",
+        "Spiky Plush Hedgehog"
+      ],
+      "tiers": [
+        8,
+        8
+      ],
+      "minTier": 8,
+      "maxTier": 8,
+      "tierBand": "mid",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w2_042.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/hammer+hedgehog.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "An unmodified hedgehog simply clings to a standard claw hammer with no structural integration.",
+      "redesignIdea": "Curl the hedgehog into a spiky mallet head mounted directly onto the hammer shaft, with its dizzy face peeking out between steel striking faces.",
+      "tokens": {
+        "input": 1965,
+        "cachedInput": 0,
+        "output": 90,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "leafblower+magnet",
+      "name": "Bouncy Yanking-Blower",
+      "desc": "A horseshoe magnet taped to a leaf blower nozzle. Pushes leaves out while yanking bolts in.",
+      "items": [
+        "leafblower",
+        "magnet"
+      ],
+      "itemNames": [
+        "Leaf Blower",
+        "Horseshoe Magnet"
+      ],
+      "tiers": [
+        9,
+        9
+      ],
+      "minTier": 9,
+      "maxTier": 9,
+      "tierBand": "mid",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w3_046.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/leafblower+magnet.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "The magnet is simply tied onto the blower nozzle with unjustified rope, encouraged by the lazy description.",
+      "redesignIdea": "Split the blower nozzle into a hollow dual-pronged horseshoe magnet barrel that blasts leaves while attracting metal junk.",
+      "tokens": {
+        "input": 1967,
+        "cachedInput": 0,
+        "output": 102,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "boomerang+spaghettipot",
+      "name": "Curvy Pot",
+      "desc": "A spaghetti pot tied to a boomerang. Clatters in a short arc and drops straight down.",
+      "items": [
+        "boomerang",
+        "spaghettipot"
+      ],
+      "itemNames": [
+        "Pro Boomerang",
+        "Spaghetti Pot"
+      ],
+      "tiers": [
+        12,
+        7
+      ],
+      "minTier": 7,
+      "maxTier": 12,
+      "tierBand": "mid",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w3_071.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/boomerang+spaghettipot.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "The unmodified pot is simply pasted next to the raw boomerang without mechanical integration, reflecting the lazy description.",
+      "redesignIdea": "Bend the metal pot body into an aerodynamic boomerang curve so spinning it flings hot spaghetti and sauce from both open ends.",
+      "tokens": {
+        "input": 1963,
+        "cachedInput": 0,
+        "output": 106,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "drone+vacuum",
+      "name": "Mighty Sucky-Drone",
+      "desc": "Shop vacuum chasing a spy quad-drone. Turns indoor flying into a loud suction battle.",
+      "items": [
+        "drone",
+        "vacuum"
+      ],
+      "itemNames": [
+        "Spy Quad-Drone",
+        "Shop Vacuum"
+      ],
+      "tiers": [
+        14,
+        10
+      ],
+      "minTier": 10,
+      "maxTier": 14,
+      "tierBand": "late",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w4_049.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/drone+vacuum.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "The drone and vacuum are simply stacked vertically without structural fusion, matching the literal description.",
+      "redesignIdea": "Build the quad-rotor arms directly into the shop vac's lid so it flies while sucking up debris through a dangling nozzle.",
+      "tokens": {
+        "input": 1968,
+        "cachedInput": 0,
+        "output": 105,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "portalring+springboot",
+      "name": "Vaulting Portal",
+      "desc": "A spring boot leaping into a portal ring. Infinite falling loop until you hit a wall sideways.",
+      "items": [
+        "portalring",
+        "springboot"
+      ],
+      "itemNames": [
+        "Portal Ring",
+        "Turbo Spring Boot"
+      ],
+      "tiers": [
+        19,
+        13
+      ],
+      "minTier": 13,
+      "maxTier": 19,
+      "tierBand": "late",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w5_063.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/portalring+springboot.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "The spring boot is simply floated next to the portal ring with minimal structural integration into a playable weapon.",
+      "redesignIdea": "Mount a handheld portal ring onto a grip where a compressed spring-loaded boot violently kicks outward from the glowing warp vortex.",
+      "tokens": {
+        "input": 1963,
+        "cachedInput": 0,
+        "output": 106,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "cheesegrater+frisbee",
+      "name": "Cheddar-Shredder Disc",
+      "desc": "Slices wind currents, monsters, and emergency nacho blocks in one glossy throw.",
+      "items": [
+        "cheesegrater",
+        "frisbee"
+      ],
+      "itemNames": [
+        "Cheese Grater",
+        "Pro Frisbee"
+      ],
+      "tiers": [
+        7,
+        6
+      ],
+      "minTier": 6,
+      "maxTier": 7,
+      "tierBand": "mid",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": false,
+      "sourceSheet": null,
+      "sourceGrid": null,
+      "webpFile": "assets/webp/weapons/cheesegrater+frisbee.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "An unmodified box grater is simply bolted atop a frisbee without structural fusion, though the flying cheese shreds add mild motion.",
+      "redesignIdea": "Reshape the frisbee into a sleek aerodynamic chakram whose entire dome and outer rim are stamped with sharp metal grater blades spraying cheddar confetti.",
+      "tokens": {
+        "input": 1965,
+        "cachedInput": 0,
+        "output": 103,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "carturbo+dogbone",
+      "name": "Turbo Squeaky Dog Bone",
+      "desc": "A turbocharged squeaky dog bone. Squeaks so fast and loud it rattles the living room windows.",
+      "items": [
+        "carturbo",
+        "dogbone"
+      ],
+      "itemNames": [
+        "Car Turbocharger",
+        "Squeaky Dog Bone"
+      ],
+      "tiers": [
+        9,
+        8
+      ],
+      "minTier": 8,
+      "maxTier": 9,
+      "tierBand": "mid",
+      "recipeType": "booster",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w3_047.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/carturbo+dogbone.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The turbocharger pipes are awkwardly jammed into the top of a mostly unmodified dog bone, though the bone's panicked expression adds moderate charm.",
+      "redesignIdea": "Plumb the turbo exhaust directly through a hollowed rubber bone handle so pressurized air inflates its cheeks and blasts sonic squeaks from its mouth.",
+      "tokens": {
+        "input": 1972,
+        "cachedInput": 0,
+        "output": 118,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "waffleiron+yoyo",
+      "name": "Looping Waffle",
+      "desc": "A tangled yo-yo pressed in a waffle iron. Melts the plastic and still leaves the string knotted.",
+      "items": [
+        "waffleiron",
+        "yoyo"
+      ],
+      "itemNames": [
+        "Waffle Iron",
+        "Tangled Yo-Yo"
+      ],
+      "tiers": [
+        9,
+        2
+      ],
+      "minTier": 2,
+      "maxTier": 9,
+      "tierBand": "mid",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w3_011.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/waffleiron+yoyo.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "An intact yo-yo merely sits upright inside an open waffle iron with melted plastic, lacking true weapon silhouette fusion.",
+      "redesignIdea": "Form a giant yo-yo from two circular, sizzling waffle-grid iron plates tethered by a knotted power-cord string.",
+      "tokens": {
+        "input": 1969,
+        "cachedInput": 0,
+        "output": 110,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "airhorn+hammock",
+      "name": "Mighty Breezy-Airhorn",
+      "desc": "A beach hammock rigged to an airhorn trigger. Lie down too fast and wake the beach.",
+      "items": [
+        "airhorn",
+        "hammock"
+      ],
+      "itemNames": [
+        "Stadium Airhorn",
+        "Beach Hammock"
+      ],
+      "tiers": [
+        11,
+        6
+      ],
+      "minTier": 6,
+      "maxTier": 11,
+      "tierBand": "mid",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w3_023.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/airhorn+hammock.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "An intact airhorn simply rests inside an unmodified hammock with a loose hose, lacking genuine weapon fusion.",
+      "redesignIdea": "Stretch the striped hammock between the flared rims of twin airhorn bells as a sonic slingshot pouch.",
+      "tokens": {
+        "input": 1970,
+        "cachedInput": 0,
+        "output": 89,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "robotarm+trafficlight",
+      "name": "Blinking Arm",
+      "desc": "A hydraulic robo-arm holding a traffic light. Stops traffic by physically blocking lanes.",
+      "items": [
+        "robotarm",
+        "trafficlight"
+      ],
+      "itemNames": [
+        "Hydraulic Robo-Arm",
+        "Traffic Light"
+      ],
+      "tiers": [
+        15,
+        12
+      ],
+      "minTier": 12,
+      "maxTier": 15,
+      "tierBand": "late",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "drive_14_mix_c.jpg",
+      "sourceGrid": 3,
+      "webpFile": "assets/webp/weapons/robotarm+trafficlight.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The robot arm is bolted onto an unmodified traffic light rather than deeply fused into a wearable weapon silhouette.",
+      "redesignIdea": "Make a giant robo-arm gauntlet with the three traffic light lenses embedded along the knuckles that glow as it winds up a punch.",
+      "tokens": {
+        "input": 1965,
+        "cachedInput": 0,
+        "output": 108,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "ninjastarfish+phoenixfeather",
+      "name": "Stealth Plume",
+      "desc": "A Phoenix Feather pinned to a Ninja Starfish. Sizzles through the air like a flaming shuriken.",
+      "items": [
+        "ninjastarfish",
+        "phoenixfeather"
+      ],
+      "itemNames": [
+        "Ninja Starfish",
+        "Phoenix Feather"
+      ],
+      "tiers": [
+        17,
+        18
+      ],
+      "minTier": 17,
+      "maxTier": 18,
+      "tierBand": "late",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w5_098.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/ninjastarfish+phoenixfeather.webp",
+      "ductTapeScore": 2,
+      "humorPhysicsScore": 3,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The glowing feather is simply tucked into the starfish's ninja headband with minimal structural fusion, matching the literal description.",
+      "redesignIdea": "Morph the five starfish arms into sharp, glowing phoenix-feather shuriken blades spinning around a sweating, dizzy ninja starfish core.",
+      "tokens": {
+        "input": 1975,
+        "cachedInput": 0,
+        "output": 111,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "bubblegum+rocks",
+      "name": "Gumball Meteor Sling",
+      "desc": "Chewy pink boulders that bonk targets and then stick their shoes to the pavement.",
+      "items": [
+        "bubblegum",
+        "rocks"
+      ],
+      "itemNames": [
+        "Bubblegum Blob",
+        "Pocket Rocks"
+      ],
+      "tiers": [
+        6,
+        0
+      ],
+      "minTier": 0,
+      "maxTier": 6,
+      "tierBand": "early",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": false,
+      "sourceSheet": null,
+      "sourceGrid": null,
+      "webpFile": "assets/webp/weapons/bubblegum+rocks.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 2,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "Gum strands stick rocks together naturally, but the static pile lacks a playable weapon silhouette or clear sling mechanic.",
+      "redesignIdea": "Form a forked stone slingshot using stretched bubblegum bands to launch a giant gum-encased boulder.",
+      "tokens": {
+        "input": 1955,
+        "cachedInput": 0,
+        "output": 103,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "clawgrabber+plunger",
+      "name": "Rigged Prize Snatcher",
+      "desc": "Combines arcade claw tension with industrial suction so prizes can never slip free.",
+      "items": [
+        "clawgrabber",
+        "plunger"
+      ],
+      "itemNames": [
+        "Arcade Claw",
+        "Rubber Plunger"
+      ],
+      "tiers": [
+        12,
+        8
+      ],
+      "minTier": 8,
+      "maxTier": 12,
+      "tierBand": "mid",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": false,
+      "sourceSheet": null,
+      "sourceGrid": null,
+      "webpFile": "assets/webp/weapons/clawgrabber+plunger.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 2,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The claw slides cleanly onto the plunger handle without tape, but the prongs uselessly pinch the base rather than functioning mechanically.",
+      "redesignIdea": "Mount miniature red plunger cups onto the tips of a spring-loaded arcade claw for extra suction grip.",
+      "tokens": {
+        "input": 1966,
+        "cachedInput": 0,
+        "output": 85,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "hoverboard+lightninghammer",
+      "name": "Floating Hammer",
+      "desc": "Mag-hoverboard plus a lightning hammer. Great speed until the magnet catches a steel manhole.",
+      "items": [
+        "hoverboard",
+        "lightninghammer"
+      ],
+      "itemNames": [
+        "Mag-Hoverboard",
+        "Lightning Hammer"
+      ],
+      "tiers": [
+        14,
+        19
+      ],
+      "minTier": 14,
+      "maxTier": 19,
+      "tierBand": "late",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w5_069.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/hoverboard+lightninghammer.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 2,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The hammer shaft simply passes straight through the unmodified hoverboard like a crossguard without deeper structural fusion or comedic payoff.",
+      "redesignIdea": "Reshape the hammer head using curved hoverboard decks with glowing magnetic repulsor pads on the striking faces that spark uncontrollably.",
+      "tokens": {
+        "input": 1965,
+        "cachedInput": 0,
+        "output": 89,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "freezegun+pixelsword",
+      "name": "Frosty Blade",
+      "desc": "Pixel blade iced down with a cryo freeze gun. Extra slippery edges, extra brittle corners.",
+      "items": [
+        "freezegun",
+        "pixelsword"
+      ],
+      "itemNames": [
+        "Cryo Freeze Gun",
+        "Pixel Blade"
+      ],
+      "tiers": [
+        13,
+        20
+      ],
+      "minTier": 13,
+      "maxTier": 20,
+      "tierBand": "late",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w5_111.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/freezegun+pixelsword.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 2,
+      "avgScore": 2.5,
+      "minScore": 2,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The gun chassis integrates cleanly as a sword hilt, though the pixel aesthetic is mostly obscured by smooth icicles and lacks a clear comedy gag.",
+      "redesignIdea": "Have the cryo nozzle constantly spray mist that freezes into chunky, floating 8-bit ice cubes forming a pixelated blade silhouette.",
+      "tokens": {
+        "input": 1961,
+        "cachedInput": 0,
+        "output": 94,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "cushion+nunchucks",
+      "name": "Pillow-Chucks",
+      "desc": "So ridiculously soft and fluffy it accidentally tucks bad guys in for a nap.",
+      "items": [
+        "cushion",
+        "nunchucks"
+      ],
+      "itemNames": [
+        "Couch Cushion",
+        "Nunchucks"
+      ],
+      "tiers": [
+        1,
+        2
+      ],
+      "minTier": 1,
+      "maxTier": 2,
+      "tierBand": "early",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": false,
+      "sourceSheet": null,
+      "sourceGrid": null,
+      "webpFile": "assets/webp/weapons/cushion+nunchucks.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "Cushions nicely replace nunchuck handles with fun remote and pretzel stuffing details, though a strip of silver tape appears on the right pillow.",
+      "redesignIdea": "Elongate the pillows into bolster-style nunchuck handles bursting with flying feathers, pretzels, and remotes from stitched seams instead of using silver patch tape.",
+      "tokens": {
+        "input": 1964,
+        "cachedInput": 0,
+        "output": 110,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "boxingglove+springcoil",
+      "name": "Acme Haymaker Extender",
+      "desc": "Classic cartoon boxing punch mounted on twelve feet of wildly enthusiastic steel coil.",
+      "items": [
+        "boxingglove",
+        "springcoil"
+      ],
+      "itemNames": [
+        "Boxing Glove",
+        "Garage Spring"
+      ],
+      "tiers": [
+        11,
+        9
+      ],
+      "minTier": 9,
+      "maxTier": 11,
+      "tierBand": "mid",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": false,
+      "sourceSheet": null,
+      "sourceGrid": null,
+      "webpFile": "assets/webp/weapons/boxingglove+springcoil.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": true,
+      "reason": "The spring-loaded glove gun forms a clean classic weapon silhouette, though it displays minor unnecessary tape wraps on the wooden handle.",
+      "redesignIdea": "Mount the oversized spring directly inside a crank-driven leather cuff housing so the compressed boxing glove strains against a brass latch.",
+      "tokens": {
+        "input": 1959,
+        "cachedInput": 0,
+        "output": 111,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "discoball+laserpointer",
+      "name": "Cat-Army Rave Emitter",
+      "desc": "Projects ten thousand dancing red dots across every wall, summoning an unstoppable tabby parade.",
+      "items": [
+        "discoball",
+        "laserpointer"
+      ],
+      "itemNames": [
+        "Disco Ball",
+        "Turbo Laser"
+      ],
+      "tiers": [
+        10,
+        12
+      ],
+      "minTier": 10,
+      "maxTier": 12,
+      "tierBand": "mid",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": false,
+      "sourceSheet": null,
+      "sourceGrid": null,
+      "webpFile": "assets/webp/weapons/discoball+laserpointer.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The disco ball sits on a bracket beside the barrel while the laser beams bounce inexplicably backward onto it.",
+      "redesignIdea": "Mount the spinning disco ball directly in front of the muzzle so the laser fires through it, scattering paw-print beams outward.",
+      "tokens": {
+        "input": 1967,
+        "cachedInput": 0,
+        "output": 87,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "gravityboots+pogostick",
+      "name": "Orbital Stomp-Pogo",
+      "desc": "Bounces three stories skyward before slamming back down with planet-rattling authority.",
+      "items": [
+        "gravityboots",
+        "pogostick"
+      ],
+      "itemNames": [
+        "Gravity Boots",
+        "Pogo Stick"
+      ],
+      "tiers": [
+        15,
+        8
+      ],
+      "minTier": 8,
+      "maxTier": 15,
+      "tierBand": "late",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": false,
+      "sourceSheet": null,
+      "sourceGrid": null,
+      "webpFile": "assets/webp/weapons/gravityboots+pogostick.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The boots rest cleanly on the pogo footrests with matching colors, though both components retain their stock forms with predictable physics.",
+      "redesignIdea": "Fuse one massive glowing gravity boot directly onto the bottom pogo spring as the heavy striking tip, crushing a small crater underneath.",
+      "tokens": {
+        "input": 1967,
+        "cachedInput": 0,
+        "output": 99,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "blackholejar+goldenduck",
+      "name": "Quack-Void Singularity",
+      "desc": "A tiny royal duck so shiny it bends gravity and pulls bath toys across galaxies.",
+      "items": [
+        "blackholejar",
+        "goldenduck"
+      ],
+      "itemNames": [
+        "Black Hole Jar",
+        "Golden Rubber Duck"
+      ],
+      "tiers": [
+        20,
+        18
+      ],
+      "minTier": 18,
+      "maxTier": 20,
+      "tierBand": "late",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": false,
+      "sourceSheet": null,
+      "sourceGrid": null,
+      "webpFile": "assets/webp/weapons/blackholejar+goldenduck.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The duck is nested inside the galaxy jar cleanly without tape, though it reads more as a static container than an active weapon.",
+      "redesignIdea": "Reshape the jar into a squeeze-activated cannon where pressing a golden duck head cap fires swirling black-hole soap bubbles.",
+      "tokens": {
+        "input": 1969,
+        "cachedInput": 0,
+        "output": 112,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "kazoozilla+wizardstaff",
+      "name": "Elder Kazoo of Doom",
+      "desc": "Summons meteors, rainbows, and a celestial brass bee section all at once.",
+      "items": [
+        "kazoozilla",
+        "wizardstaff"
+      ],
+      "itemNames": [
+        "Kazoozilla",
+        "Wizard Staff"
+      ],
+      "tiers": [
+        20,
+        17
+      ],
+      "minTier": 17,
+      "maxTier": 20,
+      "tierBand": "late",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": false,
+      "sourceSheet": null,
+      "sourceGrid": null,
+      "webpFile": "assets/webp/weapons/kazoozilla+wizardstaff.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The wooden staff wraps cleanly around the brass horn without tape, creating a readable silhouette with mild visual effects.",
+      "redesignIdea": "Hollow out the wizard staff into a massive wooden kazoo shaft topped by a roaring brass monster head spitting magical frogs.",
+      "tokens": {
+        "input": 1968,
+        "cachedInput": 0,
+        "output": 85,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "marbles+torch",
+      "name": "Clacky Torch",
+      "desc": "A pocket torch taped to a bag of marbles. Lights up the floor right before you slip.",
+      "items": [
+        "marbles",
+        "torch"
+      ],
+      "itemNames": [
+        "Bag of Marbles",
+        "Pocket Torch"
+      ],
+      "tiers": [
+        3,
+        0
+      ],
+      "minTier": 0,
+      "maxTier": 3,
+      "tierBand": "early",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w1_012.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/marbles+torch.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The mesh bag of marbles is stuffed directly into the hollowed flashlight head without tape, despite old copy mentioning tape.",
+      "redesignIdea": "Convert the flashlight into a spring-loaded launcher with glowing marbles loaded inside a clear handle, firing dazzling light-beam pellets.",
+      "tokens": {
+        "input": 1960,
+        "cachedInput": 0,
+        "output": 109,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "bikehorn+waterballoon",
+      "name": "Honking Balloon",
+      "desc": "A water balloon stretched over a bike horn. One squeeze splashes you and honks at the mess.",
+      "items": [
+        "bikehorn",
+        "waterballoon"
+      ],
+      "itemNames": [
+        "Clown Bike Horn",
+        "Water Balloon"
+      ],
+      "tiers": [
+        4,
+        3
+      ],
+      "minTier": 3,
+      "maxTier": 4,
+      "tierBand": "early",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w1_017.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/bikehorn+waterballoon.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The balloon stretches naturally over the looped horn mouth without tape, creating a clean morning-star silhouette with basic dripping physics.",
+      "redesignIdea": "Replace the rubber squeeze-bulb with an overfilled water balloon feeding a flaring brass horn barrel that sprays pressurized water jets.",
+      "tokens": {
+        "input": 1963,
+        "cachedInput": 0,
+        "output": 89,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "rollingpin+screwdriver",
+      "name": "Doughy Driver",
+      "desc": "Rolling pin with a sonic-tip screwdriver on the handle. Vibrates dough flat on its own.",
+      "items": [
+        "rollingpin",
+        "screwdriver"
+      ],
+      "itemNames": [
+        "Rolling Pin",
+        "Sonic-Tip Screwdriver"
+      ],
+      "tiers": [
+        6,
+        3
+      ],
+      "minTier": 3,
+      "maxTier": 6,
+      "tierBand": "early",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w2_011.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/rollingpin+screwdriver.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The sonic tip replaces one rolling pin handle cleanly without tape, creating a basic vibrating baton with flour clouds.",
+      "redesignIdea": "Thread the entire sonic screwdriver through the hollowed wooden roller as its glowing axle, rattling pie dough off the vibrating cylinder.",
+      "tokens": {
+        "input": 1968,
+        "cachedInput": 0,
+        "output": 106,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "gardenhose+trashlid",
+      "name": "Dented Hose",
+      "desc": "Mounts a garden hose through a trash can lid. Blocks attacks while hosing down the attacker.",
+      "items": [
+        "gardenhose",
+        "trashlid"
+      ],
+      "itemNames": [
+        "Garden Hose",
+        "Trash Can Lid"
+      ],
+      "tiers": [
+        5,
+        7
+      ],
+      "minTier": 5,
+      "maxTier": 7,
+      "tierBand": "mid",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w2_031.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/gardenhose+trashlid.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The coiled hose nests cleanly inside the lid rim without tape, though two disconnected brass nozzles create slight physical confusion.",
+      "redesignIdea": "Plumb a single brass nozzle through the lid's center handle like a turret shield, with pressurized water jets spinning the lid.",
+      "tokens": {
+        "input": 1963,
+        "cachedInput": 0,
+        "output": 89,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "firework+trafficcone",
+      "name": "Hazard Rocket",
+      "desc": "A traffic cone over a lit bottle rocket. Technically a safety hazard wearing a safety cone.",
+      "items": [
+        "firework",
+        "trafficcone"
+      ],
+      "itemNames": [
+        "Bottle Rocket",
+        "Traffic Cone"
+      ],
+      "tiers": [
+        10,
+        7
+      ],
+      "minTier": 7,
+      "maxTier": 10,
+      "tierBand": "mid",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w3_033.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/firework+trafficcone.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The bottle rocket nests cleanly inside the traffic cone as a warhead without tape, though both parts keep basic shapes.",
+      "redesignIdea": "Turn the cone horizontally into a handheld bazooka tube firing a lit bottle rocket from its wide opening.",
+      "tokens": {
+        "input": 1962,
+        "cachedInput": 0,
+        "output": 84,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "hotsauce+mop",
+      "name": "Spicy Mop",
+      "desc": "A soggy mop dunked in volcano hot sauce. Leaves the floor gleaming and eyes watering.",
+      "items": [
+        "hotsauce",
+        "mop"
+      ],
+      "itemNames": [
+        "Volcano Hot Sauce",
+        "Soggy Mop"
+      ],
+      "tiers": [
+        10,
+        7
+      ],
+      "minTier": 7,
+      "maxTier": 10,
+      "tierBand": "mid",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "drive_12_mix_a.jpg",
+      "sourceGrid": 3,
+      "webpFile": "assets/webp/weapons/hotsauce+mop.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "Mini hot sauce bottles dangle cleanly from mop strands without tape, creating a clear spicy flail silhouette.",
+      "redesignIdea": "Mount an inverted hot sauce bottle at the mop socket so glowing red sauce saturates and drips directly down the steaming mop strands.",
+      "tokens": {
+        "input": 1964,
+        "cachedInput": 0,
+        "output": 86,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "acidflask+rollingpin",
+      "name": "Wobbly Bubbly-Roller",
+      "desc": "A rolling pin basted in fizzy acid. Flattens pie dough and the marble counter underneath.",
+      "items": [
+        "acidflask",
+        "rollingpin"
+      ],
+      "itemNames": [
+        "Fizzy Acid Flask",
+        "Rolling Pin"
+      ],
+      "tiers": [
+        13,
+        6
+      ],
+      "minTier": 6,
+      "maxTier": 13,
+      "tierBand": "mid",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w4_036.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/acidflask+rollingpin.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The rolling pin is simply coated in dripping green acid without incorporating the flask into a distinct contraption.",
+      "redesignIdea": "Replace the wooden barrel with a sloshing glass flask cylinder mounted between the rolling pin handles so acid leaks as it spins.",
+      "tokens": {
+        "input": 1971,
+        "cachedInput": 0,
+        "output": 107,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "calipers+xraygoggles",
+      "name": "Peeky Caliper",
+      "desc": "Pair X-ray goggles with laser calipers to measure your tibia without untying your shoes.",
+      "items": [
+        "calipers",
+        "xraygoggles"
+      ],
+      "itemNames": [
+        "Laser Calipers",
+        "X-Ray Goggles"
+      ],
+      "tiers": [
+        12,
+        14
+      ],
+      "minTier": 12,
+      "maxTier": 14,
+      "tierBand": "late",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w4_068.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/calipers+xraygoggles.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The goggles are mounted cleanly onto the caliper slider, creating a decent attachment with laser effects.",
+      "redesignIdea": "Convert the caliper into a laser blaster using the goggle lens as a skeleton-revealing sniper scope.",
+      "tokens": {
+        "input": 1964,
+        "cachedInput": 0,
+        "output": 88,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "jetpack+teslacoil",
+      "name": "Rocket Coil",
+      "desc": "Bolts a tesla coil to a spare jetpack frame. Sparks trail behind your flames like angry fireflies.",
+      "items": [
+        "jetpack",
+        "teslacoil"
+      ],
+      "itemNames": [
+        "Spare Jetpack",
+        "Tesla Coil"
+      ],
+      "tiers": [
+        15,
+        14
+      ],
+      "minTier": 14,
+      "maxTier": 15,
+      "tierBand": "late",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w4_081.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/jetpack+teslacoil.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The tesla coil sits cleanly atop the central jetpack housing without tape, though both components retain fairly standard shapes.",
+      "redesignIdea": "Convert the jetpack tanks into giant coiled copper capacitors firing twin bolts of rocket-propelled lightning downward.",
+      "tokens": {
+        "input": 1964,
+        "cachedInput": 0,
+        "output": 104,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "nitrokit+trextooth",
+      "name": "Nitro T-Rex Tooth",
+      "desc": "Straps a Nitro Injection Kit behind a T-Rex Tooth. Turns a heavy fossil swing into a blur.",
+      "items": [
+        "nitrokit",
+        "trextooth"
+      ],
+      "itemNames": [
+        "Nitro Injection Kit",
+        "T-Rex Tooth"
+      ],
+      "tiers": [
+        15,
+        16
+      ],
+      "minTier": 15,
+      "maxTier": 16,
+      "tierBand": "late",
+      "recipeType": "booster",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "w4_100.jpg",
+      "sourceGrid": 4,
+      "webpFile": "assets/webp/weapons/nitrokit+trextooth.webp",
+      "ductTapeScore": 3,
+      "humorPhysicsScore": 3,
+      "avgScore": 3,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The fossil tooth is socketed into a colorful rocket blaster rather than a clearly recognizable blue nitro bottle.",
+      "redesignIdea": "Hollow out the giant T-Rex tooth into a pressurized blue nitro bottle hilt with exhaust nozzles blasting flames out the root.",
+      "tokens": {
+        "input": 1976,
+        "cachedInput": 0,
+        "output": 106,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "bubblewrap+sponge",
+      "name": "Pop-N-Slosh Gauntlet",
+      "desc": "Every slap produces a chorus of tiny bubble pops and mildly soggy sleeves.",
+      "items": [
+        "bubblewrap",
+        "sponge"
+      ],
+      "itemNames": [
+        "Bubble Wrap Sheet",
+        "Soggy Sponge"
+      ],
+      "tiers": [
+        2,
+        0
+      ],
+      "minTier": 0,
+      "maxTier": 2,
+      "tierBand": "early",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": false,
+      "sourceSheet": null,
+      "sourceGrid": null,
+      "webpFile": "assets/webp/weapons/bubblewrap+sponge.webp",
+      "ductTapeScore": 4,
+      "humorPhysicsScore": 3,
+      "avgScore": 3.5,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The sponge and bubble wrap integrate well into a unified fist silhouette with suds, though the comedic impact feels somewhat gentle rather than explosive.",
+      "redesignIdea": "Add oversized, pressurized soap bubbles inflating right out of the bubble-wrap knuckles like explosive brass knuckles ready to burst on impact.",
+      "tokens": {
+        "input": 1959,
+        "cachedInput": 0,
+        "output": 93,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "bowlingball+pinballbumper",
+      "name": "Arcade Ricochet Meteor",
+      "desc": "Bounces sixteen pounds of thunder off every wall while yelling high-score multipliers.",
+      "items": [
+        "bowlingball",
+        "pinballbumper"
+      ],
+      "itemNames": [
+        "Bowling Ball",
+        "Pinball Bumper"
+      ],
+      "tiers": [
+        11,
+        11
+      ],
+      "minTier": 11,
+      "maxTier": 11,
+      "tierBand": "mid",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": false,
+      "sourceSheet": null,
+      "sourceGrid": null,
+      "webpFile": "assets/webp/weapons/bowlingball+pinballbumper.webp",
+      "ductTapeScore": 4,
+      "humorPhysicsScore": 3,
+      "avgScore": 3.5,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The bumper ring neatly encircles the bowling ball via springs to create a Saturn silhouette, though comedic expression is somewhat predictable.",
+      "redesignIdea": "Embed spring-loaded bumper caps into the finger holes and add a flashing digital high-score counter across the ball.",
+      "tokens": {
+        "input": 1968,
+        "cachedInput": 0,
+        "output": 95,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "alienraygun+slimevat",
+      "name": "Martian Goo-Blaster",
+      "desc": "Fires glowing extraterrestrial jelly that hums funky sci-fi synths as it drips.",
+      "items": [
+        "alienraygun",
+        "slimevat"
+      ],
+      "itemNames": [
+        "Alien Raygun",
+        "Slime Vat"
+      ],
+      "tiers": [
+        20,
+        13
+      ],
+      "minTier": 13,
+      "maxTier": 20,
+      "tierBand": "late",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": false,
+      "sourceSheet": null,
+      "sourceGrid": null,
+      "webpFile": "assets/webp/weapons/alienraygun+slimevat.webp",
+      "ductTapeScore": 4,
+      "humorPhysicsScore": 3,
+      "avgScore": 3.5,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The slime tank cleanly plumbs into the raygun chassis to fire goo, though the visual gag is fairly standard.",
+      "redesignIdea": "Give the bubbling slime vat a laughing face inside a transparent raygun chamber, sneezing pressurized goo blobs out the emitter.",
+      "tokens": {
+        "input": 1968,
+        "cachedInput": 0,
+        "output": 95,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "paperplane+stinkysock",
+      "name": "Ultra Folded-Sock",
+      "desc": "A crumpled glider folded directly out of stiffened striped gym-sock knit fabric, trailing wavy green odor clouds from its wingtips.",
+      "items": [
+        "paperplane",
+        "stinkysock"
+      ],
+      "itemNames": [
+        "Paper Airplane",
+        "Stinky Gym Sock"
+      ],
+      "tiers": [
+        1,
+        2
+      ],
+      "minTier": 1,
+      "maxTier": 2,
+      "tierBand": "early",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "t02fix_004.jpg",
+      "sourceGrid": 3,
+      "webpFile": "assets/webp/weapons/paperplane+stinkysock.webp",
+      "ductTapeScore": 4,
+      "humorPhysicsScore": 3,
+      "avgScore": 3.5,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The gym sock material folds directly into the paper plane silhouette with smelly stains and buzzing flies.",
+      "redesignIdea": "Add thick ribbed elastic fabric folds and a stretched sock-heel cockpit to make the crusted fabric stiffness clearer.",
+      "tokens": {
+        "input": 1977,
+        "cachedInput": 0,
+        "output": 102,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "chicken+poolnoodle",
+      "name": "Squawky Noodle",
+      "desc": "A pool noodle with a rubber chicken on the tip. Extends your honking reach by five feet.",
+      "items": [
+        "chicken",
+        "poolnoodle"
+      ],
+      "itemNames": [
+        "Rubber Chicken",
+        "Pool Noodle"
+      ],
+      "tiers": [
+        4,
+        5
+      ],
+      "minTier": 4,
+      "maxTier": 5,
+      "tierBand": "early",
+      "recipeType": "normal",
+      "isStar": false,
+      "hasFastenerIngredient": false,
+      "sourceSheet": "drive_04_rev1_b.jpg",
+      "sourceGrid": 3,
+      "webpFile": "assets/webp/weapons/chicken+poolnoodle.webp",
+      "ductTapeScore": 4,
+      "humorPhysicsScore": 3,
+      "avgScore": 3.5,
+      "minScore": 3,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "The pool noodle cleanly morphs into the screaming chicken's torso without tape, offering a solid silhouette and decent expression.",
+      "redesignIdea": "Stretch the chicken's yellow rubber skin tightly around a bent noodle club so swinging compresses its belly and blasts sonic waves from its beak.",
+      "tokens": {
+        "input": 1964,
+        "cachedInput": 0,
+        "output": 113,
+        "thinking": 0
+      }
+    },
+    {
+      "key": "plasticfork+rubberband",
+      "name": "Cafeteria Crossbow",
+      "desc": "Fires bent plastic tines accurately enough to defend your tater tots.",
+      "items": [
+        "plasticfork",
+        "rubberband"
+      ],
+      "itemNames": [
+        "Plastic Fork",
+        "Giant Rubber Band"
+      ],
+      "tiers": [
+        1,
+        3
+      ],
+      "minTier": 1,
+      "maxTier": 3,
+      "tierBand": "early",
+      "recipeType": "star",
+      "isStar": true,
+      "hasFastenerIngredient": true,
+      "sourceSheet": null,
+      "sourceGrid": null,
+      "webpFile": "assets/webp/weapons/plasticfork+rubberband.webp",
+      "ductTapeScore": 4,
+      "humorPhysicsScore": 4,
+      "avgScore": 4,
+      "minScore": 4,
+      "hasUnjustifiedTapeOrStrap": false,
+      "reason": "Bent plastic forks fuse cleverly into a crossbow frame powered by a stretched rubber band firing a fork-and-tot bolt.",
+      "redesignIdea": "",
+      "tokens": {
+        "input": 1952,
+        "cachedInput": 0,
+        "output": 66,
+        "thinking": 0
+      }
+    }
+  ]
+}

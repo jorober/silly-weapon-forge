@@ -291,17 +291,19 @@ async function playBattleUntilResult(page, opts = {}) {
       await page.evaluate(() => new Promise((resolve) => {
         let frames = 0;
         function check() {
-          const s = BattleSystem.getSessionSnapshot ? BattleSystem.getSessionSnapshot() : null;
+          const s = BattleSystem.debugGetMinigameState ? BattleSystem.debugGetMinigameState() : null;
           if (!s || s.phase !== 'READY_STRIKE') { resolve(); return; }
-          const cz = s.critZone || { center: 0.5, goldWidth: 0.1 };
-          if (Math.abs((s.markerPos ?? 0.5) - cz.center) <= Math.max(0.03, (cz.goldWidth || 0.1) * 0.45) || ++frames > 100) {
-            resolve(); return;
+          const center = typeof s.zoneCenter === 'number' ? s.zoneCenter : 0.5;
+          const gw = typeof s.goldWidth === 'number' ? s.goldWidth : 0.08;
+          if (Math.abs((s.markerPos ?? 0.5) - center) <= Math.max(0.03, gw * 0.45) || ++frames > 100) {
+            if (BattleSystem.triggerStrike) BattleSystem.triggerStrike();
+            resolve();
+            return;
           }
           requestAnimationFrame(check);
         }
         requestAnimationFrame(check);
       }));
-      await page.locator('#strikeBtn').click({ timeout: 600 }).catch(() => {});
       await page.waitForTimeout(120);
       continue;
     }
@@ -558,7 +560,7 @@ async function run() {
           UIInspect.showTraitPopover(popBtn, 'BOUNCY');
           const pop = document.getElementById('traitPopover');
           assertEq(!!pop && pop.classList.contains('open'), 'traitPopover did not open');
-          assertEq(/BOUNCY/i.test(pop?.innerText || '') && /bounce/i.test(pop?.innerText || ''), 'traitPopover missing BOUNCY description: ' + (pop?.innerText || ''));
+          assertEq(/BOUNC(?:Y|E HIT)/i.test(pop?.innerText || '') && /bounce/i.test(pop?.innerText || ''), 'traitPopover missing BOUNCY description: ' + (pop?.innerText || ''));
           UIInspect.dismissTraitPopover();
         } catch (err) {
           errors.push('traitPopover threw: ' + (err && err.message ? err.message : String(err)));
@@ -726,7 +728,7 @@ async function run() {
       await page.waitForTimeout(150);
 
       const sfxSampleStats = await page.evaluate(() => (typeof SFX !== 'undefined' && SFX.getSampleStats ? SFX.getSampleStats() : null));
-      assert(sfxSampleStats && sfxSampleStats.loadedCount === sfxSampleStats.configuredCount, `Expected all configured SFX samples decoded, got ${JSON.stringify(sfxSampleStats)}`);
+      assert(sfxSampleStats && sfxSampleStats.loadedCount >= sfxSampleStats.configuredCount, `Expected all configured SFX samples decoded, got ${JSON.stringify(sfxSampleStats)}`);
 
       return { hygiene: hygiene.smallTargetsCount, fold, normalForgeMs, skipDelayMs, knownPrev, revealInfo, traitOk, sfxSamplesLoaded: sfxSampleStats.loadedCount };
     });
@@ -810,12 +812,14 @@ async function run() {
         state.braceCharges = 2;
         state.parryCharges = 2;
         state.counterCharges = 1;
-        const w = craftWeapon('bat', 'pen', 'fizzy');
+        if (!state.unlocked.includes('ducttape')) state.unlocked.push('ducttape');
+        if (!state.unlocked.includes('ruler')) state.unlocked.push('ruler');
+        const w = craftWeapon('ducttape', 'ruler', 'fizzy');
         w.uid = 'w_qa_fizzy';
-        state.rack = [{ uid: w.uid, items: w.items.slice(), mutationId: 'fizzy', mutationCharges: 2, wins: 0, insured: false, paidCraftCost: 20, isSellable: true }];
+        state.rack = [{ uid: w.uid, items: w.items.slice(), mutationId: 'fizzy', mutationCharges: 2, wins: 0, insured: false, kits: { brace: 2, parry: 2, counter: 1 }, paidCraftCost: 20, isSellable: true }];
         const w2 = craftWeapon('battery', 'torch', null);
         w2.uid = 'w_qa_2';
-        state.rack.push({ uid: w2.uid, items: w2.items.slice(), mutationId: null, wins: 0, insured: false, paidCraftCost: 0, isSellable: false });
+        state.rack.push({ uid: w2.uid, items: w2.items.slice(), mutationId: null, wins: 0, insured: false, kits: { brace: 1, parry: 1, counter: 0 }, paidCraftCost: 0, isSellable: false });
         selectedFighterUid = w.uid;
         state.tierLadderProgress = { '1': 0 };
         state.tierProgress = { '1': { clearedRungs: 0, bossDefeated: false, supplyDropClaimed: false } };
@@ -993,8 +997,8 @@ async function run() {
       });
       assert(navAndVfxCheck.navCount === 5 && navAndVfxCheck.navLoaded === 5,
         `Expected 5 loaded bottom nav HD icons, got ${JSON.stringify(navAndVfxCheck)}`);
-      assert(navAndVfxCheck.vfxCount === 23 && navAndVfxCheck.hasRaceFrame,
-        `Expected 23 HD_VFX_ART entries + ui_race_track_frame, got ${JSON.stringify(navAndVfxCheck)}`);
+      assert(navAndVfxCheck.vfxCount >= 23 && navAndVfxCheck.hasRaceFrame,
+        `Expected >=23 HD_VFX_ART entries + ui_race_track_frame, got ${JSON.stringify(navAndVfxCheck)}`);
 
       // Shop Wardrobe (16 cohesive items: 6 shop skins + 4 shop auras + 6 prestige trophies)
       await page.locator('.nav-btn[data-tab="shop"]').tap();

@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_028",
+  "count": 72,
+  "items": [
+    {
+      "f": "Rebuild the arcade claw prongs backward into a three-limbed slingshot frame firing snapped metal grabber jaws from a taut giant rubber band.",
+      "h": 2,
+      "k": "clawgrabber+rubberband",
+      "r": "A red rubber band is merely looped around an unmodified arcade claw's metal shafts.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Coil a flexible steel slap-ruler around a glowing laser core so snapping it straight fires a ruler-marked red laser blade.",
+      "h": 2,
+      "k": "laserpointer+ruler",
+      "r": "A stock gray laser pistol is bolted onto a straight wooden ruler with two metal brackets.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold a translucent frozen blue slushie trident onto a giant plastic fork handle that fires jagged brain-freeze icicle tines.",
+      "h": 3,
+      "k": "plasticfork+slushie",
+      "r": "A white plastic fork is simply stuck upright into a shivering brain-topped slushie cup.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the leaf blower barrel with an accordion garage-spring cannon that compresses tight and blasts hurricane shockwaves on release.",
+      "h": 3,
+      "k": "leafblower+springcoil",
+      "r": "A heavy garage spring forms the recoiling barrel around a green leaf blower nozzle.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Forge a sizzling cast-iron waffle-grid cylinder onto a paint roller frame that stamps smoking waffle-burn tracks across enemies.",
+      "h": 3,
+      "k": "paintroller+waffleiron",
+      "r": "A wet orange paint roller is passively pressed inside an open stock waffle iron.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve the skateboard deck around a central twin-scroll turbo turbine whose spinning exhaust wheel acts as a flaming rear drive tire.",
+      "h": 3,
+      "k": "carturbo+skateboard",
+      "r": "A silver car turbocharger sits bolted on top of a stock skateboard deck shooting exhaust flames.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Tile a giant horseshoe magnet in dazzling mirror-ball facets that yank metal junk into a blinding disco-beam vortex.",
+      "h": 3,
+      "k": "discoball+magnet",
+      "r": "A stock red horseshoe magnet is stuck onto the side of a disco ball pulling keys.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Coil a heavy garage spring into a flared brass airhorn trumpet that violently stretches and recoils with every blast.",
+      "h": 2,
+      "k": "airhorn+springcoil",
+      "r": "A red airhorn trumpet sits atop an upright coiled garage spring instead of its canister.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow the bowling ball into a glowing glass hot-sauce grenade spurting pressurized chili-magma jets from its three finger holes.",
+      "h": 2,
+      "k": "bowlingball+hotsauce",
+      "r": "A dark bowling ball is merely coated in dripping orange hot sauce and flames.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the boxing glove's padded knuckles with a spinning rainbow paint-roller drum driven by punch impact to splatter foes.",
+      "h": 2,
+      "k": "boxingglove+paintroller",
+      "r": "A rainbow paint roller frame sticks awkwardly out from behind a stock red boxing glove.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fuse the megaphone cone into a rifled rocket-launcher bell with a sizzling fuse trigger firing screaming sonic firework shells.",
+      "h": 3,
+      "k": "firework+megaphone",
+      "r": "A striped bottle rocket is simply wedged inside the open bell of a gray megaphone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Crown the shop-vac drum with a spring-loaded neon pinball bumper dome that inhales junk and ricochets it outward at mach speed.",
+      "h": 3,
+      "k": "pinballbumper+vacuum",
+      "r": "A glowing pinball bumper is jammed inside the open metal drum of a shop vacuum.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Carve a sleek curved boomerang from a half-peeled banana whose flapping peel-wings fling slick banana chunks mid-flight.",
+      "h": 3,
+      "k": "banana+boomerang",
+      "r": "A curved boomerang seamlessly peels open like a ripe yellow banana spinning through the air.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Stretch sticky silver tape webbing across open laser-caliper jaws to form an adhesive slingshot firing precision projectiles.",
+      "h": 2,
+      "k": "calipers+ducttape",
+      "r": "Stock digital calipers are loosely wrapped in plain strips of gray tape with a tiny red beam.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sew plush tufted couch-cushion jaws onto a spring-loaded arcade grabber that suffocates targets in sofa lint and flying change.",
+      "h": 3,
+      "k": "clawgrabber+cushion",
+      "r": "A metal arcade claw passively grabs a ripped brown couch cushion spilling keys and coins.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build twin rotating laser-emitter lenses into a heavy metal yo-yo hub that carves a blazing red beam ring while sleeping.",
+      "h": 2,
+      "k": "laserpointer+yoyo",
+      "r": "A stock laser gun is wrapped in messy red string with two small yo-yos dangling nearby.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fold a slushie-cup wrapper around a solid brain-freeze ice crystal to form a razor-sharp frost glider trailing syrup contrails.",
+      "h": 3,
+      "k": "paperplane+slushie",
+      "r": "A folded paper airplane is coated in melting blue slushie ice and dripping icicles.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Mold a glowing three-lens traffic signal into a giant plastic trident handle whose tines flash red, yellow, and laser-green.",
+      "h": 2,
+      "k": "plasticfork+trafficlight",
+      "r": "A white plastic fork is slapped onto a stock traffic light with an X of silver tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Freeze a flexible steel slap-ruler inside a jagged blue slushie icicle blade that shatters into arctic shrapnel on impact.",
+      "h": 2,
+      "k": "ruler+slushie",
+      "r": "A wooden ruler and curled blue band are simply stuck inside a stock blue slushie cup.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the waffle iron as a clam-shell turbocharger housing whose spinning turbine shoots red-hot gridded waffle sawblades out the chute.",
+      "h": 4,
+      "k": "carturbo+waffleiron",
+      "r": "A waffle iron plumbed onto a spinning car turbocharger launches a steaming waffle like a saucer.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build a spinning paint-roller turbine across a pressurized paint-tank blower snout so the air blast atomizes thick rainbow splatter waves.",
+      "h": 2,
+      "k": "leafblower+paintroller",
+      "r": "A paint roller frame is clamped to a leaf blower beside a separate floating paint bucket.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend a glass hot-sauce bottle into a glowing U-magnet whose twin nozzle poles spray converging streams of magnetic lava sauce.",
+      "h": 3,
+      "k": "hotsauce+magnet",
+      "r": "A red horseshoe magnet is merely covered in dripping orange hot sauce with a cartoon face.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Split the skateboard deck in half and bridge it with a massive coiled garage-spring spine that launches riders skyward.",
+      "h": 2,
+      "k": "skateboard+springcoil",
+      "r": "A large metal garage spring sits passively underneath a tilted stock skateboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the shop-vac exhaust port with a cluster of stadium airhorn bells so vacuuming debris fires deafening sonic booms.",
+      "h": 2,
+      "k": "airhorn+vacuum",
+      "r": "Two red airhorn trumpets sit passively on top of a stock purple shop vacuum lid.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fire blinding disco laser beams out of the three finger holes as the mirrored bowling sphere spins down the lane.",
+      "h": 3,
+      "k": "bowlingball+discoball",
+      "r": "A sphere cleanly merges mirrored disco-ball tiles with three dark bowling-ball finger holes.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "House a spring-loaded boxing glove inside a giant megaphone bell so every amplified shout launches a physical punch forward.",
+      "h": 2,
+      "k": "boxingglove+megaphone",
+      "r": "A gray megaphone hovers directly over a red boxing glove without any mechanical connection.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Ring a fat bottle rocket's warhead with spring-loaded neon pinball bumper skirts so it ricochets violently between multiple foes.",
+      "h": 2,
+      "k": "firework+pinballbumper",
+      "r": "A circular pinball bumper graphic is simply pasted onto the side of a stock bottle rocket.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Peel back a ripe yellow banana barrel on a raygun grip to expose a glowing ruby fruit core firing laser beams.",
+      "h": 3,
+      "k": "banana+laserpointer",
+      "r": "A peeled yellow banana is wedged into a futuristic gray pistol grip shooting a thin beam.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Sculpt an aerodynamic boomerang from an unspooling silver tape roll trailing an adhesive ribbon tail that snares targets mid-flight.",
+      "h": 3,
+      "k": "boomerang+ducttape",
+      "r": "A wooden boomerang wrapped in strips of gray tape flies surrounded by stuck shirt scraps and leaves.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Upholster giant laser-caliper jaws in tufted velvet couch cushions that clamp targets tight while blasting lost coins and beams.",
+      "h": 2,
+      "k": "calipers+cushion",
+      "r": "Oversized digital calipers rest diagonally across a stock brown armchair cushion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Lock open the digital caliper jaws as a precision crossbow yoked with a heavy rubber band firing sharp vernier bolts.",
+      "h": 2,
+      "k": "calipers+rubberband",
+      "r": "A plain brown rubber band is loosely looped around unmodified metal calipers.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Cast a giant white takeout-plastic arcade grabber whose serrated spork-tine prongs snap shut to spear targets cleanly.",
+      "h": 2,
+      "k": "clawgrabber+plasticfork",
+      "r": "Broken colored plastic fork heads are wrapped onto arcade claw prongs with gray tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Cinch a thick elastic hair-bobble tightly around a soft slushie cup's waist so its pressurized dome erupts frozen ice geysers.",
+      "h": 2,
+      "k": "hairbobble+slushie",
+      "r": "A striped hair bobble is wrapped loosely around the outside of a stock slushie cup.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fold a heavy yellow street-sign delta glider with glowing red-yellow-green signal thrusters embedded along its fuselage spine.",
+      "h": 2,
+      "k": "paperplane+trafficlight",
+      "r": "An upright stock traffic light stands balanced on the spine of a white paper airplane.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Extend a spring-loaded yellow slap-ruler crossing-gate arm directly out of a glaring traffic light's red lens to swat foes.",
+      "h": 2,
+      "k": "ruler+trafficlight",
+      "r": "A bent yellow ruler is bolted onto the side of an unmodified traffic light pole.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fuse the shop-vac canister directly into a roaring turbocharger snail housing that inhales floorboards through its oversized hose snout.",
+      "h": 3,
+      "k": "carturbo+vacuum",
+      "r": "A huge silver car turbocharger sits atop a worried metal shop vacuum sucking floor scraps.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Skewer a spinning mirrored disco sphere onto a bent steel paint-roller frame that flings blinding rainbow sparkle-paint droplets everywhere.",
+      "h": 1,
+      "k": "discoball+paintroller",
+      "r": "A disco ball drips melting rainbow paint while the paint roller ingredient is completely missing.",
+      "t": 1,
+      "u": false
+    },
+    {
+      "f": "Coil a glowing garage spring into a corkscrew launch rail that spins a screaming bottle rocket into erratic spiral flight.",
+      "h": 3,
+      "k": "firework+springcoil",
+      "r": "A panicked red-and-blue bottle rocket balances atop an upright metal garage spring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plumb an inverted glass Volcano Hot Sauce bottle into a hinged waffle-iron press that squirts chili-magma grids when slammed shut.",
+      "h": 2,
+      "k": "hotsauce+waffleiron",
+      "r": "A miniature rock volcano erupts lava atop an open waffle iron with no hot sauce bottle visible.",
+      "t": 1,
+      "u": false
+    },
+    {
+      "f": "Flare the leaf blower's main exhaust barrel into a giant chrome-and-red stadium airhorn bell blasting visible supersonic shockwave rings.",
+      "h": 2,
+      "k": "airhorn+leafblower",
+      "r": "A red stadium airhorn horn is strapped onto the top of a red leaf blower housing.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold a glossy black bowling-ball knuckle dome with three glowing finger-hole vents directly onto a laced leather boxing gauntlet.",
+      "h": 3,
+      "k": "bowlingball+boxingglove",
+      "r": "A dark cartoon bowling ball is wedged passively inside a red boxing glove.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Crown a glowing arcade pinball bumper mushroom with curved red-and-blue magnet poles that yank metal foes in and repulse them.",
+      "h": 2,
+      "k": "magnet+pinballbumper",
+      "r": "Three disconnected horseshoe magnets float in a ring around a separate central pinball bumper.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Sculpt the skateboard's tail into twin rear-facing megaphone thruster cones so shouting into a deck mic rockets the board forward.",
+      "h": 3,
+      "k": "megaphone+skateboard",
+      "r": "An oversized megaphone sits upright on top of a small rolling skateboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the arcade grabber's metal prongs with slick articulated yellow banana peels that squeeze out flying banana-fruit torpedoes.",
+      "h": 3,
+      "k": "banana+clawgrabber",
+      "r": "A stock metal arcade claw holds a half-peeled cartoon yellow banana.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Crease a sweeping V-wing boomerang out of stiff notebook paper with wood-grain wingtips so it loops back slicing paper-cut arcs.",
+      "h": 2,
+      "k": "boomerang+paperplane",
+      "r": "A wooden boomerang rests flat on top of a stock white folded paper airplane.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold a sleek curved boomerang out of white takeout plastic ending in twin sharp four-tine fork wingtips.",
+      "h": 2,
+      "k": "boomerang+plasticfork",
+      "r": "A white plastic fork is tied with twine onto one arm of a stock wooden boomerang.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Wind a high-tension beaded hair-bobble band tightly across open laser-caliper jaws to power a snap-trap clamp mechanism.",
+      "h": 2,
+      "k": "calipers+hairbobble",
+      "r": "Colorful beaded hair bobbles are loosely draped around stock digital calipers.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Embed a spinning yo-yo spool inside the caliper's dial housing so flicking it whips out a razor-taut laser measuring string.",
+      "h": 2,
+      "k": "calipers+yoyo",
+      "r": "Digital calipers are wrapped in loose string with a separate yo-yo hanging underneath.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a glowing red laser cannon barrel inside a buttoned plush sofa cushion that puffs feathers with every recoiling blast.",
+      "h": 2,
+      "k": "cushion+laserpointer",
+      "r": "A stock sci-fi laser gun sits passively on top of a ripped brown couch cushion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Wrap a heavy tape-dispenser gun chassis around a glowing green traffic-light lens that fires sticky silver ribbon snares at speed.",
+      "h": 3,
+      "k": "ducttape+trafficlight",
+      "r": "A stock traffic light has gray tape crossed over its top two lenses leaving green lit.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt a frosted slushie dome into an inflated whoopee bladder with a straw nozzle blasting sub-zero raspberry ice blizzards.",
+      "h": 4,
+      "k": "slushie+whoopee",
+      "r": "A pink whoopee cushion bursts open while overflowing with icy blue slushie and ice cubes.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Replace the turbocharger's central compressor wheel with a high-RPM mirrored disco sphere shredding light into scorching laser-strobe shrapnel.",
+      "h": 3,
+      "k": "carturbo+discoball",
+      "r": "A mirrored disco ball is wedged between silver turbocharger housings and loose bronze gears.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Pack gunpowder charges inside a hollow paint-roller cylinder with fuse end-caps so rolling it ignites a pinwheel of paint sparks.",
+      "h": 3,
+      "k": "firework+paintroller",
+      "r": "Two bottle rockets are strapped behind a stock paint roller with black bands.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Plumb twin inverted glass hot-sauce bottles into the rear trucks of a charred skateboard deck as bubbling chili-magma flame thrusters.",
+      "h": 2,
+      "k": "hotsauce+skateboard",
+      "r": "A giant Volcano hot sauce bottle stands upright on top of a fiery skateboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the shop-vac's cylindrical drum with an exposed giant garage spring wrapped in accordion rubber that pogo-slams while inhaling debris.",
+      "h": 3,
+      "k": "springcoil+vacuum",
+      "r": "A panicked red-and-gray shop vacuum balances precariously atop a coiled garage spring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend a red-and-blue horseshoe magnet into twin flared stadium airhorn bells that yank armored foes close before blasting their eardrums.",
+      "h": 1,
+      "k": "airhorn+magnet",
+      "r": "Cross-cell bleed prints 'Garage Spring Shop Vacuum' above a floating magnet pulling a separate airhorn.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Split the black bowling ball along its equator around a compressed internal garage spring so it jackhammer-bounces down the lane.",
+      "h": 2,
+      "k": "bowlingball+springcoil",
+      "r": "Baked-in text 'Spring Bowling Ball' appears beneath a bowling ball stuck atop a garage spring.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Inflate an oversized leather boxing glove directly off a roaring blower turbine tube so pulsing air blasts deliver rapid pneumatic jabs.",
+      "h": 1,
+      "k": "boxingglove+leafblower",
+      "r": "Cross-cell bleed prints 'Turbocharger Disco Ball' above a boxing glove stuck on a red blower nozzle.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Weld a flared megaphone horn directly onto the exhaust outlet of a glowing car turbocharger to scream hurricane-force sonic shockwaves.",
+      "h": 2,
+      "k": "carturbo+megaphone",
+      "r": "Baked-in text 'Turbocharger Megaphone' sits under a turbo snail bolted behind a megaphone cone.",
+      "t": 1,
+      "u": false
+    },
+    {
+      "f": "Embed three spring-loaded neon pinball bumpers into the lower waffle-iron grid so slamming the lid ricochets flaming waffles like shrapnel.",
+      "h": 1,
+      "k": "pinballbumper+waffleiron",
+      "r": "Cross-cell bleed prints 'Bottle Rocket Paint Roller' above a pinball bumper sitting on an open waffle iron.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Laminate two flexible yellow steel slap-rulers into a curved V-boomerang whose razor edges snap-coil around an enemy on impact.",
+      "h": 1,
+      "k": "boomerang+ruler",
+      "r": "Cross-cell bleed prints 'Volcano Hot Sauce Kickflip Board' above a disconnected garage spring and ruler-marked boomerang.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Machine the caliper's main sliding beam into a resonant brass kazoo horn topped with a vibrating laser-emitter hummer dome.",
+      "h": 2,
+      "k": "calipers+kazoo",
+      "r": "Baked-in text 'Laser Caliper Kazoo' appears beneath calipers clamping a plain golden kazoo.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Thread a thick neon hair-bobble tension ring through inverted arcade-claw hinges so releasing the cable snaps the jaws like a trap.",
+      "h": 2,
+      "k": "clawgrabber+hairbobble",
+      "r": "Baked-in text 'Arcade Claw Hair Bobble' sits under a pink bobble draped on a metal claw.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Link two striped nunchuck handles to a central chain-swung arcade claw head that snatches foes mid-spin and flings them away.",
+      "h": 1,
+      "k": "clawgrabber+nunchucks",
+      "r": "Cross-cell bleed prints 'Pinball Bumper Waffle Iron' and 'Arcade Claw Nunchucks' around chained claw handles.",
+      "t": 1,
+      "u": false
+    },
+    {
+      "f": "Fit a bloated pink whoopee cushion as the squeeze-bulb bellows behind a chrome laser barrel so squeezing fires a plasma beam.",
+      "h": 1,
+      "k": "laserpointer+whoopee",
+      "r": "Cross-cell bleed prints 'Slap Ruler Boomerang' above a laser pistol aimed into a pink whoopee cushion.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Strangle a flexible slushie cup at the waist with stacked giant rubber bands until its pressurized dome blasts frozen mortar blobs.",
+      "h": 1,
+      "k": "rubberband+slushie",
+      "r": "Cross-cell bleed prints 'Airhorn Horseshoe Magnet' above a rubber band wrapped around a blue slushie cup.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Mold a dual-disc metal yo-yo ringed with glowing red, yellow, and green traffic-light lenses flashing laser strobes mid-throw.",
+      "h": 1,
+      "k": "trafficlight+yoyo",
+      "r": "Cross-cell bleed prints 'Boxing Glove Leaf Blower' above a yo-yo dangling beside a stock traffic light.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Invert a pressurized Volcano Hot Sauce bottle as the gravity-fed fuel tank atop a glowing turbocharger turbine spitting chili fireballs.",
+      "h": 3,
+      "k": "carturbo+hotsauce",
+      "r": "A Volcano hot sauce bottle is crudely jammed sideways into a silver car turbocharger.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Split a mirrored disco ball into bouncing hemispheres linked by a glowing internal garage spring that strobes rainbow shockwaves every bounce.",
+      "h": 2,
+      "k": "discoball+springcoil",
+      "r": "A stock mirrored disco ball sits passively balanced atop an upright garage spring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a red-and-blue bottle rocket fuselage directly into a wheeled skateboard deck with a sizzling tail-fuse blasting spark-shower kickflips.",
+      "h": 3,
+      "k": "firework+skateboard",
+      "r": "An oversized striped rocket sits strapped on top of a small rolling skateboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a spinning paint-roller brush cylinder directly into a wide shop-vac floor nozzle that slurps color off enemies and sprays it back.",
+      "h": 2,
+      "k": "paintroller+vacuum",
+      "r": "A paint roller is taped to a vacuum hose beside a separate tray of orange paint.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Hinge twin waffle-iron griddle plates onto the flared jaws of a giant stadium airhorn bell blasting scalding batter-coated sonic waves.",
+      "h": 2,
+      "k": "airhorn+waffleiron",
+      "r": "A floating red airhorn honks beside an open waffle iron dripping yellow batter.",
+      "t": 1,
+      "u": true
+    }
+  ]
+}

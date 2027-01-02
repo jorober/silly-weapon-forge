@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_029",
+  "count": 72,
+  "items": [
+    {
+      "f": "Hollow the bowling ball into a spherical paint-roller cage that spins and flings neon paint splatters everywhere.",
+      "h": 2,
+      "k": "bowlingball+paintroller",
+      "r": "A stock bowling ball rolls ahead of an unmodified paint roller wired behind it.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the boxing glove knuckles with glowing spring-loaded pinball bumpers that ring arcade score bells on impact.",
+      "h": 4,
+      "k": "boxingglove+pinballbumper",
+      "r": "A red boxing glove sits atop a springy pinball bumper post ringing a 500-point bell.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Forge the megaphone cone itself out of a curved red-and-silver horseshoe magnet yanking metal junk into soundwaves.",
+      "h": 3,
+      "k": "magnet+megaphone",
+      "r": "A stock horseshoe magnet sits behind a megaphone cone while keys fly toward the mouth.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve two curved boomerang blades as the halves of a spinning yo-yo spooling a razor-taut return cord.",
+      "h": 2,
+      "k": "boomerang+yoyo",
+      "r": "A wooden boomerang is messily wrapped in tangled string with a red yo-yo dangling below.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a spring-loaded marble-slingshot rail along the caliper beam that fires pinched glass marbles like precision bullets.",
+      "h": 2,
+      "k": "calipers+marbles",
+      "r": "Stock metal calipers passively pinch the tied neck of a cloth bag of marbles.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build the claw mechanism directly out of vibrating speaker cones and coiled guitar cables blasting sonic shockwaves.",
+      "h": 2,
+      "k": "clawgrabber+guitaramp",
+      "r": "An unmodified arcade claw sits flat on top of a stock mini guitar amplifier.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch a fuzzy hair bobble across twin laser prongs like a slingshot firing ricocheting elastic laser rings.",
+      "h": 3,
+      "k": "hairbobble+laserpointer",
+      "r": "A hair bobble is looped around a stock laser pistol barrel and catching fire.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend the laser pointer barrel itself into a stretchy rubber slingshot Y-frame snapping erratic zig-zag beams forward.",
+      "h": 3,
+      "k": "laserpointer+rubberband",
+      "r": "A wooden slingshot frame uses a rubber band to hold a stock laser pistol.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Mold two frozen slushie cups into solid ice nunchuck batons linked by bendy straws slinging brainfreeze shards.",
+      "h": 3,
+      "k": "nunchucks+slushie",
+      "r": "Two wooden nunchuck handles are chained directly to the rim of a splashing slushie cup.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Rebuild the slushie cup into a motorized hand-drill blender spinning a glowing sonic-screwdriver bit spraying ice shrapnel.",
+      "h": 2,
+      "k": "screwdriver+slushie",
+      "r": "A sonic screwdriver sits dunked like a straw inside a stock blue slushie cup.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the three traffic light lenses with red, yellow, and green inflating whoopee cushions blasting sequential farts.",
+      "h": 2,
+      "k": "trafficlight+whoopee",
+      "r": "A pink whoopee cushion is squished passively against the side of a stock traffic light.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the skateboard wheels with miniature spinning disco balls while a mirrored deck refracts blinding laser kickflips.",
+      "h": 2,
+      "k": "discoball+skateboard",
+      "r": "A giant disco ball sits directly on the center of a stock skateboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Coil a glass hot-sauce bottle itself into a pressurized helical spring that compresses to blast flaming pepper jets.",
+      "h": 2,
+      "k": "hotsauce+springcoil",
+      "r": "A stock steel garage spring is merely coated in dripping red hot sauce.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Cast the turbocharger snail shell so its exhaust outlet flares seamlessly into a chrome stadium airhorn cannon.",
+      "h": 3,
+      "k": "airhorn+carturbo",
+      "r": "A red airhorn trumpet sticks upward out of a rusty car turbocharger housing.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "emboss deep waffle-grid craters across a glowing-hot cast-iron bowling ball hinged open with dripping syrup steam.",
+      "h": 3,
+      "k": "bowlingball+waffleiron",
+      "r": "A panicked bowling ball sits passively inside an open stock waffle iron.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow the boxing glove wrist into a brass firework mortar launching whistling bottle rockets through knuckle ports.",
+      "h": 3,
+      "k": "boxingglove+firework",
+      "r": "A striped bottle rocket is strapped along the top of a stock boxing glove.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt the boxing glove thumb and fingers into twin glowing horseshoe magnet poles yanking anvils mid-uppercut.",
+      "h": 3,
+      "k": "boxingglove+magnet",
+      "r": "A red boxing glove simply grips the base of a giant horseshoe magnet.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Merge the pinball bumper cap as the spinning turbine hub of a chrome turbocharger blasting shockwave rings.",
+      "h": 2,
+      "k": "carturbo+pinballbumper",
+      "r": "A star-capped pinball bumper is bolted onto the side of a stock car turbocharger.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a spinning paint-roller cylinder across a flared megaphone muzzle so shouting blasts wide stripes of wet paint.",
+      "h": 2,
+      "k": "megaphone+paintroller",
+      "r": "A wet blue paint roller is jammed sideways inside a stock megaphone cone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Invert a shop-vac turbine straight into a giant megaphone bell that inhales debris and blasts deafening cyclones.",
+      "h": 2,
+      "k": "megaphone+vacuum",
+      "r": "A red megaphone is strapped with silver duct tape onto a shop vacuum canister.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Split a wooden boomerang at the elbow into two curved airfoil nunchuck blades joined by a swivel chain.",
+      "h": 2,
+      "k": "boomerang+nunchucks",
+      "r": "Two nunchuck batons hang by chains from the underside of a wooden boomerang.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build an accordion whoopee-cushion bellows between sliding caliper jaws so closing the gauge blasts calibrated sonic toots.",
+      "h": 3,
+      "k": "calipers+whoopee",
+      "r": "Stock metal calipers pinch a sad pink whoopee cushion puffing tiny air clouds.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Reshape the brass kazoo body into a three-pronged claw launcher whose buzzing membrane fires snapping metal talons.",
+      "h": 2,
+      "k": "clawgrabber+kazoo",
+      "r": "A three-pronged arcade claw passively pinches an unmodified brass kazoo.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Loop a giant elastic hair bobble between traffic-light visors like a heavy catapult slinging glowing signal orbs.",
+      "h": 2,
+      "k": "hairbobble+trafficlight",
+      "r": "A colorful hair bobble is stretched around the middle of a stock traffic light.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Weave glowing fiber-optic laser emitters into a stretched sock slingshot firing toxic green stink-beams out the toe.",
+      "h": 3,
+      "k": "laserpointer+stinkysock",
+      "r": "A stock laser pistol sits handle-first inside a green stinky gym sock.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rig the three traffic light lenses inside a giant rubber-band slingshot frame firing red, yellow, and green fireballs.",
+      "h": 2,
+      "k": "rubberband+trafficlight",
+      "r": "A loose red rubber band hangs awkwardly around an unmodified traffic light.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Freeze two domed slushie lids together into an icy yo-yo wheel spinning a frozen syrup-string whip.",
+      "h": 2,
+      "k": "slushie+yoyo",
+      "r": "A blue yo-yo floats beside a slushie cup wrapped in tangled string.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Use a glass hot-sauce bottle as the pressurized handle pumping boiling lava-sauce straight through a perforated roller.",
+      "h": 2,
+      "k": "hotsauce+paintroller",
+      "r": "A stock paint roller is merely coated in glowing lava-like hot sauce drips.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt the skateboard deck itself into a flattened brass airhorn trumpet powered by wheel-driven air bellows.",
+      "h": 2,
+      "k": "airhorn+skateboard",
+      "r": "A giant stadium airhorn stands upright on the middle of a stock skateboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a glowing red-and-silver horseshoe magnet track directly out of a heavy bowling ball pulling metal spikes inward.",
+      "h": 2,
+      "k": "bowlingball+magnet",
+      "r": "A stock horseshoe magnet clings to the back of a wide-eyed bowling ball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the shop-vac canister with a hollowed bowling-ball hull whose finger-hole turbine nozzles fire sucked-up bowling pins.",
+      "h": 2,
+      "k": "bowlingball+vacuum",
+      "r": "A tiny red vacuum cleaner sits perched on top of a huge bowling ball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold a chrome turbocharger intake directly into the wrist cuff of an oversized piston-driven pneumatic boxing gauntlet.",
+      "h": 2,
+      "k": "boxingglove+carturbo",
+      "r": "A large car turbocharger sits awkwardly behind a stock red boxing glove.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Facet a spring-loaded pinball bumper dome with spinning mirror tiles that zap rainbow laser ricochets when struck.",
+      "h": 2,
+      "k": "discoball+pinballbumper",
+      "r": "A mirrored disco ball rests on top of a flat pinball bumper baseplate.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hinge two round waffle-iron plates into a snapping megaphone mouth that shoots flaming syrup-soaked waffle discs when bellowing.",
+      "h": 3,
+      "k": "megaphone+waffleiron",
+      "r": "A megaphone cone features a round waffle-iron griddle face dripping melting butter and batter.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Build a handheld pogo-ram cannon launching a glowing star-bumper piston head off a compressed heavy garage coil.",
+      "h": 3,
+      "k": "pinballbumper+springcoil",
+      "r": "A star-patterned pinball bumper cap tops a thick steel garage coil spring.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Notch both boomerang tips to string a taut giant rubber band like a returning recurve bow firing arrows.",
+      "h": 2,
+      "k": "boomerang+rubberband",
+      "r": "A red rubber band is loosely wrapped around a stock wooden boomerang.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Inflate a rubbery pink whoopee cushion into an aerodynamic boomerang shape propelled mid-air by sputtering rear exhaust flaps.",
+      "h": 3,
+      "k": "boomerang+whoopee",
+      "r": "A red whoopee cushion is strapped around the bend of a wooden boomerang.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hinge two oversized laser-caliper jaws on a spinning chain so whipping them snaps glowing red measurement blades shut.",
+      "h": 3,
+      "k": "calipers+nunchucks",
+      "r": "Two red-handled nunchuck batons topped with digital caliper jaws swing on a short chain.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Turn the caliper jaws into motorized spinning screwdriver prongs projecting a cross-laser reticle that drills sparks forward.",
+      "h": 3,
+      "k": "calipers+screwdriver",
+      "r": "A sonic-tip screwdriver forms the main handle shaft of a digital caliper gauge.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Replace the yo-yo hub with a snapping three-pronged arcade claw that reels enemies back on a knotted cable.",
+      "h": 3,
+      "k": "clawgrabber+yoyo",
+      "r": "An arcade claw holds a tangled ball of colorful string with panicked cartoon eyes.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the three traffic light lenses with booming guitar-amp speaker cones blasting red, yellow, and green shockwaves.",
+      "h": 2,
+      "k": "guitaramp+trafficlight",
+      "r": "A traffic light box has a small guitar amp knob panel inset on its side.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "laserpointer+marbles",
+      "r": "A raygun with a clear marble-packed barrel refracts a dazzling scattershot burst of laser beams.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Shape a bulging water-balloon grenade with a domed slushie-cup lid and straw fuse spewing jagged brainfreeze icicles.",
+      "h": 3,
+      "k": "slushie+waterballoon",
+      "r": "A frosted translucent water balloon filled with blue slushie ice sprouts a striped straw.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Set three flared brass airhorn bells inside the bowling ball finger holes so rolling blasts sonic propulsion jets.",
+      "h": 2,
+      "k": "airhorn+bowlingball",
+      "r": "A single red airhorn trumpet sticks straight out of a stock bowling ball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a scissor-jack spring beneath a split skateboard nose that pops out a giant uppercut boxing glove mid-ollie.",
+      "h": 2,
+      "k": "boxingglove+skateboard",
+      "r": "A large red boxing glove rests passively on top of a stock skateboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Turn the shop-vac hose into a pneumatic piston rifle firing a giant boxing glove tethered by suction tubing.",
+      "h": 4,
+      "k": "boxingglove+vacuum",
+      "r": "A shop vacuum sprouts two flexible hoses ending in punching red boxing gloves.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Wind the megaphone cone itself out of a stretching steel garage spring that accordions forward to blast shockwaves.",
+      "h": 2,
+      "k": "megaphone+springcoil",
+      "r": "A stock megaphone balances upright on top of a vertical garage spring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Ring a wet paint-roller cylinder with glowing star-capped pinball bumpers that ricochet enemies in rainbow paint explosions.",
+      "h": 1,
+      "k": "paintroller+pinballbumper",
+      "r": "A plain paint roller drips blue paint with sparkles while the pinball bumper is missing.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace the red, yellow, and green traffic lenses with three honking clown bike horns puffing colored musical blasts.",
+      "h": 2,
+      "k": "bikehorn+trafficlight",
+      "r": "A red clown bike horn sticks out from the side of a stock traffic light.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold the entire boomerang airfoil from pressurized giant bubble-wrap blisters that detonate like firecrackers on impact.",
+      "h": 2,
+      "k": "boomerang+bubblewrap",
+      "r": "A wooden boomerang is loosely wrapped in a sheet of clear bubble wrap.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "String a fuzzy rainbow hair bobble across a notched boomerang bow to launch spinning pom-pom projectiles.",
+      "h": 2,
+      "k": "boomerang+hairbobble",
+      "r": "A rainbow pom-pom hair bobble is slipped around a stock wooden boomerang.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rig a pressurized water-balloon tank inside a caliper crossbow whose sliding jaws squeeze out a razor-thin hydro-laser jet.",
+      "h": 3,
+      "k": "calipers+waterballoon",
+      "r": "Laser calipers pinch a sweating blue water balloon marked by a red laser dot.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the screwdriver tip with three motorized arcade-claw prongs spinning rapidly on a glowing sonic handle.",
+      "h": 2,
+      "k": "clawgrabber+screwdriver",
+      "r": "A stock three-pronged arcade claw passively holds a glowing sonic screwdriver.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Use an inflating whoopee cushion as the pneumatic squeeze-bulb powering a snapping iron arcade claw shooting fart clouds.",
+      "h": 2,
+      "k": "clawgrabber+whoopee",
+      "r": "An unmodified arcade claw pinches the top of a red whoopee cushion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the guitar amp speaker grille with a rotating prism turret blasting multi-colored stadium laser beams to music.",
+      "h": 2,
+      "k": "guitaramp+laserpointer",
+      "r": "A small silver laser pointer sits clipped atop a stock mini guitar amp.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Top a brass kazoo submarine-turret dome with a frozen slushie tank blasting buzzing blue ice-shard beams.",
+      "h": 2,
+      "k": "kazoo+slushie",
+      "r": "A stock brass kazoo is merely coated in dripping blue slushie and icicles.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Link two overheating laser-emitter hilts with a glowing plasma-beam chain whipping fiery circular laser arcs everywhere.",
+      "h": 3,
+      "k": "laserpointer+nunchucks",
+      "r": "Two silver laser-pointer tubes linked by a metal chain fire thin red beams.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Turn a pressurized slushie cup and wide boba straw into a Gatling blowgun firing frozen glass marbles rapidly.",
+      "h": 3,
+      "k": "marbles+slushie",
+      "r": "A clear slushie cup holds blue ice over colorful marbles resting at the bottom.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Cut three glowing red, yellow, and green signal lenses into a bulging gym-sock mortar puffing toxic stink clouds.",
+      "h": 2,
+      "k": "stinkysock+trafficlight",
+      "r": "A dirty sock hangs flat down the front of a stock traffic light.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Weld three pressurized airhorn canisters radially around a giant megaphone cannon firing visible glass-shattering sound rings.",
+      "h": 3,
+      "k": "airhorn+megaphone",
+      "r": "A small red airhorn canister plugs into the back of a yellow megaphone.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Circle a glowing pinball bumper cap with outward-facing brass airhorn trumpets that blast deafening honks on every bounce.",
+      "h": 1,
+      "k": "airhorn+pinballbumper",
+      "r": "A wired red stadium airhorn appears alone with no pinball bumper anywhere in sight.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Slice a heavy bowling ball into two oversized spherical wheels rolling a sleek low-slung street-luge skateboard deck.",
+      "h": 2,
+      "k": "bowlingball+skateboard",
+      "r": "A stock bowling ball sits passively atop the middle of a stock skateboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Curve both ends of a skateboard deck into glowing spring-loaded pinball bumpers that ricochet skaters like silver balls.",
+      "h": 2,
+      "k": "pinballbumper+skateboard",
+      "r": "A large pinball bumper sits atop a skateboard deck with a loose spring underneath.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "",
+      "h": 4,
+      "k": "bikehorn+slushie",
+      "r": "A clown horn with a clear slushie-filled bulb squirts freezing blue slush and ice cubes.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Carve recessed dimples along a hollow boomerang channel that flings a barrage of colorful marbles mid-spin like buckshot.",
+      "h": 2,
+      "k": "boomerang+marbles",
+      "r": "A wooden boomerang floats disconnected beside a torn cloth sack spilling glass marbles.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Bend a chrome pop-up toaster chassis into a sharp V-shaped boomerang ejecting flaming toast slices during flight.",
+      "h": 2,
+      "k": "boomerang+toaster",
+      "r": "A stock chrome toaster overlaps awkwardly in front of a plain wooden boomerang.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Line the inner jaws of a snapping arcade claw with pressurized bubble-wrap pads that trigger explosive pop-shockwaves.",
+      "h": 2,
+      "k": "bubblewrap+clawgrabber",
+      "r": "A stock arcade claw passively pinches a flat square sheet of bubble wrap.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch a screaming rubber chicken along a sliding caliper rail so ratcheting its neck blasts high-pitched sonic beams.",
+      "h": 3,
+      "k": "calipers+chicken",
+      "r": "Metal calipers clamp tightly across the torso of a wide-eyed screaming rubber chicken.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch a stinky gym sock between widening laser-caliper jaws like a toxic slingshot firing glowing green stink-bombs.",
+      "h": 2,
+      "k": "calipers+stinkysock",
+      "r": "Long metal calipers pinch the toe of a dangling green stinky gym sock.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Suspend a giant bulging water balloon inside a motorized claw-catapult cage that squeezes high-pressure water jets outward.",
+      "h": 2,
+      "k": "clawgrabber+waterballoon",
+      "r": "A three-pronged arcade claw squeezes a dripping blue water balloon from above.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a transparent slushie-tank cabinet into a sparking guitar amp whose bass vibrations blast freezing blue slush-waves.",
+      "h": 2,
+      "k": "guitaramp+slushie",
+      "r": "Blue slushie and a straw sit spilled atop a stock mini guitar amplifier.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Turn a brass kazoo hum-turret into a raygun chamber whose vibrating wax membrane splits a laser into musical beams.",
+      "h": 3,
+      "k": "kazoo+laserpointer",
+      "r": "A brass kazoo barrel fitted with steel rings fires a glowing beam and music notes.",
+      "t": 3,
+      "u": false
+    }
+  ]
+}

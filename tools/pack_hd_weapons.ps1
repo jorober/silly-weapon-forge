@@ -1130,7 +1130,7 @@ $existingPngs = [System.IO.Directory]::GetFiles($CutoutDir, "*.png")
 $removedOrphans = 0
 foreach ($ep in $existingPngs) {
   $stem = [System.IO.Path]::GetFileNameWithoutExtension($ep)
-  if (-not $winnerMap.ContainsKey($stem)) {
+  if (-not $winnerMap.ContainsKey($stem) -and (-not $stem.StartsWith("secret_"))) {
     Remove-Item -LiteralPath $ep -Force
     $removedOrphans++
     Write-Output ("[PRUNE] Removed orphan cutout: " + $stem + ".png")

@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_073",
+  "count": 72,
+  "items": [
+    {
+      "f": "Rebuild the boot sole as a pressurized glass plasma dome whose coil-spring piston discharges jagged lightning kicks on compression.",
+      "h": 2,
+      "k": "plasmaglobe+springboot",
+      "r": "A glass plasma globe is crudely silver-taped onto the ankle cuff of an unmodified spring boot.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Carve the gnarled staff head into a tipping cauldron ladle that flings pressurized slime fireballs when swung.",
+      "h": 3,
+      "k": "slimevat+wizardstaff",
+      "r": "An unmodified wooden wizard staff sits upright stirring a stock bubbling green slime cauldron.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Blow the glass acid flask into a curved chili-pepper grenade brimming with boiling green acid and flaming seeds.",
+      "h": 3,
+      "k": "acidflask+dragonchili",
+      "r": "A whole red chili pepper floats inside a corked green acid flask venting small flames.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow a giant rainbow crystal into the cryo blaster's frost-crusted prism chamber splitting freeze beams into jagged rainbow icicles.",
+      "h": 3,
+      "k": "freezegun+rainbowcrystal",
+      "r": "A glowing rainbow crystal juts straight out of a frosted cryo gun muzzle as a crystal barrel.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Mold the glass stink-bomb flask into a transparent golden duck belly sloshing toxic green sludge out its panicked squeezing bill.",
+      "h": 2,
+      "k": "goldenduck+stinkbomb",
+      "r": "A stock golden rubber duck sits passively perched atop the neck of a green stink-bomb flask.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge bent royal spoons into magnetic hover-thruster fins around a golden crown deck firing spinning silverware shrapnel forward.",
+      "h": 2,
+      "k": "hoverboard+spooncrown",
+      "r": "A golden crown of spoons rests passively on top of a stock wheeled hoverboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Reshape the fuel jerrycan into a brass flamethrower bellows feeding high-octane spray across a blazing phoenix-plume pilot nozzle.",
+      "h": 2,
+      "k": "nitrocan+phoenixfeather",
+      "r": "A green fuel jerrycan sits layered in front of an unmodified flaming phoenix feather.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Curve the caliper jaws into dual dimensional ring emitters that pinch open a crackling portal slicing targets between measurements.",
+      "h": 3,
+      "k": "calipers+portalring",
+      "r": "Stock digital calipers poke halfway through a portal ring beside an extra floating dial gauge.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a hand-cranked glass pickle-jar mortar where splitting glowing meteors burst through the lid as twin flaming boulders.",
+      "h": 2,
+      "k": "cloningjar+meteorchunk",
+      "r": "Pickles and meteor rocks float passively inside a sealed biohazard glass jar with no weapon mechanism.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Replace the guitar neck and pickups with copper Tesla-coil windings arcing jagged lightning chords from terrified ghostly tuning pegs.",
+      "h": 3,
+      "k": "hauntedguitar+teslacoil",
+      "r": "A ghostly electric guitar crackles with lightning bolts, while the Tesla coil ingredient is nearly invisible.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Plumb twin red nitro cylinders inside a hollowed piston hammerhead that blasts flaming exhaust backward on every thunderous swing.",
+      "h": 3,
+      "k": "lightninghammer+nitrokit",
+      "r": "A red nitro bottle is strapped along the wooden shaft of a stock lightning hammer.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a pneumatic pile-driver gauntlet that chambers and pistons a spinning rainbow unicorn horn forward like a jackhammer drill.",
+      "h": 3,
+      "k": "robotarm+unicornhorn",
+      "r": "A segmented grey robo-arm terminates in a rainbow unicorn horn tip emitting small sparkles.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Stretch the striped hair bobble across a forked jar-rim slingshot to launch miniature swirling black-hole marbles from the jar.",
+      "h": 2,
+      "k": "blackholejar+hairbobble",
+      "r": "A striped hair bobble loops loosely around the neck of a glass jar containing a purple vortex.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Hollow the gnarled wizard staff into a twisted wooden party-popper blunderbuss firing arcane star-confetti blasts when the pull-string snaps.",
+      "h": 3,
+      "k": "confetticannon+wizardstaff",
+      "r": "A small confetti cannon cylinder is clamped onto the tip of a gnarled wooden wizard staff.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build the glass plasma sphere as the drone's central fuselage cockpit with four rotor arms arcing purple lightning downward.",
+      "h": 2,
+      "k": "drone+plasmaglobe",
+      "r": "A stock plasma globe hangs suspended by black straps beneath an unmodified quad-drone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Flatten the five-armed ninja starfish into a spinning shuriken hover-disc rimmed with glowing mag-lev thrusters and a masked center eye.",
+      "h": 3,
+      "k": "hoverboard+ninjastarfish",
+      "r": "A headband-wearing ninja starfish stands riding atop a blue mag-hoverboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Morph the copper Tesla spire into a writhing mechanical octopus tentacle whose metal suction cups discharge high-voltage lightning whips.",
+      "h": 3,
+      "k": "krakententacle+teslacoil",
+      "r": "A purple kraken tentacle wraps loosely around an unmodified sparking copper Tesla coil.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build twin miniature bubbling lava lamps directly as the glowing magnifying barrels of a handheld X-ray beam cannon.",
+      "h": 2,
+      "k": "lavalamp+xraygoggles",
+      "r": "Stock X-ray goggles are strapped straight across the glass body of an upright cosmic lava lamp.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a faceted rainbow prism into a bubbling acid-filled potion grenade refracting corrosive laser beams through dissolving crystal walls.",
+      "h": 2,
+      "k": "acidflask+rainbowcrystal",
+      "r": "A large rainbow crystal sits wedged upright in the neck of a green acid flask.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the heavy gravity boot soles with chili-pod combustion chambers venting pressurized spicy fireball shockwaves on impact.",
+      "h": 3,
+      "k": "dragonchili+gravityboots",
+      "r": "Two red dragon chilies are stuffed upright like socks inside a pair of flaming grey boots.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Socket a blazing phoenix plume inside the cryo gun's transparent glass condenser to fire exploding thermal-shock steam iceballs.",
+      "h": 2,
+      "k": "freezegun+phoenixfeather",
+      "r": "A cryo freeze gun blasts frost toward a completely separate phoenix feather floating beside it.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Sculpt a solid-gold duck torpedo fuselage with twin jet-turbine wings and a flip-open tail nozzle roaring rocket flames.",
+      "h": 3,
+      "k": "goldenduck+jetpack",
+      "r": "Metal jetpack thrusters are strapped onto the back of a crowned golden rubber duck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge coiled soup-spoon handles into heavy spring-loaded boot stilts that catapult royal spoon shrapnel with every stomp.",
+      "h": 2,
+      "k": "spooncrown+springboot",
+      "r": "A crown of spoons rests passively on top of the ankle opening of a spring boot.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Encase the hammerhead inside a pressurized pickle-brine cloning tank so mid-swing lightning splits one spectral hammerhead into three.",
+      "h": 2,
+      "k": "cloningjar+lightninghammer",
+      "r": "A lightning hammer sits handle-down inside an open green pickle jar with its head protruding.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rebuild the guitar body out of twin chrome nitro tanks with exhaust headers roaring flames whenever the ghostly strings vibrate.",
+      "h": 3,
+      "k": "hauntedguitar+nitrocan",
+      "r": "A red nitro canister is bolted onto the upper rim of a purple haunted guitar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a spring-cocked hydraulic robo-catapult arm gripping a molten meteor boulder in piston claws ready to hurl.",
+      "h": 3,
+      "k": "meteorchunk+robotarm",
+      "r": "A hydraulic robot arm hovers open beside a large burning meteor rock without mechanical fusion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Tilt the industrial slime vat sideways into a pressurized cannon whose open mouth is a swirling portal spewing high-velocity ooze.",
+      "h": 2,
+      "k": "portalring+slimevat",
+      "r": "A glowing portal ring stands balanced upright atop an overflowing green slime vat.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow a spiral unicorn horn into a pressurized brass-and-pearl blowgun venting sparkly pastel skull clouds from fluted vents.",
+      "h": 2,
+      "k": "stinkbomb+unicornhorn",
+      "r": "A pastel unicorn horn protrudes directly from the neck of a round green stink-bomb flask.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a circular 8-bit pixel chakram yo-yo with pixelated sawtooth rims spinning out on a glowing pixel-cord reel.",
+      "h": 2,
+      "k": "pixelsword+yoyo",
+      "r": "A red yo-yo dangles by a thin string tied around the hilt of an unmodified pixel sword.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace the cannon's breech with a high-voltage plasma sphere charging metallic foil confetti into static-lightning shrapnel blasts.",
+      "h": 2,
+      "k": "confetticannon+plasmaglobe",
+      "r": "A glass plasma globe sits jammed onto the muzzle of a purple-and-gold confetti cannon cylinder.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fuse four writhing tentacle arms into a biomechanical quad-rotor octopus spinning propeller tips while its central beak prepares to strike.",
+      "h": 2,
+      "k": "drone+krakententacle",
+      "r": "A single purple kraken tentacle dangles straight beneath an unmodified grey quad-drone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold the hoverboard deck into a horizontal glass lava-lamp tube sloshing glowing magma blobs between twin magnetic end-caps.",
+      "h": 2,
+      "k": "hoverboard+lavalamp",
+      "r": "An upright cosmic lava lamp sits balanced in the center of a wheeled skateboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Embed glowing green X-ray lens visors into a spinning five-bladed bionic starfish shuriken projecting target-locking skeleton beams.",
+      "h": 3,
+      "k": "ninjastarfish+xraygoggles",
+      "r": "A pink starfish wears a ninja headband and green-beaming X-ray goggles on its face.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a twisted oak wizard staff around an embedded copper Tesla core firing forked lightning from crystal-tipped wooden prongs.",
+      "h": 2,
+      "k": "teslacoil+wizardstaff",
+      "r": "A wooden wizard staff is lashed tightly with brown twine straps against a copper Tesla coil.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Sculpt a swan-necked phoenix-glass alchemist bomb where boiling green acid ignites an internal tail-plume wick into acid fireballs.",
+      "h": 2,
+      "k": "acidflask+phoenixfeather",
+      "r": "A flaming phoenix feather sits upright like a quill inside the neck of a green acid flask.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow a giant curved red dragon chili into a twin-nozzle rocket pack blasting fiery hot-sauce exhaust from its split tail.",
+      "h": 3,
+      "k": "dragonchili+jetpack",
+      "r": "An angry red chili pepper wears a strapped-on silver jetpack firing flames downward.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Reshape the cryo blaster body into an insulated golden-duck ice cannon spitting frozen duck-shaped hailstones from its frosty bill.",
+      "h": 2,
+      "k": "freezegun+goldenduck",
+      "r": "A small golden rubber duck sits passively perched atop the frosted barrel of a cryo gun.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plumb copper nitro manifolds into a spinning rotary crown launcher that blasts red-hot silver spoons outward like missiles.",
+      "h": 2,
+      "k": "nitrokit+spooncrown",
+      "r": "Two red nitro tanks and gauges sit clustered in front of a golden crown of spoons.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Grow jagged glowing rainbow crystals straight through a ruptured slime-cannon drum so pressurized neon goo fires prism shards.",
+      "h": 2,
+      "k": "rainbowcrystal+slimevat",
+      "r": "A rainbow crystal sticks out of the open top of a tilted metal drum spilling green slime.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build glowing dimensional portal rings directly as the open soles of heavy gravity boots dropping surprise ceiling-stomp shockwaves.",
+      "h": 3,
+      "k": "gravityboots+portalring",
+      "r": "A single grey gravity boot kicks halfway out of an orange-and-blue glowing portal ring.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Add an automated multi-finger hydraulic piston hand furiously plucking lightning chords while the haunted guitar face screams feedback waves.",
+      "h": 3,
+      "k": "hauntedguitar+robotarm",
+      "r": "A spooky purple guitar features a segmented hydraulic robot arm built smoothly as its neck.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Bore the stone hammerhead into a red-striped nitro rocket engine blasting Mach-speed jet flames out the rear face mid-swing.",
+      "h": 2,
+      "k": "lightninghammer+nitrocan",
+      "r": "A nitro turbo can is banded with silver straps onto the back of a lightning hammerhead.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Crack open a glowing hollow meteor shell revealing a pressurized glass stink-core spewing volcanic green sulfur geysers through craters.",
+      "h": 2,
+      "k": "meteorchunk+stinkbomb",
+      "r": "A green glass flask protrudes awkwardly out of the top of a flaming meteor rock.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Invert the coil-spring boot into a handheld spring-piston battering ram driving a spinning rainbow unicorn-horn lance forward.",
+      "h": 2,
+      "k": "springboot+unicornhorn",
+      "r": "A rainbow unicorn horn is stuck straight onto the toe cap of a grey spring boot.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch the giant rubber band across splayed alien-antenna forks turning the raygun chassis into a recoil-powered plasma slingshot.",
+      "h": 2,
+      "k": "alienraygun+rubberband",
+      "r": "Tan rubber bands are wrapped haphazardly around the middle of an unmodified alien raygun.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a crank-driven pickle-jar gatling dispenser shooting rapid-fire cloned ninja starfish shurikens out a slotted brass lid.",
+      "h": 3,
+      "k": "cloningjar+ninjastarfish",
+      "r": "Three small ninja starfish leap beside an open green pickle jar labeled with a DNA icon.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve an enchanted wooden quad-rotor frame around a glowing crystal staff core casting aerial arcane beams downward.",
+      "h": 2,
+      "k": "drone+wizardstaff",
+      "r": "A wooden wizard staff is tied with red straps diagonally underneath a stock grey quad-drone.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Morph the hoverboard nose and tail into curled mechanical kraken tentacles whipping targets while skimming on glowing mag-pads.",
+      "h": 2,
+      "k": "hoverboard+krakententacle",
+      "r": "A purple kraken tentacle rises out of the top surface of a splashing blue hoverboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Encase copper Tesla rings inside a tall bubbling lava-lamp cannon barrel that superheats floating wax blobs into lightning plasma shots.",
+      "h": 2,
+      "k": "lavalamp+teslacoil",
+      "r": "A cosmic lava lamp sits balanced end-to-end atop a narrow sparking Tesla coil handle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fuse twin miniature plasma globes inside binocular X-ray cannon barrels firing crackling purple skeleton-revealing lightning beams.",
+      "h": 2,
+      "k": "plasmaglobe+xraygoggles",
+      "r": "Green-beaming X-ray goggles are strapped straight across a purple plasma globe on a handle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Blow a golden duck-shaped alchemist glass grenade half-dissolved by boiling green acid spraying pressurized corrosive droplets from its bill.",
+      "h": 3,
+      "k": "acidflask+goldenduck",
+      "r": "A half-melting golden rubber duck sits perched atop the open neck of a green acid flask.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt the blunderbuss barrel itself from a giant curved red dragon-chili pod with a green stem breech blasting fiery chili confetti.",
+      "h": 4,
+      "k": "confetticannon+dragonchili",
+      "r": "A pistol-grip cannon sculpted like a roaring red dragon head blasts whole chilies, fire, and confetti.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Weld heavy magnetic boot soles onto curved giant soup-spoon catapult scoops that fling shockwave craters with every step.",
+      "h": 2,
+      "k": "gravityboots+spooncrown",
+      "r": "Metal spoons stick upright like crowns out of the tops of two grey gravity boots.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt golden brass jet turbines shaped like folded phoenix wings blasting living fireplume exhaust feathers downward.",
+      "h": 3,
+      "k": "jetpack+phoenixfeather",
+      "r": "Fiery orange phoenix feathers sprout from the top of an unmodified twin-cylinder metal jetpack.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plumb twin red nitro tanks directly into a faceted rainbow-crystal prism nozzle blasting supersonic rainbow laser exhaust without generic gun parts.",
+      "h": 3,
+      "k": "nitrokit+rainbowcrystal",
+      "r": "A generic blaster frame holds a small rear nitro bottle and a large rainbow crystal barrel.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Rebuild the guitar body as a frosted liquid-nitrogen tank feeding a cryo-nozzle headstock that blasts freezing sonic blizzards.",
+      "h": 3,
+      "k": "freezegun+hauntedguitar",
+      "r": "A frost-covered purple haunted guitar has a cryo-gun barrel grafted onto the tip of its neck.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Hollow the stone hammerhead into a caged glass stink-bomb chamber that shatters pressurized toxic green clouds outward on lightning impact.",
+      "h": 2,
+      "k": "lightninghammer+stinkbomb",
+      "r": "Hazard tape wraps a lightning hammerhead oozing green fumes, with the glass stink-bomb flask completely missing.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Suspend a glowing molten meteor core inside a pressurized slime-cauldron mortar launching boiling slime-coated fireballs skyward.",
+      "h": 2,
+      "k": "meteorchunk+slimevat",
+      "r": "A grey cratered boulder sits resting atop a small overflowing green slime cauldron.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge a chrome nitro-fueled jousting lance whose spiral unicorn-horn drill spins wildly from angled rainbow jet-exhaust ports.",
+      "h": 3,
+      "k": "nitrocan+unicornhorn",
+      "r": "A spiral unicorn horn sits stuck onto the nose of a blue nitro rocket canister.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a portable wrist-worn portal projector ring firing a telescoping hydraulic robo-fist straight out of thin air.",
+      "h": 3,
+      "k": "portalring+robotarm",
+      "r": "A hydraulic robot arm punches forward through an unmodified circular metal-rimmed portal ring.",
+      "t": 2,
+      "u": false
+    },
+    {
+      "f": "Replace both nunchuck batons with reinforced cylindrical glass black-hole jars linked by a gravity-warped chain pulling debris inward.",
+      "h": 2,
+      "k": "blackholejar+nunchucks",
+      "r": "Stock black nunchucks hang floating in front of a separate glass black-hole jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Convert the pickle-cloning lava lamp into a pressurized brass sprayer pumping multiplying radioactive lava-pickle blobs out a nozzle cap.",
+      "h": 3,
+      "k": "cloningjar+lavalamp",
+      "r": "A tall cosmic lava lamp holds green brine, cloned pickles, and purple wax blobs passively inside.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Embed a wide flattened glass plasma disc flush into the hoverboard deck arcing electric shockwaves from magnetic rail bumpers.",
+      "h": 2,
+      "k": "hoverboard+plasmaglobe",
+      "r": "A round glass plasma globe sits balanced passively on top of a floating hoverboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Graft chrome nitro injector valves along a cybernetic kraken whip venting blue jet flames out every suction cup mid-lash.",
+      "h": 2,
+      "k": "krakententacle+nitrokit",
+      "r": "A red NOS cylinder is strapped with black bands against the side of a purple tentacle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a five-pointed copper Tesla-coil shuriken starfish whose masked center hub arcs blue lightning across all five barbed arms.",
+      "h": 2,
+      "k": "ninjastarfish+teslacoil",
+      "r": "An angry ninja starfish clings passively to the side of a sparking metal-tower Tesla coil.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve twin glowing X-ray lenses into the gnarled wooden crook of a wizard staff projecting green skeleton-melting arcane beams.",
+      "h": 2,
+      "k": "wizardstaff+xraygoggles",
+      "r": "Stock X-ray goggles sit perched on top of the curved wooden head of a wizard staff.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a transparent prism-barreled rotary confetti cannon grinding a glowing rainbow crystal into blinding razor-confetti bursts.",
+      "h": 3,
+      "k": "confetticannon+rainbowcrystal",
+      "r": "A wooden-grip brass cannon fires a whole rainbow crystal alongside colorful paper confetti.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Mold an angry red chili-shaped steel pressure tank with a chrome nitro valve stem spraying pressurized dragon-fire fuel streams.",
+      "h": 2,
+      "k": "dragonchili+nitrocan",
+      "r": "An angry red dragon chili is strapped tightly beside a silver nitro canister with black bands.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the drone's four rotor blades with spinning sharpened silver soup spoons radiating outward from a royal golden crown hub.",
+      "h": 2,
+      "k": "drone+spooncrown",
+      "r": "A silver crown of spoons sits balanced directly on top of a stock grey quad-drone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a hydraulic vice-claw launcher squeezing a bulging solid-gold duck until its pressurized bill blasts supersonic golden quack waves.",
+      "h": 2,
+      "k": "goldenduck+robotarm",
+      "r": "A hydraulic robot hand passively holds an unbothered crowned golden rubber duck upright.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt heavy iron gravity greaves with hinged brass phoenix-wing thrusters that slam downward before blasting fiery updraft shockwaves.",
+      "h": 2,
+      "k": "gravityboots+phoenixfeather",
+      "r": "Fiery phoenix feathers stick out behind the ankle cuff of a single grey gravity boot.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Invert a hollow crystal unicorn horn into a pressurized syringe-flask squirting fizzing rainbow acid jets out its needle tip.",
+      "h": 2,
+      "k": "acidflask+unicornhorn",
+      "r": "A spiral pastel unicorn horn protrudes from the open neck of a bubbling acid flask.",
+      "t": 2,
+      "u": true
+    }
+  ]
+}

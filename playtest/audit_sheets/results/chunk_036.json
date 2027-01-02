@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_036",
+  "count": 72,
+  "items": [
+    {
+      "f": "Hollow two nunchuck handles into glowing green X-ray projector tubes sweeping twin skeleton-revealing beams as they whirl.",
+      "h": 2,
+      "k": "nunchucks+xraygoggles",
+      "r": "Stock X-ray goggles chained directly to two unmodified wooden nunchuck sticks.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt a metallic yellow banana fuselage whose curled peel-flaps form stabilizer fins around a roaring potassium rocket nozzle.",
+      "h": 3,
+      "k": "banana+jetpack",
+      "r": "A grinning stock banana wearing a red rocket pack held on with blue harness straps.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a glowing glass cloning-jar barrel into a giant clicky pen rapid-firing multiplying pickle-green pen darts.",
+      "h": 2,
+      "k": "cloningjar+pen",
+      "r": "An unmodified clicky pen poked through the lid of a stock pickle jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fold heavy steel gravity-boot armor into an origami bomber fuselage with glowing blue anti-gravity wing thrusters.",
+      "h": 2,
+      "k": "gravityboots+paperplane",
+      "r": "Hovering gravity boots floating completely disconnected beside a separate paper airplane.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Reshape the hydraulic robot forearm into a giant brass kazoo cannon blasting visible sonic shockwaves when clenched.",
+      "h": 3,
+      "k": "kazoo+robotarm",
+      "r": "A stock hydraulic robot arm pinching a tiny unmodified brass kazoo.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plumb a red nitro fuel cylinder into a heavy pocket flashlight body blasting a roaring afterburner spotlight beam.",
+      "h": 2,
+      "k": "nitrocan+torch",
+      "r": "An angry red spray can shooting fire from its cap with the pocket flashlight completely missing.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build a twin-bottle nitro mortar with a clear gravel hopper firing supercharged flaming boulders from a flared muzzle.",
+      "h": 3,
+      "k": "nitrokit+rocks",
+      "r": "A single cylindrical nitro tank firing grey rock chunks out of a front nozzle.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Mold a giant syringe-fork whose hollow plastic prongs squirt pressurized bubbling green acid from a glass flask grip.",
+      "h": 3,
+      "k": "acidflask+plasticfork",
+      "r": "A dissolving white plastic fork sitting inside a bubbling green Erlenmeyer acid flask.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Turn an overstuffed couch cushion into a bursting slime-bomb chassis spraying pressurized radioactive goo from torn button seams.",
+      "h": 2,
+      "k": "cushion+slimevat",
+      "r": "A stock cushion passively perched on top of an overflowing hazard drum of green slime.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a cryo-blaster around a spinning frosted yo-yo spool core that flings and reels back an ice-saw puck.",
+      "h": 3,
+      "k": "freezegun+yoyo",
+      "r": "A stock cryo freeze gun with an ice-encased yo-yo dangling separately on a string below it.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Suspend a spring-loaded steel boot inside a giant wooden Y-frame tensioned by thick rubber bands for slingshot kicks.",
+      "h": 2,
+      "k": "rubberband+springboot",
+      "r": "A brown boot on small coil springs with plain rubber bands looped around the ankle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Curve a flexible wooden slap-ruler back like a tensioned trebuchet arm flinging a foaming green stink-bomb flask.",
+      "h": 2,
+      "k": "ruler+stinkbomb",
+      "r": "A round green stink-bomb flask passively resting on top of a flat wooden ruler.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a curved yellow banana blunderbuss whose peeled skin flares into cannon petals blasting mush and festive confetti.",
+      "h": 4,
+      "k": "banana+confetticannon",
+      "r": "A pistol-grip blunderbuss cannon with a peeled banana bursting from its muzzle amid colorful confetti.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Integrate four quad-drone rotor booms around a motorized central baseball-bat hub so torque spins a flying bludgeon.",
+      "h": 2,
+      "k": "bat+drone",
+      "r": "A quad-drone hovering completely disconnected above a separate floating wooden baseball bat.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Stretch a giant braided hair-bobble between twin upturned hoverboard nose prongs to form a hovering thruster slingshot.",
+      "h": 2,
+      "k": "hairbobble+hoverboard",
+      "r": "A colorful braided hair bobble wrapped passively around the middle of a stock hoverboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Crown a heavy flashlight body with stacked chrome Tesla-coil toroids focusing crackling blue lightning through a magnifying lens.",
+      "h": 3,
+      "k": "teslacoil+torch",
+      "r": "A pocket flashlight wrapped in copper wire shooting blue electricity from its glowing bulb.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build glowing X-ray goggle lenses into a bloated rubber whoopee-cannon nozzle firing green skeleton-revealing gas clouds.",
+      "h": 2,
+      "k": "whoopee+xraygoggles",
+      "r": "X-ray goggles floating completely disconnected beside a separate grinning pink whoopee cushion.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Design a pressurized nitro cylinder whose top cap forms sparking 9V terminals igniting an electrified plasma-flame jet.",
+      "h": 2,
+      "k": "battery+nitrocan",
+      "r": "A stock 9V battery crudely wrapped onto a flame-marked can with silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Turn the glowing cloning jar into a hand-cranked blunderbuss hopper multiplying one pebble into a boulder avalanche.",
+      "h": 2,
+      "k": "cloningjar+rocks",
+      "r": "Small pebbles floating outside a normal pickle jar containing a single green pickle.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build motorized silver adhesive-roll turbine wheels into steel gravity-boot soles that fire sticky tether ribbons on takeoff.",
+      "h": 2,
+      "k": "ducttape+gravityboots",
+      "r": "A pair of gravity boots sitting beside a separate roll of silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Carve twin porous yellow sea-sponge fuel tanks into a jetpack superheating soapy water into scalding steam thrusters.",
+      "h": 3,
+      "k": "jetpack+sponge",
+      "r": "A wet yellow sponge strapped directly against the side of a single rocket thruster.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plumb twin blue nitro booster bottles into a giant clicky pen firing its nib like a rocket dart.",
+      "h": 3,
+      "k": "nitrokit+pen",
+      "r": "A sleek blue pen fitted with a tiny pressure-gauge collar and sparking nib.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Rebuild the hydraulic robo-arm into a spring-loaded catapult rail folding and firing razor-edged paper-airplane darts.",
+      "h": 3,
+      "k": "paperplane+robotarm",
+      "r": "A hydraulic robot arm smashing down onto a separate paper airplane on the ground.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Construct a twin-domed glass yo-yo filled with bubbling green acid spraying corrosive droplets centrifugally as it spins.",
+      "h": 2,
+      "k": "acidflask+yoyo",
+      "r": "A green acid flask tangled in colorful strings with the yo-yo body completely missing.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build a plump couch-cushion bellows onto the rear of a cryo-cannon blasting frosted feathers and ice shards.",
+      "h": 2,
+      "k": "cushion+freezegun",
+      "r": "A stock cryo freeze gun passively resting across a frosted armchair cushion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hinge a steel-toed spring boot in half like nunchucks linked by a heavy coil-spring flail chain.",
+      "h": 2,
+      "k": "nunchucks+springboot",
+      "r": "Two rocket-firing boots floating disconnected beneath a separate circular ring of chained nunchuck sticks.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Cradle a bubbling green lab stink-flask snugly inside the drawn rubber-band pouch of a lab-clamp slingshot.",
+      "h": 2,
+      "k": "rubberband+stinkbomb",
+      "r": "A wooden slingshot stretching a rubber band beside a completely separate floating stink-bomb flask.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Feed pressurized radioactive slime from a hazard-vat grip down a grooved slap-ruler whip flinging sizzling green arcs.",
+      "h": 2,
+      "k": "ruler+slimevat",
+      "r": "A wooden ruler dipped into a tiny beaker of green goo with no slime vat shown.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Rig thick braided hair-bobble elastics along a flared confetti blunderbuss barrel snap-firing stinging fabric-ring volleys.",
+      "h": 3,
+      "k": "confetticannon+hairbobble",
+      "r": "A striped party cone firing flying colorful hair bobbles and confetti specks.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Stitch a soggy gym-sock windsock fuselage around a four-rotor drone hub blowing weaponized locker-room fumes forward.",
+      "h": 3,
+      "k": "drone+stinkysock",
+      "r": "A smelly green sock hanging passively underneath a stock quad-drone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the guitar amp's speaker cones with glowing green X-ray goggle lenses blasting skeleton-rattling sonic beams.",
+      "h": 2,
+      "k": "guitaramp+xraygoggles",
+      "r": "Stock blue X-ray goggles resting passively on the top corner of a mini guitar amp.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Inflate a giant rubber whoopee-cushion bladder as the hoverboard's air-skirt deck propelled by roaring rear exhaust flaps.",
+      "h": 3,
+      "k": "hoverboard+whoopee",
+      "r": "A pink whoopee cushion strapped flat onto the top deck of a stock hoverboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Fold copper-foil circuit sheets into a sharp origami glider whose nose forms an arcing Tesla-coil spire.",
+      "h": 2,
+      "k": "paperplane+teslacoil",
+      "r": "A small copper Tesla coil passively perched atop a singed paper airplane.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Extend a piston-driven hydraulic robot forearm directly into a segmented alloy-and-ash baseball bat with a power-swing elbow.",
+      "h": 2,
+      "k": "bat+robotarm",
+      "r": "A detached hydraulic robot arm simply holding an unmodified wooden baseball bat.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Crown a glowing pickle-cloning jar with giant 9V snap terminals arcing blue lightning through multiplying battery-pickles.",
+      "h": 2,
+      "k": "battery+cloningjar",
+      "r": "A stock 9V battery half-submerged in the top of an open cloning pickle jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Embed high-beam searchlight lenses directly into the magnetic steel toe-caps of anti-gravity boots firing blinding kick-beams.",
+      "h": 2,
+      "k": "gravityboots+torch",
+      "r": "A pair of gravity boots with a stock flashlight strapped to one outer ankle.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Cluster twin oversized clicky-pen barrels into a wearable ink-jetpack blasting pressurized blue-ink rocket plumes when clicked.",
+      "h": 2,
+      "k": "jetpack+pen",
+      "r": "A twin-cylinder jetpack floating completely disconnected beside a separate blue clicky pen.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Convert a pressurized nitro canister into a rotary gravel-shredder cannon blasting flaming supercharged boulders from a flared nozzle.",
+      "h": 2,
+      "k": "nitrocan+rocks",
+      "r": "A yellow-and-black nitro can sitting passively inside a wooden crate filled with rocks.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Encase a bulging blue water balloon inside a redlining steel nitro-injector cage blasting twin high-pressure hydro-jets.",
+      "h": 3,
+      "k": "nitrokit+waterballoon",
+      "r": "A nitro cylinder sitting side-by-side beside a blue water balloon linked at the top valve.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Weave thick braided hair-bobbles into a wrist-slingshot cradle launching a fizzing glass acid-flask grenade.",
+      "h": 2,
+      "k": "acidflask+hairbobble",
+      "r": "Colorful hair bobbles wrapped loosely around the neck of a purple bubbling flask.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Extend a frosted steel slap-ruler rail as the bayonet barrel of a cryo-blaster snapping out ice blades.",
+      "h": 2,
+      "k": "freezegun+ruler",
+      "r": "A stock cryo freeze gun with a curved icy ruler hanging loosely underneath it.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace one wooden nunchuck baton with a reinforced glass stink-flask swinging from the chain leaking toxic fumes.",
+      "h": 2,
+      "k": "nunchucks+stinkbomb",
+      "r": "Chained wooden nunchucks floating separately around an unattached green stink-bomb flask.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Weld a ribbed steel hazard-vat collar into a bloated rubber whoopee-cannon belching pressurized radioactive slime globs.",
+      "h": 3,
+      "k": "slimevat+whoopee",
+      "r": "A tiny tilted hazard drum pouring green slime over an angry pink whoopee cushion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a motorized spinning yo-yo flywheel into the spring boot's sole shooting out on a steel kick-cable.",
+      "h": 2,
+      "k": "springboot+yoyo",
+      "r": "A spring boot wrapped in red string with two separate stock yo-yos dangling beside it.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a rotary gatling confetti-cannon tensioned by giant rubber bands snap-firing tangled elastic nets and party streamers.",
+      "h": 3,
+      "k": "confetticannon+rubberband",
+      "r": "A handheld confetti tube blasting out a cluster of colorful rubber bands.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Mold a plump tufted couch cushion directly into a plush hovering deck with glowing corner mag-thruster pads.",
+      "h": 3,
+      "k": "cushion+hoverboard",
+      "r": "An entire battered three-seat brown sofa precariously balanced atop a tiny stock hoverboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Extend four quad-drone rotor booms directly from the corners of a flying guitar-amp cabinet blasting downward shockwaves.",
+      "h": 3,
+      "k": "drone+guitaramp",
+      "r": "A mini guitar amp dangling passively by four wires beneath a stock quad-drone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Load glowing glass marbles inside twin X-ray goggle lens-hoppers firing ricocheting green skeleton-revealing laser spheres.",
+      "h": 2,
+      "k": "marbles+xraygoggles",
+      "r": "Stock X-ray goggles strapped around the outside of a brown sack of marbles.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Crown an insulated screwdriver handle with stacked chrome Tesla-coil toroids focusing high-voltage lightning off the steel tip.",
+      "h": 3,
+      "k": "screwdriver+teslacoil",
+      "r": "A screwdriver wrapped in copper wire rings shooting blue sparks from its glowing tip.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Build chunky 9V battery blocks as the heel cores of gravity boots arcing blue magnetic lightning downward.",
+      "h": 2,
+      "k": "battery+gravityboots",
+      "r": "A tiny 9V battery strapped onto the outer cuff of a stock pair of gravity boots.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Use a glowing green cloning-pickle jar as a refracting lantern chamber splitting one flashlight beam into twenty spotlights.",
+      "h": 2,
+      "k": "cloningjar+torch",
+      "r": "A stock pocket flashlight floating submerged inside a closed green pickle jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Invert a twin-turbine jetpack into a shoulder-fired gravel cannon sucking rocks into top intakes and blasting meteor buckshot.",
+      "h": 3,
+      "k": "jetpack+rocks",
+      "r": "A firing jetpack with a pile of loose rocks spilling over its top housing.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Plumb a pressurized nitro turbo canister into a porous yellow sponge-cannon muzzle blasting supersonic soapy hydro-jets.",
+      "h": 2,
+      "k": "nitrocan+sponge",
+      "r": "A blue nitro can standing disconnected right beside a dripping soapy yellow sponge.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Fold scorched blueprint paper into delta wings sleekly cowled around a roaring twin-nozzle nitro-injector rocket core.",
+      "h": 3,
+      "k": "nitrokit+paperplane",
+      "r": "A red nitro tank strapped onto the back of a paper airplane with brown bands.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Taper a hydraulic robot forearm directly into a piston-driven clicky-pen lance jackhammering explosive ink-blots on impact.",
+      "h": 2,
+      "k": "pen+robotarm",
+      "r": "A detached hydraulic robot arm simply holding an unmodified clicky pen.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Blow a bubbling glass acid-flask chamber into the resonator turret of a giant brass kazoo spraying corrosive mist.",
+      "h": 3,
+      "k": "acidflask+kazoo",
+      "r": "A brass kazoo stuck like a cork into the neck of a purple acid flask.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build an ice-crusted cryo-crossbow stretching a frosted giant rubber band across freeze coils to fire shattering ice bolts.",
+      "h": 1,
+      "k": "freezegun+rubberband",
+      "r": "A frosted blue cryo freeze gun alone with the giant rubber band completely missing.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Chain a miniature radioactive hazard-drum slime vat to a wooden baton centrifugally flinging burning green goo mid-swing.",
+      "h": 2,
+      "k": "nunchucks+slimevat",
+      "r": "Wooden nunchucks merely coated in dripping green slime with no slime vat present.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sandwich a ribbed pink whoopee-cushion bellows inside the heavy coil spring of a boot blasting sonic fart-waves.",
+      "h": 3,
+      "k": "springboot+whoopee",
+      "r": "A red boot on a coil spring bouncing atop a separate pink whoopee cushion.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold two bubbling green glass stink-flask hemispheres into a spinning yo-yo shell venting skunk-gas clouds along its string.",
+      "h": 2,
+      "k": "stinkbomb+yoyo",
+      "r": "A green stink-bomb flask tangled in messy string with the yo-yo puck completely missing.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build a breech-loaded party blunderbuss wrapped in athletic tube-sock stripes firing a fume-belching sock trailed by confetti.",
+      "h": 3,
+      "k": "confetticannon+stinkysock",
+      "r": "A colorful confetti cannon tube with a smelly green sock stuffed halfway out its barrel.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Form a bulging translucent water-balloon belly directly as the central fuselage of a four-rotor hydro-bomber drone.",
+      "h": 3,
+      "k": "drone+waterballoon",
+      "r": "A blue water balloon hanging passively beneath a stock quad-drone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch a giant braided hair-bobble across twin glowing X-ray goggle frames rigged as a skeleton-ray slingshot.",
+      "h": 2,
+      "k": "hairbobble+xraygoggles",
+      "r": "Stock green X-ray goggles fitted with a colorful braided hair-bobble head strap.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Shape a giant flexible yellow slap-ruler into a mag-lev hoverboard deck whose spring-steel nose snaps outward at shins.",
+      "h": 2,
+      "k": "hoverboard+ruler",
+      "r": "A yellow wooden ruler lying passively flat along the top of a stock hoverboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Feed a drawstring marble-bag hopper into a crackling copper Tesla-coil railgun firing lightning-charged glass spheres.",
+      "h": 2,
+      "k": "marbles+teslacoil",
+      "r": "A copper Tesla coil sticking straight out of an open sack of colorful marbles.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow a heavy wooden slugger bat into a glowing green cloning-brine chamber spawning duplicate phantom bat-heads mid-swing.",
+      "h": 2,
+      "k": "bat+cloningjar",
+      "r": "Two wooden baseball bats jammed loosely into the top of an open pickle jar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Transform a giant 9V battery block into an armored backpack core whose inverted snap-terminals roar as plasma thrusters.",
+      "h": 3,
+      "k": "battery+jetpack",
+      "r": "A chunky 9V battery wedged between twin rocket thrusters with red-and-blue jumper wires.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Form a rotary silver duct-tape dispenser turret around a bulging redlining nitro canister firing flaming adhesive-ribbon streamers.",
+      "h": 3,
+      "k": "ducttape+nitrocan",
+      "r": "A bulging red nitro canister wrapped in criss-crossing strips of silver duct tape.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Embed glowing anti-gravity sole plates under rock-crusher boots levitating an orbiting ring of boulder projectiles around every kick.",
+      "h": 2,
+      "k": "gravityboots+rocks",
+      "r": "A pair of grey gravity boots overflowing with loose pebbles stuffed inside the cuffs.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a V8-style twin-nitro intake manifold straight through a roaring guitar-amp grille blasting flaming sonic shockwave rings.",
+      "h": 4,
+      "k": "guitaramp+nitrokit",
+      "r": "A glowing hot mini guitar amp plumbed via braided hoses to twin flanking nitro bottles.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Replace the hydraulic robo-arm's pincers with a piston-compressed sponge-cannon fist blasting high-pressure soapy water jets on impact.",
+      "h": 3,
+      "k": "robotarm+sponge",
+      "r": "A yellow industrial robot arm squeezing water out of a stock yellow sponge.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Use a pressurized glass acid-flask reservoir as the handle of a vibrating sonic screwdriver injecting sizzling green acid.",
+      "h": 1,
+      "k": "acidflask+screwdriver",
+      "r": "A bubbling green Erlenmeyer flask erupting fizz alone with the sonic screwdriver completely missing.",
+      "t": 1,
+      "u": true
+    }
+  ]
+}

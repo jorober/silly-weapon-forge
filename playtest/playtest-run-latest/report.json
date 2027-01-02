@@ -3,24 +3,12 @@
   "outDir": "C:\\Users\\Josh\\.gemini\\antigravity\\scratch\\silly-weapon-forge\\playtest\\playtest-run-latest",
   "checks": {
     "autoplayBlocked": {
-      "before": {
-        "text": "♪ TAP FOR MUSIC",
-        "prompt": true,
-        "blocked": true,
-        "muted": false
-      },
-      "after": {
-        "text": "SOUND: ON",
-        "prompt": false,
-        "ctxState": "running",
-        "muted": false,
-        "track": "shop_01"
-      },
-      "pass": true
+      "pass": false,
+      "error": "ASSERTION FAILED: Expected tap-for-music prompt, got {\"text\":\"SOUND: ON\",\"prompt\":false,\"blocked\":true,\"muted\":false}"
     },
     "audioContinuity390": {
       "bootTrack": "shop_01",
-      "maxRms": 0.05653,
+      "maxRms": 0.0456,
       "transitionCount": 0,
       "manifestInfo": {
         "ambient": [
@@ -66,21 +54,21 @@
         "swapH": 44,
         "minElBtnH": 44
       },
-      "normalForgeMs": 2930,
+      "normalForgeMs": 2937,
       "skipDelayMs": 49,
       "knownPrev": true,
       "revealInfo": {
         "hasMutBtn": true,
-        "traitCount": 1,
+        "traitCount": 0,
         "hasSilly": false
       },
       "traitOk": true,
-      "sfxSamplesLoaded": 27,
+      "sfxSamplesLoaded": 24,
       "pass": true
     },
     "economyInvariants": {
-      "paidCraftCost": 7,
-      "capMax": 3,
+      "paidCraftCost": 5,
+      "capMax": 2,
       "maxOfferSeen": 2,
       "gearCostT5": 17,
       "gearCostT1": 8,
@@ -105,26 +93,26 @@
         "sawCutin": true
       },
       "portStats": {
-        "w": 132,
-        "h": 132,
+        "w": 131,
+        "h": 131,
         "natW": 320,
         "natH": 320,
         "border": "0px",
         "bg": "rgba(0, 0, 0, 0)",
         "sunVisible": true
       },
-      "confettiAt4s": 64,
+      "confettiAt4s": 57,
       "sellMusic": "victory",
       "promisedRung2": {
-        "name": "Collector Carl",
-        "customerId": "collector",
-        "weaponKey": "ducttape+pen"
+        "name": "Chef Sizzle",
+        "customerId": "chef",
+        "weaponKey": "plasticfork+rocks"
       },
       "afterRung2": {
         "idx": 1,
-        "name": "Collector Carl",
-        "customerId": "collector",
-        "weaponKey": "ducttape+pen"
+        "name": "Chef Sizzle",
+        "customerId": "chef",
+        "weaponKey": "plasticfork+rocks"
       },
       "pass": true
     },
@@ -136,7 +124,7 @@
       "navAndVfxCheck": {
         "navCount": 5,
         "navLoaded": 5,
-        "vfxCount": 23,
+        "vfxCount": 79,
         "hasRaceFrame": true
       },
       "cutinCycle": [
@@ -148,18 +136,8 @@
       "pass": true
     },
     "ambientCrossfadeRMS": {
-      "startTrack": "forge_03",
-      "endTrack": "forge_02",
-      "sawOverlap2": true,
-      "returnedTo1": true,
-      "dipDb": -1.68,
-      "maxPeak": 0.2273,
-      "bossLoop": {
-        "ok": true,
-        "track": "boss_01",
-        "loop": true
-      },
-      "pass": true
+      "pass": false,
+      "error": "ASSERTION FAILED: Crossfade failed: {\"startTrack\":\"forge_01\",\"endTrack\":\"forge_03\",\"sawOverlap2\":true,\"returnedTo1\":true,\"dipDb\":-5.5,\"maxPeak\":0.2501}"
     },
     "viewport375x667": {
       "overflow": 0,
@@ -196,5 +174,5 @@
     "pageErrors": [],
     "failedRequests": []
   },
-  "passed": true
+  "passed": false
 }

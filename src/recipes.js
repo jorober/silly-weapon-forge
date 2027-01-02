@@ -605,10 +605,8 @@ function getWeaponCraftCost(idA, idB, mutationId) {
   const feeA = isBoostA ? 0 : tierA.craftFee;
   const feeB = isBoostB ? 0 : tierB.craftFee;
   const mutFee = mut ? mut.craftCost : 0;
-  // Close cross-tier fee arbitrage for two non-booster items with differing fees
-  const crossGap = (!isBoostA && !isBoostB && Math.max(feeA, feeB) > 0 && feeA !== feeB)
-    ? Math.round((Math.max(feeA, feeB) - Math.min(feeA, feeB)) * 0.35)
-    : 0;
+  // Mixed-tier forging has zero surcharge so players freely pair high-tier and silly low-tier items
+  const crossGap = 0;
   const boosterSunkCost = (isBoostA ? (itemA.cost || 0) : 0) + (isBoostB ? (itemB.cost || 0) : 0);
   const anvilTotal = feeA + feeB + crossGap + mutFee;
   return {
@@ -1051,8 +1049,74 @@ function stripMutPrefix(name, mut) {
   return s;
 }
 
+function createSecretWeapon(secretId, opts) {
+  const o = opts || {};
+  if (secretId === "binbag_cdcase") {
+    const t = Math.max(1, Math.min(20, typeof o.maxTier === "number" ? Math.floor(o.maxTier) : 10));
+    const dmg = computeDamage(94, t, true, null, 94, false);
+    return {
+      kind: "secret",
+      secretId: "binbag_cdcase",
+      fusionDepth: 0,
+      parents: null,
+      secondaryType: null,
+      veteranRank: 0,
+      isVeteran: false,
+      veteranTrait: null,
+      isVeteranFusion: false,
+      key: "secret_binbag_cdcase",
+      items: [],
+      itemNames: ["Bin Bag", "CD Case"],
+      maxTier: t,
+      isStar: false,
+      isEasterEgg: true,
+      isSecretOneShot: true,
+      isAntiSynergy: false,
+      isBoosted: false,
+      boostTier: 0,
+      boostSuperBonus: 0,
+      boosterId: null,
+      hostId: null,
+      name: "Bin Bag & CD Case",
+      eff: 94,
+      defense: 78,
+      silly: 100,
+      effect: "boom",
+      baseEffect: "boom",
+      battleType: "NEUTRAL",
+      traits: ["BOUNCY"],
+      bonusTrait: null,
+      precision: 84,
+      speed: 68,
+      motion: "swing",
+      baseValue: 0,
+      unmutatedBaseValue: 0,
+      desc: "A bin liner stuffed with cracked jewel cases. Hits terrifyingly hard once, then splits everywhere.",
+      popup: "SHARD-SPLOSION!",
+      seed: hashString("secret_binbag_cdcase"),
+      mutation: null,
+      mutationCharges: 0,
+      mutationMaxCharges: 0,
+      mutationDepleted: false,
+      craftCost: 0,
+      boosterSunkCost: 0,
+      paidCraftCost: 0,
+      isSellable: false,
+      damage: dmg
+    };
+  }
+  return null;
+}
+
 function serializeWeaponSpec(w) {
   if (!w) return null;
+  if (w.kind === "secret" || w.isSecretOneShot) {
+    return {
+      kind: "secret",
+      secretId: w.secretId || "binbag_cdcase",
+      maxTier: typeof w.maxTier === "number" ? w.maxTier : 10
+    };
+  }
   if (w.kind === "fused" && Array.isArray(w.parents) && w.parents.length === 2) {
     return {
       kind: "fused",
@@ -1060,7 +1124,10 @@ function serializeWeaponSpec(w) {
       parents: w.parents.slice(0, 2),
       mutationId: w.mutation ? w.mutation.id : null,
       mutationCharges: w.mutation ? (w.mutationCharges != null ? w.mutationCharges : 0) : 0,
-      veteranRank: w.veteranRank || 0,
+      veteranRank: 0,
+      isVeteran: !!w.isVeteran,
+      veteranTrait: w.veteranTrait || null,
+      isVeteranFusion: !!w.isVeteranFusion,
       paidCraftCost: typeof w.paidCraftCost === "number" ? w.paidCraftCost : undefined
     };
   }
@@ -1069,33 +1136,57 @@ function serializeWeaponSpec(w) {
     items: Array.isArray(w.items) ? w.items.slice(0, 2) : [],
     mutationId: w.mutation ? w.mutation.id : null,
     mutationCharges: w.mutation ? (w.mutationCharges != null ? w.mutationCharges : 0) : 0,
+    bonusTrait: w.bonusTrait || null,
+    isVeteran: !!w.isVeteran,
+    veteranTrait: w.veteranTrait || null,
     paidCraftCost: typeof w.paidCraftCost === "number" ? w.paidCraftCost : undefined
   };
 }
 
 function hydrateWeaponSpec(spec) {
   if (!spec || typeof spec !== "object") return null;
+  if (spec.kind === "secret") {
+    return createSecretWeapon(spec.secretId || "binbag_cdcase", { maxTier: spec.maxTier });
+  }
   if (spec.kind === "fused" && Array.isArray(spec.parents) && spec.parents.length === 2) {
     const pA = hydrateWeaponSpec(spec.parents[0]);
     const pB = hydrateWeaponSpec(spec.parents[1]);
     if (!pA || !pB) return null;
-    return fuseWeapons(pA, pB, spec.mutationId || null, {
+    const fw = fuseWeapons(pA, pB, spec.mutationId || null, {
       mutationCharges: spec.mutationCharges,
-      veteranRankOverride: spec.veteranRank,
+      isVeteranFusionOverride: spec.isVeteranFusion ? true : undefined,
       paidCraftCost: typeof spec.paidCraftCost === "number" ? spec.paidCraftCost : undefined
     });
+    if (fw) {
+      fw.isVeteran = !!spec.isVeteran;
+      fw.veteranTrait = spec.veteranTrait || null;
+      if (fw.veteranTrait && fw.traits.indexOf(fw.veteranTrait) === -1 && fw.traits.length < 4) {
+        fw.traits.push(fw.veteranTrait);
+      }
+    }
+    return fw;
   }
   if (Array.isArray(spec.items) && spec.items.length >= 2) {
-    return craftWeapon(spec.items[0], spec.items[1], spec.mutationId || null, {
+    const bw = craftWeapon(spec.items[0], spec.items[1], spec.mutationId || null, {
       mutationCharges: spec.mutationCharges,
+      bonusTrait: spec.bonusTrait || null,
       paidCraftCost: typeof spec.paidCraftCost === "number" ? spec.paidCraftCost : undefined
     });
+    if (bw) {
+      bw.isVeteran = !!spec.isVeteran;
+      bw.veteranTrait = spec.veteranTrait || null;
+      if (bw.veteranTrait && bw.traits.indexOf(bw.veteranTrait) === -1) {
+        bw.traits = bw.traits.concat([bw.veteranTrait]);
+      }
+    }
+    return bw;
   }
   return null;
 }
 
 function fuseWeapons(wA, wB, mutationId, opts) {
   if (!wA || !wB) return null;
+  if (wA.isSecretOneShot || wB.isSecretOneShot) return null;
   const gen = Math.max(wA.fusionDepth || 0, wB.fusionDepth || 0) + 1;
   if (gen > MAX_FUSION_GEN) return null;
 
@@ -1130,9 +1221,13 @@ function fuseWeapons(wA, wB, mutationId, opts) {
   const dB = typeof wB.defense === "number" ? wB.defense : 50;
   const defense = Math.max(10, Math.min(100, Math.round(0.62 * Math.max(dA, dB) + 0.38 * Math.min(dA, dB) + (gen >= 2 ? 6 : 4))));
 
-  const veteranRank = (opts && typeof opts.veteranRankOverride === "number")
-    ? opts.veteranRankOverride
-    : Math.min(4, Math.floor(((wA.wins || 0) + (wB.wins || 0)) / 2) + Math.max(wA.veteranRank || 0, wB.veteranRank || 0));
+  // Unified 10-Win Veteran Fusion replaces legacy veteranRank
+  const veteranRank = 0;
+  const isVetA = !!(wA.isVeteran || (wA.wins || 0) >= 10);
+  const isVetB = !!(wB.isVeteran || (wB.wins || 0) >= 10);
+  const isVeteranFusion = (opts && typeof opts.isVeteranFusionOverride === "boolean")
+    ? opts.isVeteranFusionOverride
+    : (isVetA && isVetB);
 
   const primaryType = (wA.battleType && wA.battleType !== "NEUTRAL") ? wA.battleType : (wB.battleType || "NEUTRAL");
   let secondaryType = null;
@@ -1140,10 +1235,27 @@ function fuseWeapons(wA, wB, mutationId, opts) {
   else if (wA.secondaryType && wA.secondaryType !== primaryType) secondaryType = wA.secondaryType;
   else if (wB.secondaryType && wB.secondaryType !== primaryType) secondaryType = wB.secondaryType;
 
-  // Hard 0-1 trait cap: Slot 1 weapon wins ties
-  const traits = (Array.isArray(wA.traits) && wA.traits[0])
-    ? [wA.traits[0]]
-    : ((Array.isArray(wB.traits) && wB.traits[0]) ? [wB.traits[0]] : []);
+  // Veteran Fusion merges up to 4 deduplicated traits across both parents; regular fusion keeps Slot 1 priority (up to 1)
+  const traits = [];
+  if (isVeteranFusion) {
+    const collectTraits = (w) => {
+      if (Array.isArray(w.traits)) {
+        w.traits.forEach(tid => {
+          if (tid && traits.indexOf(tid) === -1 && traits.length < 4) traits.push(tid);
+        });
+      }
+      if (w.veteranTrait && traits.indexOf(w.veteranTrait) === -1 && traits.length < 4) {
+        traits.push(w.veteranTrait);
+      }
+    };
+    collectTraits(wA);
+    collectTraits(wB);
+  } else {
+    const firstTrait = (Array.isArray(wA.traits) && wA.traits[0])
+      ? wA.traits[0]
+      : ((Array.isArray(wB.traits) && wB.traits[0]) ? wB.traits[0] : null);
+    if (firstTrait) traits.push(firstTrait);
+  }
 
   const flatItems = [];
   [(wA.items || []), (wB.items || [])].forEach(arr => {
@@ -1160,9 +1272,9 @@ function fuseWeapons(wA, wB, mutationId, opts) {
   const unmutatedBaseValue = Math.max(16, Math.round(0.72 * (valA + valB)));
   let baseValue = unmutatedBaseValue;
   let popup = (gen >= 2 ? "CHIMERA! " : "HYBRID! ") + (AUTO_POPUPS[effect] || "BONK!");
-  let desc = (gen >= 2 ? "Gen II Apex Chimera" : "Gen I Hybrid") + " fusing " + cleanA + " + " + cleanB +
+  let desc = (isVeteranFusion ? "Veteran Fusion " : "") + (gen >= 2 ? "Gen II Apex Chimera" : "Gen I Hybrid") + " fusing " + cleanA + " + " + cleanB +
     (secondaryType ? (" with dual " + primaryType + "/" + secondaryType + " offense!") : "!") +
-    (veteranRank > 0 ? (" Veteran Rank " + veteranRank + " (+" + (veteranRank * 4) + "% power).") : "");
+    (isVeteranFusion ? " 1.85x Super hits & Veteran armor active." : "");
 
   const maxCharges = mut ? (mut.maxCharges || 1) : 0;
   const charges = (mut && opts && typeof opts.mutationCharges === "number")
@@ -1222,6 +1334,9 @@ function fuseWeapons(wA, wB, mutationId, opts) {
     precision: precision,
     speed: speed,
     veteranRank: veteranRank,
+    isVeteran: false,
+    veteranTrait: null,
+    isVeteranFusion: isVeteranFusion,
     motion: motion,
     baseValue: baseValue,
     unmutatedBaseValue: unmutatedBaseValue,

@@ -1,0 +1,582 @@
+{
+  "chunk_id": "chunk_068",
+  "count": 72,
+  "items": [
+    {
+      "f": "Hollow a glowing cracked meteor into a magma-core bowling cannonball that erupts molten lava geysers from its three finger holes.",
+      "h": 3,
+      "k": "bowlingball+meteorchunk",
+      "r": "Flaming pitted meteor rock sculpted into a round bowling ball with three finger holes.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Build a brass wrist-worn portal gauntlet whose swirling ring barrel fires a spring-piston boxing glove out a linked target ring.",
+      "h": 4,
+      "k": "boxingglove+portalring",
+      "r": "Red boxing glove on a coiled spring punching out from a floating orange-and-blue portal ring.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Reshape the haunted guitar body into a lit pinball playfield deck where strumming ghostly strings launches ricocheting steel balls off bumper pickups.",
+      "h": 2,
+      "k": "hauntedguitar+pinballbumper",
+      "r": "Stock pinball bumper passively slapped onto the lower body of a purple haunted guitar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt the shop vacuum into a wheeled chrome unicorn canister whose spiral crystal horn suction-nozzle fires pressurized rainbow dust cyclones.",
+      "h": 2,
+      "k": "unicornhorn+vacuum",
+      "r": "Rainbow unicorn horn crudely strapped onto the lid of a stock red shop vacuum.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Mold a roaring Godzilla-shaped brass kazoo cannon whose folded origami-wing snout blasts sonic-charged paper airplane darts when hummed.",
+      "h": 3,
+      "k": "kazoozilla+paperplane",
+      "r": "Cartoon dinosaur with no kazoo features blowing a separate floating paper airplane beside its mouth.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Forge the wizard staff shaft as a twisted chrome exhaust manifold feeding an arcane rune-engraved turbo snail that blasts mana fireballs.",
+      "h": 3,
+      "k": "carturbo+wizardstaff",
+      "r": "Stock car turbocharger clamped onto the top of a wooden wizard staff shooting exhaust flames.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Morph the leaf blower housing into a bulbous suction-cupped kraken mantle pumping gale-force blasts through a thrashing tentacle nozzle.",
+      "h": 2,
+      "k": "krakententacle+leafblower",
+      "r": "Purple tentacle wrapped around a stock leaf blower squirting water at an unexplained floating eyeball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Bend a glowing glass lava-lamp tube into a U-shaped horseshoe magnet whose polarized metal tips yank enemies into scalding wax blobs.",
+      "h": 2,
+      "k": "lavalamp+magnet",
+      "r": "Stock horseshoe magnet clamped around the middle of an upright cosmic lava lamp.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a five-pointed shuriken skateboard deck with pink suction-cupped starfish limbs gripping the wheel trucks to fling spinning street stars.",
+      "h": 3,
+      "k": "ninjastarfish+skateboard",
+      "r": "Stock pink ninja starfish passively riding on top of a stock skateboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build hinged glass plasma-dome griddle plates into a crackling electric waffle iron that stamps lightning-charged neon waffles onto targets.",
+      "h": 3,
+      "k": "plasmaglobe+waffleiron",
+      "r": "Open stock waffle iron closing over an unbroken glass plasma globe sitting on the lower grid.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Construct a segmented spherical chili-pepper lantern covered in red mirror-glass scales that spins and slings flaming capsaicin laser beams.",
+      "h": 2,
+      "k": "discoball+dragonchili",
+      "r": "Stock disco ball coated in red sauce drips with two small chili peppers floating nearby.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a hollow faceted rainbow-crystal rocket fuselage packed with black powder that detonates into blinding prismatic laser shrapnel mid-flight.",
+      "h": 2,
+      "k": "firework+rainbowcrystal",
+      "r": "Rainbow crystal tied onto a wooden bottle-rocket stick with brown straps.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Cast a solid-gold screaming rubber-duck bullhorn whose wide open bill amplifies ear-splitting sonic quack shockwaves when squeezed by the handle.",
+      "h": 3,
+      "k": "goldenduck+megaphone",
+      "r": "Stock golden rubber duck stuffed inside the bell of a stock megaphone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Arrange bent silver soup spoons into a spinning royal crown roller-cage that flings neon paint arcs with every regal roll.",
+      "h": 2,
+      "k": "paintroller+spooncrown",
+      "r": "Separate paint roller floating above and dripping pink paint onto a crown of spoons.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Forge a glowing fiery-plume coil spring out of molten feather-barbed steel that launches explosive ember shockwaves when compressed and released.",
+      "h": 2,
+      "k": "phoenixfeather+springcoil",
+      "r": "Fiery phoenix feather merely sticking out of the top opening of a stock metal spring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Forge a spherical black bowling-ball warhammer head with three crackling lightning finger-holes that fires chain-lightning strikes down the lane on impact.",
+      "h": 2,
+      "k": "bowlingball+lightninghammer",
+      "r": "Separate lightning hammer striking a separate bowling ball side-by-side.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Sculpt a jagged smoldering meteor boulder into an oversized magma-crusted boxing glove whose padded leather wrist vents rocket exhaust on every punch.",
+      "h": 2,
+      "k": "boxingglove+meteorchunk",
+      "r": "Separate flaming meteor rock flying in front of an untouched red boxing glove.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Rebuild the shop vacuum canister into a wheeled acoustic guitar body whose fretboard hose sucks terrified musical ghosts through screaming pickups.",
+      "h": 2,
+      "k": "hauntedguitar+vacuum",
+      "r": "Shop vacuum hose pressed against an acoustic guitar neck with a tiny ghost floating nearby.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Blow a spiral unicorn-horn glass hot-sauce bottle with a flaming nozzle tip that squirts pressurized rainbow magma streams when squeezed.",
+      "h": 2,
+      "k": "hotsauce+unicornhorn",
+      "r": "Floating hot sauce bottle pouring red liquid onto a separate unicorn horn below.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build an illuminated pinball bumper ring whose outer rubber skirt opens an inward dimensional portal that teleports impacting foes out the ceiling.",
+      "h": 2,
+      "k": "pinballbumper+portalring",
+      "r": "Stock pinball bumper sitting passively in the center of a circular portal ring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Curve a golden pocket-watch dial into a ticking crescent banana peel whose peeling brass skins freeze slipping enemies mid-air between spinning gears.",
+      "h": 2,
+      "k": "banana+timestopwatch",
+      "r": "Small bronze stopwatch floating beside a peeled yellow banana with scattered Roman numerals.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Grow a muscular purple kraken tentacle handle whose curled tip seamlessly forms a wet mirror-tiled flail ball flinging blinding brine sparkles.",
+      "h": 1,
+      "k": "discoball+krakententacle",
+      "r": "Tentacle wrapped around a disco ball with an unrelated giant rainbow crystal bleeding out the top.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Carve the wizard staff tip into a rotary multi-chamber firework mortar drum firing whistling star-sparks down rune-grooved fuse channels.",
+      "h": 2,
+      "k": "firework+wizardstaff",
+      "r": "Three stock bottle rockets tied onto a wooden wizard staff with brown twine.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Blow a heavy horizontal glass lava-lamp tube as the glowing wax-filled skateboard deck riding between chrome rocket-cap wheel trucks.",
+      "h": 2,
+      "k": "lavalamp+skateboard",
+      "r": "Upright lava lamp sitting awkwardly beside the front wheel of a tilted stock skateboard.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Encase swirling purple plasma filaments inside a transparent glass horseshoe-magnet tube whose glowing red-and-white poles arc twin lightning beams forward.",
+      "h": 2,
+      "k": "magnet+plasmaglobe",
+      "r": "Stock horseshoe magnet floating separately beneath an untouched glass plasma globe.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build a five-pointed star-shaped cast-iron waffle press that stamps and flings smoking crispy shuriken-waffles with glowing ninja headbands.",
+      "h": 3,
+      "k": "ninjastarfish+waffleiron",
+      "r": "Stock pink ninja starfish resting neatly inside an open rectangular waffle iron.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Weld curved silver spoons into spinning turbine compressor blades inside a wearable chrome turbo-crown that blasts supersonic air bursts forward.",
+      "h": 2,
+      "k": "carturbo+spooncrown",
+      "r": "Stock car turbocharger sitting directly on top of a silver crown of spoons.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Skewer a giant roasting dragon-chili pepper onto a paint-roller frame so rolling it squeezes pressurized fire-paste bursts out its blistered skin.",
+      "h": 2,
+      "k": "dragonchili+paintroller",
+      "r": "Stock paint roller coated in red chili paste drips with tiny peppers floating around.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Stretch the golden rubber duck's torso into a gleaming coiled brass pogo-spring that launches its crowned head forward with a metallic quack.",
+      "h": 2,
+      "k": "goldenduck+springcoil",
+      "r": "Stock golden rubber duck perched atop a metal coil spring beside the word bounce.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Build a glass turbine chamber into the leaf blower housing where a spinning phoenix feather ignites intake air into a roaring firestorm jet.",
+      "h": 2,
+      "k": "leafblower+phoenixfeather",
+      "r": "Stock leaf blower blowing a separate flaming phoenix feather in front of its nozzle.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Replace the shop vacuum drum with a glowing hollow prism crystal chamber that refracts sucked-up debris into firing rainbow laser beams.",
+      "h": 2,
+      "k": "rainbowcrystal+vacuum",
+      "r": "Giant rainbow crystal wedged upright inside the hose nozzle of a stock shop vacuum.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Twist the airhorn trumpet bell into a hollow spiral pearl unicorn horn that blasts deafening rainbow glitter shockwaves when the canister triggers.",
+      "h": 2,
+      "k": "airhorn+unicornhorn",
+      "r": "Unicorn horn stuck awkwardly behind a red airhorn trumpet bell pointing backward.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mold an oversized red leather boxing-glove warhammer head on an electrified rune handle whose thunderous punches discharge crackling blue arcs.",
+      "h": 2,
+      "k": "boxingglove+lightninghammer",
+      "r": "Stock red boxing glove resting passively on top of a stock lightning hammer head.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Shape the haunted guitar body as a sloshing glass hot-sauce bottle with a screaming ghost label whose strummed strings spray flaming pepper riffs.",
+      "h": 2,
+      "k": "hauntedguitar+hotsauce",
+      "r": "Floating hot sauce bottle pouring sauce onto a stock purple haunted guitar.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "flare a handheld megaphone cone directly into a swirling dimensional portal rim so shouting into the mouthpiece blasts giant shockwaves elsewhere.",
+      "h": 3,
+      "k": "megaphone+portalring",
+      "r": "Stock megaphone floating beside two separate blue portal rings.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Carve a glowing cratered meteor boulder into an incandescent pinball bumper cap wired onto a spring base that explodes with fiery ricochets.",
+      "h": 2,
+      "k": "meteorchunk+pinballbumper",
+      "r": "Flaming meteor rock bouncing separately above a stock pinball bumper with BONG text.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Sew a plush tufted couch cushion with a swirling glass jar-rim button tuft in its center that sucks coins, remotes, and foes inward.",
+      "h": 3,
+      "k": "blackholejar+cushion",
+      "r": "Glass black hole jar sitting on top of a torn couch cushion sucking small objects.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Suspend floating molten wax blobs inside a rotating mirrored disco-lamp globe cannon that refracts internal lava bursts into sweeping laser beams.",
+      "h": 3,
+      "k": "discoball+lavalamp",
+      "r": "Lava lamp whose central glass chamber is reshaped into a faceted mirror disco ball.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Hollow out the five ninja starfish arms into angled firework rocket nozzles so lighting its headband fuse spins it like a pinwheel buzzsaw.",
+      "h": 3,
+      "k": "firework+ninjastarfish",
+      "r": "Red bottle rocket strapped directly behind a stock pink ninja starfish.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Morph a giant glass hot-sauce bottle's neck into a thrashing suction-cupped kraken tentacle whip that sprays fiery habanero jets from every sucker.",
+      "h": 2,
+      "k": "hotsauce+krakententacle",
+      "r": "Purple kraken tentacle merely coated in dripping red hot sauce.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Split the carved wooden wizard staff tip into glowing red-and-blue rune-inscribed magnet prongs that yank enemy armor into an arcing spell core.",
+      "h": 3,
+      "k": "magnet+wizardstaff",
+      "r": "Stock horseshoe magnet bolted onto the top of a wooden wizard staff attracting bolts.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Embed a flat pressurized plasma-disc chamber directly into a clear acrylic skateboard deck that arcs purple lightning bolts out of its metal trucks.",
+      "h": 2,
+      "k": "plasmaglobe+skateboard",
+      "r": "Unbroken stock glass plasma globe sitting on top of a stock skateboard deck.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Sculpt a swirling ember-core bowling ball wrapped in swept-back blazing phoenix plumage wings that rockets downrange like a fiery comet.",
+      "h": 2,
+      "k": "bowlingball+phoenixfeather",
+      "r": "Purple bowling ball with a single phoenix feather stuck into one finger hole.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Cast a roaring crimson chili-pepper snail housing as a spicy turbocharger turbine whose stem intake compresses pepper fumes into green-stemmed exhaust fire.",
+      "h": 3,
+      "k": "carturbo+dragonchili",
+      "r": "Angry cartoon chili pepper curled around the underside of a stock car turbocharger.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Reshape the leaf blower chassis into a chubby motorized golden-duck cannon firing high-velocity solid-gold ducklings out of its open trumpet bill.",
+      "h": 3,
+      "k": "goldenduck+leafblower",
+      "r": "Stock leaf blower shooting a separate small golden rubber duck in front of its barrel.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Carve a cylindrical faceted rainbow-crystal roller barrel on a chrome handle that projects dazzling prismatic light-paint streaks across enemies.",
+      "h": 2,
+      "k": "paintroller+rainbowcrystal",
+      "r": "Cluster of rainbow crystals sitting passively atop a stock paint roller cylinder.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hammer heavy garage coil springs upwards so their uncoiling tips flare into a jagged circlet of spring-loaded catapult spoons flinging royal sparks.",
+      "h": 2,
+      "k": "spooncrown+springcoil",
+      "r": "Stock crown of spoons sitting directly on top of an upright metal garage spring.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the stadium airhorn's front bell mouth with a glowing swirling portal ring so pressing the canister blasts surprise honks out behind enemies.",
+      "h": 3,
+      "k": "airhorn+portalring",
+      "r": "Stock stadium airhorn floating between two separate swirling portal rings.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Build the haunted guitar body as a hinged ghostly waffle iron that snaps shut over glowing green strings to fling screaming waffle-chords.",
+      "h": 2,
+      "k": "hauntedguitar+waffleiron",
+      "r": "Open stock waffle iron clamped onto the fretboard of a green haunted guitar.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace both striking faces of the lightning hammer head with spring-loaded neon pinball bumper caps that ricochet thunderbolts and targets across the room.",
+      "h": 2,
+      "k": "lightninghammer+pinballbumper",
+      "r": "Stock lightning hammer balanced vertically on top of a separate stock pinball bumper.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hollow a giant spiral rainbow unicorn horn into a flared megaphone cone with a pistol grip that blasts deafening glitter-laser pep talks.",
+      "h": 2,
+      "k": "megaphone+unicornhorn",
+      "r": "Stock unicorn horn sticking straight out of the wide bell of a stock megaphone.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Melt and bulge the shop vacuum tank around a glowing trapped meteor core so its smoking metal hose spits superheated asteroid shrapnel.",
+      "h": 3,
+      "k": "meteorchunk+vacuum",
+      "r": "Shop vacuum hose pressed against a flaming meteor rock hovering over the vacuum lid.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Unspool a heavy silver duct-tape roll upward into a rigid jagged 8-bit voxel blade that slices foes and sticks pixel-tape strips on impact.",
+      "h": 2,
+      "k": "ducttape+pixelsword",
+      "r": "Stock blue 8-bit pixel sword with gray duct tape wrapped around its hilt.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Tile the upper half of a glass plasma globe with reflective disco mirror facets that split internal purple lightning into spinning laser beams.",
+      "h": 2,
+      "k": "discoball+plasmaglobe",
+      "r": "Small glass plasma globe perched directly on top of a stock mirror disco ball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Add a burning woven fuse tail and panicked star decals as superheated neon wax blobs burst out the lava-rocket's nose cone mid-launch.",
+      "h": 3,
+      "k": "firework+lavalamp",
+      "r": "Cosmic lava lamp reshaped into a finned bottle rocket blasting thruster flames from its base.",
+      "t": 4,
+      "u": false
+    },
+    {
+      "f": "Mold a five-armed ninja starfish with screw-cap hot-sauce nozzle tips on every point and a black headband, spraying spinning pinwheels of magma sauce.",
+      "h": 2,
+      "k": "hotsauce+ninjastarfish",
+      "r": "Unbandaged starfish coated in red sauce drips with two small chili peppers beside it.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Curl two muscular purple kraken tentacles beneath a wooden skateboard deck as living spring-loaded wheel trucks that slap-kick and fling sticky ink.",
+      "h": 2,
+      "k": "krakententacle+skateboard",
+      "r": "Purple kraken tentacle wrapped around the middle of a stock tilted skateboard.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Carve a gnarled wizard staff whose hollow wooden core connects a glowing crystal suction nozzle to a rune-scribed dust canister pommel.",
+      "h": 2,
+      "k": "vacuum+wizardstaff",
+      "r": "Stock shop vacuum canister strapped directly onto a wooden wizard staff with gray bands.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Sculpt the airhorn trumpet bell from layered glowing phoenix plumage on a brass canister that blasts screeching cones of phoenix fire when pressed.",
+      "h": 2,
+      "k": "airhorn+phoenixfeather",
+      "r": "Flaming phoenix feather stuffed passively inside the bell of a stock red airhorn.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Hammer curved silver soup-spoon bowls into articulated medieval gauntlet-knuckle plates across a red leather boxing glove that rings loudly on impact.",
+      "h": 3,
+      "k": "boxingglove+spooncrown",
+      "r": "Stock silver crown of spoons perched atop the knuckles of a red boxing glove.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Embed a spinningfaceted rainbow prism turbine rotor inside a cutaway chrome turbocharger snail so spooling boost blasts concentrated rainbow laser exhaust.",
+      "h": 2,
+      "k": "carturbo+rainbowcrystal",
+      "r": "Rainbow crystal sticking upright out of the top exhaust port of a car turbocharger.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Cast a pepper-curved red cast-iron waffle press with a green stem handle that clamps shut to belch grid-patterned fireballs from its vents.",
+      "h": 2,
+      "k": "dragonchili+waffleiron",
+      "r": "Whole red chili pepper lying passively inside an open flaming stock waffle iron.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mount a cylindrical golden-duck roller body that spins dizzyingly on a paint-roller frame, splattering gleaming liquid-gold quacks from its spinning bill.",
+      "h": 2,
+      "k": "goldenduck+paintroller",
+      "r": "Golden rubber duck perched passively on top of a dripping golden paint roller.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Replace the entire guitar neck with a heavy coiled garage spring stretching ghostly strings that violently boing-whips spectral shockwaves when plucked.",
+      "h": 3,
+      "k": "hauntedguitar+springcoil",
+      "r": "Purple haunted guitar with three coiled metal springs set across the pickup area.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Reshape the leaf blower engine into a motorized chrome unicorn head blasting sparkling rainbow hurricanes through its hollow spiral horn barrel.",
+      "h": 3,
+      "k": "leafblower+unicornhorn",
+      "r": "Green leaf blower whose front tube transitions directly into a giant rainbow unicorn horn.",
+      "t": 3,
+      "u": false
+    },
+    {
+      "f": "Freeze a giant translucent slushie dome into a crackling ice-hammer head with a red straw lightning-rod firing electrified blue-raspberry brainfreeze bolts.",
+      "h": 2,
+      "k": "lightninghammer+slushie",
+      "r": "Plastic slushie cup taped onto a stock lightning hammer head with silver duct tape.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Bend a heavy red-and-silver horseshoe magnet into a full circular archway framing a swirling golden portal vortex that yanks remote loot straight through.",
+      "h": 2,
+      "k": "magnet+portalring",
+      "r": "Stock horseshoe magnet floating separately beside an orange circular portal ring.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Wedge a glowing molten meteor core into a melting metal megaphone cage whose trigger blasts volcanic sonic fireballs and flaming gravel cones.",
+      "h": 2,
+      "k": "megaphone+meteorchunk",
+      "r": "Flaming meteor rock flying separately in front of an undamaged stock megaphone.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Mold a white disposable plastic spork-raygun whose four drooping melted tines focus green alien plasma into a sputtering four-pronged laser beam.",
+      "h": 3,
+      "k": "alienraygun+plasticfork",
+      "r": "Melting white plastic fork strapped onto the top barrel of an alien raygun.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Thread muscular suction-cupped kraken tentacles straight out from inside a cracked bowling ball's three finger holes to whip-sling the heavy sphere forward.",
+      "h": 1,
+      "k": "bowlingball+krakententacle",
+      "r": "Tentacle wrapped around a purple bowling ball with bled text reading Wizard Board above it.",
+      "t": 1,
+      "u": true
+    },
+    {
+      "f": "Craft a five-pointed faceted mirror-tile ninja shuriken with a black headband that spins wildly to sling razor-sharp disco light beams in five directions.",
+      "h": 2,
+      "k": "discoball+ninjastarfish",
+      "r": "Stock ninja starfish clinging passively onto the upper side of a handheld disco ball.",
+      "t": 2,
+      "u": true
+    },
+    {
+      "f": "Mount rocket fins and a sizzling fuse onto a spherical glass plasma-warhead rocket that streaks skyward trailing crackling purple lightning exhaust.",
+      "h": 2,
+      "k": "firework+plasmaglobe",
+      "r": "Stock bottle rocket strapped onto the side of a stock glass plasma globe.",
+      "t": 1,
+      "u": true
+    }
+  ]
+}
